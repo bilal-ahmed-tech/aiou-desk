@@ -1,32 +1,24 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { logout } from "@/app/login/actions";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "No access" };
 
 export default function NoAccessPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-neutral-50 px-4">
-      <div className="w-full max-w-sm text-center">
-        <p className="text-sm font-medium text-neutral-500">403</p>
-        <h1 className="mt-2 text-xl font-semibold text-neutral-900">Access denied</h1>
-        <p className="mt-2 text-sm text-neutral-500">
-          Your account does not have permission to view this page.
+    <main className="flex min-h-screen items-center justify-center bg-neutral-50 px-4">
+      <div className="w-full max-w-sm rounded-lg border border-neutral-200 bg-card p-6 shadow-card">
+        <h1 className="text-xl font-semibold tracking-tight">No access yet</h1>
+        <p className="mt-2 mb-6 text-sm text-neutral-600">
+          You are signed in, but your account has not been given a role, or it has been turned off.
+          Ask the owner to set it up.
         </p>
-        <div className="mt-6 flex justify-center gap-3">
-          <Link
-            href="/"
-            className="rounded bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
-          >
-            Go to dashboard
-          </Link>
-          <Link
-            href="/login"
-            className="rounded border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
-          >
-            Sign in
-          </Link>
-        </div>
+        <form action={logout}>
+          <Button type="submit" variant="outline" className="w-full">
+            Sign out
+          </Button>
+        </form>
       </div>
-    </div>
+    </main>
   );
 }

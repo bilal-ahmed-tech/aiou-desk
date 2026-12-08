@@ -1,0 +1,173 @@
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { FeePreview } from "@/components/enrolment/fee-preview";
+import { MONEY_INPUT, controlProps } from "@/components/enrolment/field";
+import type { UserRole } from "@/data/labels";
+import { getProgramme } from "@/data/programmes";
+import {
+  parseSemesterCount,
+  previewFor,
+  semesterLabels,
+  suggestionFor,
+  type Errors,
+  type FormState,
+  type SuggestedFee,
+} from "@/lib/enrolment";
+import { formatRupees } from "@/lib/format";
+import { formatSession } from "@/lib/sessions";
+
+/** Step 3: the fee for each semester, with the live preview beside it. */
+export function StepFees({
+  state,
+  errors,
+  role,
+  suggestions,
+  suggestionsFailed,
+  onChange,
+}: {
+  state: FormState;
+  errors: Errors;
+  role: UserRole;
+  suggestions: readonly SuggestedFee[];
+  suggestionsFailed: boolean;
+  onChange: (patch: Partial<FormState>) => void;
+}) {
+  const owner = role === "owner";
+  const count = parseSemesterCount(state.semesterCount) ?? 0;
+  const labels = semesterLabels(state);
+  const { preview, aiouFromSuggestion } = previewFor(state, role, suggestions);
+  const programmeName = getProgramme(state.programmeCode)?.fullName ?? "this programme";
+  const latest = suggestions[suggestions.length - 1];
+
+  function setFee(key: "studentFees" | "aiouFees", index: number, value: string) {
+    const next = Array.from({ length: count }, (_, position) => state[key][position] ?? "");
+    next[index] = value;
+    onChange({ [key]: next });
+  }
+
+  function fillFromFirst(key: "studentFees" | "aiouFees") {
+    const first = state[key][0] ?? "";
+    onChange({ [key]: Array.from({ length: count }, () => first) });
+  }
+
+  return (
+    <div className="space-y-5">
+      <h2 className="text-base font-semibold">Fees</h2>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="space-y-4">
+          <p className="text-sm text-neutral-600">
+            {suggestionsFailed
+              ? "The fees of the last admission could not be loaded. Enter the fees by hand."
+              : latest
+                ? `Student fees are filled in from the last admission for ${programmeName} (${formatSession(latest.fromSession)}). Change them if the fee has changed.`
+                : `There is no earlier admission for ${programmeName}, so enter the fees.`}
+          </p>
+
+          <div className="space-y-2">
+            <div
+              className={`grid items-end gap-3 text-xs font-medium text-neutral-600 ${
+                owner ? "grid-cols-[6rem_1fr_1fr]" : "grid-cols-[6rem_1fr]"
+              }`}
+            >
+              <span>Semester</span>
+              <span className="text-right">Student fee (Rs)</span>
+              {owner ? <span className="text-right">AIOU fee (Rs)</span> : null}
+            </div>
+
+            {Array.from({ length: count }, (_, index) => {
+              const studentError = errors[`studentFee${index}`];
+              const aiouError = errors[`aiouFee${index}`];
+              const suggestedAiou = suggestionFor(suggestions, index + 1)?.aiouFee ?? null;
+              return (
+                <div
+                  key={index}
+                  className={`grid items-start gap-3 ${
+                    owner ? "grid-cols-[6rem_1fr_1fr]" : "grid-cols-[6rem_1fr]"
+                  }`}
+                >
+                  <div className="pt-2.5">
+                    <p className="text-sm font-medium">Semester {index + 1}</p>
+                    <p className="text-xs text-neutral-600">{labels[index]}</p>
+                  </div>
+                  <div className="space-y-1">
+                    <Input
+                      {...controlProps(`studentFee${index}`, studentError)}
+                      aria-label={`Student fee, semester ${index + 1}`}
+                      inputMode="numeric"
+                      className={MONEY_INPUT}
+                      value={state.studentFees[index] ?? ""}
+                      onChange={(event) => setFee("studentFees", index, event.target.value)}
+                    />
+                    {studentError ? (
+                      <p id={`studentFee${index}-error`} role="alert" className="text-xs text-danger-700 dark:text-danger-300">
+                        {studentError}
+                      </p>
+                    ) : null}
+                  </div>
+                  {owner ? (
+                    <div className="space-y-1">
+                      <Input
+                        {...controlProps(`aiouFee${index}`, aiouError)}
+                        aria-label={`AIOU fee, semester ${index + 1}`}
+                        inputMode="numeric"
+                        className={MONEY_INPUT}
+                        placeholder={suggestedAiou === null ? "" : formatRupees(suggestedAiou).replace("Rs ", "")}
+                        value={state.aiouFees[index] ?? ""}
+                        onChange={(event) => setFee("aiouFees", index, event.target.value)}
+                      />
+                      {aiouError ? (
+                        <p id={`aiouFee${index}-error`} role="alert" className="text-xs text-danger-700 dark:text-danger-300">
+                          {aiouError}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+
+          {count > 1 ? (
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" size="sm" onClick={() => fillFromFirst("studentFees")}>
+                Use semester 1 student fee for all
+              </Button>
+              {owner ? (
+                <Button type="button" variant="outline" size="sm" onClick={() => fillFromFirst("aiouFees")}>
+                  Use semester 1 AIOU fee for all
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+
+          {owner ? (
+            <p className="text-sm text-neutral-600">
+              Leave the AIOU fee empty to copy it from the last admission. It stays marked as not
+              confirmed until you enter it yourself.
+            </p>
+          ) : null}
+          {errors.aiouFees ? (
+            <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+              {errors.aiouFees}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="lg:sticky lg:top-6 lg:self-start">
+          <FeePreview
+            role={role}
+            preview={preview}
+            semesterCount={count}
+            aiouFromSuggestion={aiouFromSuggestion}
+            discountType={state.discountType}
+            discountValue={state.discountValue}
+            discountError={errors.discount}
+            onDiscountType={(discountType) => onChange({ discountType })}
+            onDiscountValue={(discountValue) => onChange({ discountValue })}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
