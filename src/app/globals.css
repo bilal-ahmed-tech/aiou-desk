@@ -1,26 +1,77 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* ── Typography ─────────────────────────────────────────── */
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* ── Brand colours ───────────────────────────────────────── */
+  --color-brand-50:  #f0f4ff;
+  --color-brand-100: #dde6ff;
+  --color-brand-200: #b8ccff;
+  --color-brand-300: #85a8ff;
+  --color-brand-400: #5580ff;
+  --color-brand-500: #2d5bff;
+  --color-brand-600: #1a3fdb;
+  --color-brand-700: #1530b0;
+  --color-brand-800: #132590;
+  --color-brand-900: #111f72;
+  --color-brand-950: #0a1245;
+
+  /* ── Neutrals ────────────────────────────────────────────── */
+  --color-neutral-50:  #f8f9fb;
+  --color-neutral-100: #f0f2f5;
+  --color-neutral-200: #e2e6ed;
+  --color-neutral-300: #cdd3dc;
+  --color-neutral-400: #9aa3b0;
+  --color-neutral-500: #6b7585;
+  --color-neutral-600: #515c6e;
+  --color-neutral-700: #3d4759;
+  --color-neutral-800: #2b3345;
+  --color-neutral-900: #1a2033;
+  --color-neutral-950: #0d1120;
+
+  /* ── Semantic ─────────────────────────────────────────────── */
+  --color-success-50:  #f0fdf4;
+  --color-success-700: #15803d;
+  --color-success-800: #166534;
+
+  --color-warning-50:  #fffbeb;
+  --color-warning-300: #fcd34d;
+  --color-warning-700: #b45309;
+  --color-warning-800: #92400e;
+
+  --color-danger-50:   #fff1f2;
+  --color-danger-200:  #fecdd3;
+  --color-danger-700:  #be123c;
+  --color-danger-800:  #9f1239;
+
+  /* ── Radius ───────────────────────────────────────────────── */
+  --radius-sm:   0.25rem;
+  --radius:      0.5rem;
+  --radius-md:   0.5rem;
+  --radius-lg:   0.75rem;
+  --radius-xl:   1rem;
+  --radius-full: 9999px;
+
+  /* ── Shadows ─────────────────────────────────────────────── */
+  --shadow-card:     0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.06);
+  --shadow-dropdown: 0 4px 16px -2px rgb(0 0 0 / 0.12), 0 2px 6px -2px rgb(0 0 0 / 0.08);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+*, *::before, *::after { box-sizing: border-box; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+html { font-feature-settings: "cv11", "ss01"; }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  background-color: var(--color-neutral-50);
+  color: var(--color-neutral-900);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
 }

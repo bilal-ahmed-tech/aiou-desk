@@ -1,0 +1,46 @@
+import type { AttentionList } from "@/lib/dashboard";
+
+export function AttentionCard({ list }: { list: AttentionList }) {
+  const hidden = list.total - list.items.length;
+  const hasWork = list.total > 0;
+
+  return (
+    <section
+      aria-labelledby={`attention-${list.key}`}
+      className="rounded-lg border border-neutral-200 bg-white"
+    >
+      <header className="flex items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3">
+        <h3 id={`attention-${list.key}`} className="text-sm font-semibold">
+          {list.title}
+        </h3>
+        <span
+          className={
+            hasWork
+              ? "rounded-full bg-warning-700 px-2.5 py-0.5 text-xs font-semibold text-white"
+              : "rounded-full border border-neutral-300 px-2.5 py-0.5 text-xs font-medium text-neutral-600"
+          }
+        >
+          <span className="sr-only">Total: </span>
+          {list.total}
+        </span>
+      </header>
+
+      {hasWork ? (
+        <ul className="divide-y divide-neutral-100">
+          {list.items.map((item) => (
+            <li key={item.id} className="px-4 py-2.5">
+              <p className="text-sm font-medium">{item.name}</p>
+              {item.detail ? <p className="text-xs text-neutral-700">{item.detail}</p> : null}
+              {item.meta ? <p className="text-xs text-neutral-600">{item.meta}</p> : null}
+            </li>
+          ))}
+          {hidden > 0 ? (
+            <li className="px-4 py-2 text-xs text-neutral-600">and {hidden} more</li>
+          ) : null}
+        </ul>
+      ) : (
+        <p className="px-4 py-4 text-sm text-neutral-600">{list.empty}</p>
+      )}
+    </section>
+  );
+}
