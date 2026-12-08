@@ -1,0 +1,393 @@
+/**
+ * The enrolment form: what the screen keeps, how each step is checked, and what is sent
+ * to the server. The same checks run again on the server, and the database has the last word.
+ */
+import { z } from "zod";
+import { CAMPUSES, type CampusCode } from "@/data/campuses";
+import type { AdmissionStatus, UserRole, WhatsappMode } from "@/data/labels";
+import {
+  getProgramme,
+  getProgrammeGroup,
+  listedCampuses,
+  type DeliveryMode,
+  type Programme,
+} from "@/data/programmes";
+import { isValidCnic, isValidPhone, normalizeCnic, normalizePhone } from "@/lib/identity";
+import { previewEnrolment, type Discount, type EnrolmentPreview } from "@/lib/money";
+import { parseSession, semesterSessions } from "@/lib/sessions";
+
+// ── What the screen keeps ────────────────────────────────────────────────
+
+/** A new admission can start in any status except cancelled. */
+export type NewAdmissionStatus = Exclude<AdmissionStatus, "cancelled">;
+
+export interface ExistingStudent {
+  id: string;
+  fullName: string;
+  fatherName: string;
+  phone: string;
+}
+
+/** Everything is text while the person types. It becomes numbers only when checked. */
+export interface FormState {
+  studentKind: "new" | "existing";
+  existing: ExistingStudent | null;
+
+  fullName: string;
+  fatherName: string;
+  cnic: string;
+  phone: string;
+  whatsappMode: WhatsappMode;
+  whatsappNumber: string;
+  email: string;
+  districtCode: string;
+  address: string;
+  studentNotes: string;
+
+  groupCode: string;
+  programmeCode: string;
+  campusCode: string;
+  startSession: string;
+  semesterCount: string;
+  status: NewAdmissionStatus;
+  /** True once the person has chosen the status, so we stop choosing it for them. */
+  statusTouched: boolean;
+
+  studentFees: string[];
+  aiouFees: string[];
+  discountType: "" | "fixed" | "percent";
+  discountValue: string;
+
+  aiouStudentId: string;
+  admissionNotes: string;
+}
+
+export function initialState(currentSession: string): FormState {
+  return {
+    studentKind: "new",
+    existing: null,
+    fullName: "",
+    fatherName: "",
+    cnic: "",
+    phone: "",
+    whatsappMode: "same_as_phone",
+    whatsappNumber: "",
+    email: "",
+    districtCode: "",
+    address: "",
+    studentNotes: "",
+    groupCode: "",
+    programmeCode: "",
+    campusCode: "",
+    startSession: currentSession,
+    semesterCount: "",
+    status: "in_process",
+    statusTouched: false,
+    studentFees: [],
+    aiouFees: [],
+    discountType: "",
+    discountValue: "",
+    aiouStudentId: "",
+    admissionNotes: "",
+  };
+}
+
+/** Field name to message. A missing key means the field is fine. */
+export type Errors = Record<string, string>;
+
+// ── Reading what was typed ───────────────────────────────────────────────
+
+/** "85,000" becomes 85000. Empty or not a whole number becomes null. */
+export function parseMoney(text: string): number | null {
+  const cleaned = text.replace(/[,\s]/g, "");
+  return /^\d{1,9}$/.test(cleaned) ? Number(cleaned) : null;
+}
+
+/** The number of semesters, or null when it is empty or not between 1 and 12. */
+export function parseSemesterCount(text: string): number | null {
+  const value = parseMoney(text);
+  return value !== null && value >= 1 && value <= 12 ? value : null;
+}
+
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+// ── Programme facts ──────────────────────────────────────────────────────
+
+export function deliveryOf(programme: Programme): DeliveryMode {
+  return getProgrammeGroup(programme.groupCode)?.mode ?? "odl";
+}
+
+/** The campuses to choose from for a Face-to-Face programme. */
+export function campusOptions(programme: Programme): { code: CampusCode; name: string }[] {
+  const listed = listedCampuses(programme);
+  return listed === null ? [...CAMPUSES] : CAMPUSES.filter((campus) => listed.includes(campus.code));
+}
+
+// ── Checking each step ───────────────────────────────────────────────────
+
+export function validateStudent(state: FormState): Errors {
+  const errors: Errors = {};
+  if (state.studentKind === "existing") {
+    if (state.existing === null) errors.student = "Choose the student.";
+    return errors;
+  }
+  if (state.fullName.trim() === "") errors.fullName = "Enter the student's name.";
+  if (state.fatherName.trim() === "") errors.fatherName = "Enter the father's name.";
+  if (!isValidCnic(state.cnic)) errors.cnic = "The CNIC or B-Form number must have 13 digits.";
+  if (!isValidPhone(state.phone)) errors.phone = "Enter a phone number such as 0300 1234567.";
+  if (state.whatsappMode === "different" && !isValidPhone(state.whatsappNumber)) {
+    errors.whatsappNumber = "Enter the WhatsApp number, or choose another option.";
+  }
+  if (state.email.trim() !== "" && !EMAIL.test(state.email.trim())) {
+    errors.email = "This email address is not right.";
+  }
+  return errors;
+}
+
+export function validateProgramme(state: FormState): Errors {
+  const errors: Errors = {};
+  const programme = getProgramme(state.programmeCode);
+  if (programme === undefined) {
+    errors.programmeCode = "Choose the programme.";
+  } else if (deliveryOf(programme) === "face_to_face") {
+    const allowed = campusOptions(programme).map((campus) => campus.code);
+    if (!allowed.some((code) => code === state.campusCode)) {
+      errors.campusCode = "Choose the campus.";
+    }
+  }
+  if (parseSession(state.startSession) === null) errors.startSession = "Choose the session.";
+  if (parseSemesterCount(state.semesterCount) === null) {
+    errors.semesterCount = "Enter a number of semesters from 1 to 12.";
+  }
+  return errors;
+}
+
+export function validateFees(state: FormState, role: UserRole): Errors {
+  const errors: Errors = {};
+  const count = parseSemesterCount(state.semesterCount) ?? 0;
+
+  for (let index = 0; index < count; index += 1) {
+    if (parseMoney(state.studentFees[index] ?? "") === null) {
+      errors[`studentFee${index}`] = "Enter the fee.";
+    }
+  }
+
+  if (role === "owner") {
+    const typed = state.aiouFees.slice(0, count).filter((fee) => fee.trim() !== "");
+    if (typed.length > 0 && typed.length < count) {
+      errors.aiouFees = "Enter the AIOU fee for every semester, or leave them all empty.";
+    }
+    for (let index = 0; index < count; index += 1) {
+      const text = state.aiouFees[index] ?? "";
+      if (text.trim() !== "" && parseMoney(text) === null) {
+        errors[`aiouFee${index}`] = "Enter a whole number.";
+      }
+    }
+
+    const hasDiscount = state.discountType !== "" || state.discountValue.trim() !== "";
+    if (hasDiscount) {
+      const value = parseMoney(state.discountValue);
+      if (state.discountType === "") {
+        errors.discount = "Choose fixed or percent.";
+      } else if (value === null || value < 1) {
+        errors.discount = "Enter the discount.";
+      } else if (state.discountType === "percent" && value > 100) {
+        errors.discount = "A percent discount cannot be more than 100.";
+      }
+    }
+  }
+  return errors;
+}
+
+// ── Money for the preview ────────────────────────────────────────────────
+
+/** Fees from an earlier admission of the same programme. */
+export interface SuggestedFee {
+  semesterNumber: number;
+  studentFee: number;
+  /** Null for an assistant, or when the earlier admission had no AIOU fee. */
+  aiouFee: number | null;
+  fromSession: string;
+}
+
+/** Same rule as the database: the latest earlier fee at or before this semester. */
+export function suggestionFor(
+  suggestions: readonly SuggestedFee[],
+  semesterNumber: number,
+): SuggestedFee | null {
+  let found: SuggestedFee | null = null;
+  for (const suggestion of suggestions) {
+    if (suggestion.semesterNumber <= semesterNumber) found = suggestion;
+  }
+  return found;
+}
+
+export function discountOf(state: FormState): Discount | null {
+  if (state.discountType === "") return null;
+  const value = parseMoney(state.discountValue);
+  return value === null || value < 1 ? null : { type: state.discountType, value };
+}
+
+/** Builds the live preview. A fee that is empty or not valid counts as zero. */
+export function previewFor(
+  state: FormState,
+  role: UserRole,
+  suggestions: readonly SuggestedFee[],
+): { preview: EnrolmentPreview; aiouFromSuggestion: boolean } {
+  const count = parseSemesterCount(state.semesterCount) ?? 0;
+  const studentFees = Array.from(
+    { length: count },
+    (_, index) => parseMoney(state.studentFees[index] ?? "") ?? 0,
+  );
+
+  let aiouFromSuggestion = false;
+  const aiouFees =
+    role === "owner"
+      ? Array.from({ length: count }, (_, index) => {
+          const typed = parseMoney(state.aiouFees[index] ?? "");
+          if (typed !== null) return typed;
+          const suggested = suggestionFor(suggestions, index + 1)?.aiouFee ?? null;
+          if (suggested !== null) aiouFromSuggestion = true;
+          return suggested;
+        })
+      : undefined;
+
+  const discount = role === "owner" ? discountOf(state) : null;
+  return {
+    preview: previewEnrolment({ studentFees, aiouFees, discount }),
+    aiouFromSuggestion,
+  };
+}
+
+/** The session each semester falls in, for the labels next to the fee boxes. */
+export function semesterLabels(state: FormState): string[] {
+  const count = parseSemesterCount(state.semesterCount);
+  return count === null || parseSession(state.startSession) === null
+    ? []
+    : semesterSessions(state.startSession, count).map((session) => session.label);
+}
+
+// ── What is sent to the server ───────────────────────────────────────────
+
+const money = z.number().int().min(0).max(100_000_000);
+
+export const enrolmentSchema = z
+  .object({
+    student: z.discriminatedUnion("kind", [
+      z.object({ kind: z.literal("existing"), id: z.uuid() }),
+      z.object({
+        kind: z.literal("new"),
+        fullName: z.string().trim().min(1).max(120),
+        fatherName: z.string().trim().min(1).max(120),
+        cnic: z.string().refine(isValidCnic, "The CNIC must have 13 digits."),
+        phone: z.string().refine(isValidPhone, "The phone number is not right."),
+        whatsappMode: z.enum(["same_as_phone", "different", "none"]),
+        whatsappNumber: z.string().max(30),
+        email: z
+          .string()
+          .trim()
+          .max(120)
+          .refine((value) => value === "" || EMAIL.test(value), "The email is not right."),
+        districtCode: z.string().max(60),
+        address: z.string().trim().max(300),
+        notes: z.string().trim().max(500),
+      }),
+    ]),
+    programmeCode: z.string().refine((code) => getProgramme(code) !== undefined, "Unknown programme."),
+    startSession: z.string().refine((code) => parseSession(code) !== null, "Unknown session."),
+    semesterCount: z.number().int().min(1).max(12),
+    status: z.enum(["advance", "in_process", "objection", "confirmed"]),
+    campusCode: z.string().max(60),
+    studentFees: z.array(money).min(1).max(12),
+    aiouFees: z.array(money).max(12).nullable(),
+    discount: z
+      .object({ type: z.enum(["fixed", "percent"]), value: z.number().int().min(1) })
+      .nullable(),
+    aiouStudentId: z.string().trim().max(40),
+    admissionNotes: z.string().trim().max(500),
+  })
+  .superRefine((input, ctx) => {
+    const problem = (message: string) => ctx.addIssue({ code: "custom", message });
+
+    if (input.studentFees.length !== input.semesterCount) {
+      problem(`Enter a student fee for each of the ${input.semesterCount} semesters.`);
+    }
+    if (input.aiouFees !== null && input.aiouFees.length !== input.semesterCount) {
+      problem(`Enter an AIOU fee for each of the ${input.semesterCount} semesters.`);
+    }
+    if (input.discount?.type === "percent" && input.discount.value > 100) {
+      problem("A percent discount cannot be more than 100.");
+    }
+    if (input.student.kind === "new" && input.student.whatsappMode === "different") {
+      if (!isValidPhone(input.student.whatsappNumber)) problem("The WhatsApp number is not right.");
+    }
+    const programme = getProgramme(input.programmeCode);
+    if (programme !== undefined && deliveryOf(programme) === "face_to_face") {
+      if (!campusOptions(programme).some((campus) => campus.code === input.campusCode)) {
+        problem("Choose a campus that offers this programme.");
+      }
+    }
+  });
+
+export type EnrolmentInput = z.infer<typeof enrolmentSchema>;
+
+/** Turns the screen's text into what the server expects. Call it only after the steps pass. */
+export function toInput(state: FormState, role: UserRole): EnrolmentInput {
+  const count = parseSemesterCount(state.semesterCount) ?? 0;
+  const studentFees = Array.from(
+    { length: count },
+    (_, index) => parseMoney(state.studentFees[index] ?? "") ?? 0,
+  );
+
+  // The owner either types the AIOU fee for every semester or leaves it for the database to copy.
+  const typedAiou = state.aiouFees.slice(0, count).filter((fee) => fee.trim() !== "");
+  const aiouFees =
+    role === "owner" && count > 0 && typedAiou.length === count
+      ? Array.from({ length: count }, (_, index) => parseMoney(state.aiouFees[index] ?? "") ?? 0)
+      : null;
+
+  const discount = role === "owner" ? discountOf(state) : null;
+
+  const programme = getProgramme(state.programmeCode);
+  const faceToFace = programme !== undefined && deliveryOf(programme) === "face_to_face";
+
+  return {
+    student:
+      state.studentKind === "existing" && state.existing !== null
+        ? { kind: "existing", id: state.existing.id }
+        : {
+            kind: "new",
+            fullName: state.fullName.trim(),
+            fatherName: state.fatherName.trim(),
+            cnic: normalizeCnic(state.cnic),
+            phone: normalizePhone(state.phone) ?? state.phone,
+            whatsappMode: state.whatsappMode,
+            whatsappNumber:
+              state.whatsappMode === "different"
+                ? (normalizePhone(state.whatsappNumber) ?? state.whatsappNumber)
+                : "",
+            email: state.email.trim(),
+            districtCode: state.districtCode,
+            address: state.address.trim(),
+            notes: state.studentNotes.trim(),
+          },
+    programmeCode: state.programmeCode,
+    startSession: state.startSession,
+    semesterCount: count,
+    status: state.status,
+    campusCode: faceToFace ? state.campusCode : "",
+    studentFees,
+    aiouFees,
+    discount,
+    aiouStudentId: state.aiouStudentId.trim(),
+    admissionNotes: state.admissionNotes.trim(),
+  };
+}
+
+/** What the server tells the screen after saving. */
+export interface EnrolledSummary {
+  admissionId: string;
+  studentName: string;
+  programmeName: string;
+  sessionLabel: string;
+}

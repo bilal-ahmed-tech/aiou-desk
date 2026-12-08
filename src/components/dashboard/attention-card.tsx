@@ -7,7 +7,7 @@ export function AttentionCard({ list }: { list: AttentionList }) {
   return (
     <section
       aria-labelledby={`attention-${list.key}`}
-      className="rounded-lg border border-neutral-200 bg-white"
+      className="rounded-lg border border-neutral-200 bg-card"
     >
       <header className="flex items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3">
         <h3 id={`attention-${list.key}`} className="text-sm font-semibold">
