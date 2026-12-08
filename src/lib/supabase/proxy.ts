@@ -1,61 +1,22 @@
 /**
- * Session-refresh helper for Next.js 16 route handlers.
+ * Keeps the Supabase sign-in fresh. Called by `src/proxy.ts` (the Next.js 16
+ * replacement for middleware) on every page request.
  *
- * Next.js 16 does not use middleware.ts for session management.
- * Instead, call `updateSession(request)` from a route handler
- * (e.g. app/auth/session/route.ts) to refresh the Supabase auth cookie.
+ * Server Components cannot write cookies, so the refreshed sign-in cookies are
+ * written here: onto the request (so the page sees them) and onto the response
+ * (so the browser keeps them).
  *
- * Uses the standard Web `Request` / `Response` API — no NextRequest or NextResponse.
+ * This is only a first check. Each page still checks who is signed in on the server.
  */
 import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@db/types/database.types";
 
-function parseCookies(cookieHeader: string | null): Array<{ name: string; value: string }> {
-  if (!cookieHeader) return [];
-  return cookieHeader.split(";").flatMap((pair) => {
-    const eqIndex = pair.indexOf("=");
-    if (eqIndex === -1) return [];
-    const name = pair.slice(0, eqIndex).trim();
-    const value = pair.slice(eqIndex + 1).trim();
-    return name ? [{ name, value }] : [];
-  });
-}
+/** Pages a signed-out person may open. */
+const PUBLIC_PATHS = ["/login"];
 
-function serializeCookie(
-  name: string,
-  value: string,
-  options?: {
-    path?: string;
-    maxAge?: number;
-    httpOnly?: boolean;
-    secure?: boolean;
-    sameSite?: string;
-  },
-): string {
-  let str = `${encodeURIComponent(name)}=${encodeURIComponent(value)}`;
-  if (options?.path) str += `; Path=${options.path}`;
-  if (options?.maxAge != null) str += `; Max-Age=${options.maxAge}`;
-  if (options?.httpOnly) str += "; HttpOnly";
-  if (options?.secure) str += "; Secure";
-  if (options?.sameSite) str += `; SameSite=${options.sameSite}`;
-  return str;
-}
-
-/**
- * Refreshes the Supabase session cookie and returns a Response.
- * Call this from a route handler, not from middleware.ts.
- *
- * @example
- * // app/auth/session/route.ts
- * import { updateSession } from "@/lib/supabase/proxy";
- * export async function GET(request: Request) {
- *   return updateSession(request);
- * }
- */
-export async function updateSession(request: Request): Promise<Response> {
-  // Collect cookies that @supabase/ssr wants to write.
-  const cookiesToSet: Array<{ name: string; value: string; options?: Record<string, unknown> }> =
-    [];
+export async function updateSession(request: NextRequest): Promise<NextResponse> {
+  let response = NextResponse.next({ request });
 
   const supabase = createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -63,25 +24,34 @@ export async function updateSession(request: Request): Promise<Response> {
     {
       cookies: {
         getAll() {
-          return parseCookies(request.headers.get("cookie"));
+          return request.cookies.getAll();
         },
-        setAll(incoming) {
-          cookiesToSet.push(...incoming);
+        setAll(cookiesToSet, headers) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options),
+          );
+          Object.entries(headers).forEach(([key, value]) => response.headers.set(key, value));
         },
       },
     },
   );
 
-  // getClaims() silently refreshes the token when it is about to expire.
-  await supabase.auth.getClaims();
+  // Do not run other code between creating the client and this call.
+  // getClaims() refreshes the token when it is about to expire.
+  const { data } = await supabase.auth.getClaims();
+  const signedIn = data !== null;
 
-  // Build a plain Response so callers can forward it or merge it.
-  const response = new Response(null, { status: 200 });
-  for (const { name, value, options } of cookiesToSet) {
-    response.headers.append(
-      "Set-Cookie",
-      serializeCookie(name, value, options as Parameters<typeof serializeCookie>[2]),
-    );
+  const { pathname } = request.nextUrl;
+  const isPublic = PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+
+  if (!signedIn && !isPublic) {
+    const redirect = NextResponse.redirect(new URL("/login", request.url));
+    // Keep any cookies the refresh just set.
+    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    return redirect;
   }
+
   return response;
 }
