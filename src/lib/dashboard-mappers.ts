@@ -1,0 +1,179 @@
+import { formatDate, formatRupees } from "@/lib/format";
+import { formatSession } from "@/lib/sessions";
+
+/** One line in a "needs attention" list. */
+export interface AttentionItem {
+  id: string;
+  name: string;
+  detail: string;
+  meta: string;
+}
+
+export type AttentionKey =
+  "objections" | "unchecked" | "no_news" | "balances" | "advance" | "aiou_fees";
+
+export const ATTENTION_TEXT: Record<AttentionKey, { title: string; empty: string }> = {
+  objections: { title: "Objections not resolved", empty: "No objections outstanding." },
+  unchecked: { title: "Confirmed, waiting for a check", empty: "Nothing waiting for a check." },
+  no_news: { title: "No news from AIOU", empty: "Every application has had news." },
+  balances: { title: "Balances due now", empty: "No balances due right now." },
+  advance: { title: "Advance admissions opening soon", empty: "No advance admissions are close." },
+  aiou_fees: { title: "AIOU fees to confirm", empty: "All AIOU fees are confirmed." },
+};
+
+/** The month summary as the database returns it. Commission and net are null for an assistant. */
+export interface SummaryRow {
+  month_start: string;
+  commission_earned: number | null;
+  commission_unknown: number | null;
+  collected: number | null;
+  other_income: number | null;
+  expenses: number | null;
+  net: number | null;
+  still_to_collect: number | null;
+}
+
+export interface MonthSummary {
+  monthStart: string;
+  commissionEarned: number | null;
+  commissionUnknown: number;
+  collected: number;
+  otherIncome: number;
+  expenses: number;
+  net: number | null;
+  stillToCollect: number;
+}
+
+export function mapSummary(row: SummaryRow): MonthSummary {
+  return {
+    monthStart: row.month_start,
+    commissionEarned: row.commission_earned === null ? null : Number(row.commission_earned),
+    commissionUnknown: Number(row.commission_unknown ?? 0),
+    collected: Number(row.collected ?? 0),
+    otherIncome: Number(row.other_income ?? 0),
+    expenses: Number(row.expenses ?? 0),
+    net: row.net === null ? null : Number(row.net),
+    stillToCollect: Number(row.still_to_collect ?? 0),
+  };
+}
+
+/** "1 day", "3 days". */
+export function plural(count: number, word: string): string {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+
+function text(value: string | null | undefined): string {
+  return value ?? "";
+}
+
+function key(id: string | null | undefined, index: number): string {
+  return id ?? `row-${index}`;
+}
+
+export interface ObjectionRow {
+  objection_id: string | null;
+  student_name: string | null;
+  programme_name: string | null;
+  note: string | null;
+  days_open: number | null;
+}
+
+export function mapObjections(rows: readonly ObjectionRow[]): AttentionItem[] {
+  return rows.map((row, index) => ({
+    id: key(row.objection_id, index),
+    name: text(row.student_name),
+    detail: [text(row.programme_name), text(row.note)].filter(Boolean).join(": "),
+    meta: `${plural(Number(row.days_open ?? 0), "day")} open`,
+  }));
+}
+
+export interface UncheckedRow {
+  admission_id: string | null;
+  student_name: string | null;
+  programme_name: string | null;
+  confirmed_on: string | null;
+}
+
+export function mapUnchecked(rows: readonly UncheckedRow[]): AttentionItem[] {
+  return rows.map((row, index) => ({
+    id: key(row.admission_id, index),
+    name: text(row.student_name),
+    detail: text(row.programme_name),
+    meta: row.confirmed_on ? `Confirmed ${formatDate(row.confirmed_on)}` : "Confirmed",
+  }));
+}
+
+export interface NoNewsRow {
+  admission_id: string | null;
+  student_name: string | null;
+  programme_name: string | null;
+  days_waiting: number | null;
+  waiting_since: string | null;
+}
+
+export function mapNoNews(rows: readonly NoNewsRow[]): AttentionItem[] {
+  return rows.map((row, index) => ({
+    id: key(row.admission_id, index),
+    name: text(row.student_name),
+    detail: text(row.programme_name),
+    meta: row.waiting_since
+      ? `${plural(Number(row.days_waiting ?? 0), "day")}, since ${formatDate(row.waiting_since)}`
+      : plural(Number(row.days_waiting ?? 0), "day"),
+  }));
+}
+
+export interface BalanceRow {
+  admission_id: string | null;
+  student_name: string | null;
+  programme_name: string | null;
+  due_now: number | null;
+}
+
+export function mapBalances(rows: readonly BalanceRow[]): AttentionItem[] {
+  return rows.map((row, index) => ({
+    id: key(row.admission_id, index),
+    name: text(row.student_name),
+    detail: text(row.programme_name),
+    meta: `${formatRupees(Number(row.due_now ?? 0))} due`,
+  }));
+}
+
+export interface AdvanceRow {
+  admission_id: string | null;
+  student_name: string | null;
+  programme_name: string | null;
+  start_session: string | null;
+}
+
+export function mapAdvance(rows: readonly AdvanceRow[]): AttentionItem[] {
+  return rows.map((row, index) => ({
+    id: key(row.admission_id, index),
+    name: text(row.student_name),
+    detail: text(row.programme_name),
+    meta: row.start_session ? `Starts ${formatSession(row.start_session)}` : "",
+  }));
+}
+
+export interface AiouFeeRow {
+  admission_id: string | null;
+  student_name: string | null;
+  programme_name: string | null;
+  aiou_fee_missing: number | null;
+  aiou_fee_unconfirmed: number | null;
+}
+
+export function mapAiouFees(rows: readonly AiouFeeRow[]): AttentionItem[] {
+  return rows.map((row, index) => {
+    const missing = Number(row.aiou_fee_missing ?? 0);
+    const unconfirmed = Number(row.aiou_fee_unconfirmed ?? 0);
+    const parts: string[] = [];
+    if (missing > 0) parts.push(`${plural(missing, "fee")} missing`);
+    if (unconfirmed > 0) parts.push(`${plural(unconfirmed, "fee")} copied, not confirmed`);
+    return {
+      id: key(row.admission_id, index),
+      name: text(row.student_name),
+      detail: text(row.programme_name),
+      meta: parts.join(", "),
+    };
+  });
+}
