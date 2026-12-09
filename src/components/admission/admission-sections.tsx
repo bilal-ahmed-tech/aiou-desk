@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { VoidPayment } from "@/components/admission/payment-actions";
 import { StatusBadge } from "@/components/status-badge";
 import { StatTile } from "@/components/dashboard/stat-tile";
 import {
@@ -140,12 +141,23 @@ export function FeesTable({ detail }: { detail: AdmissionDetail }) {
   );
 }
 
-export function PaymentsTable({ detail }: { detail: AdmissionDetail }) {
+export function PaymentsTable({
+  detail,
+  canVoid,
+  actions,
+}: {
+  detail: AdmissionDetail;
+  canVoid: boolean;
+  actions: React.ReactNode;
+}) {
   return (
     <section aria-labelledby="payments-heading" className="space-y-3">
-      <h2 id="payments-heading" className="text-sm font-semibold">
-        Payments
-      </h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="payments-heading" className="text-sm font-semibold">
+          Payments
+        </h2>
+        {detail.header.status === "cancelled" ? null : actions}
+      </div>
       {detail.payments.length === 0 ? (
         <p className="rounded-lg border border-neutral-200 bg-card px-4 py-4 text-sm text-neutral-600">
           No payments yet.
@@ -158,7 +170,8 @@ export function PaymentsTable({ detail }: { detail: AdmissionDetail }) {
                 <TableHead className={`${HEAD} pl-4`}>Receipt</TableHead>
                 <TableHead className={HEAD}>Date</TableHead>
                 <TableHead className={HEAD}>Method</TableHead>
-                <TableHead className={`${HEAD_RIGHT} pr-4`}>Amount</TableHead>
+                <TableHead className={HEAD_RIGHT}>Amount</TableHead>
+                {canVoid ? <TableHead className="w-16 pr-4"><span className="sr-only">Actions</span></TableHead> : null}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -175,9 +188,16 @@ export function PaymentsTable({ detail }: { detail: AdmissionDetail }) {
                     {paymentMethodLabel(p.method)}
                     {p.paidDirectToAiou ? <span className="ml-2 text-xs text-neutral-600">paid to AIOU</span> : null}
                   </TableCell>
-                  <TableCell className={`${MONEY} pr-4 ${p.status === "voided" ? "text-neutral-600 line-through" : "font-medium"}`}>
+                  <TableCell className={`${MONEY} ${canVoid ? "" : "pr-4"} ${p.status === "voided" ? "text-neutral-600 line-through" : "font-medium"}`}>
                     {formatRupees(p.amount)}
                   </TableCell>
+                  {canVoid ? (
+                    <TableCell className="pr-4 text-right">
+                      {p.status === "posted" ? (
+                        <VoidPayment admissionId={detail.header.id} paymentId={p.id} receiptNo={p.receiptNo} />
+                      ) : null}
+                    </TableCell>
+                  ) : null}
                 </TableRow>
               ))}
             </TableBody>

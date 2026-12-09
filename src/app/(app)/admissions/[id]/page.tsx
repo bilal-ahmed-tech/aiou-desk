@@ -9,13 +9,15 @@ import {
   ObjectionsList,
   PaymentsTable,
 } from "@/components/admission/admission-sections";
+import { RecordPayment } from "@/components/admission/payment-actions";
+import { todayInPakistan } from "@/lib/format";
 import { requireActiveUser } from "@/lib/auth";
 import { loadAdmissionDetail } from "@/lib/admission-detail";
 
 export const metadata: Metadata = { title: "Admission" };
 
 export default async function AdmissionPage({ params }: { params: Promise<{ id: string }> }) {
-  const [, { id }] = await Promise.all([requireActiveUser(), params]);
+  const [user, { id }] = await Promise.all([requireActiveUser(), params]);
   if (!z.uuid().safeParse(id).success) notFound();
 
   const result = await loadAdmissionDetail(id);
@@ -48,7 +50,17 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
         </div>
         <div className="space-y-6">
           <FeesTable detail={detail} />
-          <PaymentsTable detail={detail} />
+          <PaymentsTable
+            detail={detail}
+            canVoid={user.role === "owner"}
+            actions={
+              <RecordPayment
+                admissionId={detail.header.id}
+                today={todayInPakistan(new Date())}
+                balance={detail.money.balance}
+              />
+            }
+          />
         </div>
       </div>
     </div>
