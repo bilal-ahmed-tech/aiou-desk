@@ -11,10 +11,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "check": "pnpm typecheck && pnpm lint",
-
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
     "gen:types": "node scripts/gen-types.mjs",
-
     "supabase": "supabase",
     "db:login": "supabase login",
     "db:link": "supabase link",
@@ -24,7 +22,10 @@
     "db:migrate": "node scripts/migrate.mjs",
     "db:reset": "supabase db reset",
     "db:diff": "supabase db diff",
-    "db:push": "supabase db push"
+    "db:push": "supabase db push",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -54,6 +55,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "^5.1.2",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
@@ -62,7 +64,8 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "supabase": "2.98.0",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@10.12.1"
 }

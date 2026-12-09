@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import type { AdmissionDetail } from "@/lib/admission-detail";
+import { buildVoucher, DEFAULT_OPTIONS, DEFAULT_PAID_TO } from "@/lib/voucher";
+
+/** Semester 1 paid in part, semester 2 not yet paid, one payment voided. */
+const detail: AdmissionDetail = {
+  header: {
+    id: "a", studentId: "s", studentName: "Ayesha Khan", fatherName: "Khan", phone: "+923001234567",
+    programmeName: "Matric", deliveryMode: "regular", campusCode: null, startSession: "2026-autumn",
+    semesterCount: 2, status: "in_process", cancelReason: null, cancelNote: null, needsCheck: false,
+    checkedAt: null, confirmedOn: null, aiouStudentId: null, notes: null, discountType: null, discountValue: 0,
+  },
+  money: { totalFees: 15000, totalDiscount: 0, totalDue: 15000, paid: 4000, balance: 11000, credit: 0, aiouTotal: null, commission: null },
+  fees: [
+    { id: "f1", kind: "semester", description: "Semester 1", sessionCode: "2026-autumn", studentFee: 7500, discount: 0, amountDue: 7500, paid: 4000, remaining: 3500, isDue: true },
+    { id: "f2", kind: "semester", description: "Semester 2", sessionCode: "2027-spring", studentFee: 7500, discount: 0, amountDue: 7500, paid: 0, remaining: 7500, isDue: false },
+  ],
+  payments: [
+    { id: "p1", receiptNo: "R-1", paidOn: "2026-12-01", method: "cash", amount: 4000, status: "posted", voidReason: null, note: null, paidDirectToAiou: false, hasProof: false },
+    { id: "p2", receiptNo: "R-2", paidOn: "2026-12-02", method: "cash", amount: 9000, status: "voided", voidReason: "typo", note: null, paidDirectToAiou: false, hasProof: false },
+  ],
+  objections: [],
+  refunds: [],
+  allYearsEntered: true,
+};
+
+describe("buildVoucher", () => {
+  it("prints everything switched on by default, and no Paid to line", () => {
+    const v = buildVoucher(detail, DEFAULT_OPTIONS);
+    expect(v.studentName).toBe("Ayesha Khan");
+    expect(v.fees).toHaveLength(2);
+    expect(v.totals).toEqual({ due: 15000, paid: 4000, remaining: 11000, credit: 0 });
+    expect(v.paidTo).toBeNull();
+  });
+  it("never prints a voided payment", () => {
+    const v = buildVoucher(detail, DEFAULT_OPTIONS);
+    expect(v.payments?.map((p) => p.receiptNo)).toEqual(["R-1"]);
+  });
+  it("shows a part-paid fee with what is left", () => {
+    const first = buildVoucher(detail, DEFAULT_OPTIONS).fees?.[0];
+    expect(first).toMatchObject({ fee: 7500, paid: 4000, remaining: 3500 });
+  });
+  it("prints only what is ticked", () => {
+    const v = buildVoucher(detail, { ...DEFAULT_OPTIONS, student: false, programme: false, fees: false, payments: false, totals: false });
+    expect(v).toEqual({ studentName: null, fatherName: null, programme: null, fees: null, payments: null, totals: null, paidTo: null });
+  });
+  it("can list pending fees only", () => {
+    const paid = { ...detail, fees: detail.fees.map((f) => (f.id === "f1" ? { ...f, paid: 7500, remaining: 0 } : f)) };
+    const v = buildVoucher(paid, { ...DEFAULT_OPTIONS, fees: false, pendingOnly: true });
+    expect(v.fees?.map((f) => f.description)).toEqual(["Semester 2"]);
+  });
+  it("adds the Paid to line with the typed name", () => {
+    expect(buildVoucher(detail, { ...DEFAULT_OPTIONS, paidTo: true, paidToName: "  Muhammad Naeem " }).paidTo).toBe("Muhammad Naeem");
+    expect(DEFAULT_PAID_TO).toBe("Muhammad Naeem");
+  });
+});
