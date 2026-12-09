@@ -4,6 +4,7 @@ import {
   mapAdvance,
   mapAiouFees,
   mapBalances,
+  mapNextYear,
   mapNoNews,
   mapObjections,
   mapSummary,
@@ -56,7 +57,7 @@ function list(
 export async function loadDashboard(monthKey: string, role: UserRole): Promise<DashboardResult> {
   const supabase = await createClient();
 
-  const [summary, objections, unchecked, noNews, balances, advance, aiouFees] = await Promise.all([
+  const [summary, objections, unchecked, noNews, balances, nextYear, advance, aiouFees] = await Promise.all([
     supabase.rpc("dashboard_month", { p_month: monthStart(monthKey) }),
     supabase
       .from("attention_objections")
@@ -79,6 +80,11 @@ export async function loadDashboard(monthKey: string, role: UserRole): Promise<D
       .order("due_now", { ascending: false })
       .limit(LIST_LIMIT),
     supabase
+      .from("attention_next_year")
+      .select("*", { count: "exact" })
+      .order("sessions_away", { ascending: true })
+      .limit(LIST_LIMIT),
+    supabase
       .from("attention_advance")
       .select("*", { count: "exact" })
       .order("start_session", { ascending: true })
@@ -93,7 +99,7 @@ export async function loadDashboard(monthKey: string, role: UserRole): Promise<D
       : Promise.resolve(null),
   ]);
 
-  const failure = [summary, objections, unchecked, noNews, balances, advance, aiouFees].find(
+  const failure = [summary, objections, unchecked, noNews, balances, nextYear, advance, aiouFees].find(
     (result) => result !== null && result.error !== null,
   );
   if (failure?.error) {
@@ -110,6 +116,7 @@ export async function loadDashboard(monthKey: string, role: UserRole): Promise<D
     list("unchecked", unchecked.data, unchecked.count, mapUnchecked(unchecked.data ?? [])),
     list("no_news", noNews.data, noNews.count, mapNoNews(noNews.data ?? [])),
     list("balances", balances.data, balances.count, mapBalances(balances.data ?? [])),
+    list("next_year", nextYear.data, nextYear.count, mapNextYear(nextYear.data ?? [])),
     list("advance", advance.data, advance.count, mapAdvance(advance.data ?? [])),
   ];
   if (aiouFees !== null) {

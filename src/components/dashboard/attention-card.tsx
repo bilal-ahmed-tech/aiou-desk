@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { AttentionList } from "@/lib/dashboard";
 
 export function AttentionCard({ list }: { list: AttentionList }) {
@@ -29,7 +30,17 @@ export function AttentionCard({ list }: { list: AttentionList }) {
         <ul className="divide-y divide-neutral-100">
           {list.items.map((item) => (
             <li key={item.id} className="px-4 py-2.5">
-              <p className="text-sm font-medium">{item.name}</p>
+              {item.href ? (
+                <Link
+                  href={item.href}
+                  className="text-sm font-medium underline-offset-2 hover:underline focus-visible:underline"
+                >
+                  {item.name}
+                  <span className="sr-only">, add next year</span>
+                </Link>
+              ) : (
+                <p className="text-sm font-medium">{item.name}</p>
+              )}
               {item.detail ? <p className="text-xs text-neutral-700">{item.detail}</p> : null}
               {item.meta ? <p className="text-xs text-neutral-600">{item.meta}</p> : null}
             </li>

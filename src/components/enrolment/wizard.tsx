@@ -15,6 +15,7 @@ import {
   campusOptions,
   deliveryOf,
   initialState,
+  firstYearCount,
   parseSemesterCount,
   suggestionFor,
   toInput,
@@ -96,7 +97,7 @@ export function EnrolmentWizard({
 
   /** Sizes the fee boxes to the number of semesters and fills empty student fees from the suggestions. */
   function fillFees(rows: readonly SuggestedFee[]) {
-    const count = parseSemesterCount(state.semesterCount) ?? 0;
+    const count = firstYearCount(parseSemesterCount(state.semesterCount) ?? 0);
     setState((current) => ({
       ...current,
       studentFees: Array.from({ length: count }, (_, index) => {
