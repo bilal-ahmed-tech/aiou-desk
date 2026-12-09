@@ -109,6 +109,14 @@ export function parseSemesterCount(text: string): number | null {
   return value !== null && value >= 1 && value <= 12 ? value : null;
 }
 
+/** Fees are entered one academic year (two semesters) at a time. */
+export const SEMESTERS_PER_YEAR = 2;
+
+/** How many semesters get a fee now: the first year, or fewer for a short programme. */
+export function firstYearCount(semesterCount: number): number {
+  return Math.min(semesterCount, SEMESTERS_PER_YEAR);
+}
+
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 // ── Programme facts ──────────────────────────────────────────────────────
@@ -164,7 +172,7 @@ export function validateProgramme(state: FormState): Errors {
 
 export function validateFees(state: FormState, role: UserRole): Errors {
   const errors: Errors = {};
-  const count = parseSemesterCount(state.semesterCount) ?? 0;
+  const count = firstYearCount(parseSemesterCount(state.semesterCount) ?? 0);
 
   for (let index = 0; index < count; index += 1) {
     if (parseMoney(state.studentFees[index] ?? "") === null) {
@@ -234,7 +242,7 @@ export function previewFor(
   role: UserRole,
   suggestions: readonly SuggestedFee[],
 ): { preview: EnrolmentPreview; aiouFromSuggestion: boolean } {
-  const count = parseSemesterCount(state.semesterCount) ?? 0;
+  const count = firstYearCount(parseSemesterCount(state.semesterCount) ?? 0);
   const studentFees = Array.from(
     { length: count },
     (_, index) => parseMoney(state.studentFees[index] ?? "") ?? 0,
@@ -261,10 +269,10 @@ export function previewFor(
 
 /** The session each semester falls in, for the labels next to the fee boxes. */
 export function semesterLabels(state: FormState): string[] {
-  const count = parseSemesterCount(state.semesterCount);
-  return count === null || parseSession(state.startSession) === null
+  const total = parseSemesterCount(state.semesterCount);
+  return total === null || parseSession(state.startSession) === null
     ? []
-    : semesterSessions(state.startSession, count).map((session) => session.label);
+    : semesterSessions(state.startSession, firstYearCount(total)).map((session) => session.label);
 }
 
 // ── What is sent to the server ───────────────────────────────────────────
@@ -298,8 +306,8 @@ export const enrolmentSchema = z
     semesterCount: z.number().int().min(1).max(12),
     status: z.enum(["advance", "in_process", "objection", "confirmed"]),
     campusCode: z.string().max(60),
-    studentFees: z.array(money).min(1).max(12),
-    aiouFees: z.array(money).max(12).nullable(),
+    studentFees: z.array(money).min(1).max(SEMESTERS_PER_YEAR),
+    aiouFees: z.array(money).max(SEMESTERS_PER_YEAR).nullable(),
     discount: z
       .object({ type: z.enum(["fixed", "percent"]), value: z.number().int().min(1) })
       .nullable(),
@@ -309,11 +317,12 @@ export const enrolmentSchema = z
   .superRefine((input, ctx) => {
     const problem = (message: string) => ctx.addIssue({ code: "custom", message });
 
-    if (input.studentFees.length !== input.semesterCount) {
-      problem(`Enter a student fee for each of the ${input.semesterCount} semesters.`);
+    const billed = firstYearCount(input.semesterCount);
+    if (input.studentFees.length !== billed) {
+      problem(`Enter a student fee for each of the ${billed} semesters of the first year.`);
     }
-    if (input.aiouFees !== null && input.aiouFees.length !== input.semesterCount) {
-      problem(`Enter an AIOU fee for each of the ${input.semesterCount} semesters.`);
+    if (input.aiouFees !== null && input.aiouFees.length !== billed) {
+      problem(`Enter an AIOU fee for each of the ${billed} semesters of the first year.`);
     }
     if (input.discount?.type === "percent" && input.discount.value > 100) {
       problem("A percent discount cannot be more than 100.");
@@ -333,7 +342,8 @@ export type EnrolmentInput = z.infer<typeof enrolmentSchema>;
 
 /** Turns the screen's text into what the server expects. Call it only after the steps pass. */
 export function toInput(state: FormState, role: UserRole): EnrolmentInput {
-  const count = parseSemesterCount(state.semesterCount) ?? 0;
+  const semesters = parseSemesterCount(state.semesterCount) ?? 0;
+  const count = firstYearCount(semesters);
   const studentFees = Array.from(
     { length: count },
     (_, index) => parseMoney(state.studentFees[index] ?? "") ?? 0,
@@ -373,7 +383,7 @@ export function toInput(state: FormState, role: UserRole): EnrolmentInput {
           },
     programmeCode: state.programmeCode,
     startSession: state.startSession,
-    semesterCount: count,
+    semesterCount: semesters,
     status: state.status,
     campusCode: faceToFace ? state.campusCode : "",
     studentFees,

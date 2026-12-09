@@ -80,7 +80,7 @@ export function FeePreview({
         <Computed label="Commission per semester" value={commissionPerSemester(preview)} />
       ) : null}
       <Computed
-        label={`Total fee (${semesterCount} ${semesterCount === 1 ? "semester" : "semesters"})`}
+        label={`First-year fee (${semesterCount} ${semesterCount === 1 ? "semester" : "semesters"})`}
         value={formatRupees(preview.totalFee)}
       />
 
