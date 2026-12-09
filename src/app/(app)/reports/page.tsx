@@ -1,0 +1,154 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { PrintButton } from "@/components/reports/print-button";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { requireActiveUser } from "@/lib/auth";
+import { formatDate, formatRupees } from "@/lib/format";
+import { formatMonth } from "@/lib/months";
+import { loadYearReport } from "@/lib/reports";
+
+export const metadata: Metadata = { title: "Reports" };
+
+const HEAD = "text-xs font-medium tracking-wide text-neutral-600 uppercase";
+const NUM = "text-right font-mono tabular-nums";
+
+export default async function ReportsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ year?: string | string[] }>;
+}) {
+  const [user, params] = await Promise.all([requireActiveUser(), searchParams]);
+  if (user.role !== "owner") redirect("/");
+
+  const thisYear = Number(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" }).slice(0, 4));
+  const asked = Number(typeof params.year === "string" ? params.year : thisYear);
+  const year = Number.isInteger(asked) && asked >= 2020 && asked <= thisYear ? asked : thisYear;
+  const result = await loadYearReport(year);
+
+  return (
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 print:block">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight">Report for {year}</h1>
+          <p className="mt-1 text-sm text-neutral-600">Every month, and the commission from each confirmed admission.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
+          {year > 2020 ? (
+            <Button variant="outline" size="sm" render={<Link href={`/reports?year=${year - 1}`} />}>
+              {year - 1}
+            </Button>
+          ) : null}
+          {year < thisYear ? (
+            <Button variant="outline" size="sm" render={<Link href={`/reports?year=${year + 1}`} />}>
+              {year + 1}
+            </Button>
+          ) : null}
+          <Button variant="outline" size="sm" render={<a href={`/reports/export?year=${year}`} download />}>
+            Download for Excel
+          </Button>
+          <PrintButton />
+        </div>
+      </header>
+
+      {!result.ok ? (
+        <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+          {result.error}
+        </p>
+      ) : (
+        <>
+          <section aria-labelledby="months-heading" className="space-y-3">
+            <h2 id="months-heading" className="text-sm font-semibold">Month by month</h2>
+            <div className="rounded-lg border border-neutral-200 bg-card">
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className={`${HEAD} pl-4`}>Month</TableHead>
+                    <TableHead className={`${HEAD} text-right`}>Commission</TableHead>
+                    <TableHead className={`${HEAD} text-right`}>Collected</TableHead>
+                    <TableHead className={`${HEAD} text-right`}>Other income</TableHead>
+                    <TableHead className={`${HEAD} text-right`}>Expenses</TableHead>
+                    <TableHead className={`${HEAD} pr-4 text-right`}>Net</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {result.data.months.map((m) => (
+                    <TableRow key={m.month} className="h-9">
+                      <TableCell className="pl-4">{formatMonth(m.month.slice(0, 7))}</TableCell>
+                      <TableCell className={NUM}>{formatRupees(m.commission)}</TableCell>
+                      <TableCell className={NUM}>{formatRupees(m.collected)}</TableCell>
+                      <TableCell className={NUM}>{formatRupees(m.otherIncome)}</TableCell>
+                      <TableCell className={NUM}>{formatRupees(m.expenses)}</TableCell>
+                      <TableCell className={`${NUM} pr-4 font-medium`}>{formatRupees(m.net)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+                <TableFooter>
+                  <TableRow className="h-10 hover:bg-transparent">
+                    <TableCell className="pl-4 font-semibold">Year</TableCell>
+                    <TableCell className={`${NUM} font-semibold`}>{formatRupees(result.data.totals.commission)}</TableCell>
+                    <TableCell className={`${NUM} font-semibold`}>{formatRupees(result.data.totals.collected)}</TableCell>
+                    <TableCell className={`${NUM} font-semibold`}>{formatRupees(result.data.totals.otherIncome)}</TableCell>
+                    <TableCell className={`${NUM} font-semibold`}>{formatRupees(result.data.totals.expenses)}</TableCell>
+                    <TableCell className={`${NUM} pr-4 font-semibold`}>{formatRupees(result.data.totals.net)}</TableCell>
+                  </TableRow>
+                </TableFooter>
+              </Table>
+            </div>
+          </section>
+
+          <section aria-labelledby="commission-heading" className="space-y-3">
+            <h2 id="commission-heading" className="text-sm font-semibold">Commission by admission</h2>
+            {result.data.commissionLines.length === 0 ? (
+              <p className="rounded-lg border border-neutral-200 bg-card px-4 py-4 text-sm text-neutral-600">
+                No admission was confirmed in {year}.
+              </p>
+            ) : (
+              <div className="rounded-lg border border-neutral-200 bg-card">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className={`${HEAD} pl-4`}>Confirmed</TableHead>
+                      <TableHead className={HEAD}>Student</TableHead>
+                      <TableHead className={HEAD}>Programme</TableHead>
+                      <TableHead className={`${HEAD} text-right`}>Student fees</TableHead>
+                      <TableHead className={`${HEAD} text-right`}>AIOU fees</TableHead>
+                      <TableHead className={`${HEAD} pr-4 text-right`}>Commission</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {result.data.commissionLines.map((c) => (
+                      <TableRow key={c.admissionId} className="h-9">
+                        <TableCell className="pl-4">{formatDate(c.confirmedOn)}</TableCell>
+                        <TableCell>
+                          <Link href={`/admissions/${c.admissionId}`} className="underline-offset-2 hover:underline">
+                            {c.studentName}
+                          </Link>
+                        </TableCell>
+                        <TableCell>{c.programme}</TableCell>
+                        <TableCell className={NUM}>{formatRupees(c.studentFees)}</TableCell>
+                        <TableCell className={NUM}>{formatRupees(c.aiouFees)}</TableCell>
+                        <TableCell className={`${NUM} pr-4 font-medium`}>
+                          {c.commission === null ? "AIOU fee missing" : formatRupees(c.commission)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </section>
+        </>
+      )}
+    </div>
+  );
+}
