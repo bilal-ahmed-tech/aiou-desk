@@ -3,6 +3,8 @@ import Link from "next/link";
 import { EnrolDemo } from "@/components/landing/enrol-demo";
 import { FeesDemo } from "@/components/landing/fees-demo";
 import { HeroDemo } from "@/components/landing/hero-demo";
+import { MockImage } from "@/components/media/mock-image";
+import { AiouLogo } from "@/components/brand/aiou-logo";
 import { PaymentsDemo } from "@/components/landing/payments-demo";
 import { RolesDemo } from "@/components/landing/roles-demo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -14,6 +16,12 @@ export const metadata: Metadata = {
 };
 
 const FEATURES = [
+  {
+    id: "dashboard",
+    title: "One dashboard for every month",
+    text: "Open the desk and see the whole picture first: what came in, what is still to collect and what needs you today. Pick a month only when you want to narrow it down.",
+    demo: <HeroDemo />,
+  },
   {
     id: "enrol",
     title: "Enrol a student in one pass",
@@ -31,6 +39,19 @@ const FEATURES = [
     title: "Payments and balances that add up",
     text: "Record each payment with its method and date. It fills the oldest unpaid fee first, keeps any extra as credit, and the balance is always worked out for you. A payment is never deleted, only voided with a reason.",
     demo: <PaymentsDemo />,
+  },
+  {
+    id: "voucher",
+    title: "A voucher you control",
+    text: "Print a fee voucher with the AIOU logo and tick exactly what should appear: the fees, the pending amount, the payments, the total and remaining fee, and a Paid to line. Nothing prints that you did not choose.",
+    demo: (
+      <MockImage
+        file="feature-voucher.png"
+        width={1200}
+        height={800}
+        alt="Screenshot of the printable fee voucher: the AIOU logo at the top, a table of fees with paid and remaining amounts, and a Paid to line at the bottom."
+      />
+    ),
   },
   {
     id: "roles",
@@ -76,17 +97,17 @@ export default function WelcomePage() {
       </header>
 
       <main id="main">
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14">
-          <div>
+        <section className="mx-auto max-w-6xl px-4 pt-14 sm:pt-20">
+          <div className="mx-auto max-w-3xl text-center">
             <p className="text-sm font-medium text-brand-700">For AIOU education agents</p>
-            <h1 className="mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+            <h1 className="mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
               Every admission, fee and payment in one place
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-neutral-700">
-              Enrol students, record fees year by year, collect payments and see what needs your
-              attention today. Built for the owner and the assistants of one agency.
+            <p className="mx-auto mt-5 max-w-2xl text-lg text-neutral-700">
+              Enrol students, record fees year by year, take part payments, print vouchers and see
+              what needs your attention today. Built for the owner and the assistants of one agency.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link href="/login" className={buttonVariants({ size: "lg" })}>
                 Sign in
               </Link>
@@ -96,7 +117,31 @@ export default function WelcomePage() {
             </div>
             <p className="mt-4 text-sm text-neutral-600">Accounts are created by the owner. There is no public sign-up.</p>
           </div>
-          <HeroDemo />
+          <div className="mt-12 rounded-xl border border-neutral-200 bg-card p-2 shadow-card sm:mt-16 sm:p-3">
+            <MockImage
+              file="hero-dashboard.png"
+              width={1600}
+              height={1000}
+              alt="Screenshot of the AIOU Desk dashboard: totals for all months across the top, a month-by-month table, and a needs-attention list on the right."
+            />
+          </div>
+        </section>
+
+        <section aria-label="Built for AIOU" className="mx-auto mt-16 grid max-w-6xl items-center gap-8 px-4 sm:mt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-14">
+          <div>
+            <AiouLogo height={48} />
+            <h2 className="mt-5 text-2xl font-semibold tracking-tight sm:text-3xl">Made around how AIOU admissions really work</h2>
+            <p className="mt-3 text-neutral-700">
+              Semesters and sessions, objections from the university, fees entered a year at a time,
+              and students who pay in parts. The desk keeps all of it straight.
+            </p>
+          </div>
+          <MockImage
+            file="campus.jpg"
+            width={1600}
+            height={900}
+            alt="Photo of the Allama Iqbal Open University campus main building, taken in daylight from the front."
+          />
         </section>
 
         <section id="features" className="border-t border-neutral-200 bg-card">
