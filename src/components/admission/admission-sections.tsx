@@ -1,0 +1,210 @@
+import Link from "next/link";
+import { StatusBadge } from "@/components/status-badge";
+import { StatTile } from "@/components/dashboard/stat-tile";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { CANCEL_REASONS, labelOf } from "@/data/labels";
+import { paymentMethodLabel } from "@/data/payment-methods";
+import type { AdmissionDetail } from "@/lib/admission-detail";
+import { formatDate, formatRupees } from "@/lib/format";
+import { formatSession } from "@/lib/sessions";
+
+const HEAD = "text-xs font-medium tracking-wide text-neutral-600 uppercase";
+const HEAD_RIGHT = `${HEAD} text-right`;
+const MONEY = "text-right font-mono tabular-nums";
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="grid grid-cols-[9rem_minmax(0,1fr)] gap-3 py-2 text-sm">
+      <dt className="text-neutral-600">{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
+export function AdmissionFacts({ detail }: { detail: AdmissionDetail }) {
+  const h = detail.header;
+  return (
+    <section aria-labelledby="facts-heading" className="space-y-3">
+      <h2 id="facts-heading" className="text-sm font-semibold">
+        Admission
+      </h2>
+      <dl className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-card px-4">
+        <Row label="Student">
+          <Link href={`/students/${h.studentId}`} className="font-medium underline-offset-2 hover:underline">
+            {h.studentName}
+          </Link>
+          <span className="text-neutral-600">, son or daughter of {h.fatherName}</span>
+        </Row>
+        <Row label="Phone">
+          <span className="font-mono tabular-nums">{h.phone}</span>
+        </Row>
+        <Row label="Programme">{h.programmeName}</Row>
+        <Row label="Starts">{formatSession(h.startSession)}</Row>
+        <Row label="Semesters">{h.semesterCount}</Row>
+        <Row label="Status">
+          <StatusBadge status={h.status} />
+          {h.status === "cancelled" && h.cancelReason ? (
+            <span className="ml-2 text-neutral-600">
+              {labelOf(CANCEL_REASONS, h.cancelReason)}
+              {h.cancelNote ? `: ${h.cancelNote}` : ""}
+            </span>
+          ) : null}
+        </Row>
+        {h.confirmedOn ? <Row label="Confirmed on">{formatDate(h.confirmedOn)}</Row> : null}
+        {h.aiouStudentId ? (
+          <Row label="AIOU student ID">
+            <span className="font-mono tabular-nums">{h.aiouStudentId}</span>
+          </Row>
+        ) : null}
+        {h.needsCheck ? (
+          <Row label="Check">{h.checkedAt ? `Checked ${formatDate(h.checkedAt)}` : "Waiting for a check"}</Row>
+        ) : null}
+        {h.notes ? <Row label="Notes">{h.notes}</Row> : null}
+      </dl>
+    </section>
+  );
+}
+
+export function MoneyTiles({ detail }: { detail: AdmissionDetail }) {
+  const m = detail.money;
+  return (
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {m.totalDiscount > 0 ? (
+        <StatTile label="Fees due" value={formatRupees(m.totalDue)} hint={`After a discount of ${formatRupees(m.totalDiscount)}.`} />
+      ) : (
+        <StatTile label="Fees due" value={formatRupees(m.totalDue)} />
+      )}
+      <StatTile label="Paid" value={formatRupees(m.paid)} />
+      <StatTile label="Balance" value={formatRupees(m.balance)} tone={m.balance > 0 ? "negative" : "default"} />
+      {m.commission === null ? (
+        m.credit > 0 ? <StatTile label="Credit" value={formatRupees(m.credit)} hint="Paid beyond the fees so far." /> : null
+      ) : (
+        <StatTile label="Commission" value={formatRupees(m.commission)} tone={m.commission >= 0 ? "positive" : "negative"} />
+      )}
+    </div>
+  );
+}
+
+export function FeesTable({ detail }: { detail: AdmissionDetail }) {
+  const pending = detail.header.semesterCount - detail.fees.filter((f) => f.kind === "semester").length;
+  return (
+    <section aria-labelledby="fees-heading" className="space-y-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="fees-heading" className="text-sm font-semibold">
+          Fees
+        </h2>
+        {detail.allYearsEntered || detail.header.status === "cancelled" ? null : (
+          <Link href={`/admissions/${detail.header.id}/next-year`} className="text-sm font-medium underline-offset-2 hover:underline">
+            Add next year ({pending} {pending === 1 ? "semester" : "semesters"} not entered)
+          </Link>
+        )}
+      </div>
+      <div className="rounded-lg border border-neutral-200 bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className={`${HEAD} pl-4`}>Fee</TableHead>
+              <TableHead className={HEAD_RIGHT}>Fee</TableHead>
+              <TableHead className={HEAD_RIGHT}>Discount</TableHead>
+              <TableHead className={HEAD_RIGHT}>Paid</TableHead>
+              <TableHead className={`${HEAD_RIGHT} pr-4`}>Remaining</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {detail.fees.map((fee) => (
+              <TableRow key={fee.id} className="h-9">
+                <TableCell className="pl-4">
+                  {fee.description}
+                  {fee.sessionCode ? (
+                    <span className="ml-2 text-xs text-neutral-600">{formatSession(fee.sessionCode)}</span>
+                  ) : null}
+                  {fee.isDue ? null : <span className="ml-2 text-xs text-neutral-600">not due yet</span>}
+                </TableCell>
+                <TableCell className={MONEY}>{formatRupees(fee.studentFee)}</TableCell>
+                <TableCell className={MONEY}>{fee.discount > 0 ? `−${formatRupees(fee.discount)}` : "–"}</TableCell>
+                <TableCell className={MONEY}>{formatRupees(fee.paid)}</TableCell>
+                <TableCell className={`${MONEY} pr-4 font-medium`}>{formatRupees(fee.remaining)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </section>
+  );
+}
+
+export function PaymentsTable({ detail }: { detail: AdmissionDetail }) {
+  return (
+    <section aria-labelledby="payments-heading" className="space-y-3">
+      <h2 id="payments-heading" className="text-sm font-semibold">
+        Payments
+      </h2>
+      {detail.payments.length === 0 ? (
+        <p className="rounded-lg border border-neutral-200 bg-card px-4 py-4 text-sm text-neutral-600">
+          No payments yet.
+        </p>
+      ) : (
+        <div className="rounded-lg border border-neutral-200 bg-card">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className={`${HEAD} pl-4`}>Receipt</TableHead>
+                <TableHead className={HEAD}>Date</TableHead>
+                <TableHead className={HEAD}>Method</TableHead>
+                <TableHead className={`${HEAD_RIGHT} pr-4`}>Amount</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {detail.payments.map((p) => (
+                <TableRow key={p.id} className="h-9">
+                  <TableCell className="pl-4 font-mono tabular-nums">
+                    <span className={p.status === "voided" ? "line-through" : ""}>{p.receiptNo}</span>
+                    {p.status === "voided" ? (
+                      <span className="ml-2 font-sans text-xs text-neutral-600">voided: {p.voidReason}</span>
+                    ) : null}
+                  </TableCell>
+                  <TableCell>{formatDate(p.paidOn)}</TableCell>
+                  <TableCell>
+                    {paymentMethodLabel(p.method)}
+                    {p.paidDirectToAiou ? <span className="ml-2 text-xs text-neutral-600">paid to AIOU</span> : null}
+                  </TableCell>
+                  <TableCell className={`${MONEY} pr-4 ${p.status === "voided" ? "text-neutral-600 line-through" : "font-medium"}`}>
+                    {formatRupees(p.amount)}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function ObjectionsList({ detail }: { detail: AdmissionDetail }) {
+  if (detail.objections.length === 0) return null;
+  return (
+    <section aria-labelledby="objections-heading" className="space-y-3">
+      <h2 id="objections-heading" className="text-sm font-semibold">
+        Objections
+      </h2>
+      <ul className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-card">
+        {detail.objections.map((o) => (
+          <li key={o.id} className="px-4 py-3 text-sm">
+            <p>{o.note}</p>
+            <p className="mt-0.5 text-xs text-neutral-600">
+              {formatDate(o.objectedOn)}, {o.resolvedAt ? `resolved ${formatDate(o.resolvedAt)}` : "not resolved"}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
