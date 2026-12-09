@@ -58,6 +58,16 @@ export interface ObjectionLine {
   resolvedAt: string | null;
 }
 
+export interface RefundLine {
+  id: string;
+  returnedOn: string;
+  method: string;
+  amount: number;
+  note: string | null;
+  status: "posted" | "voided";
+  voidReason: string | null;
+}
+
 export interface Money {
   totalFees: number;
   totalDiscount: number;
@@ -76,6 +86,7 @@ export interface AdmissionDetail {
   fees: FeeLine[];
   payments: PaymentLine[];
   objections: ObjectionLine[];
+  refunds: RefundLine[];
   /** True when every semester of the programme already has a fee. */
   allYearsEntered: boolean;
 }
@@ -87,7 +98,7 @@ export type AdmissionDetailResult =
 export async function loadAdmissionDetail(id: string): Promise<AdmissionDetailResult> {
   const supabase = await createClient();
 
-  const [admission, money, fees, payments, objections] = await Promise.all([
+  const [admission, money, fees, payments, objections, refunds] = await Promise.all([
     supabase
       .from("admissions")
       .select("*, students(full_name, father_name, phone)")
@@ -111,9 +122,14 @@ export async function loadAdmissionDetail(id: string): Promise<AdmissionDetailRe
       .select("id, objected_on, note, resolved_at")
       .eq("admission_id", id)
       .order("objected_on", { ascending: false }),
+    supabase
+      .from("refunds")
+      .select("id, returned_on, method, amount, note, status, void_reason")
+      .eq("admission_id", id)
+      .order("returned_on", { ascending: false }),
   ]);
 
-  const failure = [admission, money, fees, payments, objections].find((r) => r.error !== null);
+  const failure = [admission, money, fees, payments, objections, refunds].find((r) => r.error !== null);
   if (failure?.error) return { ok: false, error: friendlyError(failure.error).message };
   if (admission.data === null) return { ok: false, notFound: true };
 
@@ -193,6 +209,15 @@ export async function loadAdmissionDetail(id: string): Promise<AdmissionDetailRe
         objectedOn: row.objected_on,
         note: row.note,
         resolvedAt: row.resolved_at,
+      })),
+      refunds: (refunds.data ?? []).map((row) => ({
+        id: row.id,
+        returnedOn: row.returned_on,
+        method: row.method,
+        amount: row.amount,
+        note: row.note,
+        status: row.status === "voided" ? "voided" : "posted",
+        voidReason: row.void_reason,
       })),
       allYearsEntered: semesters >= a.semester_count,
     },
