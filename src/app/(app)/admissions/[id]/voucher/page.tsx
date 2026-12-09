@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { VoucherBuilder } from "@/components/admission/voucher-builder";
+import { createClient } from "@/lib/supabase/server";
 import { requireActiveUser } from "@/lib/auth";
 import { loadAdmissionDetail } from "@/lib/admission-detail";
 import { todayInPakistan } from "@/lib/format";
@@ -13,7 +14,12 @@ export default async function VoucherPage({ params }: { params: Promise<{ id: st
   const [, { id }] = await Promise.all([requireActiveUser(), params]);
   if (!z.uuid().safeParse(id).success) notFound();
 
-  const result = await loadAdmissionDetail(id);
+  const supabase = await createClient();
+  const [result, settings] = await Promise.all([
+    loadAdmissionDetail(id),
+    supabase.from("settings").select("teacher_name").eq("id", true).maybeSingle(),
+  ]);
+  const paidTo = settings.data?.teacher_name.trim() ? settings.data.teacher_name.trim() : DEFAULT_PAID_TO;
   if (!result.ok) {
     if ("notFound" in result) notFound();
     return (
@@ -22,5 +28,5 @@ export default async function VoucherPage({ params }: { params: Promise<{ id: st
       </p>
     );
   }
-  return <VoucherBuilder detail={result.data} today={todayInPakistan(new Date())} initialPaidTo={DEFAULT_PAID_TO} />;
+  return <VoucherBuilder detail={result.data} today={todayInPakistan(new Date())} initialPaidTo={paidTo} />;
 }

@@ -15,8 +15,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/students", label: "Students", roles: ["owner", "assistant"], ready: true },
   { href: "/payments", label: "Payments", roles: ["owner", "assistant"], ready: false },
   { href: "/reports", label: "Reports", roles: ["owner"], ready: false },
-  { href: "/team", label: "Team", roles: ["owner"], ready: false },
-  { href: "/settings", label: "Settings", roles: ["owner"], ready: false },
+  { href: "/team", label: "Team", roles: ["owner"], ready: true },
+  { href: "/settings", label: "Settings", roles: ["owner"], ready: true },
 ];
 
 /** The menu items a role may open, leaving out pages that are not built yet. */
