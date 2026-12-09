@@ -60,6 +60,28 @@ export function mapSummary(row: SummaryRow): MonthSummary {
   };
 }
 
+/**
+ * Adds up every month for the overall report. "Still to collect" is a balance as of today,
+ * not a monthly figure, so it is taken once and not added up.
+ */
+export function sumMonths(months: readonly MonthSummary[]): MonthSummary {
+  const hasCommission = months.some((month) => month.commissionEarned !== null);
+  return {
+    monthStart: "",
+    commissionEarned: hasCommission
+      ? months.reduce((sum, month) => sum + (month.commissionEarned ?? 0), 0)
+      : null,
+    commissionUnknown: months.reduce((sum, month) => sum + month.commissionUnknown, 0),
+    collected: months.reduce((sum, month) => sum + month.collected, 0),
+    otherIncome: months.reduce((sum, month) => sum + month.otherIncome, 0),
+    expenses: months.reduce((sum, month) => sum + month.expenses, 0),
+    net: months.some((month) => month.net !== null)
+      ? months.reduce((sum, month) => sum + (month.net ?? 0), 0)
+      : null,
+    stillToCollect: months[0]?.stillToCollect ?? 0,
+  };
+}
+
 /** "1 day", "3 days". */
 export function plural(count: number, word: string): string {
   return `${count} ${word}${count === 1 ? "" : "s"}`;

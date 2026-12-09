@@ -21,7 +21,8 @@ export function MonthAdmissions({
   monthLabel,
 }: {
   overview: Overview;
-  monthLabel: string;
+  /** Null when no month is chosen: the newest admissions of all time. */
+  monthLabel: string | null;
 }) {
   const hidden = overview.monthTotal - overview.monthRows.length;
 
@@ -29,14 +30,14 @@ export function MonthAdmissions({
     <section aria-labelledby="month-admissions-heading" className="space-y-3">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="month-admissions-heading" className="text-sm font-semibold">
-          Admissions added in {monthLabel}
+          {monthLabel === null ? "Latest admissions" : `Admissions added in ${monthLabel}`}
         </h2>
         <span className="text-xs text-neutral-600">{overview.monthTotal} in total</span>
       </div>
 
       {overview.monthRows.length === 0 ? (
         <p className="rounded-lg border border-neutral-200 bg-card px-4 py-4 text-sm text-neutral-600">
-          No admissions were added in {monthLabel}.
+          {monthLabel === null ? "No admissions have been added yet." : `No admissions were added in ${monthLabel}.`}
         </p>
       ) : (
         <div className="rounded-lg border border-neutral-200 bg-card">

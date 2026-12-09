@@ -10,34 +10,38 @@ import {
 } from "@/components/ui/select";
 import { formatMonth, shiftMonth } from "@/lib/months";
 
-/** Jump to any of the last two years. The month goes in the address, so it can be bookmarked. */
+/** Filter to one month, or show all months. The month goes in the address, so it can be bookmarked. */
+export const ALL_MONTHS = "all";
+
 export function MonthSelect({
   monthKey,
   currentKey,
   count = 24,
 }: {
-  monthKey: string;
+  /** Null shows every month together. */
+  monthKey: string | null;
   currentKey: string;
   count?: number;
 }) {
   const router = useRouter();
 
-  const items = Array.from({ length: count }, (_, index) => {
+  const items = [{ value: ALL_MONTHS, label: "All months" }];
+  items.push(...Array.from({ length: count }, (_, index) => {
     const value = shiftMonth(currentKey, -index);
     return { value, label: formatMonth(value) };
-  });
+  }));
   // A month typed into the address may be older than the list.
-  if (!items.some((item) => item.value === monthKey)) {
+  if (monthKey !== null && !items.some((item) => item.value === monthKey)) {
     items.push({ value: monthKey, label: formatMonth(monthKey) });
   }
 
   return (
     <Select
       items={items}
-      value={monthKey}
+      value={monthKey ?? ALL_MONTHS}
       onValueChange={(value) => {
         if (value === null) return;
-        router.push(value === currentKey ? "/" : `/?month=${value}`);
+        router.push(value === ALL_MONTHS ? "/" : `/?month=${value}`);
       }}
     >
       <SelectTrigger aria-label="Choose a month" className="w-44">

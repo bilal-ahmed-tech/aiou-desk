@@ -9,11 +9,18 @@ function signTone(value: number): Tone {
 }
 
 /**
- * The money for the chosen month. Net is the one big figure.
+ * The money for all months, or for the chosen month. Net is the one big figure.
  * Commission and net are left out completely when the database does not send them
  * (an assistant, unless the owner allowed it), so there is nothing to hide.
  */
-export function SummaryStrip({ summary }: { summary: MonthSummary }) {
+export function SummaryStrip({
+  summary,
+  period,
+}: {
+  summary: MonthSummary;
+  period: "overall" | "month";
+}) {
+  const when = period === "overall" ? "in all months" : "this month";
   const { commissionEarned, net } = summary;
   // Owner: three tiles on the first row, two on the second. Assistant: two and two.
   const top = commissionEarned === null ? "xl:col-span-3" : "xl:col-span-2";
@@ -42,7 +49,7 @@ export function SummaryStrip({ summary }: { summary: MonthSummary }) {
                   ? `${plural(summary.commissionUnknown, "confirmed admission")} still ${
                       summary.commissionUnknown === 1 ? "has" : "have"
                     } no AIOU fee, so this is not complete.`
-                  : "From admissions confirmed this month."
+                  : `From admissions confirmed ${when}.`
               }
             />
           </div>
@@ -51,7 +58,7 @@ export function SummaryStrip({ summary }: { summary: MonthSummary }) {
           <StatTile
             label="Collected"
             value={formatRupees(summary.collected)}
-            hint="Received this month. Challans students paid to AIOU are not counted."
+            hint={`Received ${when}. Challans students paid to AIOU are not counted.`}
           />
         </div>
         <div className={`col-span-6 sm:col-span-3 ${top}`}>

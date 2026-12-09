@@ -28,6 +28,9 @@ export function MonthSwitcher({ monthKey, currentKey }: { monthKey: string; curr
           This month
         </span>
       )}
+      <Link href="/" className={LINK_CLASS}>
+        All months
+      </Link>
     </nav>
   );
 }
