@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { VoucherBuilder } from "@/components/admission/voucher-builder";
+import { requireActiveUser } from "@/lib/auth";
+import { loadAdmissionDetail } from "@/lib/admission-detail";
+import { todayInPakistan } from "@/lib/format";
+import { DEFAULT_PAID_TO } from "@/lib/voucher";
+
+export const metadata: Metadata = { title: "Fee voucher" };
+
+export default async function VoucherPage({ params }: { params: Promise<{ id: string }> }) {
+  const [, { id }] = await Promise.all([requireActiveUser(), params]);
+  if (!z.uuid().safeParse(id).success) notFound();
+
+  const result = await loadAdmissionDetail(id);
+  if (!result.ok) {
+    if ("notFound" in result) notFound();
+    return (
+      <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+        {result.error}
+      </p>
+    );
+  }
+  return <VoucherBuilder detail={result.data} today={todayInPakistan(new Date())} initialPaidTo={DEFAULT_PAID_TO} />;
+}

@@ -20,6 +20,7 @@ import { CredentialsSection } from "@/components/admission/credentials-section";
 import { DocumentsSection } from "@/components/admission/documents-section";
 import { RecordPayment } from "@/components/admission/payment-actions";
 import { todayInPakistan } from "@/lib/format";
+import { buttonVariants } from "@/components/ui/button";
 import { requireActiveUser } from "@/lib/auth";
 import { loadAdmissionDetail } from "@/lib/admission-detail";
 
@@ -46,7 +47,12 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
         <Link href="/" className="text-sm text-neutral-600 underline-offset-2 hover:underline">
           Back to the dashboard
         </Link>
-        <h1 className="mt-2 text-xl font-semibold tracking-tight">{detail.header.studentName}</h1>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-xl font-semibold tracking-tight">{detail.header.studentName}</h1>
+          <Link href={`/admissions/${detail.header.id}/voucher`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+            Print voucher
+          </Link>
+        </div>
         <p className="mt-1 text-sm text-neutral-600">{detail.header.programmeName}</p>
       </header>
 
