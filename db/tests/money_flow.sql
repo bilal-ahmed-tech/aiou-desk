@@ -25,7 +25,7 @@ begin
   -- Case 1: a four-semester programme is enrolled with the first year only.
   select * into v_adm from public.enrol_student(
     p_full_name => 'Test Student', p_father_name => 'Test Father', p_cnic => '9999999999991',
-    p_phone => '03001234567', p_programme_code => 'matric-general', p_programme_name => 'Matric',
+    p_phone => '03001234567', p_programme_code => 'matric', p_programme_name => 'Matric',
     p_semester_count => 4, p_start_session => '2026-autumn', p_student_fees => array[7500, 7500]);
   v_id := v_adm.id;
   select count(*) into v_n from public.fee_items where admission_id = v_id and kind = 'semester';
@@ -35,7 +35,7 @@ begin
   begin
     perform public.enrol_student(
       p_full_name => 'Test Two', p_father_name => 'F', p_cnic => '9999999999992', p_phone => '03001234568',
-      p_programme_code => 'matric-general', p_programme_name => 'Matric', p_semester_count => 4,
+      p_programme_code => 'matric', p_programme_name => 'Matric', p_semester_count => 4,
       p_start_session => '2026-autumn', p_student_fees => array[1, 2, 3]);
     raise exception 'Case 2: three first-year fees should have been refused';
   exception when others then
@@ -43,20 +43,20 @@ begin
   end;
 
   -- Case 3: a part payment. 4,000 of the 7,500 for semester 1.
-  v_p1 := public.record_payment(v_id, 4000, 'cash', null, false, current_date);
+  v_p1 := public.record_payment(p_admission_id => v_id, p_amount => 4000, p_method => 'cash', p_paid_on => current_date);
   select paid, remaining into v_paid, v_rem from public.fee_item_status
     where admission_id = v_id and semester_number = 1;
   assert v_paid = 4000 and v_rem = 3500, format('Case 3: semester 1 paid %s remaining %s', v_paid, v_rem);
 
   -- Case 4: the next payment finishes semester 1 and starts semester 2.
-  v_p2 := public.record_payment(v_id, 5000, 'easypaisa', null, false, current_date);
+  v_p2 := public.record_payment(p_admission_id => v_id, p_amount => 5000, p_method => 'easypaisa', p_paid_on => current_date);
   select paid into v_paid from public.fee_item_status where admission_id = v_id and semester_number = 1;
   assert v_paid = 7500, format('Case 4: semester 1 should be fully paid, got %s', v_paid);
   select paid into v_paid from public.fee_item_status where admission_id = v_id and semester_number = 2;
   assert v_paid = 1500, format('Case 4: semester 2 should have 1500, got %s', v_paid);
 
   -- Case 5: paying more than every recorded fee keeps the extra as credit.
-  v_p3 := public.record_payment(v_id, 10000, 'cash', null, false, current_date);
+  v_p3 := public.record_payment(p_admission_id => v_id, p_amount => 10000, p_method => 'cash', p_paid_on => current_date);
   select credit into v_credit from public.admission_balances where admission_id = v_id;
   assert v_credit = 4000, format('Case 5: expected 4000 credit, got %s', v_credit);
 

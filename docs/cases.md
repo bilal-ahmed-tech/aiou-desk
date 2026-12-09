@@ -37,4 +37,6 @@ JPG, PNG, WebP or PDF up to 5 MB, checked by content. Files are private and open
 - A "Duplicate copy" mark on reprinted vouchers.
 - Single-payment receipt printing.
 - Creating users from the Team page (done in Supabase Authentication).
-- Real-database run of `db/tests/money_flow.sql` and `pnpm test:e2e` journey.
+- `pnpm test:e2e` signed-in journey (needs `E2E_OWNER_EMAIL` and `E2E_OWNER_PASSWORD`).
+
+`db/tests/money_flow.sql` was run against the real project: all 9 cases passed.
