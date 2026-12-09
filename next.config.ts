@@ -35,6 +35,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Do not tell visitors which framework this is.
   poweredByHeader: false,
+  // Document uploads go through a Server Action. 5 MB files plus form fields.
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
