@@ -1,0 +1,200 @@
+import type { AdmissionStatus } from "@/data/labels";
+import { friendlyError } from "@/lib/errors";
+import { createClient } from "@/lib/supabase/server";
+
+export interface AdmissionHeader {
+  id: string;
+  studentId: string;
+  studentName: string;
+  fatherName: string;
+  phone: string;
+  programmeName: string;
+  deliveryMode: string;
+  campusCode: string | null;
+  startSession: string;
+  semesterCount: number;
+  status: AdmissionStatus;
+  cancelReason: string | null;
+  cancelNote: string | null;
+  needsCheck: boolean;
+  checkedAt: string | null;
+  confirmedOn: string | null;
+  aiouStudentId: string | null;
+  notes: string | null;
+  discountType: string | null;
+  discountValue: number;
+}
+
+export interface FeeLine {
+  id: string;
+  kind: "semester" | "extra";
+  description: string;
+  sessionCode: string | null;
+  studentFee: number;
+  discount: number;
+  amountDue: number;
+  paid: number;
+  remaining: number;
+  isDue: boolean;
+}
+
+export interface PaymentLine {
+  id: string;
+  receiptNo: string;
+  paidOn: string;
+  method: string;
+  amount: number;
+  status: "posted" | "voided";
+  voidReason: string | null;
+  note: string | null;
+  paidDirectToAiou: boolean;
+  hasProof: boolean;
+}
+
+export interface ObjectionLine {
+  id: string;
+  objectedOn: string;
+  note: string;
+  resolvedAt: string | null;
+}
+
+export interface Money {
+  totalFees: number;
+  totalDiscount: number;
+  totalDue: number;
+  paid: number;
+  balance: number;
+  credit: number;
+  /** Null for an assistant: the database does not send them. */
+  aiouTotal: number | null;
+  commission: number | null;
+}
+
+export interface AdmissionDetail {
+  header: AdmissionHeader;
+  money: Money;
+  fees: FeeLine[];
+  payments: PaymentLine[];
+  objections: ObjectionLine[];
+  /** True when every semester of the programme already has a fee. */
+  allYearsEntered: boolean;
+}
+
+export type AdmissionDetailResult =
+  { ok: true; data: AdmissionDetail } | { ok: false; error: string } | { ok: false; notFound: true };
+
+/** Everything the admission page shows. The database hides AIOU money from assistants. */
+export async function loadAdmissionDetail(id: string): Promise<AdmissionDetailResult> {
+  const supabase = await createClient();
+
+  const [admission, money, fees, payments, objections] = await Promise.all([
+    supabase
+      .from("admissions")
+      .select("*, students(full_name, father_name, phone)")
+      .eq("id", id)
+      .maybeSingle(),
+    supabase.from("admission_money").select("*").eq("admission_id", id).maybeSingle(),
+    supabase
+      .from("fee_item_status")
+      .select("*")
+      .eq("admission_id", id)
+      .order("kind", { ascending: true })
+      .order("semester_number", { ascending: true }),
+    supabase
+      .from("payment_ledger")
+      .select("*")
+      .eq("admission_id", id)
+      .order("paid_on", { ascending: false })
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("objections")
+      .select("id, objected_on, note, resolved_at")
+      .eq("admission_id", id)
+      .order("objected_on", { ascending: false }),
+  ]);
+
+  const failure = [admission, money, fees, payments, objections].find((r) => r.error !== null);
+  if (failure?.error) return { ok: false, error: friendlyError(failure.error).message };
+  if (admission.data === null) return { ok: false, notFound: true };
+
+  const a = admission.data;
+  const balances = await supabase
+    .from("admission_balances")
+    .select("paid_total, balance_due, credit")
+    .eq("admission_id", id)
+    .maybeSingle();
+  if (balances.error) return { ok: false, error: friendlyError(balances.error).message };
+
+  const feeLines: FeeLine[] = (fees.data ?? []).map((row, index) => ({
+    id: row.fee_item_id ?? `fee-${index}`,
+    kind: row.kind === "extra" ? "extra" : "semester",
+    description: row.description ?? "",
+    sessionCode: row.session_code,
+    studentFee: Number(row.student_fee ?? 0),
+    discount: Number(row.discount_applied ?? 0),
+    amountDue: Number(row.amount_due ?? 0),
+    paid: Number(row.paid ?? 0),
+    remaining: Number(row.remaining ?? 0),
+    isDue: row.is_due ?? false,
+  }));
+  const semesters = feeLines.filter((line) => line.kind === "semester").length;
+
+  const m = money.data;
+  return {
+    ok: true,
+    data: {
+      header: {
+        id: a.id,
+        studentId: a.student_id,
+        studentName: a.students.full_name,
+        fatherName: a.students.father_name,
+        phone: a.students.phone,
+        programmeName: a.programme_name,
+        deliveryMode: a.delivery_mode,
+        campusCode: a.campus_code,
+        startSession: a.start_session,
+        semesterCount: a.semester_count,
+        status: a.status,
+        cancelReason: a.cancel_reason,
+        cancelNote: a.cancel_note,
+        needsCheck: a.needs_check,
+        checkedAt: a.checked_at,
+        confirmedOn: a.confirmed_on,
+        aiouStudentId: a.aiou_student_id,
+        notes: a.notes,
+        discountType: a.discount_type,
+        discountValue: a.discount_value,
+      },
+      money: {
+        totalFees: Number(m?.total_fees ?? 0),
+        totalDiscount: Number(m?.total_discount ?? 0),
+        totalDue: Number(m?.total_due ?? 0),
+        paid: Number(balances.data?.paid_total ?? 0),
+        balance: Number(balances.data?.balance_due ?? 0),
+        credit: Number(balances.data?.credit ?? 0),
+        aiouTotal: m?.aiou_total === null || m?.aiou_total === undefined ? null : Number(m.aiou_total),
+        commission: m?.commission === null || m?.commission === undefined ? null : Number(m.commission),
+      },
+      fees: feeLines,
+      payments: (payments.data ?? []).map((row, index) => ({
+        id: row.payment_id ?? `pay-${index}`,
+        receiptNo: row.receipt_no ?? "",
+        paidOn: row.paid_on ?? "",
+        method: row.method ?? "",
+        amount: Number(row.amount ?? 0),
+        status: row.status === "voided" ? "voided" : "posted",
+        voidReason: row.void_reason,
+        note: row.note,
+        paidDirectToAiou: row.paid_direct_to_aiou ?? false,
+        hasProof: row.has_proof ?? false,
+      })),
+      objections: (objections.data ?? []).map((row) => ({
+        id: row.id,
+        objectedOn: row.objected_on,
+        note: row.note,
+        resolvedAt: row.resolved_at,
+      })),
+      allYearsEntered: semesters >= a.semester_count,
+    },
+  };
+}

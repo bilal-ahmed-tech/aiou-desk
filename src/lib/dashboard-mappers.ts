@@ -8,7 +8,7 @@ export interface AttentionItem {
   detail: string;
   meta: string;
   /** Where the person goes to act on this line, when there is one. */
-  href?: string;
+  href?: string | undefined;
 }
 
 export type AttentionKey =
@@ -91,12 +91,17 @@ function text(value: string | null | undefined): string {
   return value ?? "";
 }
 
+function admissionHref(id: string | null): string | undefined {
+  return id === null ? undefined : `/admissions/${id}`;
+}
+
 function key(id: string | null | undefined, index: number): string {
   return id ?? `row-${index}`;
 }
 
 export interface ObjectionRow {
   objection_id: string | null;
+  admission_id: string | null;
   student_name: string | null;
   programme_name: string | null;
   note: string | null;
@@ -106,6 +111,7 @@ export interface ObjectionRow {
 export function mapObjections(rows: readonly ObjectionRow[]): AttentionItem[] {
   return rows.map((row, index) => ({
     id: key(row.objection_id, index),
+    href: admissionHref(row.admission_id),
     name: text(row.student_name),
     detail: [text(row.programme_name), text(row.note)].filter(Boolean).join(": "),
     meta: `${plural(Number(row.days_open ?? 0), "day")} open`,
@@ -122,6 +128,7 @@ export interface UncheckedRow {
 export function mapUnchecked(rows: readonly UncheckedRow[]): AttentionItem[] {
   return rows.map((row, index) => ({
     id: key(row.admission_id, index),
+    href: admissionHref(row.admission_id),
     name: text(row.student_name),
     detail: text(row.programme_name),
     meta: row.confirmed_on ? `Confirmed ${formatDate(row.confirmed_on)}` : "Confirmed",
@@ -139,6 +146,7 @@ export interface NoNewsRow {
 export function mapNoNews(rows: readonly NoNewsRow[]): AttentionItem[] {
   return rows.map((row, index) => ({
     id: key(row.admission_id, index),
+    href: admissionHref(row.admission_id),
     name: text(row.student_name),
     detail: text(row.programme_name),
     meta: row.waiting_since
@@ -157,6 +165,7 @@ export interface BalanceRow {
 export function mapBalances(rows: readonly BalanceRow[]): AttentionItem[] {
   return rows.map((row, index) => ({
     id: key(row.admission_id, index),
+    href: admissionHref(row.admission_id),
     name: text(row.student_name),
     detail: text(row.programme_name),
     meta: `${formatRupees(Number(row.due_now ?? 0))} due`,
@@ -196,6 +205,7 @@ export interface AdvanceRow {
 export function mapAdvance(rows: readonly AdvanceRow[]): AttentionItem[] {
   return rows.map((row, index) => ({
     id: key(row.admission_id, index),
+    href: admissionHref(row.admission_id),
     name: text(row.student_name),
     detail: text(row.programme_name),
     meta: row.start_session ? `Starts ${formatSession(row.start_session)}` : "",
@@ -219,6 +229,7 @@ export function mapAiouFees(rows: readonly AiouFeeRow[]): AttentionItem[] {
     if (unconfirmed > 0) parts.push(`${plural(unconfirmed, "fee")} copied, not confirmed`);
     return {
       id: key(row.admission_id, index),
+      href: admissionHref(row.admission_id),
       name: text(row.student_name),
       detail: text(row.programme_name),
       meta: parts.join(", "),
