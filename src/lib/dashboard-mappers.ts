@@ -9,6 +9,8 @@ export interface AttentionItem {
   meta: string;
   /** Where the person goes to act on this line, when there is one. */
   href?: string | undefined;
+  /** A phone number to call or message, when the line is about money owed. */
+  phone?: string | undefined;
 }
 
 export type AttentionKey =
@@ -160,6 +162,7 @@ export interface BalanceRow {
   student_name: string | null;
   programme_name: string | null;
   due_now: number | null;
+  phone: string | null;
 }
 
 export function mapBalances(rows: readonly BalanceRow[]): AttentionItem[] {
@@ -169,6 +172,7 @@ export function mapBalances(rows: readonly BalanceRow[]): AttentionItem[] {
     name: text(row.student_name),
     detail: text(row.programme_name),
     meta: `${formatRupees(Number(row.due_now ?? 0))} due`,
+    phone: row.phone ?? undefined,
   }));
 }
 

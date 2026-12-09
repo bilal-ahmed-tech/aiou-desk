@@ -1,0 +1,43 @@
+import { ConfirmAiouFee } from "@/components/admission/aiou-fee-controls";
+import { createClient } from "@/lib/supabase/server";
+import { formatSession } from "@/lib/sessions";
+
+/** The AIOU fee for each semester. Rendered for the owner only; assistants never receive it. */
+export async function AiouFeesSection({ admissionId }: { admissionId: string }) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("fee_items")
+    .select("id, description, session_code, semester_costs(aiou_fee, aiou_fee_confirmed)")
+    .eq("admission_id", admissionId)
+    .eq("kind", "semester")
+    .order("semester_number", { ascending: true });
+
+  return (
+    <section aria-labelledby="aiou-heading" className="space-y-3">
+      <h2 id="aiou-heading" className="text-sm font-semibold">
+        AIOU fees
+      </h2>
+      {error ? (
+        <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+          The AIOU fees could not be loaded.
+        </p>
+      ) : (
+        <ul className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-card">
+          {data.map((item) => {
+            const cost = Array.isArray(item.semester_costs) ? item.semester_costs[0] : item.semester_costs;
+            return (
+              <ConfirmAiouFee
+                key={item.id}
+                admissionId={admissionId}
+                feeItemId={item.id}
+                label={`${item.description}${item.session_code ? `, ${formatSession(item.session_code)}` : ""}`}
+                fee={cost?.aiou_fee ?? null}
+                confirmed={cost?.aiou_fee_confirmed ?? false}
+              />
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}

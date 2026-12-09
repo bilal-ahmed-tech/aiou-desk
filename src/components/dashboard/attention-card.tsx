@@ -36,13 +36,28 @@ export function AttentionCard({ list }: { list: AttentionList }) {
                   className="text-sm font-medium underline-offset-2 hover:underline focus-visible:underline"
                 >
                   {item.name}
-                  <span className="sr-only">, add next year</span>
+                  <span className="sr-only">, open admission</span>
                 </Link>
               ) : (
                 <p className="text-sm font-medium">{item.name}</p>
               )}
               {item.detail ? <p className="text-xs text-neutral-700">{item.detail}</p> : null}
               {item.meta ? <p className="text-xs text-neutral-600">{item.meta}</p> : null}
+              {item.phone ? (
+                <p className="mt-1 flex gap-3 text-xs">
+                  <a href={`tel:${item.phone}`} className="underline-offset-2 hover:underline">
+                    Call<span className="sr-only"> {item.name}</span>
+                  </a>
+                  <a
+                    href={`https://wa.me/${item.phone.replace(/\D/g, "")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline-offset-2 hover:underline"
+                  >
+                    WhatsApp<span className="sr-only"> {item.name} (opens WhatsApp)</span>
+                  </a>
+                </p>
+              ) : null}
             </li>
           ))}
           {hidden > 0 ? (
