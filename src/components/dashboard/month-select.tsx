@@ -17,15 +17,23 @@ export function MonthSelect({
   monthKey,
   currentKey,
   count = 24,
+  basePath = "/",
+  allMonths = true,
 }: {
   /** Null shows every month together. */
   monthKey: string | null;
   currentKey: string;
   count?: number;
+  /** The page the month goes on, for example "/ledger". */
+  basePath?: string;
+  /** Offer "All months" as a choice. */
+  allMonths?: boolean;
 }) {
   const router = useRouter();
 
-  const items = [{ value: ALL_MONTHS, label: "All months" }];
+  const items: { value: string; label: string }[] = allMonths
+    ? [{ value: ALL_MONTHS, label: "All months" }]
+    : [];
   items.push(...Array.from({ length: count }, (_, index) => {
     const value = shiftMonth(currentKey, -index);
     return { value, label: formatMonth(value) };
@@ -41,7 +49,7 @@ export function MonthSelect({
       value={monthKey ?? ALL_MONTHS}
       onValueChange={(value) => {
         if (value === null) return;
-        router.push(value === ALL_MONTHS ? "/" : `/?month=${value}`);
+        router.push(value === ALL_MONTHS ? basePath : `${basePath}?month=${value}`);
       }}
     >
       <SelectTrigger aria-label="Choose a month" className="w-44">
