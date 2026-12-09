@@ -15,6 +15,8 @@ import {
   ChangeStatus,
   CheckControls,
 } from "@/components/admission/workflow-dialogs";
+import { Suspense } from "react";
+import { DocumentsSection } from "@/components/admission/documents-section";
 import { RecordPayment } from "@/components/admission/payment-actions";
 import { todayInPakistan } from "@/lib/format";
 import { requireActiveUser } from "@/lib/auth";
@@ -65,6 +67,9 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="space-y-6">
           <AdmissionFacts detail={detail} />
+          <Suspense fallback={<p className="text-sm text-neutral-600">Loading documents…</p>}>
+            <DocumentsSection admissionId={detail.header.id} studentId={detail.header.studentId} />
+          </Suspense>
           <ObjectionsList detail={detail} canEdit={detail.header.status !== "cancelled"} />
         </div>
         <div className="space-y-6">
