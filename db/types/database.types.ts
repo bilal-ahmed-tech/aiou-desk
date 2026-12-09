@@ -1838,6 +1838,19 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      dashboard_by_month: {
+        Args: never
+        Returns: {
+          collected: number
+          commission_earned: number
+          commission_unknown: number
+          expenses: number
+          month_start: string
+          net: number
+          other_income: number
+          still_to_collect: number
+        }[]
+      }
       dashboard_month: {
         Args: { p_month?: string }
         Returns: {
