@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RecordRefund, VoidRefund } from "@/components/admission/refund-controls";
 import { ResolveObjection } from "@/components/admission/workflow-dialogs";
 import { VoidPayment } from "@/components/admission/payment-actions";
 import { StatusBadge } from "@/components/status-badge";
@@ -230,6 +231,55 @@ export function ObjectionsList({ detail, canEdit }: { detail: AdmissionDetail; c
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/** Money returned to the student. Shown to the owner, and to anyone once a refund exists. */
+export function RefundsSection({
+  detail,
+  owner,
+  today,
+}: {
+  detail: AdmissionDetail;
+  owner: boolean;
+  today: string;
+}) {
+  if (!owner && detail.refunds.length === 0) return null;
+  return (
+    <section aria-labelledby="refunds-heading" className="space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="refunds-heading" className="text-sm font-semibold">
+          Money returned
+        </h2>
+        {owner ? <RecordRefund admissionId={detail.header.id} today={today} /> : null}
+      </div>
+      {detail.refunds.length === 0 ? (
+        <p className="rounded-lg border border-neutral-200 bg-card px-4 py-4 text-sm text-neutral-600">
+          No money has been returned.
+        </p>
+      ) : (
+        <ul className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-card">
+          {detail.refunds.map((r) => (
+            <li key={r.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
+              <div className="min-w-0">
+                <p className={r.status === "voided" ? "line-through" : "font-medium"}>
+                  {formatDate(r.returnedOn)}, {paymentMethodLabel(r.method)}
+                </p>
+                <p className="truncate text-xs text-neutral-600">
+                  {r.status === "voided" ? `Voided: ${r.voidReason ?? ""}` : (r.note ?? "")}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <span className={`font-mono tabular-nums ${r.status === "voided" ? "text-neutral-600 line-through" : "font-medium"}`}>
+                  {formatRupees(r.amount)}
+                </span>
+                {owner && r.status === "posted" ? <VoidRefund admissionId={detail.header.id} refundId={r.id} /> : null}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

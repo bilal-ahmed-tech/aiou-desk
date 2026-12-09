@@ -8,6 +8,7 @@ import {
   MoneyTiles,
   ObjectionsList,
   PaymentsTable,
+  RefundsSection,
 } from "@/components/admission/admission-sections";
 import {
   AddExtraFee,
@@ -102,6 +103,7 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
               />
             }
           />
+          <RefundsSection detail={detail} owner={user.role === "owner"} today={todayInPakistan(new Date())} />
         </div>
       </div>
     </div>
