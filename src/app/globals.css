@@ -178,3 +178,20 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Landing page: parts of a demo rise into place, one after another. */
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.landing-rise {
+  animation: landing-rise 420ms ease-out both;
+  animation-delay: var(--d, 0ms);
+}
