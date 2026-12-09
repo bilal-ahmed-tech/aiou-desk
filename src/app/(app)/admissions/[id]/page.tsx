@@ -18,6 +18,7 @@ import {
 } from "@/components/admission/workflow-dialogs";
 import { Suspense } from "react";
 import { CredentialsSection } from "@/components/admission/credentials-section";
+import { AiouFeesSection } from "@/components/admission/aiou-fees-section";
 import { DocumentsSection } from "@/components/admission/documents-section";
 import { RecordPayment } from "@/components/admission/payment-actions";
 import { todayInPakistan } from "@/lib/format";
@@ -103,6 +104,11 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
               />
             }
           />
+          {user.role === "owner" ? (
+            <Suspense fallback={null}>
+              <AiouFeesSection admissionId={detail.header.id} />
+            </Suspense>
+          ) : null}
           <RefundsSection detail={detail} owner={user.role === "owner"} today={todayInPakistan(new Date())} />
         </div>
       </div>
