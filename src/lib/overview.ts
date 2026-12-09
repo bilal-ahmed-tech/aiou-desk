@@ -32,7 +32,7 @@ export interface Overview {
   students: number;
   /** Every admission, by status. Not limited to the month. */
   statusCounts: StatusCounts;
-  /** How many admissions were added in the chosen month. */
+  /** How many admissions were added in the chosen month, or ever when no month is chosen. */
   monthTotal: number;
   /** The newest of them. */
   monthRows: MonthAdmission[];
@@ -46,21 +46,25 @@ function pakistanMonthStart(monthKey: string): string {
 }
 
 /** The overall counts, and the admissions added in the chosen month. */
-export async function loadOverview(monthKey: string): Promise<OverviewResult> {
+export async function loadOverview(monthKey: string | null): Promise<OverviewResult> {
   const supabase = await createClient();
+
+  let latest = supabase
+    .from("admission_list")
+    .select(
+      "admission_id, student_name, programme_name, start_session, status, total_due, paid_total, balance_due",
+      { count: "exact" },
+    );
+  // With no month chosen this is the newest admissions of all time.
+  if (monthKey !== null) {
+    latest = latest
+      .gte("created_at", pakistanMonthStart(monthKey))
+      .lt("created_at", pakistanMonthStart(shiftMonth(monthKey, 1)));
+  }
 
   const [students, month, ...byStatus] = await Promise.all([
     supabase.from("students").select("*", { count: "exact", head: true }),
-    supabase
-      .from("admission_list")
-      .select(
-        "admission_id, student_name, programme_name, start_session, status, total_due, paid_total, balance_due",
-        { count: "exact" },
-      )
-      .gte("created_at", pakistanMonthStart(monthKey))
-      .lt("created_at", pakistanMonthStart(shiftMonth(monthKey, 1)))
-      .order("created_at", { ascending: false })
-      .limit(MONTH_ROWS),
+    latest.order("created_at", { ascending: false }).limit(MONTH_ROWS),
     ...STATUSES.map((status) =>
       supabase.from("admissions").select("*", { count: "exact", head: true }).eq("status", status),
     ),

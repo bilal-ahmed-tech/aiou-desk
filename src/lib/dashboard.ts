@@ -14,7 +14,6 @@ import {
   type MonthSummary,
 } from "@/lib/dashboard-mappers";
 import { friendlyError } from "@/lib/errors";
-import { monthStart } from "@/lib/months";
 import { createClient } from "@/lib/supabase/server";
 
 /** How many people each "needs attention" list shows. */
@@ -30,7 +29,8 @@ export interface AttentionList {
 }
 
 export interface DashboardData {
-  summary: MonthSummary;
+  /** Every month, newest first. */
+  months: MonthSummary[];
   lists: AttentionList[];
 }
 
@@ -51,14 +51,14 @@ function list(
 }
 
 /**
- * Loads the month summary and the "needs attention" lists for the dashboard.
+ * Loads every month's report and the "needs attention" lists for the dashboard.
  * The database decides what each role may see: an assistant gets no commission or net.
  */
-export async function loadDashboard(monthKey: string, role: UserRole): Promise<DashboardResult> {
+export async function loadDashboard(role: UserRole): Promise<DashboardResult> {
   const supabase = await createClient();
 
   const [summary, objections, unchecked, noNews, balances, nextYear, advance, aiouFees] = await Promise.all([
-    supabase.rpc("dashboard_month", { p_month: monthStart(monthKey) }),
+    supabase.rpc("dashboard_by_month"),
     supabase
       .from("attention_objections")
       .select("*", { count: "exact" })
@@ -106,9 +106,9 @@ export async function loadDashboard(monthKey: string, role: UserRole): Promise<D
     return { ok: false, error: friendlyError(failure.error).message };
   }
 
-  const summaryRow = summary.data?.[0];
-  if (!summaryRow) {
-    return { ok: false, error: "The monthly summary could not be loaded." };
+  const months = (summary.data ?? []).map(mapSummary);
+  if (months.length === 0) {
+    return { ok: false, error: "The monthly report could not be loaded." };
   }
 
   const lists: AttentionList[] = [
@@ -123,5 +123,5 @@ export async function loadDashboard(monthKey: string, role: UserRole): Promise<D
     lists.push(list("aiou_fees", aiouFees.data, aiouFees.count, mapAiouFees(aiouFees.data ?? [])));
   }
 
-  return { ok: true, data: { summary: mapSummary(summaryRow), lists } };
+  return { ok: true, data: { months, lists } };
 }
