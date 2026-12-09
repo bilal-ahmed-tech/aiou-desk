@@ -17,7 +17,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       >
         Skip to the content
       </a>
-      <aside className="border-b border-neutral-200 bg-card md:sticky md:top-0 md:flex md:h-screen md:flex-col md:border-r md:border-b-0">
+      <aside className="print:hidden border-b border-neutral-200 bg-card md:sticky md:top-0 md:flex md:h-screen md:flex-col md:border-r md:border-b-0">
         <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-5 md:py-4">
           <span className="text-lg font-semibold tracking-tight">AIOU Desk</span>
           <div className="flex items-center gap-2 md:hidden">
