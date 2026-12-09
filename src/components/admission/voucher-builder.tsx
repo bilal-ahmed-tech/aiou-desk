@@ -31,11 +31,16 @@ export function VoucherBuilder({
   detail,
   today,
   initialPaidTo,
+  printedBefore,
 }: {
   detail: AdmissionDetail;
   today: string;
   initialPaidTo: string;
+  /** How many times this admission's voucher was printed before this visit. */
+  printedBefore: number;
 }) {
+  const [printedNow, setPrintedNow] = useState(0);
+  const isDuplicate = printedBefore + printedNow > 0;
   const [options, setOptions] = useState<VoucherOptions>({ ...DEFAULT_OPTIONS, paidToName: initialPaidTo });
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -55,6 +60,7 @@ export function VoucherBuilder({
         /* storage can be blocked; the name just will not be remembered */
       }
       window.print();
+      setPrintedNow((n) => n + 1);
     });
   }
 
@@ -99,7 +105,7 @@ export function VoucherBuilder({
           </p>
         ) : null}
         <Button onClick={print} disabled={pending} className="w-full">
-          {pending ? "Preparing…" : "Print voucher"}
+          {pending ? "Preparing…" : isDuplicate ? "Print another copy" : "Print voucher"}
         </Button>
       </aside>
 
@@ -110,6 +116,11 @@ export function VoucherBuilder({
         <header className="flex flex-col items-center gap-2 border-b-2 border-neutral-900 pb-4 text-center">
           <AiouLogo height={56} />
           <h2 className="text-lg font-semibold">Fee voucher</h2>
+          {isDuplicate ? (
+            <p className="rounded border border-neutral-900 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide">
+              Duplicate copy
+            </p>
+          ) : null}
           {options.date ? <p className="text-sm text-neutral-700">{formatDate(today)}</p> : null}
         </header>
 
