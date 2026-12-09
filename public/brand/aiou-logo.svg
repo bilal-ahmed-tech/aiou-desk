@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="80" viewBox="0 0 240 80" role="img" aria-label="AIOU logo placeholder">
+  <rect x="1" y="1" width="238" height="78" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="6 4"/>
+  <text x="120" y="38" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#374151">AIOU LOGO</text>
+  <text x="120" y="58" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#6b7280">replace public/brand/aiou-logo.svg</text>
+</svg>
