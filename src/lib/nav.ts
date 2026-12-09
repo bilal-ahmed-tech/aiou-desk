@@ -16,6 +16,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/payments", label: "Payments", roles: ["owner", "assistant"], ready: false },
   { href: "/reports", label: "Reports", roles: ["owner"], ready: true },
   { href: "/team", label: "Team", roles: ["owner"], ready: true },
+  { href: "/backup", label: "Backup and import", roles: ["owner"], ready: true },
   { href: "/settings", label: "Settings", roles: ["owner"], ready: true },
 ];
 

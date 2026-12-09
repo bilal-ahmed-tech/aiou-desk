@@ -181,7 +181,17 @@ export function PaymentsTable({
               {detail.payments.map((p) => (
                 <TableRow key={p.id} className="h-9">
                   <TableCell className="pl-4 font-mono tabular-nums">
-                    <span className={p.status === "voided" ? "line-through" : ""}>{p.receiptNo}</span>
+                    {p.status === "posted" ? (
+                      <Link
+                        href={`/admissions/${detail.header.id}/receipt/${p.id}`}
+                        className="underline-offset-2 hover:underline"
+                        aria-label={`Print receipt ${p.receiptNo}`}
+                      >
+                        {p.receiptNo}
+                      </Link>
+                    ) : (
+                      <span className="line-through">{p.receiptNo}</span>
+                    )}
                     {p.status === "voided" ? (
                       <span className="ml-2 font-sans text-xs text-neutral-600">voided: {p.voidReason}</span>
                     ) : null}
