@@ -13,7 +13,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@db/types/database.types";
 
 /** Pages a signed-out person may open. */
-const PUBLIC_PATHS = ["/login"];
+const PUBLIC_PATHS = ["/login", "/welcome"];
 
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
   let response = NextResponse.next({ request });
@@ -45,6 +45,13 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
 
   const { pathname } = request.nextUrl;
   const isPublic = PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+
+  // A signed-out visitor to "/" sees the welcome page, at the same address.
+  if (!signedIn && pathname === "/") {
+    const rewrite = NextResponse.rewrite(new URL("/welcome", request.url));
+    response.cookies.getAll().forEach((cookie) => rewrite.cookies.set(cookie));
+    return rewrite;
+  }
 
   if (!signedIn && !isPublic) {
     const redirect = NextResponse.redirect(new URL("/login", request.url));
