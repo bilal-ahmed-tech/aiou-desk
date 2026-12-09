@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ResolveObjection } from "@/components/admission/workflow-dialogs";
 import { VoidPayment } from "@/components/admission/payment-actions";
 import { StatusBadge } from "@/components/status-badge";
 import { StatTile } from "@/components/dashboard/stat-tile";
@@ -93,7 +94,7 @@ export function MoneyTiles({ detail }: { detail: AdmissionDetail }) {
   );
 }
 
-export function FeesTable({ detail }: { detail: AdmissionDetail }) {
+export function FeesTable({ detail, actions }: { detail: AdmissionDetail; actions?: React.ReactNode }) {
   const pending = detail.header.semesterCount - detail.fees.filter((f) => f.kind === "semester").length;
   return (
     <section aria-labelledby="fees-heading" className="space-y-3">
@@ -101,6 +102,7 @@ export function FeesTable({ detail }: { detail: AdmissionDetail }) {
         <h2 id="fees-heading" className="text-sm font-semibold">
           Fees
         </h2>
+        {actions}
         {detail.allYearsEntered || detail.header.status === "cancelled" ? null : (
           <Link href={`/admissions/${detail.header.id}/next-year`} className="text-sm font-medium underline-offset-2 hover:underline">
             Add next year ({pending} {pending === 1 ? "semester" : "semesters"} not entered)
@@ -208,7 +210,7 @@ export function PaymentsTable({
   );
 }
 
-export function ObjectionsList({ detail }: { detail: AdmissionDetail }) {
+export function ObjectionsList({ detail, canEdit }: { detail: AdmissionDetail; canEdit: boolean }) {
   if (detail.objections.length === 0) return null;
   return (
     <section aria-labelledby="objections-heading" className="space-y-3">
@@ -222,6 +224,9 @@ export function ObjectionsList({ detail }: { detail: AdmissionDetail }) {
             <p className="mt-0.5 text-xs text-neutral-600">
               {formatDate(o.objectedOn)}, {o.resolvedAt ? `resolved ${formatDate(o.resolvedAt)}` : "not resolved"}
             </p>
+            {canEdit && !o.resolvedAt ? (
+              <ResolveObjection admissionId={detail.header.id} objectionId={o.id} />
+            ) : null}
           </li>
         ))}
       </ul>
