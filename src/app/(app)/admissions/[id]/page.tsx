@@ -9,6 +9,12 @@ import {
   ObjectionsList,
   PaymentsTable,
 } from "@/components/admission/admission-sections";
+import {
+  AddExtraFee,
+  AddObjection,
+  ChangeStatus,
+  CheckControls,
+} from "@/components/admission/workflow-dialogs";
 import { RecordPayment } from "@/components/admission/payment-actions";
 import { todayInPakistan } from "@/lib/format";
 import { requireActiveUser } from "@/lib/auth";
@@ -41,15 +47,35 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
         <p className="mt-1 text-sm text-neutral-600">{detail.header.programmeName}</p>
       </header>
 
+      <div className="flex flex-wrap items-center gap-2">
+        <ChangeStatus admissionId={detail.header.id} current={detail.header.status} />
+        {detail.header.status === "cancelled" ? null : (
+          <AddObjection admissionId={detail.header.id} today={todayInPakistan(new Date())} />
+        )}
+        <CheckControls
+          admissionId={detail.header.id}
+          needsCheck={detail.header.needsCheck}
+          checked={detail.header.checkedAt !== null}
+          owner={user.role === "owner"}
+        />
+      </div>
+
       <MoneyTiles detail={detail} />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="space-y-6">
           <AdmissionFacts detail={detail} />
-          <ObjectionsList detail={detail} />
+          <ObjectionsList detail={detail} canEdit={detail.header.status !== "cancelled"} />
         </div>
         <div className="space-y-6">
-          <FeesTable detail={detail} />
+          <FeesTable
+            detail={detail}
+            actions={
+              detail.header.status === "cancelled" ? null : (
+                <AddExtraFee admissionId={detail.header.id} owner={user.role === "owner"} />
+              )
+            }
+          />
           <PaymentsTable
             detail={detail}
             canVoid={user.role === "owner"}
