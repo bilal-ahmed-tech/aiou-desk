@@ -1,0 +1,38 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { SettingsForm } from "@/components/settings/settings-form";
+import { requireActiveUser } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Settings" };
+
+export default async function SettingsPage() {
+  const user = await requireActiveUser();
+  if (user.role !== "owner") redirect("/");
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("settings").select("*").eq("id", true).maybeSingle();
+
+  return (
+    <div className="space-y-6">
+      <header>
+        <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
+        <p className="mt-1 text-sm text-neutral-600">Only the owner can see this page.</p>
+      </header>
+      {error || data === null ? (
+        <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+          The settings could not be loaded.
+        </p>
+      ) : (
+        <SettingsForm
+          initial={{
+            teacherName: data.teacher_name,
+            teacherPhone: data.teacher_phone,
+            noNewsDays: data.no_news_days,
+            assistantCanSeeCommission: data.assistant_can_see_commission,
+          }}
+        />
+      )}
+    </div>
+  );
+}
