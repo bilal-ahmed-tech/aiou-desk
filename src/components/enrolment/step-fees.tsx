@@ -5,6 +5,7 @@ import { MONEY_INPUT, controlProps } from "@/components/enrolment/field";
 import type { UserRole } from "@/data/labels";
 import { getProgramme } from "@/data/programmes";
 import {
+  firstYearCount,
   parseSemesterCount,
   previewFor,
   semesterLabels,
@@ -33,7 +34,8 @@ export function StepFees({
   onChange: (patch: Partial<FormState>) => void;
 }) {
   const owner = role === "owner";
-  const count = parseSemesterCount(state.semesterCount) ?? 0;
+  const total = parseSemesterCount(state.semesterCount) ?? 0;
+  const count = firstYearCount(total);
   const labels = semesterLabels(state);
   const { preview, aiouFromSuggestion } = previewFor(state, role, suggestions);
   const programmeName = getProgramme(state.programmeCode)?.fullName ?? "this programme";
@@ -52,7 +54,14 @@ export function StepFees({
 
   return (
     <div className="space-y-5">
-      <h2 className="text-base font-semibold">Fees</h2>
+      <div className="space-y-1">
+        <h2 className="text-base font-semibold">Fees for the first year</h2>
+        <p className="text-sm text-neutral-600">
+          {total > count
+            ? `Enter the fee for the first ${count} semesters only. The dashboard reminds you when the next year's fee is pending, and you add it then.`
+            : "This programme has no more semesters after these."}
+        </p>
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-4">
@@ -131,11 +140,11 @@ export function StepFees({
           {count > 1 ? (
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="outline" size="sm" onClick={() => fillFromFirst("studentFees")}>
-                Use semester 1 student fee for all
+                Use semester 1 student fee for both
               </Button>
               {owner ? (
                 <Button type="button" variant="outline" size="sm" onClick={() => fillFromFirst("aiouFees")}>
-                  Use semester 1 AIOU fee for all
+                  Use semester 1 AIOU fee for both
                 </Button>
               ) : null}
             </div>

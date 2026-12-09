@@ -1322,6 +1322,29 @@ export type Database = {
           },
         ]
       }
+      attention_next_year: {
+        Row: {
+          admission_id: string | null
+          billed_semesters: number | null
+          next_session: string | null
+          phone: string | null
+          programme_name: string | null
+          semester_count: number | null
+          sessions_away: number | null
+          student_id: string | null
+          student_name: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "admissions_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       attention_no_news: {
         Row: {
           admission_id: string | null
@@ -1728,6 +1751,14 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      add_year_fees: {
+        Args: {
+          p_admission_id: string
+          p_aiou_fees?: number[]
+          p_student_fees: number[]
+        }
+        Returns: number
       }
       add_extra_fee: {
         Args: {

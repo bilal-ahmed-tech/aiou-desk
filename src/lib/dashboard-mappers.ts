@@ -7,16 +7,19 @@ export interface AttentionItem {
   name: string;
   detail: string;
   meta: string;
+  /** Where the person goes to act on this line, when there is one. */
+  href?: string;
 }
 
 export type AttentionKey =
-  "objections" | "unchecked" | "no_news" | "balances" | "advance" | "aiou_fees";
+  "objections" | "unchecked" | "no_news" | "balances" | "next_year" | "advance" | "aiou_fees";
 
 export const ATTENTION_TEXT: Record<AttentionKey, { title: string; empty: string }> = {
   objections: { title: "Objections not resolved", empty: "No objections outstanding." },
   unchecked: { title: "Confirmed, waiting for a check", empty: "Nothing waiting for a check." },
   no_news: { title: "No news from AIOU", empty: "Every application has had news." },
   balances: { title: "Balances due now", empty: "No balances due right now." },
+  next_year: { title: "Next year's fee not entered", empty: "No next-year fees are pending." },
   advance: { title: "Advance admissions opening soon", empty: "No advance admissions are close." },
   aiou_fees: { title: "AIOU fees to confirm", empty: "All AIOU fees are confirmed." },
 };
@@ -136,6 +139,29 @@ export function mapBalances(rows: readonly BalanceRow[]): AttentionItem[] {
     detail: text(row.programme_name),
     meta: `${formatRupees(Number(row.due_now ?? 0))} due`,
   }));
+}
+
+export interface NextYearRow {
+  admission_id: string | null;
+  student_name: string | null;
+  programme_name: string | null;
+  next_session: string | null;
+  sessions_away: number | null;
+}
+
+export function mapNextYear(rows: readonly NextYearRow[]): AttentionItem[] {
+  return rows.map((row, index) => {
+    const away = Number(row.sessions_away ?? 0);
+    const when = row.next_session ? formatSession(row.next_session) : "";
+    const state = away < 0 ? "overdue" : away === 0 ? "this session" : "next session";
+    return {
+      id: key(row.admission_id, index),
+      name: text(row.student_name),
+      detail: text(row.programme_name),
+      meta: when === "" ? state : `${when}, ${state}`,
+      href: `/admissions/${key(row.admission_id, index)}/next-year`,
+    };
+  });
 }
 
 export interface AdvanceRow {

@@ -102,7 +102,10 @@ export function StepReview({
           <Row label="Programme">{programme?.fullName}</Row>
           {faceToFace ? <Row label="Campus">{getCampus(state.campusCode)?.name}</Row> : null}
           <Row label="Starting session">{formatSession(state.startSession)}</Row>
-          <Row label="Semesters">{state.semesterCount}</Row>
+          <Row label="Semesters">
+            {state.semesterCount}
+            <span className="ml-2 text-neutral-600">Fees recorded for the first year only</span>
+          </Row>
           <Row label="Status">
             <StatusBadge status={state.status} />
             <span className="ml-2 text-neutral-600">
