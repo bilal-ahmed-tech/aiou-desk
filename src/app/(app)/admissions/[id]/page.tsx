@@ -16,6 +16,7 @@ import {
   CheckControls,
 } from "@/components/admission/workflow-dialogs";
 import { Suspense } from "react";
+import { CredentialsSection } from "@/components/admission/credentials-section";
 import { DocumentsSection } from "@/components/admission/documents-section";
 import { RecordPayment } from "@/components/admission/payment-actions";
 import { todayInPakistan } from "@/lib/format";
@@ -69,6 +70,9 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
           <AdmissionFacts detail={detail} />
           <Suspense fallback={<p className="text-sm text-neutral-600">Loading documents…</p>}>
             <DocumentsSection admissionId={detail.header.id} studentId={detail.header.studentId} />
+          </Suspense>
+          <Suspense fallback={null}>
+            <CredentialsSection admissionId={detail.header.id} studentId={detail.header.studentId} role={user.role} />
           </Suspense>
           <ObjectionsList detail={detail} canEdit={detail.header.status !== "cancelled"} />
         </div>
