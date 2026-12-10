@@ -1,6 +1,10 @@
 import { friendlyError } from "@/lib/errors";
 import { csvCell } from "@/lib/reports";
 import { createClient } from "@/lib/supabase/server";
+import type { Database } from "@db/types/database.types";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+export type Db = SupabaseClient<Database>;
 
 export const DATASETS = ["students", "admissions", "fees", "payments", "refunds", "ledger"] as const;
 export type Dataset = (typeof DATASETS)[number];
@@ -35,8 +39,8 @@ async function readAll<T>(page: (from: number, to: number) => PromiseLike<{ data
 }
 
 /** One dataset as a plain table of text. Owner use only; the database also checks the role. */
-export async function loadDataset(set: Dataset): Promise<BackupResult> {
-  const supabase = await createClient();
+export async function loadDataset(set: Dataset, client?: Db): Promise<BackupResult> {
+  const supabase = client ?? (await createClient());
 
   switch (set) {
     case "students": {
@@ -112,4 +116,10 @@ export async function loadDataset(set: Dataset): Promise<BackupResult> {
 export function tableToCsv(headers: string[], rows: Cell[][]): string {
   const cell = (v: Cell) => csvCell(typeof v === "boolean" ? (v ? "yes" : "no") : v);
   return `﻿${[headers.join(","), ...rows.map((r) => r.map(cell).join(","))].join("\r\n")}`;
+}
+
+/** The table as JSON text: a list of objects, one per row, keyed by the column names. */
+export function tableToJson(headers: string[], rows: Cell[][]): string {
+  const objects = rows.map((row) => Object.fromEntries(headers.map((h, i) => [h, row[i] ?? null])));
+  return JSON.stringify(objects, null, 2);
 }
