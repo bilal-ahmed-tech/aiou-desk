@@ -34,13 +34,15 @@ Search, profile with all admissions, edit with a version check so two people can
 JPG, PNG, WebP or PDF up to 5 MB, checked by content. Files are private and open by a 60-second link. CSV export guards against spreadsheet formulas. Security headers on every page.
 
 ## Backup, import and printing
+- Each table downloads as CSV or JSON.
+- The owner picks a Google Sheet and how often to copy into it (off, hourly, daily, weekly). "Copy now" works at any time. A scheduler calls /backup/cron hourly and the app copies only when one is due.
 - Owner downloads students, admissions, fees, payments, refunds and income/expenses as CSV (Excel and Google Sheets open them). Voided rows are included and marked.
 - Owner imports students from a CSV. Bad lines are listed and skipped, an existing CNIC is skipped and never changed, at most 500 per file.
 - A voucher or receipt printed a second time shows "Duplicate copy". Receipts are kept per payment with a print count.
 - Each posted payment links to its own receipt page.
 
 ## Not covered yet
-- Automatic backup into a Google account (needs a Google sign-in set up).
+- The Google setup (service account key, service role key, cron secret) is yours to add. Until then Copy now and the schedule show a plain message.
 - Creating users from the Team page (done in Supabase Authentication).
 - `pnpm test:e2e` signed-in journey (needs `E2E_OWNER_EMAIL` and `E2E_OWNER_PASSWORD`).
 

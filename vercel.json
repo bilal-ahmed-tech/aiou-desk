@@ -1,0 +1,3 @@
+{
+  "crons": [{ "path": "/backup/cron", "schedule": "0 * * * *" }]
+}

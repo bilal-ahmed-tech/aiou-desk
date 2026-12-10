@@ -956,6 +956,10 @@ export type Database = {
       settings: {
         Row: {
           assistant_can_see_commission: boolean
+          backup_frequency: string
+          backup_last_status: string | null
+          backup_last_synced_at: string | null
+          backup_sheet_id: string | null
           business_name: string
           created_at: string
           id: boolean
@@ -967,6 +971,10 @@ export type Database = {
         ComputedFields: never
         Insert: {
           assistant_can_see_commission?: boolean
+          backup_frequency?: string
+          backup_last_status?: string | null
+          backup_last_synced_at?: string | null
+          backup_sheet_id?: string | null
           business_name?: string
           created_at?: string
           id?: boolean
@@ -977,6 +985,10 @@ export type Database = {
         }
         Update: {
           assistant_can_see_commission?: boolean
+          backup_frequency?: string
+          backup_last_status?: string | null
+          backup_last_synced_at?: string | null
+          backup_sheet_id?: string | null
           business_name?: string
           created_at?: string
           id?: boolean
