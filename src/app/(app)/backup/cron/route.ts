@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
   }
   await admin
     .from("settings")
-    .update({ backup_last_status: status, ...(ok ? { backup_last_synced_at: new Date().toISOString() } : {}) })
+    .update({ backup_last_status: status, backup_last_ok: ok, ...(ok ? { backup_last_synced_at: new Date().toISOString() } : {}) })
     .eq("id", true);
   return NextResponse.json({ ran: true, ok }, { status: ok ? 200 : 500 });
 }

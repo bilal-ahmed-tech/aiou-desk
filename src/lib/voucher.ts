@@ -16,6 +16,8 @@ export interface VoucherOptions {
   date: boolean;
   paidTo: boolean;
   paidToName: string;
+  /** Office copy: also shows the AIOU fee and the commission. Only the owner has them to show. */
+  officeCopy: boolean;
 }
 
 export const DEFAULT_OPTIONS: VoucherOptions = {
@@ -28,6 +30,7 @@ export const DEFAULT_OPTIONS: VoucherOptions = {
   date: true,
   paidTo: false,
   paidToName: DEFAULT_PAID_TO,
+  officeCopy: false,
 };
 
 export interface VoucherFeeLine {
@@ -43,6 +46,9 @@ export interface VoucherPaymentLine {
   paidOn: string;
   method: string;
   amount: number;
+  /** What was still to pay right after this payment. */
+  balanceAfter: number;
+  hasProof: boolean;
 }
 
 export interface Voucher {
@@ -53,6 +59,7 @@ export interface Voucher {
   payments: VoucherPaymentLine[] | null;
   totals: { due: number; paid: number; remaining: number; credit: number } | null;
   paidTo: string | null;
+  office: { aiouTotal: number; commission: number | null } | null;
 }
 
 /** Keeps only what is switched on. Voided payments never appear. */
@@ -70,16 +77,7 @@ export function buildVoucher(detail: AdmissionDetail, options: VoucherOptions): 
     fatherName: options.student ? detail.header.fatherName : null,
     programme: options.programme ? detail.header.programmeName : null,
     fees: options.fees ? fees : options.pendingOnly ? fees.filter((line) => line.remaining > 0) : null,
-    payments: options.payments
-      ? detail.payments
-          .filter((p) => p.status === "posted")
-          .map<VoucherPaymentLine>((p) => ({
-            receiptNo: p.receiptNo,
-            paidOn: p.paidOn,
-            method: p.method,
-            amount: p.amount,
-          }))
-      : null,
+    payments: options.payments ? paymentLines(detail) : null,
     totals: options.totals
       ? {
           due: detail.money.totalDue,
@@ -89,5 +87,28 @@ export function buildVoucher(detail: AdmissionDetail, options: VoucherOptions): 
         }
       : null,
     paidTo: options.paidTo ? options.paidToName.trim() : null,
+    office:
+      options.officeCopy && detail.money.aiouTotal !== null
+        ? { aiouTotal: detail.money.aiouTotal, commission: detail.money.commission }
+        : null,
   };
+}
+
+/** Posted payments in the order they were made, each with the balance that was left after it. */
+function paymentLines(detail: AdmissionDetail): VoucherPaymentLine[] {
+  const posted = detail.payments
+    .filter((p) => p.status === "posted")
+    .sort((a, b) => a.paidOn.localeCompare(b.paidOn) || a.receiptNo.localeCompare(b.receiptNo));
+  let running = 0;
+  return posted.map((p) => {
+    running += p.amount;
+    return {
+      receiptNo: p.receiptNo,
+      paidOn: p.paidOn,
+      method: p.method,
+      amount: p.amount,
+      balanceAfter: Math.max(detail.money.totalDue - running, 0),
+      hasProof: p.hasProof,
+    };
+  });
 }

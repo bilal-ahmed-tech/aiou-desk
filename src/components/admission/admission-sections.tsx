@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { RecordRefund, VoidRefund } from "@/components/admission/refund-controls";
 import { ResolveObjection } from "@/components/admission/workflow-dialogs";
+import { EditFee } from "@/components/admission/fee-edit-controls";
+import { PaymentProof } from "@/components/admission/payment-proof";
 import { VoidPayment } from "@/components/admission/payment-actions";
 import { StatusBadge } from "@/components/status-badge";
 import { StatTile } from "@/components/dashboard/stat-tile";
@@ -95,7 +97,16 @@ export function MoneyTiles({ detail }: { detail: AdmissionDetail }) {
   );
 }
 
-export function FeesTable({ detail, actions }: { detail: AdmissionDetail; actions?: React.ReactNode }) {
+export function FeesTable({
+  detail,
+  actions,
+  canEdit = false,
+}: {
+  detail: AdmissionDetail;
+  actions?: React.ReactNode;
+  /** The owner can edit what the student pays for a fee. */
+  canEdit?: boolean;
+}) {
   const pending = detail.header.semesterCount - detail.fees.filter((f) => f.kind === "semester").length;
   return (
     <section aria-labelledby="fees-heading" className="space-y-3">
@@ -118,7 +129,8 @@ export function FeesTable({ detail, actions }: { detail: AdmissionDetail; action
               <TableHead className={HEAD_RIGHT}>Fee</TableHead>
               <TableHead className={HEAD_RIGHT}>Discount</TableHead>
               <TableHead className={HEAD_RIGHT}>Paid</TableHead>
-              <TableHead className={`${HEAD_RIGHT} pr-4`}>Remaining</TableHead>
+              <TableHead className={`${HEAD_RIGHT} ${canEdit ? "" : "pr-4"}`}>Remaining</TableHead>
+              {canEdit ? <TableHead className="w-14 pr-4"><span className="sr-only">Actions</span></TableHead> : null}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -134,7 +146,12 @@ export function FeesTable({ detail, actions }: { detail: AdmissionDetail; action
                 <TableCell className={MONEY}>{formatRupees(fee.studentFee)}</TableCell>
                 <TableCell className={MONEY}>{fee.discount > 0 ? `−${formatRupees(fee.discount)}` : "–"}</TableCell>
                 <TableCell className={MONEY}>{formatRupees(fee.paid)}</TableCell>
-                <TableCell className={`${MONEY} pr-4 font-medium`}>{formatRupees(fee.remaining)}</TableCell>
+                <TableCell className={`${MONEY} ${canEdit ? "" : "pr-4"} font-medium`}>{formatRupees(fee.remaining)}</TableCell>
+                {canEdit ? (
+                  <TableCell className="pr-4 text-right">
+                    <EditFee admissionId={detail.header.id} feeItemId={fee.id} label={fee.description} current={fee.studentFee} />
+                  </TableCell>
+                ) : null}
               </TableRow>
             ))}
           </TableBody>
@@ -174,6 +191,7 @@ export function PaymentsTable({
                 <TableHead className={HEAD}>Date</TableHead>
                 <TableHead className={HEAD}>Method</TableHead>
                 <TableHead className={HEAD_RIGHT}>Amount</TableHead>
+                <TableHead className={HEAD}>Proof</TableHead>
                 {canVoid ? <TableHead className="w-16 pr-4"><span className="sr-only">Actions</span></TableHead> : null}
               </TableRow>
             </TableHeader>
@@ -203,6 +221,11 @@ export function PaymentsTable({
                   </TableCell>
                   <TableCell className={`${MONEY} ${canVoid ? "" : "pr-4"} ${p.status === "voided" ? "text-neutral-600 line-through" : "font-medium"}`}>
                     {formatRupees(p.amount)}
+                  </TableCell>
+                  <TableCell>
+                    {p.status === "posted" ? (
+                      <PaymentProof admissionId={detail.header.id} paymentId={p.id} hasProof={p.hasProof} receiptNo={p.receiptNo} />
+                    ) : null}
                   </TableCell>
                   {canVoid ? (
                     <TableCell className="pr-4 text-right">

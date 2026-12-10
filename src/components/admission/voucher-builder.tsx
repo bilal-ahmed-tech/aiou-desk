@@ -24,6 +24,8 @@ const CHOICES: readonly { key: BoolKey; label: string; hint?: string }[] = [
   { key: "paidTo", label: "Paid to line", hint: "A line at the bottom with a name." },
 ];
 
+const OFFICE_CHOICE = { key: "officeCopy", label: "Office copy", hint: "Also shows the AIOU fee and your commission. Not for the student." } as const;
+
 const CELL = "border-b border-neutral-300 px-2 py-1.5";
 const NUM = `${CELL} text-right font-mono tabular-nums`;
 
@@ -31,16 +33,11 @@ export function VoucherBuilder({
   detail,
   today,
   initialPaidTo,
-  printedBefore,
 }: {
   detail: AdmissionDetail;
   today: string;
   initialPaidTo: string;
-  /** How many times this admission's voucher was printed before this visit. */
-  printedBefore: number;
 }) {
-  const [printedNow, setPrintedNow] = useState(0);
-  const isDuplicate = printedBefore + printedNow > 0;
   const [options, setOptions] = useState<VoucherOptions>({ ...DEFAULT_OPTIONS, paidToName: initialPaidTo });
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -60,7 +57,6 @@ export function VoucherBuilder({
         /* storage can be blocked; the name just will not be remembered */
       }
       window.print();
-      setPrintedNow((n) => n + 1);
     });
   }
 
@@ -76,7 +72,7 @@ export function VoucherBuilder({
         </div>
         <fieldset className="space-y-2.5">
           <legend className="sr-only">What to print</legend>
-          {CHOICES.map((choice) => (
+          {(detail.money.aiouTotal === null ? CHOICES : [...CHOICES, OFFICE_CHOICE]).map((choice) => (
             <label key={choice.key} className="flex items-start gap-2 text-sm">
               <input
                 type="checkbox"
@@ -105,7 +101,7 @@ export function VoucherBuilder({
           </p>
         ) : null}
         <Button onClick={print} disabled={pending} className="w-full">
-          {pending ? "Preparing…" : isDuplicate ? "Print another copy" : "Print voucher"}
+          {pending ? "Preparing…" : "Print voucher"}
         </Button>
       </aside>
 
@@ -115,12 +111,7 @@ export function VoucherBuilder({
       >
         <header className="flex flex-col items-center gap-2 border-b-2 border-neutral-900 pb-4 text-center">
           <AiouLogo height={56} />
-          <h2 className="text-lg font-semibold">Fee voucher</h2>
-          {isDuplicate ? (
-            <p className="rounded border border-neutral-900 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide">
-              Duplicate copy
-            </p>
-          ) : null}
+          <h2 className="text-lg font-semibold">{voucher.office ? "Fee voucher, office copy" : "Fee voucher"}</h2>
           {options.date ? <p className="text-sm text-neutral-700">{formatDate(today)}</p> : null}
         </header>
 
@@ -187,6 +178,7 @@ export function VoucherBuilder({
                     <th className={CELL}>Date</th>
                     <th className={CELL}>Method</th>
                     <th className={`${CELL} text-right`}>Amount</th>
+                    <th className={`${CELL} text-right`}>Balance after</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -194,8 +186,12 @@ export function VoucherBuilder({
                     <tr key={p.receiptNo}>
                       <td className={`${CELL} font-mono`}>{p.receiptNo}</td>
                       <td className={CELL}>{formatDate(p.paidOn)}</td>
-                      <td className={CELL}>{paymentMethodLabel(p.method)}</td>
+                      <td className={CELL}>
+                        {paymentMethodLabel(p.method)}
+                        {p.hasProof ? <span className="block text-xs text-neutral-700">Proof attached</span> : null}
+                      </td>
                       <td className={NUM}>{formatRupees(p.amount)}</td>
+                      <td className={NUM}>{formatRupees(p.balanceAfter)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -211,6 +207,15 @@ export function VoucherBuilder({
             <div className="flex justify-between border-t-2 border-neutral-900 pt-1 text-base font-semibold"><dt>Remaining fee</dt><dd className="font-mono tabular-nums">{formatRupees(voucher.totals.remaining)}</dd></div>
             {voucher.totals.credit > 0 ? (
               <div className="flex justify-between text-neutral-700"><dt>Credit kept</dt><dd className="font-mono tabular-nums">{formatRupees(voucher.totals.credit)}</dd></div>
+            ) : null}
+          </dl>
+        ) : null}
+
+        {voucher.office !== null ? (
+          <dl className="mt-5 ml-auto w-full max-w-xs space-y-1 border-t border-neutral-400 pt-2 text-sm text-neutral-700">
+            <div className="flex justify-between"><dt>AIOU fee total</dt><dd className="font-mono tabular-nums">{formatRupees(voucher.office.aiouTotal)}</dd></div>
+            {voucher.office.commission !== null ? (
+              <div className="flex justify-between"><dt>Commission</dt><dd className="font-mono tabular-nums">{formatRupees(voucher.office.commission)}</dd></div>
             ) : null}
           </dl>
         ) : null}

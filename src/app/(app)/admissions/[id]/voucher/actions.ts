@@ -19,6 +19,7 @@ const schema = z.object({
     date: z.boolean(),
     paidTo: z.boolean(),
     paidToName: z.string().trim().max(80),
+    officeCopy: z.boolean(),
   }),
 });
 
@@ -41,7 +42,7 @@ export async function saveVoucherCopy(input: unknown): Promise<ActionResult> {
   const { error } = await supabase.rpc("save_voucher_snapshot", {
     p_admission_id: parsed.data.admissionId,
     p_kind: "fee_voucher",
-    p_copy: "student",
+    p_copy: parsed.data.options.officeCopy ? "office" : "student",
     p_payload: JSON.parse(JSON.stringify(voucher)) as never,
   });
   if (error) return fail(error);

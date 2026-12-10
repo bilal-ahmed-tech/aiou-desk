@@ -51,13 +51,13 @@ export async function syncNow(): Promise<ActionResult<string>> {
     message = await syncToSheet(sheetId);
   } catch (e) {
     const text = e instanceof Error ? e.message : "The copy failed.";
-    await supabase.from("settings").update({ backup_last_status: text }).eq("id", true);
+    await supabase.from("settings").update({ backup_last_status: text, backup_last_ok: false }).eq("id", true);
     revalidatePath("/backup");
     return fail({ code: "P0001", message: text });
   }
   await supabase
     .from("settings")
-    .update({ backup_last_status: message, backup_last_synced_at: new Date().toISOString() })
+    .update({ backup_last_status: message, backup_last_ok: true, backup_last_synced_at: new Date().toISOString() })
     .eq("id", true);
   revalidatePath("/backup");
   return ok(message);
