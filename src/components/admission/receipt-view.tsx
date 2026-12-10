@@ -15,21 +15,17 @@ export function ReceiptView({
   payment,
   today,
   initialPaidTo,
-  printedBefore,
 }: {
   detail: AdmissionDetail;
   payment: PaymentLine;
   today: string;
   initialPaidTo: string;
-  printedBefore: number;
 }) {
   const [showRemaining, setShowRemaining] = useState(true);
   const [showPaidTo, setShowPaidTo] = useState(false);
   const [paidTo, setPaidTo] = useState(initialPaidTo);
-  const [printedNow, setPrintedNow] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const isDuplicate = printedBefore + printedNow > 0;
 
   function print() {
     setError(null);
@@ -37,7 +33,6 @@ export function ReceiptView({
       const result = await saveReceiptCopy({ admissionId: detail.header.id, paymentId: payment.id });
       if (!result.ok) setError(`The copy could not be saved (${result.error}). It will still print.`);
       window.print();
-      setPrintedNow((n) => n + 1);
     });
   }
 
@@ -69,7 +64,7 @@ export function ReceiptView({
         ) : null}
         {error ? <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">{error}</p> : null}
         <Button onClick={print} disabled={pending} className="w-full">
-          {pending ? "Preparing…" : isDuplicate ? "Print another copy" : "Print receipt"}
+          {pending ? "Preparing…" : "Print receipt"}
         </Button>
       </aside>
 
@@ -80,9 +75,6 @@ export function ReceiptView({
         <header className="flex flex-col items-center gap-2 border-b-2 border-neutral-900 pb-4 text-center">
           <AiouLogo height={56} />
           <h2 className="text-lg font-semibold">Payment receipt</h2>
-          {isDuplicate ? (
-            <p className="rounded border border-neutral-900 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide">Duplicate copy</p>
-          ) : null}
           <p className="text-sm text-neutral-700">{formatDate(today)}</p>
         </header>
         <dl className="mt-4 space-y-1.5 text-sm">

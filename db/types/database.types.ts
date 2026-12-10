@@ -957,6 +957,7 @@ export type Database = {
         Row: {
           assistant_can_see_commission: boolean
           backup_frequency: string
+          backup_last_ok: boolean | null
           backup_last_status: string | null
           backup_last_synced_at: string | null
           backup_sheet_id: string | null
@@ -972,6 +973,7 @@ export type Database = {
         Insert: {
           assistant_can_see_commission?: boolean
           backup_frequency?: string
+          backup_last_ok?: boolean | null
           backup_last_status?: string | null
           backup_last_synced_at?: string | null
           backup_sheet_id?: string | null
@@ -986,6 +988,7 @@ export type Database = {
         Update: {
           assistant_can_see_commission?: boolean
           backup_frequency?: string
+          backup_last_ok?: boolean | null
           backup_last_status?: string | null
           backup_last_synced_at?: string | null
           backup_sheet_id?: string | null
@@ -1763,6 +1766,14 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      update_fee_item: {
+        Args: { p_fee_item_id: string; p_student_fee: number }
+        Returns: undefined
+      }
+      set_discount: {
+        Args: { p_admission_id: string; p_type: string; p_value: number }
+        Returns: undefined
       }
       add_year_fees: {
         Args: {

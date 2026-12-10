@@ -15,9 +15,8 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   if (!z.uuid().safeParse(id).success || !z.uuid().safeParse(paymentId).success) notFound();
 
   const supabase = await createClient();
-  const [result, printed, settings] = await Promise.all([
+  const [result, settings] = await Promise.all([
     loadAdmissionDetail(id),
-    supabase.from("voucher_snapshots").select("print_count").eq("payment_id", paymentId).eq("kind", "receipt").maybeSingle(),
     supabase.from("settings").select("teacher_name").eq("id", true).maybeSingle(),
   ]);
   if (!result.ok) {
@@ -34,7 +33,6 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
       payment={payment}
       today={todayInPakistan(new Date())}
       initialPaidTo={paidTo}
-      printedBefore={printed.data?.print_count ?? 0}
     />
   );
 }
