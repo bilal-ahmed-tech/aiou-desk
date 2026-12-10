@@ -15,13 +15,8 @@ export default async function VoucherPage({ params }: { params: Promise<{ id: st
   if (!z.uuid().safeParse(id).success) notFound();
 
   const supabase = await createClient();
-  const [result, printed, settings] = await Promise.all([
+  const [result, settings] = await Promise.all([
     loadAdmissionDetail(id),
-    supabase
-      .from("voucher_snapshots")
-      .select("id", { count: "exact", head: true })
-      .eq("admission_id", id)
-      .eq("kind", "fee_voucher"),
     supabase.from("settings").select("teacher_name").eq("id", true).maybeSingle(),
   ]);
   const paidTo = settings.data?.teacher_name.trim() ? settings.data.teacher_name.trim() : DEFAULT_PAID_TO;
@@ -33,5 +28,5 @@ export default async function VoucherPage({ params }: { params: Promise<{ id: st
       </p>
     );
   }
-  return <VoucherBuilder detail={result.data} today={todayInPakistan(new Date())} initialPaidTo={paidTo} printedBefore={printed.count ?? 0} />;
+  return <VoucherBuilder detail={result.data} today={todayInPakistan(new Date())} initialPaidTo={paidTo} />;
 }

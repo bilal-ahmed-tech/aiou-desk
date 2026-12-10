@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { Suspense } from "react";
 import { AdmissionsOverview } from "@/components/dashboard/admissions-overview";
+import { BackupBanner } from "@/components/dashboard/backup-banner";
 import { AttentionCard } from "@/components/dashboard/attention-card";
 import { MonthAdmissions } from "@/components/dashboard/month-admissions";
 import { MonthlyReport } from "@/components/dashboard/monthly-report";
@@ -82,6 +84,12 @@ export default async function DashboardPage({
           </Link>
         </div>
       </header>
+
+      {user.role === "owner" ? (
+        <Suspense fallback={null}>
+          <BackupBanner />
+        </Suspense>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="space-y-6">

@@ -20,6 +20,7 @@ import { Suspense } from "react";
 import { CredentialsSection } from "@/components/admission/credentials-section";
 import { AiouFeesSection } from "@/components/admission/aiou-fees-section";
 import { DocumentsSection } from "@/components/admission/documents-section";
+import { EditDiscount } from "@/components/admission/fee-edit-controls";
 import { RecordPayment } from "@/components/admission/payment-actions";
 import { todayInPakistan } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
@@ -87,9 +88,19 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
         <div className="space-y-6">
           <FeesTable
             detail={detail}
+            canEdit={user.role === "owner" && detail.header.status !== "cancelled"}
             actions={
               detail.header.status === "cancelled" ? null : (
-                <AddExtraFee admissionId={detail.header.id} owner={user.role === "owner"} />
+                <span className="flex flex-wrap gap-2">
+                  <AddExtraFee admissionId={detail.header.id} owner={user.role === "owner"} />
+                  {user.role === "owner" ? (
+                    <EditDiscount
+                      admissionId={detail.header.id}
+                      type={detail.header.discountType === "fixed" || detail.header.discountType === "percent" ? detail.header.discountType : null}
+                      value={detail.header.discountValue}
+                    />
+                  ) : null}
+                </span>
               )
             }
           />

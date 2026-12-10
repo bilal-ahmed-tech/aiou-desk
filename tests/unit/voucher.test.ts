@@ -42,7 +42,7 @@ describe("buildVoucher", () => {
   });
   it("prints only what is ticked", () => {
     const v = buildVoucher(detail, { ...DEFAULT_OPTIONS, student: false, programme: false, fees: false, payments: false, totals: false });
-    expect(v).toEqual({ studentName: null, fatherName: null, programme: null, fees: null, payments: null, totals: null, paidTo: null });
+    expect(v).toEqual({ studentName: null, fatherName: null, programme: null, fees: null, payments: null, totals: null, paidTo: null, office: null });
   });
   it("can list pending fees only", () => {
     const paid = { ...detail, fees: detail.fees.map((f) => (f.id === "f1" ? { ...f, paid: 7500, remaining: 0 } : f)) };
@@ -52,5 +52,26 @@ describe("buildVoucher", () => {
   it("adds the Paid to line with the typed name", () => {
     expect(buildVoucher(detail, { ...DEFAULT_OPTIONS, paidTo: true, paidToName: "  Muhammad Naeem " }).paidTo).toBe("Muhammad Naeem");
     expect(DEFAULT_PAID_TO).toBe("Muhammad Naeem");
+  });
+
+  it("shows the balance left after each payment, in the order they were made", () => {
+    const two = {
+      ...detail,
+      payments: [
+        { ...detail.payments[0]!, id: "p3", receiptNo: "R-3", paidOn: "2026-12-05", amount: 5000, hasProof: true },
+        { ...detail.payments[0]! },
+      ],
+    };
+    const lines = buildVoucher(two, DEFAULT_OPTIONS).payments;
+    expect(lines?.map((p) => [p.receiptNo, p.balanceAfter, p.hasProof])).toEqual([
+      ["R-1", 11000, false],
+      ["R-3", 6000, true],
+    ]);
+  });
+  it("shows AIOU fee and commission only on an office copy, and only when the owner has them", () => {
+    const owner = { ...detail, money: { ...detail.money, aiouTotal: 12000, commission: 3000 } };
+    expect(buildVoucher(owner, DEFAULT_OPTIONS).office).toBeNull();
+    expect(buildVoucher(owner, { ...DEFAULT_OPTIONS, officeCopy: true }).office).toEqual({ aiouTotal: 12000, commission: 3000 });
+    expect(buildVoucher(detail, { ...DEFAULT_OPTIONS, officeCopy: true }).office).toBeNull();
   });
 });
