@@ -28,6 +28,19 @@ export async function DocumentsSection({
         </h2>
         <DocumentUpload admissionId={admissionId} studentId={studentId} />
       </div>
+      {error ? null : (
+        <ul aria-label="Which documents are on file" className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+          {DOCUMENT_CATEGORIES.filter((c) => c.value !== "other").map((c) => {
+            const have = data.some((d) => d.category === c.value);
+            return (
+              <li key={c.value} className={have ? "text-neutral-900" : "text-neutral-600"}>
+                <span aria-hidden="true">{have ? "✓" : "✗"}</span> {c.label}
+                <span className="sr-only">{have ? ", on file" : ", missing"}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
       {error ? (
         <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
           The documents could not be loaded.
