@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { isDataset, loadDataset, tableToCsv } from "@/lib/backup";
+import { isDataset, loadDataset, tableToCsv, tableToJson } from "@/lib/backup";
 import { todayInPakistan } from "@/lib/format";
 
-/** GET /backup/export?set=students : one table as a CSV file. Owner only. */
+/** GET /backup/export?set=students : one table as a CSV file, or JSON with &format=json. Owner only. */
 export async function GET(request: NextRequest) {
   const user = await getCurrentUser();
   if (user === null) return new NextResponse("Sign in first.", { status: 401 });
@@ -15,10 +15,12 @@ export async function GET(request: NextRequest) {
   const result = await loadDataset(set);
   if (!result.ok) return new NextResponse(result.error, { status: 500 });
 
-  return new NextResponse(tableToCsv(result.headers, result.rows), {
+  const json = request.nextUrl.searchParams.get("format") === "json";
+  const stamp = todayInPakistan(new Date());
+  return new NextResponse(json ? tableToJson(result.headers, result.rows) : tableToCsv(result.headers, result.rows), {
     headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="aiou-desk-${set}-${todayInPakistan(new Date())}.csv"`,
+      "Content-Type": json ? "application/json; charset=utf-8" : "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="aiou-desk-${set}-${stamp}.${json ? "json" : "csv"}"`,
       "Cache-Control": "private, no-store",
     },
   });

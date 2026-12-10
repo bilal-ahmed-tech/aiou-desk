@@ -13,7 +13,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@db/types/database.types";
 
 /** Pages a signed-out person may open. */
-const PUBLIC_PATHS = ["/login", "/welcome"];
+/** /backup/cron is open to the scheduler, which proves itself with a secret. */
+const PUBLIC_PATHS = ["/login", "/welcome", "/backup/cron"];
 
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
   let response = NextResponse.next({ request });
