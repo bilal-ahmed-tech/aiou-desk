@@ -31,7 +31,7 @@ export interface AppShellProps {
   initialState: SidebarState;
   /** Ready nav items, for the topbar's current-page label. */
   items: readonly { href: string; label: string }[];
-  /** Mobile-only top bar contents (menu button + compact actions). */
+  /** Phone-only bottom tab bar, and the compact actions in the top bar. */
   mobileMenu: ReactNode;
   mobileActions: ReactNode;
   /** Desktop topbar contents on the right (theme toggle). */
@@ -107,7 +107,6 @@ export function AppShell({
           <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-2 border-b border-border bg-card/80 px-3 backdrop-blur-md md:hidden print:hidden">
             <div className="flex min-w-0 items-center gap-1">
               <Brand />
-              {mobileMenu}
             </div>
             <div className="flex items-center gap-1">{mobileActions}</div>
           </header>
@@ -173,12 +172,15 @@ export function AppShell({
               <main
                 id="main"
                 tabIndex={-1}
-                className="px-4 py-5 outline-none md:px-8 md:py-8"
+                className="px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none md:px-8 md:py-8"
               >
                 <div className="mx-auto max-w-[1280px]">{children}</div>
               </main>
             </div>
           </div>
+
+          {/* Phone only: the five places used every day, fixed to the bottom. */}
+          {mobileMenu}
         </div>
       </NavCollapsedContext.Provider>
     </TooltipProvider>
