@@ -1,64 +1,33 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { cn } from "cn";
-
-const OPTIONS: readonly { value: "light" | "dark" | "system"; label: string; Icon: LucideIcon }[] = [
-  { value: "light", label: "Light", Icon: Sun },
-  { value: "dark", label: "Dark", Icon: Moon },
-  { value: "system", label: "System", Icon: Monitor },
-];
-
-// The saved theme is only known in the browser, so nothing is marked as chosen until then.
-const subscribe = () => () => {};
-const useMounted = () =>
-  useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
 
 /**
- * Light, Dark or System. With `compact`, only the icons show. The chosen
- * option is a filled primary chip so the active theme is unmistakable in
- * both light and dark mode.
+ * One button that flips between light and dark. Both icons are always in the
+ * page and CSS shows the right one, so there is no flash and no waiting for
+ * the browser to say which theme is saved. A person who never chose a theme
+ * gets their device's setting, and the first press moves to the opposite.
  */
-export function ThemeToggle({ compact = false }: { compact?: boolean }) {
-  const { theme, setTheme } = useTheme();
-  const mounted = useMounted();
+export function ThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme();
 
   return (
-    <div
-      role="radiogroup"
-      aria-label="Colour theme"
-      className="flex items-center gap-0.5 rounded-md bg-muted p-0.5"
+    <button
+      type="button"
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+      aria-label="Switch colour theme"
+      title="Switch colour theme"
+      className="relative flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
     >
-      {OPTIONS.map(({ value, label, Icon }) => {
-        const chosen = mounted && theme === value;
-        return (
-          <button
-            key={value}
-            type="button"
-            role="radio"
-            aria-checked={chosen}
-            aria-label={compact ? label : undefined}
-            title={label}
-            onClick={() => setTheme(value)}
-            className={cn(
-              "flex items-center justify-center gap-1.5 rounded-sm font-medium transition-colors duration-150 ease-out",
-              compact ? "size-7" : "h-7 px-2.5 text-xs",
-              chosen
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:bg-accent hover:text-foreground",
-            )}
-          >
-            <Icon className="size-3.5" aria-hidden="true" />
-            {compact ? null : <span>{label}</span>}
-          </button>
-        );
-      })}
-    </div>
+      <Sun
+        aria-hidden="true"
+        className="size-[18px] scale-100 rotate-0 transition-transform duration-200 ease-out motion-reduce:transition-none dark:scale-0 dark:-rotate-90"
+      />
+      <Moon
+        aria-hidden="true"
+        className="absolute size-[18px] scale-0 rotate-90 transition-transform duration-200 ease-out motion-reduce:transition-none dark:scale-100 dark:rotate-0"
+      />
+    </button>
   );
 }

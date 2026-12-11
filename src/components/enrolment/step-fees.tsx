@@ -110,6 +110,7 @@ export function StepFees({
                       {...controlProps(`studentFee${index}`, studentError, true)}
                       aria-label={`Student fee, semester ${index + 1}`}
                       inputMode="numeric"
+ maxLength={8}
                       className={MONEY_INPUT}
                       value={state.studentFees[index] ?? ""}
                       onChange={(event) => setFee("studentFees", index, event.target.value)}
@@ -126,6 +127,7 @@ export function StepFees({
                         {...controlProps(`aiouFee${index}`, aiouError)}
                         aria-label={`AIOU fee, semester ${index + 1}`}
                         inputMode="numeric"
+ maxLength={8}
                         className={MONEY_INPUT}
                         placeholder={suggestedAiou === null ? "" : formatRupees(suggestedAiou).replace("Rs ", "")}
                         value={state.aiouFees[index] ?? ""}

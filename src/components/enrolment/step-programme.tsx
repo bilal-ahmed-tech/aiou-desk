@@ -185,6 +185,7 @@ export function StepProgramme({
           <Input
             {...controlProps("semesterCount", errors.semesterCount, true)}
             inputMode="numeric"
+ maxLength={2}
             className={MONEY_INPUT}
             value={state.semesterCount}
             onChange={(event) => onChange({ semesterCount: event.target.value })}
