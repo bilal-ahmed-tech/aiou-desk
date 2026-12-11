@@ -1,53 +1,52 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
- * Form state persistence using localStorage.
- * - Saves to localStorage on every state change
- * - Restores on mount
- * - Clears on unmount (unless cleared manually)
- * - Use clear() after successful submit
+ * Keeps a form's state in localStorage so a refresh or a dropped connection
+ * does not lose what was typed.
+ * - Starts from `initialState`, so the server page and the first browser
+ *   render are identical, then restores the saved copy right after mount.
+ * - Saves on every change.
+ * - Call clear() after a successful submit.
  */
 export function useFormPersistence<T>(
   key: string,
   initialState: T,
 ): [T, (state: T | ((current: T) => T)) => void, () => void] {
-  const isRestored = useRef(false);
+  const [state, setState] = useState<T>(initialState);
+  const [restored, setRestored] = useState(false);
 
-  // Restore from localStorage on first mount
+  // localStorage only exists in the browser, so the saved copy can only be read after mount.
   useEffect(() => {
-    if (isRestored.current) return;
-    isRestored.current = true;
-
     try {
       const saved = localStorage.getItem(key);
       if (saved !== null) {
-        return setState(JSON.parse(saved));
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setState(JSON.parse(saved) as T);
       }
     } catch {
-      // Corrupted or invalid JSON — ignore and use initialState
+      // Corrupted data: ignore it and keep the initial state.
     }
-  }, [key, initialState]);
+    setRestored(true);
+  }, [key]);
 
-  const [state, setState] = useState<T>(() => {
-    try {
-      const saved = localStorage.getItem(key);
-      if (saved !== null) return JSON.parse(saved);
-    } catch {
-      // Corrupted data — ignore
-    }
-    return initialState;
-  });
-
-  // Save to localStorage on every state change
+  // Do not overwrite the saved copy with the empty form before it has been restored.
   useEffect(() => {
-    localStorage.setItem(key, JSON.stringify(state));
-  }, [key, state]);
+    if (!restored) return;
+    try {
+      localStorage.setItem(key, JSON.stringify(state));
+    } catch {
+      // Storage full or blocked: the form still works, it just is not saved.
+    }
+  }, [key, state, restored]);
 
-  // Clear function (call after successful submit)
   const clear = () => {
-    localStorage.removeItem(key);
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // Nothing to clear.
+    }
   };
 
   return [state, setState, clear];

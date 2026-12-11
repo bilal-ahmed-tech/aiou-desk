@@ -35,9 +35,9 @@ export async function AuthenticatedShell({ children }: { children: React.ReactNo
       mobileMenu={
         <Suspense
           fallback={
-            <span
+            <div
               aria-hidden="true"
-              className="size-11 animate-pulse rounded-md bg-neutral-200"
+              className="fixed inset-x-0 bottom-0 z-40 h-14 border-t border-border bg-card md:hidden"
             />
           }
         >

@@ -28,7 +28,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 export const NavCollapsedContext = createContext(false);
 
 /** Icons for the known routes; anything unmapped falls back to a dot. */
-const NAV_ICONS: Record<string, LucideIcon> = {
+export const NAV_ICONS: Record<string, LucideIcon> = {
   "/": LayoutDashboard,
   "/enrolments/new": UserPlus,
   "/ledger": BookOpen,

@@ -1,9 +1,7 @@
 import Link from "next/link";
 import {
-  BadgeCheck,
   CalendarClock,
   CircleCheck,
-  CircleX,
   ClipboardCheck,
   ListChecks,
   MailWarning,
@@ -17,7 +15,7 @@ import type { AttentionItem } from "@/lib/dashboard-mappers";
 import type { AttentionList } from "@/lib/dashboard";
 
 /** How many lines each mini-card shows before "and N more". */
-const ITEMS_SHOWN = 2;
+const ITEMS_SHOWN = 3;
 
 /**
  * Icon and color for each "needs attention" category.
@@ -36,9 +34,10 @@ const ATTENTION_META: Record<
 };
 
 /**
- * The dashboard's work queue as a grid of mini-cards: every "needs attention"
- * category with its count, icon, and the most urgent few lines. One glance
- * answers "what needs my attention" with visual separation of each category.
+ * The work queue as ONE card: a row per category that has something to do,
+ * each with its count and the most urgent few people. Categories with nothing
+ * to do collapse into a single calm line at the bottom, so a quiet day is
+ * short and a busy day is still one list.
  */
 export function AttentionPanel({
   lists,
@@ -55,9 +54,9 @@ export function AttentionPanel({
     <section
       id="attention"
       aria-labelledby="attention-heading"
-      className={`flex scroll-mt-6 flex-col ${className}`}
+      className={`scroll-mt-6 rounded-xl border border-border bg-card shadow-card ${className}`}
     >
-      <header className="flex items-center justify-between gap-3 mb-3">
+      <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <h2 id="attention-heading" className="flex items-center gap-2 text-sm font-semibold text-foreground">
           <ListChecks aria-hidden="true" className="size-4 text-muted-foreground" />
           Needs attention
@@ -74,74 +73,63 @@ export function AttentionPanel({
         </span>
       </header>
 
-      {todo === 0 ? (
-        <div className="rounded-xl border border-border bg-card px-4 py-5 shadow-card">
-          <p className="flex items-center gap-2.5 text-sm text-muted-foreground">
-            <CircleCheck
-              className="size-4 shrink-0 text-success-700 dark:text-success-300"
-              aria-hidden="true"
-            />
-            Nothing needs attention right now.
-          </p>
-        </div>
+      {active.length === 0 ? (
+        <p className="flex items-center gap-2.5 px-4 py-5 text-sm text-muted-foreground">
+          <CircleCheck
+            className="size-4 shrink-0 text-success-700 dark:text-success-300"
+            aria-hidden="true"
+          />
+          Nothing needs attention right now.
+        </p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="divide-y divide-border">
           {active.map((list) => (
-            <AttentionMiniCard key={list.key} list={list} />
+            <AttentionGroup key={list.key} list={list} />
           ))}
-          {clear.length > 0 && (
-            <div className="rounded-xl border border-border bg-card px-4 py-3 shadow-card">
-              <p className="flex items-start gap-2.5 text-xs text-muted-foreground">
-                <CircleCheck
-                  className="mt-0.5 size-3.5 shrink-0 text-success-700 dark:text-success-300"
-                  aria-hidden="true"
-                />
-                <span>
-                  All clear: {clear.map((list) => list.title.toLowerCase()).join(", ")}.
-                </span>
-              </p>
-            </div>
-          )}
-        </div>
+        </ul>
       )}
+
+      {active.length > 0 && clear.length > 0 ? (
+        <p className="flex items-start gap-2.5 border-t border-border px-4 py-3 text-xs text-muted-foreground">
+          <CircleCheck
+            className="mt-0.5 size-3.5 shrink-0 text-success-700 dark:text-success-300"
+            aria-hidden="true"
+          />
+          <span>All clear: {clear.map((list) => list.title.toLowerCase()).join(", ")}.</span>
+        </p>
+      ) : null}
     </section>
   );
 }
 
-/** One mini-card for a single attention category. */
-function AttentionMiniCard({ list }: { list: AttentionList }) {
+/** One category inside the card: its name and count, then the first few people. */
+function AttentionGroup({ list }: { list: AttentionList }) {
   const meta = ATTENTION_META[list.key];
   const Icon = meta.icon;
   const shown = list.items.slice(0, ITEMS_SHOWN);
   const hidden = list.total - shown.length;
 
   return (
-    <article
-      aria-label={list.title}
-      className="flex flex-col rounded-xl border border-border bg-card p-4 shadow-card transition-colors hover:border-primary/40"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Icon
-            aria-hidden="true"
-            className={`size-5 shrink-0 ${meta.color}`}
-          />
-          <h3 className="text-sm font-semibold text-foreground">{meta.label}</h3>
-        </div>
+    <li aria-label={list.title} className="px-4 py-3">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+          <Icon aria-hidden="true" className={`size-4 shrink-0 ${meta.color}`} />
+          {meta.label}
+        </h3>
         <span className="shrink-0 rounded-full bg-warning-50 px-2 py-0.5 text-xs font-semibold tabular-nums text-warning-800 dark:text-warning-300">
           <span className="sr-only">To do: </span>
           {list.total}
         </span>
       </div>
-      <ul className="mt-3 space-y-2">
+      <ul className="mt-2 space-y-1 pl-6">
         {shown.map((item) => (
           <AttentionRow key={item.id} item={item} />
         ))}
       </ul>
       {hidden > 0 ? (
-        <p className="mt-2 text-xs text-muted-foreground">and {hidden} more</p>
+        <p className="mt-1 pl-6 text-xs text-muted-foreground">and {hidden} more</p>
       ) : null}
-    </article>
+    </li>
   );
 }
 
