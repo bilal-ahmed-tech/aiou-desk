@@ -1,4 +1,5 @@
 import { CredentialRow } from "@/components/admission/credential-controls";
+import { SectionShell } from "@/components/admission/section-shell";
 import type { UserRole } from "@/data/labels";
 import { createClient } from "@/lib/supabase/server";
 
@@ -24,16 +25,13 @@ export async function CredentialsSection({
     .eq("student_id", studentId);
 
   return (
-    <section aria-labelledby="credentials-heading" className="space-y-3">
-      <h2 id="credentials-heading" className="text-sm font-semibold">
-        AIOU portal logins
-      </h2>
+    <SectionShell id="credentials-heading" title="AIOU portal logins">
       {error ? (
         <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
           The logins could not be loaded.
         </p>
       ) : (
-        <ul className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-card">
+        <ul className="divide-y divide-border">
           {SYSTEMS.map((system) => {
             const saved = data.find((row) => row.system === system.value);
             return (
@@ -51,6 +49,6 @@ export async function CredentialsSection({
           })}
         </ul>
       )}
-    </section>
+    </SectionShell>
   );
 }

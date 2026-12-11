@@ -30,17 +30,20 @@ export interface Ledger {
 
 export type LedgerResult = { ok: true; data: Ledger } | { ok: false; error: string };
 
-export async function loadLedger(monthKey: string): Promise<LedgerResult> {
+/** `monthKey` of null loads every month at once. */
+export async function loadLedger(monthKey: string | null): Promise<LedgerResult> {
   const supabase = await createClient();
+  let entriesQuery = supabase
+    .from("ledger_entries")
+    .select("id, kind, category_id, amount, entry_date, note, status, void_reason");
+  if (monthKey !== null) {
+    entriesQuery = entriesQuery
+      .gte("entry_date", monthStart(monthKey))
+      .lt("entry_date", monthStart(shiftMonth(monthKey, 1)));
+  }
   const [categories, entries] = await Promise.all([
     supabase.from("ledger_categories").select("id, kind, name").eq("is_active", true).order("name"),
-    supabase
-      .from("ledger_entries")
-      .select("id, kind, category_id, amount, entry_date, note, status, void_reason")
-      .gte("entry_date", monthStart(monthKey))
-      .lt("entry_date", monthStart(shiftMonth(monthKey, 1)))
-      .order("entry_date", { ascending: false })
-      .order("created_at", { ascending: false }),
+    entriesQuery.order("entry_date", { ascending: false }).order("created_at", { ascending: false }),
   ]);
   const failure = [categories, entries].find((r) => r.error !== null);
   if (failure?.error) return { ok: false, error: friendlyError(failure.error).message };

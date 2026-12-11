@@ -12,6 +12,7 @@ export function MockImage({
   alt,
   width,
   height,
+  fill = false,
   className = "",
 }: {
   /** Name inside public/images, for example "hero-dashboard.png". */
@@ -20,11 +21,24 @@ export function MockImage({
   alt: string;
   width: number;
   height: number;
+  /** Stretch to fill the nearest positioned parent (which must have a size). */
+  fill?: boolean;
   className?: string;
 }) {
   const present = existsSync(path.join(process.cwd(), "public", "images", file));
 
   if (present) {
+    if (fill) {
+      return (
+        <Image
+          src={`/images/${file}`}
+          alt={alt}
+          fill
+          sizes="(min-width: 1280px) 40vw, 50vw"
+          className={`object-cover ${className}`}
+        />
+      );
+    }
     return (
       <Image
         src={`/images/${file}`}
@@ -41,8 +55,8 @@ export function MockImage({
     <div
       role="img"
       aria-label={alt}
-      style={{ aspectRatio: `${width} / ${height}` }}
-      className={`flex w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-neutral-400 bg-neutral-100 p-6 text-center ${className}`}
+      style={fill ? undefined : { aspectRatio: `${width} / ${height}` }}
+      className={`flex w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-neutral-400 bg-neutral-100 p-6 text-center ${fill ? "h-full" : ""} ${className}`}
     >
       <span className="font-mono text-xs text-neutral-600">
         public/images/{file}, {width}×{height}

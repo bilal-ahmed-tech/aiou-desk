@@ -11,7 +11,7 @@ import { formatRupees } from "@/lib/format";
 import type { Overview } from "@/lib/overview";
 import { formatSession } from "@/lib/sessions";
 
-const HEAD = "text-xs font-medium tracking-wide text-neutral-600 uppercase";
+const HEAD = "text-xs font-medium tracking-wide text-muted-foreground uppercase";
 const HEAD_RIGHT = `${HEAD} text-right`;
 const MONEY = "text-right font-mono tabular-nums";
 
@@ -19,28 +19,32 @@ const MONEY = "text-right font-mono tabular-nums";
 export function MonthAdmissions({
   overview,
   monthLabel,
+  className = "",
 }: {
   overview: Overview;
   /** Null when no month is chosen: the newest admissions of all time. */
   monthLabel: string | null;
+  className?: string;
 }) {
   const hidden = overview.monthTotal - overview.monthRows.length;
 
   return (
-    <section aria-labelledby="month-admissions-heading" className="space-y-3">
+    <section aria-labelledby="month-admissions-heading" className={`space-y-3 ${className}`}>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="month-admissions-heading" className="text-sm font-semibold">
+        <h2 id="month-admissions-heading" className="text-sm font-semibold text-foreground">
           {monthLabel === null ? "Latest admissions" : `Admissions added in ${monthLabel}`}
         </h2>
-        <span className="text-xs text-neutral-600">{overview.monthTotal} in total</span>
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {overview.monthTotal} in total
+        </span>
       </div>
 
       {overview.monthRows.length === 0 ? (
-        <p className="rounded-lg border border-neutral-200 bg-card px-4 py-4 text-sm text-neutral-600">
+        <p className="rounded-xl border border-border bg-card px-4 py-4 text-sm text-muted-foreground shadow-card">
           {monthLabel === null ? "No admissions have been added yet." : `No admissions were added in ${monthLabel}.`}
         </p>
       ) : (
-        <div className="rounded-lg border border-neutral-200 bg-card">
+        <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card">
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
@@ -57,10 +61,10 @@ export function MonthAdmissions({
               {overview.monthRows.map((row) => (
                 <TableRow key={row.id} className="h-9">
                   <TableCell className="pl-4 font-medium">{row.studentName}</TableCell>
-                  <TableCell className="max-w-56 truncate text-neutral-700">
+                  <TableCell className="max-w-56 truncate text-muted-foreground">
                     {row.programmeName}
                   </TableCell>
-                  <TableCell className="text-neutral-700">{formatSession(row.startSession)}</TableCell>
+                  <TableCell className="text-muted-foreground">{formatSession(row.startSession)}</TableCell>
                   <TableCell>
                     <StatusBadge status={row.status} />
                   </TableCell>
@@ -74,7 +78,7 @@ export function MonthAdmissions({
             </TableBody>
           </Table>
           {hidden > 0 ? (
-            <p className="border-t border-neutral-200 px-4 py-2 text-xs text-neutral-600">
+            <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground tabular-nums">
               and {hidden} more
             </p>
           ) : null}

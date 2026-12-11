@@ -118,6 +118,7 @@ const extraSchema = z.object({
   description: z.string().trim().min(1, "Write what the fee is for.").max(120),
   studentFee: z.number().int().min(0).max(100_000_000),
   aiouFee: z.number().int().min(0).max(100_000_000).nullable(),
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
 });
 
 export async function addExtraFee(input: unknown): Promise<ActionResult> {
@@ -134,6 +135,7 @@ export async function addExtraFee(input: unknown): Promise<ActionResult> {
     p_student_fee: d.studentFee,
   };
   if (d.aiouFee !== null) args.p_aiou_fee = d.aiouFee;
+  if (d.dueDate !== null) args.p_due_date = d.dueDate;
   const supabase = await createClient();
   const { error } = await supabase.rpc("add_extra_fee", args);
   if (error) return fail(error);

@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { saveReceiptCopy } from "@/app/(app)/admissions/[id]/receipt/[paymentId]/actions";
 import { AiouLogo } from "@/components/brand/aiou-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DuplicateBadge } from "@/components/voucher/duplicate-badge";
+import { downloadNodeAsPng, downloadPdfFile } from "@/components/voucher/export-files";
+import { ReceiptPdfDoc, issuedByText, type IssuedBy } from "@/components/voucher/pdf-docs";
 import { paymentMethodLabel } from "@/data/payment-methods";
 import type { AdmissionDetail, PaymentLine } from "@/lib/admission-detail";
 import { formatDate, formatRupees } from "@/lib/format";
@@ -15,17 +18,26 @@ export function ReceiptView({
   payment,
   today,
   initialPaidTo,
+  issuedBy,
+  printedBefore,
 }: {
   detail: AdmissionDetail;
   payment: PaymentLine;
   today: string;
   initialPaidTo: string;
+  issuedBy: IssuedBy;
+  /** The receipt's saved print count before this visit; 0 when never printed. */
+  printedBefore: number;
 }) {
   const [showRemaining, setShowRemaining] = useState(true);
   const [showPaidTo, setShowPaidTo] = useState(false);
   const [paidTo, setPaidTo] = useState(initialPaidTo);
+  const [printedNow, setPrintedNow] = useState(0);
+  const [exporting, setExporting] = useState<"image" | "pdf" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const articleRef = useRef<HTMLElement | null>(null);
+  const isDuplicate = printedBefore + printedNow > 0;
 
   function print() {
     setError(null);
@@ -33,14 +45,56 @@ export function ReceiptView({
       const result = await saveReceiptCopy({ admissionId: detail.header.id, paymentId: payment.id });
       if (!result.ok) setError(`The copy could not be saved (${result.error}). It will still print.`);
       window.print();
+      if (result.ok) setPrintedNow((n) => n + 1);
     });
+  }
+
+  async function saveImage() {
+    const node = articleRef.current;
+    if (!node) return;
+    setError(null);
+    setExporting("image");
+    try {
+      await downloadNodeAsPng(node, `${payment.receiptNo}.png`);
+    } catch {
+      setError("The picture could not be made. Try Print instead.");
+    } finally {
+      setExporting(null);
+    }
+  }
+
+  async function savePdf() {
+    setError(null);
+    setExporting("pdf");
+    try {
+      await downloadPdfFile(
+        <ReceiptPdfDoc
+          receiptNo={payment.receiptNo}
+          paidOn={payment.paidOn}
+          method={payment.method}
+          amount={payment.amount}
+          remaining={showRemaining ? detail.money.balance : null}
+          studentName={detail.header.studentName}
+          programme={detail.header.programmeName}
+          paidTo={showPaidTo ? paidTo : null}
+          date={formatDate(today)}
+          duplicate={isDuplicate}
+          issuedBy={issuedBy}
+        />,
+        `${payment.receiptNo}.pdf`,
+      );
+    } catch {
+      setError("The PDF could not be made. Try Print instead.");
+    } finally {
+      setExporting(null);
+    }
   }
 
   return (
     <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] print:block">
-      <aside className="space-y-4 print:hidden">
+      <aside className="h-fit space-y-4 rounded-xl border border-border bg-card p-4 print:hidden">
         <div>
-          <Link href={`/admissions/${detail.header.id}`} className="text-sm text-neutral-600 underline-offset-2 hover:underline">
+          <Link href={`/admissions/${detail.header.id}`} className="text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
             Back to the admission
           </Link>
           <h1 className="mt-2 text-xl font-semibold tracking-tight">Payment receipt</h1>
@@ -58,23 +112,35 @@ export function ReceiptView({
         </fieldset>
         {showPaidTo ? (
           <div className="space-y-1.5">
-            <label htmlFor="receipt-paid-to" className="text-sm font-medium">Name on the Paid to line</label>
+            <label htmlFor="receipt-paid-to" className="text-sm font-medium text-foreground">Name on the Paid to line</label>
             <Input id="receipt-paid-to" maxLength={80} value={paidTo} onChange={(e) => setPaidTo(e.target.value)} />
           </div>
         ) : null}
         {error ? <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">{error}</p> : null}
-        <Button onClick={print} disabled={pending} className="w-full">
-          {pending ? "Preparing…" : "Print receipt"}
-        </Button>
+        <div className="space-y-2 border-t border-border pt-3">
+          <Button onClick={print} disabled={pending} className="w-full">
+            {pending ? "Preparing…" : isDuplicate ? "Print another copy" : "Print receipt"}
+          </Button>
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="outline" onClick={saveImage} disabled={exporting !== null || pending}>
+              {exporting === "image" ? "Making…" : "Save as image"}
+            </Button>
+            <Button variant="outline" onClick={savePdf} disabled={exporting !== null || pending}>
+              {exporting === "pdf" ? "Making…" : "Save as PDF"}
+            </Button>
+          </div>
+        </div>
       </aside>
 
       <article
+        ref={articleRef}
         aria-label="Receipt preview"
         className="mx-auto w-full max-w-[148mm] rounded-lg border border-neutral-200 bg-white p-8 text-neutral-900 print:max-w-none print:rounded-none print:border-0 print:p-0"
       >
         <header className="flex flex-col items-center gap-2 border-b-2 border-neutral-900 pb-4 text-center">
           <AiouLogo height={56} />
           <h2 className="text-lg font-semibold">Payment receipt</h2>
+          {isDuplicate ? <DuplicateBadge /> : null}
           <p className="text-sm text-neutral-700">{formatDate(today)}</p>
         </header>
         <dl className="mt-4 space-y-1.5 text-sm">
@@ -99,6 +165,9 @@ export function ReceiptView({
         {showPaidTo ? (
           <p className="mt-10 border-t border-neutral-900 pt-1 text-sm">Paid to: {paidTo}</p>
         ) : null}
+        <p className="mt-8 border-t border-neutral-400 pt-2 text-xs text-neutral-600">
+          Issued by {issuedByText(issuedBy)}
+        </p>
       </article>
     </div>
   );

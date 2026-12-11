@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { z } from "zod";
 import { NextYearForm } from "@/components/admission/next-year-form";
 import { requireActiveUser } from "@/lib/auth";
@@ -59,11 +60,15 @@ export default async function NextYearPage({ params }: { params: Promise<{ id: s
   return (
     <div className="space-y-6">
       <header>
-        <Link href="/" className="text-sm text-neutral-600 underline-offset-2 hover:underline">
-          Back to the dashboard
+        <Link
+          href={`/admissions/${admission.data.id}`}
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
+        >
+          <ArrowLeft aria-hidden="true" className="size-3.5" />
+          Back to the admission
         </Link>
         <h1 className="mt-2 text-xl font-semibold tracking-tight">Add next year</h1>
-        <p className="mt-1 text-sm text-neutral-600">
+        <p className="mt-1 text-sm text-muted-foreground">
           {studentName}, {admission.data.programme_name}, started {formatSession(admission.data.start_session)}.
         </p>
       </header>
@@ -73,7 +78,7 @@ export default async function NextYearPage({ params }: { params: Promise<{ id: s
           This admission is cancelled, so no fees can be added.
         </p>
       ) : count === 0 ? (
-        <p className="text-sm text-neutral-600">
+        <p className="text-sm text-muted-foreground">
           Every year of this programme already has its fees. There is nothing to add.
         </p>
       ) : (

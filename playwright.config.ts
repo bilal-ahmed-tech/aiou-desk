@@ -8,14 +8,19 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
+  // Dev-mode compiles and the remote Supabase auth round-trip are slow on first hit.
+  timeout: 90_000,
+  expect: { timeout: 15_000 },
   retries: process.env.CI ? 2 : 0,
   reporter: [["list"]],
   use: { baseURL: "http://localhost:3000", trace: "retain-on-failure" },
   projects: [{ name: "desktop", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "pnpm dev",
+    // Production build, not `next dev`: dev-mode compiles and auth redirects are
+    // too slow for reliable assertions (and this project's drive is slow).
+    command: "pnpm build && pnpm start",
     url: "http://localhost:3000/login",
     reuseExistingServer: true,
-    timeout: 120_000,
+    timeout: 420_000,
   },
 });

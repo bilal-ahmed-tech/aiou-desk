@@ -1,9 +1,20 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { attachPaymentProof, getPaymentProofUrl } from "@/app/(app)/admissions/[id]/proof-actions";
 import { Button } from "@/components/ui/button";
-import { MAX_DOCUMENT_BYTES } from "@/lib/documents";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { FileDropzone } from "@/components/media/file-dropzone";
+import { ImageIcon } from "lucide-react";
+import { MAX_DOCUMENT_BYTES, formatBytes } from "@/lib/documents";
+import { resizeImageForUpload } from "@/lib/image-resize";
 
 export function PaymentProof({
   admissionId,
@@ -18,7 +29,6 @@ export function PaymentProof({
 }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const fileRef = useRef<HTMLInputElement>(null);
 
   function open() {
     setError(null);
@@ -29,41 +39,119 @@ export function PaymentProof({
     });
   }
 
-  function chosen() {
-    const file = fileRef.current?.files?.[0];
-    if (!file) return;
-    if (file.size > MAX_DOCUMENT_BYTES) return setError("The file must be 5 MB or smaller.");
-    const data = new FormData();
-    data.set("admissionId", admissionId);
-    data.set("paymentId", paymentId);
-    data.set("file", file);
+  return (
+    <span className="flex flex-wrap items-center gap-1.5">
+      {hasProof ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={open}
+          disabled={pending}
+          className="gap-1.5"
+          aria-label={`View proof for ${receiptNo}`}
+        >
+          <ImageIcon aria-hidden="true" />
+          {pending ? "Opening…" : "Proof"}
+        </Button>
+      ) : null}
+      <AttachProof admissionId={admissionId} paymentId={paymentId} receiptNo={receiptNo} hasProof={hasProof} />
+      {error ? (
+        <span role="alert" className="basis-full text-xs text-danger-700 dark:text-danger-300">
+          {error}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+function AttachProof({
+  admissionId,
+  paymentId,
+  receiptNo,
+  hasProof,
+}: {
+  admissionId: string;
+  paymentId: string;
+  receiptNo: string;
+  hasProof: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [fileName, setFileName] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+
+  function chosen(file: File) {
     setError(null);
+    setFileName(file.name);
     start(async () => {
+      const prepared = await resizeImageForUpload(file);
+      if (prepared.size > MAX_DOCUMENT_BYTES) {
+        setError("The file must be 5 MB or smaller.");
+        setFileName("");
+        return;
+      }
+      const data = new FormData();
+      data.set("admissionId", admissionId);
+      data.set("paymentId", paymentId);
+      data.set("file", prepared);
       const result = await attachPaymentProof(data);
-      if (!result.ok) setError(result.error);
-      if (fileRef.current) fileRef.current.value = "";
+      if (result.ok) {
+        setOpen(false);
+        setFileName("");
+      } else {
+        setError(result.error);
+        setFileName("");
+      }
     });
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      {hasProof ? (
-        <Button type="button" variant="ghost" size="sm" onClick={open} disabled={pending} aria-label={`View proof for ${receiptNo}`}>
-          View proof
-        </Button>
-      ) : null}
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => fileRef.current?.click()}
-        disabled={pending}
-        aria-label={`${hasProof ? "Replace" : "Attach"} proof image for ${receiptNo}`}
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) {
+          setFileName("");
+          setError(null);
+        }
+      }}
+    >
+      <DialogTrigger
+        render={
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-label={`${hasProof ? "Replace" : "Attach"} proof image for ${receiptNo}`}
+          />
+        }
       >
-        {hasProof ? "Replace" : "Attach image"}
-      </Button>
-      <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" capture="environment" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={chosen} />
-      {error ? <span role="alert" className="text-xs text-danger-700 dark:text-danger-300">{error}</span> : null}
-    </div>
+        {hasProof ? "Replace" : "Attach"}
+      </DialogTrigger>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{hasProof ? "Replace proof" : "Attach proof"}, {receiptNo}</DialogTitle>
+          <DialogDescription>
+            A photo or screenshot of the payment proof. It opens only for signed-in staff.
+          </DialogDescription>
+        </DialogHeader>
+        <FileDropzone
+          accept="image/jpeg,image/png,image/webp,application/pdf"
+          maxBytes={MAX_DOCUMENT_BYTES}
+          label="Drop the proof image here, or click to choose"
+          hint={`JPG, PNG, WebP or PDF, up to ${formatBytes(MAX_DOCUMENT_BYTES)}.`}
+          fileName={fileName}
+          busy={pending}
+          onSelect={chosen}
+          onClear={() => setFileName("")}
+        />
+        {error ? (
+          <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+            {error}
+          </p>
+        ) : null}
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -1,6 +1,8 @@
+import { HandCoins, Landmark, Scale, TrendingUp, Wallet } from "lucide-react";
 import { StatTile, type Tone } from "@/components/dashboard/stat-tile";
 import { formatRupees } from "@/lib/format";
 import { plural, type MonthSummary } from "@/lib/dashboard-mappers";
+import { formatMonth } from "@/lib/months";
 
 function signTone(value: number): Tone {
   if (value > 0) return "positive";
@@ -8,73 +10,118 @@ function signTone(value: number): Tone {
   return "default";
 }
 
+/** Short month name for delta notes: "2026-08-01" becomes "Aug". */
+function shortMonth(monthStart: string): string {
+  const key = monthStart.slice(0, 7);
+  return formatMonth(key).split(" ")[0]?.slice(0, 3) ?? key;
+}
+
 /**
- * The money for all months, or for the chosen month. Net is the one big figure.
- * Commission and net are left out completely when the database does not send them
- * (an assistant, unless the owner allowed it), so there is nothing to hide.
+ * Percent change against the previous month, or null when there is nothing
+ * honest to compare (no previous month, or it was zero).
+ */
+function deltaVsPrevious(
+  current: number | null,
+  previous: MonthSummary | null,
+  pick: (month: MonthSummary) => number,
+): { text: string; tone: Tone } | null {
+  if (current === null || previous === null) return null;
+  const before = pick(previous);
+  if (before === 0) return null;
+  const change = Math.round(((current - before) / Math.abs(before)) * 100);
+  const sign = change > 0 ? "+" : change < 0 ? "−" : "";
+  return {
+    text: `${sign}${Math.abs(change)}% vs ${shortMonth(previous.monthStart)}`,
+    tone: change > 0 ? "positive" : change < 0 ? "negative" : "default",
+  };
+}
+
+/**
+ * The money at a glance: "Still to collect" leads as the hero tile because it
+ * is the balance the desk acts on; the three supporting tiles answer "what did
+ * I earn". The owner sees commission and net; an assistant sees income and
+ * expenses instead (the database sends no commission or net to them). When a
+ * single month is chosen the collected figure — and commission/net for the
+ * owner — carry an honest "vs last month" delta.
  */
 export function SummaryStrip({
   summary,
   period,
+  previous = null,
 }: {
   summary: MonthSummary;
   period: "overall" | "month";
+  /** The month before the chosen one, for deltas. Null for "all months". */
+  previous?: MonthSummary | null;
 }) {
   const when = period === "overall" ? "in all months" : "this month";
   const { commissionEarned, net } = summary;
-  // Owner: three tiles on the first row, two on the second. Assistant: two and two.
-  const top = commissionEarned === null ? "xl:col-span-3" : "xl:col-span-2";
+  const owner = commissionEarned !== null;
+  const collectedDelta =
+    period === "month" ? deltaVsPrevious(summary.collected, previous, (m) => m.collected) : null;
 
   return (
-    <div className="space-y-3">
-      {net === null ? null : (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <StatTile
+        size="large"
+        label="Still to collect"
+        value={formatRupees(summary.stillToCollect)}
+        hint="Open balances on every admission, as of today."
+      />
+      {owner ? (
         <StatTile
-          size="large"
+          icon={TrendingUp}
+          label="Commission earned"
+          value={formatRupees(commissionEarned)}
+          tone={signTone(commissionEarned)}
+          delta={
+            period === "month"
+              ? deltaVsPrevious(commissionEarned, previous, (m) => m.commissionEarned ?? 0)
+              : null
+          }
+          hint={
+            summary.commissionUnknown > 0
+              ? `${plural(summary.commissionUnknown, "confirmed admission")} still ${
+                  summary.commissionUnknown === 1 ? "has" : "have"
+                } no AIOU fee, so this is not complete.`
+              : `From admissions confirmed ${when}.`
+          }
+        />
+      ) : null}
+      <StatTile
+        icon={HandCoins}
+        label="Collected"
+        value={formatRupees(summary.collected)}
+        delta={collectedDelta}
+        hint={`Received ${when}. Challans students paid to AIOU are not counted.`}
+      />
+      {owner ? (
+        <StatTile
+          icon={Scale}
           label="Net"
-          value={formatRupees(net)}
-          tone={signTone(net)}
+          value={formatRupees(net ?? 0)}
+          tone={signTone(net ?? 0)}
+          delta={
+            period === "month" ? deltaVsPrevious(net, previous, (m) => m.net ?? 0) : null
+          }
           hint="Commission earned, plus other income, minus expenses."
         />
+      ) : (
+        <>
+          <StatTile
+            icon={Landmark}
+            label="Other income"
+            value={formatRupees(summary.otherIncome)}
+            hint="Not commission: fines, sales and the like."
+          />
+          <StatTile
+            icon={Wallet}
+            label="Expenses"
+            value={formatRupees(summary.expenses)}
+            hint={`Spent ${when}.`}
+          />
+        </>
       )}
-
-      <div className="grid grid-cols-6 gap-3">
-        {commissionEarned === null ? null : (
-          <div className={`col-span-6 sm:col-span-3 ${top}`}>
-            <StatTile
-              label="Commission earned"
-              value={formatRupees(commissionEarned)}
-              tone={signTone(commissionEarned)}
-              hint={
-                summary.commissionUnknown > 0
-                  ? `${plural(summary.commissionUnknown, "confirmed admission")} still ${
-                      summary.commissionUnknown === 1 ? "has" : "have"
-                    } no AIOU fee, so this is not complete.`
-                  : `From admissions confirmed ${when}.`
-              }
-            />
-          </div>
-        )}
-        <div className={`col-span-6 sm:col-span-3 ${top}`}>
-          <StatTile
-            label="Collected"
-            value={formatRupees(summary.collected)}
-            hint={`Received ${when}. Challans students paid to AIOU are not counted.`}
-          />
-        </div>
-        <div className={`col-span-6 sm:col-span-3 ${top}`}>
-          <StatTile label="Other income" value={formatRupees(summary.otherIncome)} />
-        </div>
-        <div className="col-span-6 sm:col-span-3">
-          <StatTile label="Expenses" value={formatRupees(summary.expenses)} />
-        </div>
-        <div className={`col-span-6 ${commissionEarned === null ? "sm:col-span-3" : ""} xl:col-span-3`}>
-          <StatTile
-            label="Still to collect"
-            value={formatRupees(summary.stillToCollect)}
-            hint="Open balances on every admission, not only this month's."
-          />
-        </div>
-      </div>
     </div>
   );
 }

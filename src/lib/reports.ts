@@ -98,6 +98,22 @@ export async function loadYearReport(year: number): Promise<YearReportResult> {
   };
 }
 
+/** The name the downloaded PDF is saved under. */
+export function pdfFileName(year: number): string {
+  return `aiou-report-${year}.pdf`;
+}
+
+/** The footer line on the PDF: who issued it. Falls back to the business name. */
+export function issuedByLine(settings: {
+  businessName?: string | null;
+  teacherName?: string | null;
+  teacherPhone?: string | null;
+}): string {
+  const name = settings.teacherName?.trim() || settings.businessName?.trim() || "AIOU Desk";
+  const phone = settings.teacherPhone?.trim();
+  return `Issued by ${name}${phone ? `, ${phone}` : ""}`;
+}
+
 /** A spreadsheet cell that cannot be run as a formula when opened in Excel. */
 export function csvCell(value: string | number | null): string {
   if (value === null) return "";

@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { getDocumentUrl, uploadDocument } from "@/app/(app)/admissions/[id]/document-actions";
-import { Field, controlProps } from "@/components/enrolment/field";
+import { Field, controlProps } from "@/components/ui/field";
+import { FileDropzone } from "@/components/media/file-dropzone";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,7 +17,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DOCUMENT_CATEGORIES } from "@/data/labels";
-import { MAX_DOCUMENT_BYTES } from "@/lib/documents";
+import { MAX_DOCUMENT_BYTES, formatBytes } from "@/lib/documents";
+import { resizeImageForUpload } from "@/lib/image-resize";
 
 const ITEMS = DOCUMENT_CATEGORIES.map((c) => ({ value: c.value, label: c.label }));
 
@@ -25,28 +27,35 @@ export function DocumentUpload({ admissionId, studentId }: { admissionId: string
   const [category, setCategory] = useState<string>("student_cnic");
   const [otherName, setOtherName] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [fileName, setFileName] = useState("");
   const [pending, start] = useTransition();
-  const fileRef = useRef<HTMLInputElement>(null);
 
   function submit(event: React.SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
-    const file = fileRef.current?.files?.[0];
     if (!file) return setError("Choose a file.");
-    if (file.size > MAX_DOCUMENT_BYTES) return setError("The file must be 5 MB or smaller.");
     if (category === "other" && otherName.trim() === "") return setError("Type a short name for this document.");
 
-    const data = new FormData();
-    data.set("admissionId", admissionId);
-    data.set("studentId", studentId);
-    data.set("category", category);
-    data.set("otherName", otherName);
-    data.set("file", file);
     setError(null);
     start(async () => {
+      // Big phone photos are shrunk before upload; PDFs pass through untouched.
+      const prepared = await resizeImageForUpload(file);
+      if (prepared.size > MAX_DOCUMENT_BYTES) {
+        setError("The file must be 5 MB or smaller.");
+        return;
+      }
+      const data = new FormData();
+      data.set("admissionId", admissionId);
+      data.set("studentId", studentId);
+      data.set("category", category);
+      data.set("otherName", otherName);
+      data.set("file", prepared);
       const result = await uploadDocument(data);
       if (result.ok) {
         setOpen(false);
         setOtherName("");
+        setFile(null);
+        setFileName("");
       } else setError(result.error);
     });
   }
@@ -54,7 +63,7 @@ export function DocumentUpload({ admissionId, studentId }: { admissionId: string
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button variant="outline" size="sm" />}>Upload document</DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto">
         <form onSubmit={submit} noValidate className="space-y-4">
           <DialogHeader>
             <DialogTitle>Upload document</DialogTitle>
@@ -62,9 +71,9 @@ export function DocumentUpload({ admissionId, studentId }: { admissionId: string
               A new file of the same kind replaces the current one. The old file is kept, never deleted.
             </DialogDescription>
           </DialogHeader>
-          <Field label="Kind" htmlFor="doc-category">
+          <Field label="Kind" htmlFor="doc-category" required>
             <Select items={ITEMS} value={category} onValueChange={(v) => v !== null && setCategory(v)}>
-              <SelectTrigger id="doc-category" className="w-full">
+              <SelectTrigger id="doc-category" className="w-full" aria-required>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -77,12 +86,29 @@ export function DocumentUpload({ admissionId, studentId }: { admissionId: string
             </Select>
           </Field>
           {category === "other" ? (
-            <Field label="Name" htmlFor="doc-other">
-              <Input {...controlProps("doc-other", undefined)} maxLength={60} value={otherName} onChange={(e) => setOtherName(e.target.value)} />
+            <Field label="Name" htmlFor="doc-other" required>
+              <Input {...controlProps("doc-other", undefined, true)} maxLength={60} value={otherName} onChange={(e) => setOtherName(e.target.value)} />
             </Field>
           ) : null}
-          <Field label="File" htmlFor="doc-file" hint="JPG, PNG, WebP or PDF, up to 5 MB.">
-            <Input id="doc-file" ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" />
+          <Field label="File" htmlFor="doc-file" required>
+            <FileDropzone
+              id="doc-file"
+              accept="image/jpeg,image/png,image/webp,application/pdf"
+              maxBytes={MAX_DOCUMENT_BYTES}
+              label="Drop the document here, or click to choose"
+              hint={`JPG, PNG, WebP or PDF, up to ${formatBytes(MAX_DOCUMENT_BYTES)}.`}
+              fileName={fileName}
+              busy={pending}
+              onSelect={(chosen) => {
+                setError(null);
+                setFile(chosen);
+                setFileName(chosen.name);
+              }}
+              onClear={() => {
+                setFile(null);
+                setFileName("");
+              }}
+            />
           </Field>
           {error ? (
             <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">

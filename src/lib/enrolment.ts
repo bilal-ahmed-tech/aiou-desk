@@ -4,6 +4,7 @@
  */
 import { z } from "zod";
 import { CAMPUSES, type CampusCode } from "@/data/campuses";
+import { PROVINCES, getDistrict } from "@/data/districts";
 import type { AdmissionStatus, UserRole, WhatsappMode } from "@/data/labels";
 import {
   getProgramme,
@@ -13,6 +14,7 @@ import {
   type Programme,
 } from "@/data/programmes";
 import { isValidCnic, isValidPhone, normalizeCnic, normalizePhone } from "@/lib/identity";
+import { todayInPakistan } from "@/lib/format";
 import { previewEnrolment, type Discount, type EnrolmentPreview } from "@/lib/money";
 import { parseSession, semesterSessions } from "@/lib/sessions";
 
@@ -40,9 +42,13 @@ export interface FormState {
   whatsappMode: WhatsappMode;
   whatsappNumber: string;
   email: string;
+  provinceCode: string;
   districtCode: string;
+  tehsil: string;
   address: string;
   studentNotes: string;
+  referralName: string;
+  referralPhone: string;
 
   groupCode: string;
   programmeCode: string;
@@ -60,9 +66,22 @@ export interface FormState {
 
   aiouStudentId: string;
   admissionNotes: string;
+
+  // Optional extras, saved after the enrolment itself.
+  firstPaymentAmount: string;
+  firstPaymentDate: string;
+  firstPaymentMethod: string;
+  firstPaymentNote: string;
+  /** Picked on the review step, sent with the extras after the enrolment. Never part of toInput. */
+  firstPaymentProof: File | null;
+  studentPhoto: File | null;
+  lmsUsername: string;
+  lmsPassword: string;
+  cmsUsername: string;
+  cmsPassword: string;
 }
 
-export function initialState(currentSession: string): FormState {
+export function initialState(currentSession: string, today: string = todayInPakistan()): FormState {
   return {
     studentKind: "new",
     existing: null,
@@ -73,9 +92,13 @@ export function initialState(currentSession: string): FormState {
     whatsappMode: "same_as_phone",
     whatsappNumber: "",
     email: "",
+    provinceCode: "",
     districtCode: "",
+    tehsil: "",
     address: "",
     studentNotes: "",
+    referralName: "",
+    referralPhone: "",
     groupCode: "",
     programmeCode: "",
     campusCode: "",
@@ -89,6 +112,16 @@ export function initialState(currentSession: string): FormState {
     discountValue: "",
     aiouStudentId: "",
     admissionNotes: "",
+    firstPaymentAmount: "",
+    firstPaymentDate: today,
+    firstPaymentMethod: "cash",
+    firstPaymentNote: "",
+    firstPaymentProof: null,
+    studentPhoto: null,
+    lmsUsername: "",
+    lmsPassword: "",
+    cmsUsername: "",
+    cmsPassword: "",
   };
 }
 
@@ -149,6 +182,24 @@ export function validateStudent(state: FormState): Errors {
   if (state.email.trim() !== "" && !EMAIL.test(state.email.trim())) {
     errors.email = "This email address is not right.";
   }
+  if (!PROVINCES.some((province) => province.code === state.provinceCode)) {
+    errors.provinceCode = "Choose the province.";
+  }
+  const district = getDistrict(state.districtCode);
+  if (district === undefined || district.provinceCode !== state.provinceCode) {
+    errors.districtCode = "Choose the district.";
+  }
+  if (state.tehsil.trim() === "") {
+    errors.tehsil = "Enter the tehsil or town.";
+  } else if (state.tehsil.trim().length > 120) {
+    errors.tehsil = "Keep the tehsil under 120 characters.";
+  }
+  if (state.address.trim() === "") {
+    errors.address = "Enter the address.";
+  }
+  if (state.referralPhone.trim() !== "" && !isValidPhone(state.referralPhone)) {
+    errors.referralPhone = "Enter the referral's phone number, or leave it empty.";
+  }
   return errors;
 }
 
@@ -202,6 +253,28 @@ export function validateFees(state: FormState, role: UserRole): Errors {
       } else if (state.discountType === "percent" && value > 100) {
         errors.discount = "A percent discount cannot be more than 100.";
       }
+    }
+  }
+  return errors;
+}
+
+/**
+ * The optional extras on the review step: the first payment and the LMS/CMS logins.
+ * `today` is "2026-12-09" in Pakistan time, passed in so the screen and the server agree.
+ */
+export function validateExtras(state: FormState, today: string): Errors {
+  const errors: Errors = {};
+  const amount = state.firstPaymentAmount.trim();
+  if (amount !== "") {
+    const value = parseMoney(amount);
+    if (value === null || value < 1) {
+      errors.firstPaymentAmount = "Enter the amount, or leave it empty for no payment.";
+    }
+    if (state.firstPaymentMethod === "other" && state.firstPaymentNote.trim() === "") {
+      errors.firstPaymentNote = "Write a note when the method is Other.";
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(state.firstPaymentDate) || state.firstPaymentDate > today) {
+      errors.firstPaymentDate = "Choose today or an earlier date.";
     }
   }
   return errors;
@@ -267,6 +340,17 @@ export function previewFor(
   };
 }
 
+/** True when the review step holds anything to save after the enrolment itself. */
+export function hasExtras(state: FormState): boolean {
+  return (
+    state.firstPaymentAmount.trim() !== "" ||
+    state.firstPaymentProof !== null ||
+    state.studentPhoto !== null ||
+    state.lmsPassword !== "" ||
+    state.cmsPassword !== ""
+  );
+}
+
 /** The session each semester falls in, for the labels next to the fee boxes. */
 export function semesterLabels(state: FormState): string[] {
   const total = parseSemesterCount(state.semesterCount);
@@ -296,9 +380,13 @@ export const enrolmentSchema = z
           .trim()
           .max(120)
           .refine((value) => value === "" || EMAIL.test(value), "The email is not right."),
+        provinceCode: z.string().max(60),
         districtCode: z.string().max(60),
-        address: z.string().trim().max(300),
+        tehsil: z.string().trim().min(1, "Enter the tehsil or town.").max(120),
+        address: z.string().trim().min(1, "Enter the address.").max(300),
         notes: z.string().trim().max(500),
+        referralName: z.string().trim().max(120),
+        referralPhone: z.string().max(30),
       }),
     ]),
     programmeCode: z.string().refine((code) => getProgramme(code) !== undefined, "Unknown programme."),
@@ -329,6 +417,24 @@ export const enrolmentSchema = z
     }
     if (input.student.kind === "new" && input.student.whatsappMode === "different") {
       if (!isValidPhone(input.student.whatsappNumber)) problem("The WhatsApp number is not right.");
+    }
+    const newStudent = input.student.kind === "new" ? input.student : null;
+    if (newStudent !== null) {
+      const district = getDistrict(newStudent.districtCode);
+      if (
+        !PROVINCES.some((province) => province.code === newStudent.provinceCode) ||
+        district === undefined ||
+        district.provinceCode !== newStudent.provinceCode
+      ) {
+        problem("Choose the province and district.");
+      }
+    }
+    if (
+      input.student.kind === "new" &&
+      input.student.referralPhone !== "" &&
+      !isValidPhone(input.student.referralPhone)
+    ) {
+      problem("The referral's phone number is not right.");
     }
     const programme = getProgramme(input.programmeCode);
     if (programme !== undefined && deliveryOf(programme) === "face_to_face") {
@@ -377,9 +483,16 @@ export function toInput(state: FormState, role: UserRole): EnrolmentInput {
                 ? (normalizePhone(state.whatsappNumber) ?? state.whatsappNumber)
                 : "",
             email: state.email.trim(),
+            provinceCode: state.provinceCode,
             districtCode: state.districtCode,
+            tehsil: state.tehsil.trim(),
             address: state.address.trim(),
             notes: state.studentNotes.trim(),
+            referralName: state.referralName.trim(),
+            referralPhone:
+              state.referralPhone.trim() === ""
+                ? ""
+                : (normalizePhone(state.referralPhone) ?? state.referralPhone.trim()),
           },
     programmeCode: state.programmeCode,
     startSession: state.startSession,
@@ -397,6 +510,7 @@ export function toInput(state: FormState, role: UserRole): EnrolmentInput {
 /** What the server tells the screen after saving. */
 export interface EnrolledSummary {
   admissionId: string;
+  studentId: string;
   studentName: string;
   programmeName: string;
   sessionLabel: string;

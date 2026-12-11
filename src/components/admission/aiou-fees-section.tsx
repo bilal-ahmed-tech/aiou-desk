@@ -1,4 +1,6 @@
 import { ConfirmAiouFee } from "@/components/admission/aiou-fee-controls";
+import { SectionShell } from "@/components/admission/section-shell";
+import { todayInPakistan } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { formatSession } from "@/lib/sessions";
 
@@ -7,22 +9,21 @@ export async function AiouFeesSection({ admissionId }: { admissionId: string }) 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("fee_items")
-    .select("id, description, session_code, semester_costs(aiou_fee, aiou_fee_confirmed)")
+    .select("id, description, session_code, semester_costs(aiou_fee, aiou_fee_confirmed, aiou_paid_on, aiou_challan_no, aiou_proof_path)")
     .eq("admission_id", admissionId)
     .eq("kind", "semester")
     .order("semester_number", { ascending: true });
 
+  const today = todayInPakistan(new Date());
+
   return (
-    <section aria-labelledby="aiou-heading" className="space-y-3">
-      <h2 id="aiou-heading" className="text-sm font-semibold">
-        AIOU fees
-      </h2>
+    <SectionShell id="aiou-heading" title="AIOU fees">
       {error ? (
         <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
           The AIOU fees could not be loaded.
         </p>
       ) : (
-        <ul className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-card">
+        <ul className="divide-y divide-border">
           {data.map((item) => {
             const cost = Array.isArray(item.semester_costs) ? item.semester_costs[0] : item.semester_costs;
             return (
@@ -33,11 +34,15 @@ export async function AiouFeesSection({ admissionId }: { admissionId: string }) 
                 label={`${item.description}${item.session_code ? `, ${formatSession(item.session_code)}` : ""}`}
                 fee={cost?.aiou_fee ?? null}
                 confirmed={cost?.aiou_fee_confirmed ?? false}
+                paidOn={cost?.aiou_paid_on ?? null}
+                challanNo={cost?.aiou_challan_no ?? null}
+                hasProof={typeof cost?.aiou_proof_path === "string" && cost.aiou_proof_path !== ""}
+                today={today}
               />
             );
           })}
         </ul>
       )}
-    </section>
+    </SectionShell>
   );
 }

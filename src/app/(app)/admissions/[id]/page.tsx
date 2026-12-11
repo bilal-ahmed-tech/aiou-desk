@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft, FileText, Printer } from "lucide-react";
 import { z } from "zod";
 import {
   AdmissionFacts,
@@ -22,7 +23,10 @@ import { AiouFeesSection } from "@/components/admission/aiou-fees-section";
 import { DocumentsSection } from "@/components/admission/documents-section";
 import { EditDiscount } from "@/components/admission/fee-edit-controls";
 import { RecordPayment } from "@/components/admission/payment-actions";
-import { todayInPakistan } from "@/lib/format";
+import { StatusBadge } from "@/components/status-badge";
+import { DELIVERY_MODES, labelOf } from "@/data/labels";
+import { formatRupees, todayInPakistan } from "@/lib/format";
+import { formatSession } from "@/lib/sessions";
 import { buttonVariants } from "@/components/ui/button";
 import { requireActiveUser } from "@/lib/auth";
 import { loadAdmissionDetail } from "@/lib/admission-detail";
@@ -43,61 +47,123 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
     );
   }
   const detail = result.data;
+  const h = detail.header;
+  const recordPayment = (
+    <RecordPayment
+      admissionId={h.id}
+      today={todayInPakistan(new Date())}
+      balance={detail.money.balance}
+    />
+  );
 
   return (
     <div className="space-y-6">
-      <header>
-        <Link href="/" className="text-sm text-neutral-600 underline-offset-2 hover:underline">
+      <header className="space-y-4">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
+        >
+          <ArrowLeft aria-hidden="true" className="size-3.5" />
           Back to the dashboard
         </Link>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-xl font-semibold tracking-tight">{detail.header.studentName}</h1>
-          <Link href={`/admissions/${detail.header.id}/voucher`} className={buttonVariants({ variant: "outline", size: "sm" })}>
-            Print voucher
-          </Link>
+
+        {/* Command card: who this is, where they stand, and the daily actions. */}
+        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-[0_1px_2px_rgb(15_23_42/0.05)] dark:shadow-[0_1px_2px_rgb(0_0_0/0.4)]">
+          <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4 px-4 py-4 sm:px-5 sm:py-5">
+            <div className="min-w-0 space-y-2">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground">{h.studentName}</h1>
+                <StatusBadge status={h.status} />
+              </div>
+              <p className="text-sm text-muted-foreground">
+                {h.programmeName}
+                {" · "}
+                {formatSession(h.startSession)}
+                {" · "}
+                {h.semesterCount} {h.semesterCount === 1 ? "semester" : "semesters"}
+                {" · "}
+                {labelOf(DELIVERY_MODES, h.deliveryMode)}
+                {h.campusCode ? `, ${h.campusCode}` : ""}
+              </p>
+              <p className="text-sm">
+                <span className="text-muted-foreground">Balance due </span>
+                <span
+                  className={`font-mono text-lg font-semibold tabular-nums ${
+                    detail.money.balance > 0
+                      ? "text-danger-700 dark:text-danger-300"
+                      : "text-success-700 dark:text-success-300"
+                  }`}
+                >
+                  {formatRupees(detail.money.balance)}
+                </span>
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {h.status === "cancelled" ? null : recordPayment}
+              <Link
+                href={`/admissions/${h.id}/voucher`}
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                <Printer aria-hidden="true" />
+                Voucher
+              </Link>
+              <Link
+                href={`/admissions/${h.id}/statement`}
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                <FileText aria-hidden="true" />
+                Statement
+              </Link>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 border-t border-border bg-muted/40 px-4 py-2.5 sm:px-5 dark:bg-muted/20">
+            <ChangeStatus admissionId={h.id} current={h.status} />
+            {h.status === "cancelled" ? null : (
+              <AddObjection admissionId={h.id} today={todayInPakistan(new Date())} />
+            )}
+            <CheckControls
+              admissionId={h.id}
+              needsCheck={h.needsCheck}
+              checked={h.checkedAt !== null}
+              owner={user.role === "owner"}
+            />
+          </div>
         </div>
-        <p className="mt-1 text-sm text-neutral-600">{detail.header.programmeName}</p>
       </header>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <ChangeStatus admissionId={detail.header.id} current={detail.header.status} />
-        {detail.header.status === "cancelled" ? null : (
-          <AddObjection admissionId={detail.header.id} today={todayInPakistan(new Date())} />
-        )}
-        <CheckControls
-          admissionId={detail.header.id}
-          needsCheck={detail.header.needsCheck}
-          checked={detail.header.checkedAt !== null}
-          owner={user.role === "owner"}
-        />
-      </div>
-
-      <MoneyTiles detail={detail} />
+      <MoneyTiles detail={detail} owner={user.role === "owner"} />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="space-y-6">
+        <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
           <AdmissionFacts detail={detail} />
-          <Suspense fallback={<p className="text-sm text-neutral-600">Loading documents…</p>}>
-            <DocumentsSection admissionId={detail.header.id} studentId={detail.header.studentId} />
+          <Suspense
+            fallback={
+              <div
+                aria-hidden="true"
+                className="h-28 animate-pulse rounded-xl border border-border bg-muted/60"
+              />
+            }
+          >
+            <DocumentsSection admissionId={h.id} studentId={h.studentId} />
           </Suspense>
           <Suspense fallback={null}>
-            <CredentialsSection admissionId={detail.header.id} studentId={detail.header.studentId} role={user.role} />
+            <CredentialsSection admissionId={h.id} studentId={h.studentId} role={user.role} />
           </Suspense>
-          <ObjectionsList detail={detail} canEdit={detail.header.status !== "cancelled"} />
+          <ObjectionsList detail={detail} canEdit={h.status !== "cancelled"} />
         </div>
-        <div className="space-y-6">
+        <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 motion-safe:delay-75">
           <FeesTable
             detail={detail}
-            canEdit={user.role === "owner" && detail.header.status !== "cancelled"}
+            canEdit={user.role === "owner" && h.status !== "cancelled"}
             actions={
-              detail.header.status === "cancelled" ? null : (
-                <span className="flex flex-wrap gap-2">
-                  <AddExtraFee admissionId={detail.header.id} owner={user.role === "owner"} />
+              h.status === "cancelled" ? null : (
+                <span className="flex flex-wrap items-center gap-2">
+                  <AddExtraFee admissionId={h.id} owner={user.role === "owner"} />
                   {user.role === "owner" ? (
                     <EditDiscount
-                      admissionId={detail.header.id}
-                      type={detail.header.discountType === "fixed" || detail.header.discountType === "percent" ? detail.header.discountType : null}
-                      value={detail.header.discountValue}
+                      admissionId={h.id}
+                      type={h.discountType === "fixed" || h.discountType === "percent" ? h.discountType : null}
+                      value={h.discountValue}
                     />
                   ) : null}
                 </span>
@@ -107,9 +173,10 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
           <PaymentsTable
             detail={detail}
             canVoid={user.role === "owner"}
+            canMove={user.role === "owner"}
             actions={
               <RecordPayment
-                admissionId={detail.header.id}
+                admissionId={h.id}
                 today={todayInPakistan(new Date())}
                 balance={detail.money.balance}
               />
@@ -117,7 +184,7 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
           />
           {user.role === "owner" ? (
             <Suspense fallback={null}>
-              <AiouFeesSection admissionId={detail.header.id} />
+              <AiouFeesSection admissionId={h.id} />
             </Suspense>
           ) : null}
           <RefundsSection detail={detail} owner={user.role === "owner"} today={todayInPakistan(new Date())} />
