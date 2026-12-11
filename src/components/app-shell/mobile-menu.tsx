@@ -1,10 +1,10 @@
 import { requireActiveUser } from "@/lib/auth";
 import { navFor } from "@/lib/nav";
-import { MobileNavDrawer } from "@/components/app-shell/mobile-nav-drawer";
+import { BottomTabBar } from "@/components/app-shell/bottom-tab-bar";
 
-/** The phone-only menu button and its slide-over panel. */
+/** The phone bottom tab bar, with the pages this role may open. */
 export async function MobileMenu() {
   const user = await requireActiveUser();
   const items = navFor(user.role).map(({ href, label }) => ({ href, label }));
-  return <MobileNavDrawer items={items} />;
+  return <BottomTabBar items={items} />;
 }

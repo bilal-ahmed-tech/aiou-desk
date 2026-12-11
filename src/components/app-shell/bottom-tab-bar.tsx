@@ -1,0 +1,172 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Ellipsis, X } from "lucide-react";
+import { NAV_ICONS } from "@/components/app-shell/nav-link";
+import { isActivePath } from "@/lib/nav";
+import { cn } from "cn";
+
+type Item = { href: string; label: string };
+
+/** The places used every day, in tab order. The centre one is the main action. */
+const TABS: readonly { href: string; label: string }[] = [
+  { href: "/", label: "Home" },
+  { href: "/students", label: "Students" },
+  { href: "/enrolments/new", label: "New" },
+  { href: "/payments", label: "Payments" },
+];
+
+const TAB_HREFS = new Set(TABS.map((tab) => tab.href));
+
+/**
+ * The phone menu. Four fixed places and a "More" button that opens a sheet
+ * with everything else, so no page is ever more than two taps away and the
+ * current place is always visible. Hidden from md up, where the sidebar takes over.
+ */
+export function BottomTabBar({ items }: { items: readonly Item[] }) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const sheetRef = useRef<HTMLDivElement>(null);
+
+  const allowed = new Set(items.map((item) => item.href));
+  const tabs = TABS.filter((tab) => allowed.has(tab.href));
+  const more = items.filter((item) => !TAB_HREFS.has(item.href));
+  const moreActive = more.some((item) => isActivePath(item.href, pathname));
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    sheetRef.current?.querySelector<HTMLElement>("a, button")?.focus();
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
+  return (
+    <>
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden print:hidden"
+      >
+        <ul className="mx-auto flex max-w-lg items-stretch justify-around px-1">
+          {tabs.map((tab) => {
+            const Icon = NAV_ICONS[tab.href];
+            const active = isActivePath(tab.href, pathname);
+            const primary = tab.href === "/enrolments/new";
+            return (
+              <li key={tab.href} className="flex-1">
+                <Link
+                  href={tab.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors duration-150 ease-out",
+                    active ? "text-brand-700 dark:text-brand-200" : "text-muted-foreground",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "flex items-center justify-center rounded-full transition-colors duration-150 ease-out",
+                      primary
+                        ? "size-9 bg-primary text-primary-foreground"
+                        : cn("h-7 w-12", active && "bg-brand-50 dark:bg-brand-500/10"),
+                    )}
+                  >
+                    {Icon ? <Icon className="size-5" aria-hidden="true" /> : null}
+                  </span>
+                  {tab.label}
+                </Link>
+              </li>
+            );
+          })}
+          {more.length > 0 ? (
+            <li className="flex-1">
+              <button
+                type="button"
+                onClick={() => setOpen(true)}
+                aria-expanded={open}
+                aria-controls="more-sheet"
+                className={cn(
+                  "flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors duration-150 ease-out",
+                  moreActive ? "text-brand-700 dark:text-brand-200" : "text-muted-foreground",
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex h-7 w-12 items-center justify-center rounded-full",
+                    moreActive && "bg-brand-50 dark:bg-brand-500/10",
+                  )}
+                >
+                  <Ellipsis className="size-5" aria-hidden="true" />
+                </span>
+                More
+              </button>
+            </li>
+          ) : null}
+        </ul>
+      </nav>
+
+      {open ? (
+        <div className="fixed inset-0 z-50 md:hidden print:hidden">
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={() => setOpen(false)}
+            className="absolute inset-0 animate-in bg-black/40 fade-in duration-150"
+          />
+          <div
+            ref={sheetRef}
+            id="more-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label="More"
+            className="absolute inset-x-0 bottom-0 max-h-[80vh] animate-in overflow-y-auto rounded-t-2xl border-t border-border bg-card pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-dropdown slide-in-from-bottom-4 fade-in duration-200"
+          >
+            <div className="flex items-center justify-between px-4 pt-4 pb-2">
+              <h2 className="text-sm font-semibold">More</h2>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close menu"
+                className="flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+              >
+                <X className="size-5" aria-hidden="true" />
+              </button>
+            </div>
+            <ul className="grid grid-cols-2 gap-2 px-4 pb-2">
+              {more.map((item) => {
+                const Icon = NAV_ICONS[item.href];
+                const active = isActivePath(item.href, pathname);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex min-h-14 items-center gap-3 rounded-lg border px-3 text-sm font-medium transition-colors duration-150 ease-out",
+                        active
+                          ? "border-brand-200 bg-brand-50 text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-200"
+                          : "border-border bg-background text-foreground hover:bg-accent",
+                      )}
+                    >
+                      {Icon ? <Icon className="size-5 shrink-0" aria-hidden="true" /> : null}
+                      <span className="leading-tight">{item.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}
