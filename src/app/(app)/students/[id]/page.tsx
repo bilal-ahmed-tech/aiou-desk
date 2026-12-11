@@ -38,8 +38,36 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-export default async function StudentPage({ params }: { params: Promise<{ id: string }> }) {
-  const [, { id }] = await Promise.all([requireActiveUser(), params]);
+const TABS = [
+  { key: "information", label: "Information" },
+  { key: "admissions", label: "Admissions" },
+  { key: "documents", label: "Documents" },
+] as const;
+type TabKey = (typeof TABS)[number]["key"];
+
+function Card({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-xl border border-border bg-card">
+      <h3 className="border-b border-border px-4 py-2.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        {title}
+      </h3>
+      <dl className="divide-y divide-border px-4">{children}</dl>
+    </section>
+  );
+}
+
+const NOT_GIVEN = <span className="text-muted-foreground">Not given</span>;
+
+export default async function StudentPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string | string[] }>;
+}) {
+  const [user, { id }, query] = await Promise.all([requireActiveUser(), params, searchParams]);
+  const asked = typeof query.tab === "string" ? query.tab : "";
+  const tab: TabKey = TABS.some((t) => t.key === asked) ? (asked as TabKey) : "information";
   if (!z.uuid().safeParse(id).success) notFound();
 
   const supabase = await createClient();
@@ -75,8 +103,20 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
   // Which document kinds are on file — same tick row as the admission page.
   const docCategories = new Set(documents.data.map((d) => d.category));
 
+  const owner = user.role === "owner";
+  const balanceTotal = admissions.data.reduce((sum, a) => sum + Number(a.balance_due ?? 0), 0);
+  const location = [
+                    s.tehsil,
+                    s.district_code ? getDistrict(s.district_code)?.name : undefined,
+                    s.district_code
+                      ? getProvince(getDistrict(s.district_code)?.provinceCode ?? "")?.name
+                      : undefined,
+                  ]
+                    .filter((part): part is string => part !== null && part !== undefined && part !== "")
+                    .join(", ");
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <nav aria-label="Breadcrumb">
         <Link
           href="/students"
@@ -86,39 +126,18 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
         </Link>
       </nav>
 
-      <header className="rounded-xl border border-border bg-card p-5 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 items-start gap-4">
-            <Avatar name={s.full_name} src={photoUrl} className="size-16 text-lg" />
-            <div className="min-w-0 space-y-1.5">
+      <header className="rounded-xl border border-border bg-card p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-4">
+            <Avatar name={s.full_name} src={photoUrl} className="size-14 text-lg sm:size-16" />
+            <div className="min-w-0">
               <h1 className="text-xl font-semibold tracking-tight break-words">{s.full_name}</h1>
               <p className="text-sm text-muted-foreground">
-                Son or daughter of {s.father_name}
+                {admissions.data.length === 0
+                  ? "No admissions yet"
+                  : `${admissions.data.length} ${admissions.data.length === 1 ? "admission" : "admissions"}`}
+                {balanceTotal > 0 ? ` · ${formatRupees(balanceTotal)} to collect` : ""}
               </p>
-              <div className="flex flex-wrap gap-2 pt-1">
-                <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-1 font-mono text-xs tabular-nums">
-                  {formatCnic(s.cnic)}
-                </span>
-                <a
-                  href={`tel:${s.phone}`}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-2.5 py-1 font-mono text-xs tabular-nums transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  <Phone className="size-3" aria-hidden="true" />
-                  {formatPhone(s.phone)}
-                </a>
-                {whatsapp ? (
-                  <a
-                    href={whatsappUrl(whatsapp)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-2.5 py-1 font-mono text-xs tabular-nums transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
-                  >
-                    <MessageCircle className="size-3" aria-hidden="true" />
-                    {formatPhone(whatsapp)}
-                    <span className="sr-only"> (opens WhatsApp)</span>
-                  </a>
-                ) : null}
-              </div>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -137,8 +156,10 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
               Call
             </Button>
             <EditStudent
+              canEditCnic={owner}
               student={{
                 id: s.id,
+                cnic: formatCnic(s.cnic),
                 version: s.version,
                 fullName: s.full_name,
                 fatherName: s.father_name,
@@ -157,157 +178,177 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
             />
           </div>
         </div>
+
+        {/* Sections of this one student. Plain links, so the address says which one is open. */}
+        <nav aria-label="Student sections" className="-mb-4 mt-5 flex gap-1 overflow-x-auto sm:-mb-6">
+          {TABS.map((t) => {
+            const active = t.key === tab;
+            return (
+              <Link
+                key={t.key}
+                href={t.key === "information" ? `/students/${id}` : `/students/${id}?tab=${t.key}`}
+                aria-current={active ? "page" : undefined}
+                className={`-mb-px shrink-0 border-b-2 px-3 py-3 text-sm font-medium transition-colors duration-150 ease-out ${
+                  active
+                    ? "border-primary text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {t.label}
+                {t.key === "admissions" && admissions.data.length > 0 ? (
+                  <span className="ml-1.5 text-xs tabular-nums text-muted-foreground">
+                    {admissions.data.length}
+                  </span>
+                ) : null}
+              </Link>
+            );
+          })}
+        </nav>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-        <div className="space-y-6">
-          <section aria-labelledby="details-heading" className="space-y-3">
-            <h2 id="details-heading" className="text-sm font-semibold">
-              Details
-            </h2>
-            <dl className="divide-y divide-border rounded-lg border border-border bg-card px-4">
-              <Row label="CNIC">
-                <span className="font-mono tabular-nums">{formatCnic(s.cnic)}</span>
-              </Row>
-              <Row label="Phone">
+      {tab === "information" ? (
+        <div className="grid gap-4 md:grid-cols-2">
+          <Card title="Identity">
+            <Row label="Full name">{s.full_name}</Row>
+            <Row label="Father">{s.father_name}</Row>
+            <Row label="CNIC">
+              <span className="font-mono tabular-nums">{formatCnic(s.cnic)}</span>
+            </Row>
+          </Card>
+          <Card title="Contact">
+            <Row label="Phone">
+              <a href={`tel:${s.phone}`} className="font-mono tabular-nums underline-offset-2 hover:underline">
+                {formatPhone(s.phone)}
+              </a>
+            </Row>
+            <Row label="WhatsApp">
+              {whatsapp ? (
                 <a
-                  href={`tel:${s.phone}`}
+                  href={whatsappUrl(whatsapp)}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="font-mono tabular-nums underline-offset-2 hover:underline"
                 >
-                  {formatPhone(s.phone)}
+                  {formatPhone(whatsapp)}
+                  <span className="sr-only"> (opens WhatsApp)</span>
                 </a>
-              </Row>
-              <Row label="WhatsApp">
-                {whatsapp ? (
-                  <a
-                    href={whatsappUrl(whatsapp)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono tabular-nums underline-offset-2 hover:underline"
-                  >
-                    {formatPhone(whatsapp)}
-                    <span className="sr-only"> (opens WhatsApp)</span>
-                  </a>
-                ) : (
-                  "None"
-                )}
-              </Row>
-              {s.email ? <Row label="Email">{s.email}</Row> : null}
-              {s.district_code || s.tehsil ? (
-                <Row label="Location">
-                  {[
-                    s.tehsil,
-                    s.district_code ? getDistrict(s.district_code)?.name : undefined,
-                    s.district_code
-                      ? getProvince(getDistrict(s.district_code)?.provinceCode ?? "")?.name
-                      : undefined,
-                  ]
-                    .filter((part): part is string => part !== null && part !== undefined && part !== "")
-                    .join(", ")}
-                </Row>
-              ) : null}
-              {s.address ? <Row label="Address">{s.address}</Row> : null}
+              ) : (
+                "None"
+              )}
+            </Row>
+            <Row label="Email">{s.email ?? NOT_GIVEN}</Row>
+          </Card>
+          <Card title="Where they live">
+            <Row label="Area">{location === "" ? NOT_GIVEN : location}</Row>
+            <Row label="Address">{s.address ?? NOT_GIVEN}</Row>
+          </Card>
+          <Card title="Referral and notes">
+            <Row label="Referred by">
               {s.referral_name || s.referral_phone ? (
-                <Row label="Referred by">
+                <>
                   {s.referral_name ?? ""}
                   {s.referral_phone ? (
                     <span className="text-muted-foreground">
-                      {" "}
-                      · <span className="font-mono tabular-nums">{formatPhone(s.referral_phone)}</span>
+                      {s.referral_name ? " · " : ""}
+                      <span className="font-mono tabular-nums">{formatPhone(s.referral_phone)}</span>
                     </span>
                   ) : null}
-                </Row>
-              ) : null}
-              {s.notes ? <Row label="Notes">{s.notes}</Row> : null}
-            </dl>
-          </section>
-
-          <section aria-labelledby="documents-heading" className="space-y-3">
-            <h2 id="documents-heading" className="text-sm font-semibold">
-              Documents
-            </h2>
-            <ul
-              aria-label="Which documents are on file"
-              className="flex flex-wrap gap-x-4 gap-y-1.5 rounded-lg border border-border bg-card px-4 py-3 text-xs"
-            >
-              {DOCUMENT_CATEGORIES.filter((c) => c.value !== "other").map((c) => {
-                const have = docCategories.has(c.value);
-                return (
-                  <li
-                    key={c.value}
-                    className={have ? "text-foreground" : "text-muted-foreground"}
-                  >
-                    <Check
-                      className={`mr-1 inline size-3.5 align-[-0.125em] ${
-                        have ? "text-success-700 dark:text-success-300" : "opacity-40"
-                      }`}
-                      aria-hidden="true"
-                    />
-                    {c.label}
-                    <span className="sr-only">{have ? ", on file" : ", missing"}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
+                </>
+              ) : (
+                NOT_GIVEN
+              )}
+            </Row>
+            <Row label="Notes">{s.notes ?? NOT_GIVEN}</Row>
+          </Card>
         </div>
+      ) : null}
 
-        <section aria-labelledby="adm-heading" className="space-y-3">
-          <h2 id="adm-heading" className="text-sm font-semibold">
-            Admissions
-          </h2>
-          {admissions.data.length === 0 ? (
-            <EmptyState
-              icon={GraduationCap}
-              title="No admissions yet"
-              action={
-                <Button render={<Link href="/enrolments/new" />} nativeButton={false}>
-                  New enrolment
-                </Button>
-              }
-            >
-              Enrol this student in a programme to start an admission.
-            </EmptyState>
-          ) : (
-            <div className="overflow-hidden rounded-lg border border-border bg-card">
-              <Table className="min-w-[28rem]">
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead className={`${HEAD} pl-4`}>Programme</TableHead>
-                    <TableHead className={HEAD}>Status</TableHead>
-                    <TableHead className={HEAD}>Balance</TableHead>
-                    <TableHead className={`${HEAD} pr-4 text-right`}>Total due</TableHead>
+      {tab === "admissions" ? (
+        admissions.data.length === 0 ? (
+          <EmptyState
+            icon={GraduationCap}
+            title="No admissions yet"
+            action={
+              <Button render={<Link href="/enrolments/new" />} nativeButton={false}>
+                New enrolment
+              </Button>
+            }
+          >
+            Enrol this student in a programme to start an admission.
+          </EmptyState>
+        ) : (
+          <div className="overflow-hidden rounded-xl border border-border bg-card">
+            <Table className="min-w-[28rem]">
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className={`${HEAD} pl-4`}>Programme</TableHead>
+                  <TableHead className={HEAD}>Status</TableHead>
+                  <TableHead className={HEAD}>Balance</TableHead>
+                  <TableHead className={`${HEAD} pr-4 text-right`}>Total due</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {admissions.data.map((a, index) => (
+                  <TableRow key={a.admission_id ?? index} className="h-12 transition-colors hover:bg-muted/30">
+                    <TableCell className="pl-4">
+                      <Link
+                        href={`/admissions/${a.admission_id ?? ""}`}
+                        className="font-medium underline-offset-2 hover:underline focus-visible:underline"
+                      >
+                        {a.programme_name}
+                      </Link>
+                      <p className="text-xs text-muted-foreground">
+                        {a.start_session ? formatSession(a.start_session) : ""}
+                      </p>
+                    </TableCell>
+                    <TableCell>{a.status ? <StatusBadge status={a.status} /> : null}</TableCell>
+                    <TableCell className="font-mono text-xs tabular-nums">
+                      {formatRupees(Number(a.balance_due ?? 0))}
+                    </TableCell>
+                    <TableCell className="pr-4 text-right font-mono text-xs tabular-nums text-muted-foreground">
+                      {formatRupees(Number(a.total_due ?? 0))}
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {admissions.data.map((a, index) => (
-                    <TableRow key={a.admission_id ?? index} className="h-12 hover:bg-muted/30 transition-colors">
-                      <TableCell className="pl-4">
-                        <Link
-                          href={`/admissions/${a.admission_id ?? ""}`}
-                          className="font-medium underline-offset-2 hover:underline focus-visible:underline"
-                        >
-                          {a.programme_name}
-                        </Link>
-                        <p className="text-xs text-muted-foreground">
-                          {a.start_session ? formatSession(a.start_session) : ""}
-                        </p>
-                      </TableCell>
-                      <TableCell>{a.status ? <StatusBadge status={a.status} /> : null}</TableCell>
-                      <TableCell className="font-mono text-xs tabular-nums">
-                        {formatRupees(Number(a.balance_due ?? 0))}
-                      </TableCell>
-                      <TableCell className="pr-4 text-right font-mono text-xs tabular-nums text-muted-foreground">
-                        {formatRupees(Number(a.total_due ?? 0))}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )
+      ) : null}
+
+      {tab === "documents" ? (
+        <section aria-labelledby="documents-heading" className="space-y-3">
+          <h2 id="documents-heading" className="sr-only">
+            Documents
+          </h2>
+          <ul
+            aria-label="Which documents are on file"
+            className="grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2"
+          >
+            {DOCUMENT_CATEGORIES.filter((c) => c.value !== "other").map((c) => {
+              const have = docCategories.has(c.value);
+              return (
+                <li
+                  key={c.value}
+                  className={`flex items-center gap-2.5 bg-card px-4 py-3 text-sm ${
+                    have ? "text-foreground" : "text-muted-foreground"
+                  }`}
+                >
+                  <Check
+                    className={`size-4 ${have ? "text-success-700 dark:text-success-300" : "opacity-30"}`}
+                    aria-hidden="true"
+                  />
+                  {c.label}
+                  <span className="ml-auto text-xs">{have ? "On file" : "Missing"}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="text-xs text-muted-foreground">
+            Upload or replace a document from the admission page.
+          </p>
         </section>
-      </div>
+      ) : null}
     </div>
   );
 }

@@ -26,3 +26,19 @@ describe("whatsapp", () => {
     expect(resolveWhatsapp("different", "+923001234567", "+923111111111")).toBe("+923111111111");
   });
 });
+
+describe("limitCnic and limitPhone", () => {
+  it("never keeps more than 13 CNIC digits and adds the dashes as it grows", async () => {
+    const { limitCnic } = await import("@/lib/identity");
+    expect(limitCnic("3120112345671999")).toBe("31201-1234567-1");
+    expect(limitCnic("31201")).toBe("31201");
+    expect(limitCnic("312011")).toBe("31201-1");
+    expect(limitCnic("abc3120-1")).toBe("31201");
+  });
+
+  it("keeps only phone characters and at most 16 of them", async () => {
+    const { limitPhone } = await import("@/lib/identity");
+    expect(limitPhone("+92 300-1234567 abc")).toBe("+92 300-1234567 ");
+    expect(limitPhone("0".repeat(30))).toHaveLength(16);
+  });
+});

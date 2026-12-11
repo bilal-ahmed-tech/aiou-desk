@@ -4,13 +4,15 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getDistrict } from "@/data/districts";
 import { requireActiveUser } from "@/lib/auth";
-import { normalizePhone } from "@/lib/identity";
+import { isValidCnic, normalizeCnic, normalizePhone } from "@/lib/identity";
 import { fail, ok, type ActionResult } from "@/lib/result";
 import { createClient } from "@/lib/supabase/server";
 
 const schema = z
   .object({
     studentId: z.uuid(),
+    /** Only the owner's value is used; anyone else's is refused. */
+    cnic: z.string().trim().max(15).optional(),
     version: z.number().int().min(1),
     fullName: z.string().trim().min(2, "Enter the student's name.").max(120),
     fatherName: z.string().trim().min(2, "Enter the father's name.").max(120),
@@ -35,14 +37,25 @@ const schema = z
     message: "Enter a valid email or leave it empty.",
   });
 
-/** Edits a student's details. The CNIC cannot be changed here. */
+/** Edits a student's details. Only the owner may change the CNIC; the database enforces it too. */
 export async function updateStudent(input: unknown): Promise<ActionResult> {
-  await requireActiveUser();
+  const user = await requireActiveUser();
   const parsed = schema.safeParse(input);
   if (!parsed.success) {
     return fail({ code: "P0001", message: parsed.error.issues[0]?.message ?? "Check the details." });
   }
   const d = parsed.data;
+
+  let cnic: string | null = null;
+  if (d.cnic !== undefined && d.cnic !== "") {
+    if (user.role !== "owner") {
+      return fail({ code: "42501", message: "Only the owner can change a CNIC." });
+    }
+    if (!isValidCnic(d.cnic)) {
+      return fail({ code: "P0001", message: "The CNIC or B-Form number must have 13 digits." });
+    }
+    cnic = normalizeCnic(d.cnic);
+  }
 
   const phone = normalizePhone(d.phone);
   if (phone === null) return fail({ code: "P0001", message: "Enter a valid phone number." });
@@ -64,6 +77,7 @@ export async function updateStudent(input: unknown): Promise<ActionResult> {
   const { data, error } = await supabase
     .from("students")
     .update({
+      ...(cnic === null ? {} : { cnic }),
       full_name: d.fullName,
       father_name: d.fatherName,
       phone,
@@ -80,6 +94,9 @@ export async function updateStudent(input: unknown): Promise<ActionResult> {
     .eq("id", d.studentId)
     .eq("version", d.version)
     .select("id");
+  if (error?.code === "23505") {
+    return fail({ code: "P0001", message: "Another student already has this CNIC." });
+  }
   if (error) return fail(error);
   if (data.length === 0) {
     return fail({
