@@ -19,9 +19,12 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { WHATSAPP_MODES } from "@/data/labels";
+import { limitCnic, limitPhone } from "@/lib/identity";
 
 export interface EditableStudent {
   id: string;
+  /** Shown and sent only when the signed-in person is the owner. */
+  cnic: string;
   version: number;
   fullName: string;
   fatherName: string;
@@ -40,7 +43,7 @@ export interface EditableStudent {
 
 const MODE_ITEMS = WHATSAPP_MODES.map((m) => ({ value: m.value, label: m.label }));
 
-export function EditStudent({ student }: { student: EditableStudent }) {
+export function EditStudent({ student, canEditCnic }: { student: EditableStudent; canEditCnic: boolean }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(student);
   const [error, setError] = useState<string | null>(null);
@@ -54,6 +57,7 @@ export function EditStudent({ student }: { student: EditableStudent }) {
     start(async () => {
       const result = await updateStudent({
         studentId: student.id,
+        ...(canEditCnic ? { cnic: form.cnic } : {}),
         version: student.version,
         fullName: form.fullName,
         fatherName: form.fatherName,
@@ -88,7 +92,9 @@ export function EditStudent({ student }: { student: EditableStudent }) {
           <DialogHeader>
             <DialogTitle>Edit details</DialogTitle>
             <DialogDescription>
-              The CNIC cannot be changed. Contact the owner if it was entered wrongly.
+              {canEditCnic
+                ? "As the owner you can correct the CNIC. The change is recorded in the audit log."
+                : "The CNIC can only be changed by the owner. Ask the owner if it was entered wrongly."}
             </DialogDescription>
           </DialogHeader>
 
@@ -96,6 +102,19 @@ export function EditStudent({ student }: { student: EditableStudent }) {
             <legend className="mb-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">
               Names
             </legend>
+            {canEditCnic ? (
+              <Field label="CNIC or B-Form" htmlFor="s-cnic" hint="13 digits. Dashes are added for you.">
+                <Input
+                  id="s-cnic"
+                  inputMode="numeric"
+                  maxLength={15}
+                  autoComplete="off"
+                  className="font-mono tabular-nums"
+                  value={form.cnic}
+                  onChange={(e) => set("cnic", limitCnic(e.target.value))}
+                />
+              </Field>
+            ) : null}
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Full name" htmlFor="s-name">
                 <Input id="s-name" maxLength={120} value={form.fullName} onChange={(e) => set("fullName", e.target.value)} />
@@ -112,7 +131,7 @@ export function EditStudent({ student }: { student: EditableStudent }) {
             </legend>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Phone" htmlFor="s-phone">
-                <Input id="s-phone" inputMode="tel" className="font-mono tabular-nums" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
+                <Input id="s-phone" inputMode="tel" maxLength={16} className="font-mono tabular-nums" value={form.phone} onChange={(e) => set("phone", limitPhone(e.target.value))} />
               </Field>
               <Field label="WhatsApp" htmlFor="s-wa-mode">
                 <Select items={MODE_ITEMS} value={form.whatsappMode} onValueChange={(v) => { if (v === "same_as_phone" || v === "different" || v === "none") set("whatsappMode", v); }}>
@@ -131,7 +150,7 @@ export function EditStudent({ student }: { student: EditableStudent }) {
             </div>
             {form.whatsappMode === "different" ? (
               <Field label="WhatsApp number" htmlFor="s-wa">
-                <Input id="s-wa" inputMode="tel" className="font-mono tabular-nums" value={form.whatsappNumber} onChange={(e) => set("whatsappNumber", e.target.value)} />
+                <Input id="s-wa" inputMode="tel" maxLength={16} className="font-mono tabular-nums" value={form.whatsappNumber} onChange={(e) => set("whatsappNumber", limitPhone(e.target.value))} />
               </Field>
             ) : null}
             <Field label="Email" htmlFor="s-email" optional>
@@ -180,7 +199,7 @@ export function EditStudent({ student }: { student: EditableStudent }) {
                 <Input id="s-referral-name" maxLength={120} value={form.referralName} onChange={(e) => set("referralName", e.target.value)} />
               </Field>
               <Field label="Referral phone" htmlFor="s-referral-phone" optional>
-                <Input id="s-referral-phone" type="tel" maxLength={30} className="font-mono tabular-nums" value={form.referralPhone} onChange={(e) => set("referralPhone", e.target.value)} />
+                <Input id="s-referral-phone" type="tel" maxLength={16} className="font-mono tabular-nums" value={form.referralPhone} onChange={(e) => set("referralPhone", limitPhone(e.target.value))} />
               </Field>
             </div>
             <Field label="Notes" htmlFor="s-notes" optional>
