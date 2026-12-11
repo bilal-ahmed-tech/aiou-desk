@@ -119,6 +119,7 @@ export function FeePreview({
               {...controlProps("discount-value", discountError)}
               aria-label="Discount amount"
               inputMode="numeric"
+ maxLength={8}
               placeholder="0"
               value={discountValue}
               onChange={(event) => onDiscountValue(event.target.value)}

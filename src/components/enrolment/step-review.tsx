@@ -245,6 +245,7 @@ export function StepReview({
             <Input
               {...controlProps("firstPaymentAmount", errors.firstPaymentAmount)}
               inputMode="numeric"
+ maxLength={8}
               className={MONEY_INPUT}
               placeholder={state.firstPaymentAmount === "" ? "No payment" : undefined}
               value={state.firstPaymentAmount}

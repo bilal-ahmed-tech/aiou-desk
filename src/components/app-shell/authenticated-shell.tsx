@@ -46,7 +46,7 @@ export async function AuthenticatedShell({ children }: { children: React.ReactNo
       }
       mobileActions={
         <>
-          <ThemeToggle compact />
+          <ThemeToggle />
           <Suspense fallback={<UserMenuSkeleton />}>
             <UserMenu />
           </Suspense>

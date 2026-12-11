@@ -19,7 +19,7 @@ export default function LoginPage() {
   return (
     <main className="grid min-h-dvh bg-background text-foreground lg:h-dvh lg:grid-cols-2 lg:overflow-hidden">
       <div className="absolute top-6 right-6 z-10 sm:top-8 sm:right-8">
-        <ThemeToggle compact />
+        <ThemeToggle />
       </div>
       <div className="flex flex-col justify-between px-6 py-8 sm:px-12 lg:min-h-0 lg:overflow-y-auto lg:px-16">
         <Link href="/" className="inline-flex w-fit items-center gap-3">
