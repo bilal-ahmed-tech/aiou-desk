@@ -19,7 +19,7 @@
 Status changes, cancel with reason, objections (add and resolve), "needs check" and checked, documents upload, credentials, refunds, voucher snapshots.
 
 ## Students
-Search, profile with all admissions, edit with a version check so two people cannot overwrite each other. CNIC cannot be edited. A duplicate CNIC is refused.
+Search, profile with all admissions, edit with a version check so two people cannot overwrite each other. Only the owner can change a CNIC (a database rule, logged in the audit log); an assistant sees the CNIC but cannot edit it. A duplicate CNIC is refused. The student page has three tabs: Information, Admissions and Documents.
 
 ## Roles
 | Action | Owner | Assistant |
