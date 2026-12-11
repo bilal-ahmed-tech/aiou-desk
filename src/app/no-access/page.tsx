@@ -12,7 +12,7 @@ export default function NoAccessPage() {
   return (
     <main className="relative flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
       <div className="absolute top-6 right-6">
-        <ThemeToggle compact />
+        <ThemeToggle />
       </div>
       <div className="w-full max-w-sm rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
         <div className="flex items-center gap-2.5">

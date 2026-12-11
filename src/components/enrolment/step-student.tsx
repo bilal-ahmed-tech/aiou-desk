@@ -12,7 +12,7 @@ import { Field, controlProps } from "@/components/enrolment/field";
 import { LocationFields } from "@/components/enrolment/location-fields";
 import { WHATSAPP_MODES } from "@/data/labels";
 import type { Errors, ExistingStudent, FormState } from "@/lib/enrolment";
-import { formatCnic, formatPhone } from "@/lib/identity";
+import { formatPhone, limitCnic, limitPhone } from "@/lib/identity";
 
 /** Step 1: who is being enrolled. A new student, or one who is already saved. */
 export function StepStudent({
@@ -107,22 +107,24 @@ export function StepStudent({
           <Input
             {...controlProps("cnic", errors.cnic, true)}
             inputMode="numeric"
+            maxLength={15}
             autoComplete="off"
             placeholder="00000-0000000-0"
             className="font-mono tabular-nums"
             value={state.cnic}
-            onChange={(event) => onChange({ cnic: formatCnic(event.target.value) })}
+            onChange={(event) => onChange({ cnic: limitCnic(event.target.value) })}
           />
         </Field>
         <Field label="Phone" htmlFor="phone" error={errors.phone}>
           <Input
             {...controlProps("phone", errors.phone, true)}
             type="tel"
+            maxLength={16}
             autoComplete="off"
             placeholder="0300 1234567"
             className="font-mono tabular-nums"
             value={state.phone}
-            onChange={(event) => onChange({ phone: event.target.value })}
+            onChange={(event) => onChange({ phone: limitPhone(event.target.value) })}
           />
         </Field>
         <Field label="WhatsApp" htmlFor="whatsappMode">
@@ -151,10 +153,11 @@ export function StepStudent({
             <Input
               {...controlProps("whatsappNumber", errors.whatsappNumber, true)}
               type="tel"
+              maxLength={16}
               autoComplete="off"
               className="font-mono tabular-nums"
               value={state.whatsappNumber}
-              onChange={(event) => onChange({ whatsappNumber: event.target.value })}
+              onChange={(event) => onChange({ whatsappNumber: limitPhone(event.target.value) })}
             />
           </Field>
         ) : null}

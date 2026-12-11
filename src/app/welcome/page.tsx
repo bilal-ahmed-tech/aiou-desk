@@ -133,7 +133,7 @@ export default function WelcomePage() {
             </a>
           </nav>
           <div className="flex items-center gap-3">
-            <ThemeToggle compact />
+            <ThemeToggle />
             <Link href="/login" className={buttonVariants({})}>
               Sign in
             </Link>
