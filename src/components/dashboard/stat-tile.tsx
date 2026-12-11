@@ -1,36 +1,71 @@
+import type { LucideIcon } from "lucide-react";
+
 export type Tone = "default" | "positive" | "negative";
 
 const VALUE_TONE: Record<Tone, string> = {
-  default: "text-neutral-900",
+  default: "text-foreground",
   positive: "text-success-700 dark:text-success-300",
   negative: "text-danger-700 dark:text-danger-300",
 };
 
-/** `large` is for the one figure on a page that matters most. */
+const DELTA_TONE: Record<Tone, string> = {
+  default: "text-muted-foreground",
+  positive: "text-success-700 dark:text-success-300",
+  negative: "text-danger-700 dark:text-danger-300",
+};
+
+/** The one figure that leads the page gets the brand colour. */
+const LARGE_VALUE_TONE = "text-primary";
+
+/**
+ * One dashboard figure. `large` is for the single number that leads the page.
+ * `delta` is a small "vs last month"-style note with its own tone.
+ */
 export function StatTile({
   label,
   value,
   hint,
   tone = "default",
   size = "default",
+  icon: Icon,
+  delta,
 }: {
   label: string;
   value: string;
   hint?: string;
   tone?: Tone;
   size?: "default" | "large";
+  icon?: LucideIcon;
+  delta?: { text: string; tone: Tone } | null;
 }) {
+  const large = size === "large";
+  const valueTone = large && tone === "default" ? LARGE_VALUE_TONE : VALUE_TONE[tone];
+
   return (
-    <div className="rounded-lg border border-neutral-200 bg-card p-4">
-      <p className="text-sm text-neutral-600">{label}</p>
+    <div
+      className={
+        large
+          ? "flex h-full flex-col rounded-xl border border-primary/30 bg-primary/5 p-5 shadow-card"
+          : "flex h-full flex-col rounded-xl border border-border bg-card p-4 shadow-card"
+      }
+    >
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground">{label}</p>
+        {Icon ? <Icon aria-hidden="true" className="size-4 text-muted-foreground" /> : null}
+      </div>
       <p
         className={`mt-1 font-mono font-semibold tabular-nums ${
-          size === "large" ? "text-3xl" : "text-xl"
-        } ${VALUE_TONE[tone]}`}
+          large ? "text-3xl" : "text-2xl"
+        } ${valueTone}`}
       >
         {value}
       </p>
-      {hint ? <p className="mt-1 text-xs text-neutral-600">{hint}</p> : null}
+      {delta ? (
+        <p className={`mt-1 text-xs font-medium tabular-nums ${DELTA_TONE[delta.tone]}`}>
+          {delta.text}
+        </p>
+      ) : null}
+      {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }

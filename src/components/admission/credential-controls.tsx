@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { revealCredential, saveCredential } from "@/app/(app)/admissions/[id]/credential-actions";
-import { Field, controlProps } from "@/components/enrolment/field";
+import { Field, controlProps } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -56,11 +56,11 @@ export function CredentialRow({
   }
 
   return (
-    <li className="space-y-2 px-4 py-3 text-sm">
+    <li className="space-y-2 py-3 text-sm first:pt-0 last:pb-0">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-medium">{systemLabel}</p>
-          <p className="truncate text-xs text-neutral-600">
+          <p className="font-medium text-foreground">{systemLabel}</p>
+          <p className="truncate text-xs text-muted-foreground">
             {saved ? `${username || "No username"}, password saved` : "Not saved yet"}
           </p>
         </div>
@@ -87,9 +87,9 @@ export function CredentialRow({
         </div>
       </div>
       {shown !== null ? (
-        <p className="rounded-sm bg-neutral-100 px-3 py-2 font-mono text-sm" role="status">
+        <p className="rounded-md bg-muted px-3 py-2 font-mono text-sm" role="status">
           <span className="select-all">{shown.password}</span>
-          <span className="ml-3 font-sans text-xs text-neutral-600">hides in {SHOW_SECONDS} seconds</span>
+          <span className="ml-3 font-sans text-xs text-muted-foreground">hides in {SHOW_SECONDS} seconds</span>
         </p>
       ) : null}
       {error ? (
@@ -147,7 +147,7 @@ function SaveCredential({
         {saved ? "Change" : "Add"}
         <span className="sr-only"> {systemLabel} login</span>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto">
         <form onSubmit={submit} noValidate autoComplete="off" className="space-y-4">
           <DialogHeader>
             <DialogTitle>{systemLabel} login</DialogTitle>
@@ -164,9 +164,9 @@ function SaveCredential({
               onChange={(e) => setUsername(e.target.value)}
             />
           </Field>
-          <Field label="Password" htmlFor={`cred-pass-${system}`} error={error ?? undefined}>
+          <Field label="Password" htmlFor={`cred-pass-${system}`} required error={error ?? undefined}>
             <Input
-              {...controlProps(`cred-pass-${system}`, error ?? undefined)}
+              {...controlProps(`cred-pass-${system}`, error ?? undefined, true)}
               type="password"
               autoComplete="new-password"
               maxLength={200}

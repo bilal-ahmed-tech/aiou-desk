@@ -1,0 +1,167 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { History } from "lucide-react";
+import { AuditChanges } from "@/components/audit/audit-changes";
+import { EmptyState } from "@/components/empty-state";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { requireActiveUser } from "@/lib/auth";
+import {
+  AUDIT_PER_PAGE,
+  AUDIT_TABLES,
+  auditTableLabel,
+  cleanAuditOrder,
+  cleanAuditTable,
+  loadAuditLog,
+  type AuditOrder,
+  type AuditTable,
+} from "@/lib/audit";
+import { formatDateTime } from "@/lib/format";
+
+export const metadata: Metadata = { title: "Audit log" };
+
+const HEAD = "text-xs font-medium tracking-wide text-muted-foreground uppercase";
+const SELECT_CLASS =
+  "h-9 w-auto min-w-40 max-w-64 cursor-pointer rounded-md border border-input bg-card px-3 text-sm transition-[color,background-color,border-color,box-shadow] duration-150 ease-out outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+
+function pageLink(table: AuditTable | "", order: AuditOrder, page: number): string {
+  const params = new URLSearchParams();
+  if (table !== "") params.set("table", table);
+  if (order !== "newest") params.set("order", order);
+  if (page > 1) params.set("page", String(page));
+  const text = params.toString();
+  return text === "" ? "/audit" : `/audit?${text}`;
+}
+
+export default async function AuditPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ table?: string | string[]; order?: string | string[]; page?: string | string[] }>;
+}) {
+  const user = await requireActiveUser();
+  if (user.role !== "owner") redirect("/");
+
+  const params = await searchParams;
+  const table = cleanAuditTable(typeof params.table === "string" ? params.table : "");
+  const order = cleanAuditOrder(typeof params.order === "string" ? params.order : "");
+  const asked = Number(typeof params.page === "string" ? params.page : "1");
+  const page = Number.isInteger(asked) && asked >= 1 && asked <= 10_000 ? asked : 1;
+
+  const result = await loadAuditLog({ table, order, page });
+  const pages = result.ok ? Math.max(1, Math.ceil(result.total / AUDIT_PER_PAGE)) : 1;
+
+  return (
+    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300">
+      <header>
+        <h1 className="text-xl font-semibold tracking-tight">Audit log</h1>
+        <p className="mt-1 max-w-xl text-sm text-muted-foreground">
+          {result.ok
+            ? `${result.total} ${result.total === 1 ? "change" : "changes"} recorded, ${order === "oldest" ? "oldest" : "newest"} first. `
+            : ""}
+          Only the owner can see this page.
+        </p>
+      </header>
+
+      <form action="/audit" method="get" className="flex flex-wrap items-end gap-3">
+        <div className="space-y-1.5">
+          <label htmlFor="audit-table" className="block text-sm font-medium">
+            Table
+          </label>
+          <select id="audit-table" name="table" defaultValue={table} className={SELECT_CLASS}>
+            <option value="">All tables</option>
+            {AUDIT_TABLES.map((name) => (
+              <option key={name} value={name}>
+                {auditTableLabel(name)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="space-y-1.5">
+          <label htmlFor="audit-order" className="block text-sm font-medium">
+            Order
+          </label>
+          <select id="audit-order" name="order" defaultValue={order} className={SELECT_CLASS}>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </div>
+        <Button type="submit" variant="outline">
+          Show
+        </Button>
+      </form>
+
+      {!result.ok ? (
+        <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+          {result.error}
+        </p>
+      ) : result.rows.length === 0 ? (
+        <EmptyState
+          icon={History}
+          title={table === "" && order === "newest" ? "No changes recorded yet" : "Nothing matches those filters"}
+        >
+          {table === "" && order === "newest"
+            ? "Changes will appear here once someone adds, edits or removes a record."
+            : "Try a different table or order."}
+        </EmptyState>
+      ) : (
+        <>
+          <div className="rounded-lg border border-border bg-card">
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className={`${HEAD} pl-4`}>When</TableHead>
+                  <TableHead className={HEAD}>Who</TableHead>
+                  <TableHead className={HEAD}>Table</TableHead>
+                  <TableHead className={HEAD}>Changes</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {result.rows.map((row) => (
+                  <TableRow key={row.id} className="align-top hover:bg-muted/30 transition-colors">
+                    <TableCell className="pl-4 whitespace-nowrap">{formatDateTime(row.occurredAt)}</TableCell>
+                    <TableCell className="whitespace-nowrap">{row.actorName || "—"}</TableCell>
+                    <TableCell className="whitespace-nowrap">{auditTableLabel(row.tableName)}</TableCell>
+                    <TableCell className="max-w-md">
+                      <AuditChanges entry={row} />
+                      <span className="mt-0.5 block truncate font-mono text-[11px] text-neutral-500">
+                        {row.recordId}
+                      </span>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+
+          {pages > 1 ? (
+            <nav aria-label="Pages" className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">
+                Page {page} of {pages}
+              </span>
+              <div className="flex gap-2">
+                {page > 1 ? (
+                  <Button variant="outline" size="sm" render={<Link href={pageLink(table, order, page - 1)} />} nativeButton={false}>
+                    Previous
+                  </Button>
+                ) : null}
+                {page < pages ? (
+                  <Button variant="outline" size="sm" render={<Link href={pageLink(table, order, page + 1)} />} nativeButton={false}>
+                    Next
+                  </Button>
+                ) : null}
+              </div>
+            </nav>
+          ) : null}
+        </>
+      )}
+    </div>
+  );
+}

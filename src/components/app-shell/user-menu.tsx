@@ -1,39 +1,27 @@
-import { logout } from "@/app/login/actions";
-import { USER_ROLES, labelOf } from "@/data/labels";
+import { LogoutButton } from "@/components/app-shell/logout-button";
+import { SidebarUserMenu } from "@/components/app-shell/sidebar-user-menu";
 import { requireActiveUser } from "@/lib/auth";
 
-/** Who is signed in, and the sign-out button. */
-export async function UserMenu({ compact = false }: { compact?: boolean }) {
+/**
+ * The mobile topbar sign-out: a compact button, since the phone header has
+ * no room for the identity block the desktop sidebar footer shows.
+ */
+export async function UserMenu() {
   const user = await requireActiveUser();
   const name = user.fullName || user.email;
 
-  if (compact) {
-    return (
-      <form action={logout}>
-        <button
-          type="submit"
-          className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
-        >
-          Sign out
-        </button>
-      </form>
-    );
-  }
+  return <LogoutButton name={name} />;
+}
 
-  return (
-    <div className="space-y-3 border-t border-neutral-200 pt-4">
-      <div className="min-w-0">
-        <p className="truncate text-sm font-medium">{name}</p>
-        <p className="text-xs text-neutral-600">{labelOf(USER_ROLES, user.role)}</p>
-      </div>
-      <form action={logout}>
-        <button
-          type="submit"
-          className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
-        >
-          Sign out
-        </button>
-      </form>
-    </div>
-  );
+/**
+ * The desktop sidebar footer account block. The name is the profile's
+ * full_name (the login name); the email line only appears when it adds
+ * something the name does not already say.
+ */
+export async function SidebarUser() {
+  const user = await requireActiveUser();
+  const name = user.fullName || user.email;
+  const email = user.fullName !== "" && user.email !== "" ? user.email : null;
+
+  return <SidebarUserMenu name={name} email={email} role={user.role} />;
 }

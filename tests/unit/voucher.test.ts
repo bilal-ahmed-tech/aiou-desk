@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AdmissionDetail } from "@/lib/admission-detail";
-import { buildVoucher, DEFAULT_OPTIONS, DEFAULT_PAID_TO } from "@/lib/voucher";
+import { buildStatement, buildVoucher, DEFAULT_OPTIONS, DEFAULT_PAID_TO, isDuplicateCopy } from "@/lib/voucher";
 
 /** Semester 1 paid in part, semester 2 not yet paid, one payment voided. */
 const detail: AdmissionDetail = {
@@ -73,5 +73,31 @@ describe("buildVoucher", () => {
     expect(buildVoucher(owner, DEFAULT_OPTIONS).office).toBeNull();
     expect(buildVoucher(owner, { ...DEFAULT_OPTIONS, officeCopy: true }).office).toEqual({ aiouTotal: 12000, commission: 3000 });
     expect(buildVoucher(detail, { ...DEFAULT_OPTIONS, officeCopy: true }).office).toBeNull();
+  });
+});
+
+describe("buildStatement", () => {
+  it("lists every fee, every posted payment and the totals", () => {
+    const s = buildStatement(detail, { officeCopy: false });
+    expect(s.studentName).toBe("Ayesha Khan");
+    expect(s.fees).toHaveLength(2);
+    expect(s.payments.map((p) => p.receiptNo)).toEqual(["R-1"]);
+    expect(s.payments[0]).toMatchObject({ amount: 4000, balanceAfter: 11000 });
+    expect(s.totals).toEqual({ due: 15000, paid: 4000, remaining: 11000, credit: 0 });
+    expect(s.office).toBeNull();
+  });
+  it("never shows AIOU money on a student copy, even when the owner has it", () => {
+    const owner = { ...detail, money: { ...detail.money, aiouTotal: 12000, commission: 3000 } };
+    expect(buildStatement(owner, { officeCopy: false }).office).toBeNull();
+    expect(buildStatement(owner, { officeCopy: true }).office).toEqual({ aiouTotal: 12000, commission: 3000 });
+  });
+});
+
+describe("isDuplicateCopy", () => {
+  it("is original only when nothing was printed before", () => {
+    expect(isDuplicateCopy(0, 0)).toBe(false);
+    expect(isDuplicateCopy(1, 0)).toBe(true);
+    expect(isDuplicateCopy(0, 1)).toBe(true);
+    expect(isDuplicateCopy(2, 3)).toBe(true);
   });
 });

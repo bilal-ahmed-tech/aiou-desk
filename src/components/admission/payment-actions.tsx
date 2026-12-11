@@ -1,8 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { recordPayment, voidPayment } from "@/app/(app)/admissions/[id]/actions";
-import { Field, MONEY_INPUT, controlProps } from "@/components/enrolment/field";
+import { useRef, useState, useTransition } from "react";
+import {
+  movePayment,
+  recordPayment,
+  searchMoveTargets,
+  voidPayment,
+  type MoveTarget,
+} from "@/app/(app)/admissions/[id]/actions";
+import { Field, MONEY_INPUT, controlProps } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -79,7 +85,7 @@ export function RecordPayment({
       }}
     >
       <DialogTrigger render={<Button />}>Record payment</DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-md">
         {receipt ? (
           <>
             <DialogHeader>
@@ -101,18 +107,18 @@ export function RecordPayment({
               </DialogDescription>
             </DialogHeader>
 
-            <Field label="Amount (Rs)" htmlFor="amount" error={errors.amount}>
+            <Field label="Amount (Rs)" htmlFor="amount" required error={errors.amount}>
               <Input
-                {...controlProps("amount", errors.amount)}
+                {...controlProps("amount", errors.amount, true)}
                 inputMode="numeric"
                 className={MONEY_INPUT}
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
               />
             </Field>
-            <Field label="Method" htmlFor="method">
+            <Field label="Method" htmlFor="method" required>
               <Select items={METHOD_ITEMS} value={method} onValueChange={(v) => v !== null && setMethod(v)}>
-                <SelectTrigger id="method" className="w-full">
+                <SelectTrigger id="method" className="w-full" aria-required>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -124,18 +130,24 @@ export function RecordPayment({
                 </SelectContent>
               </Select>
             </Field>
-            <Field label="Date" htmlFor="paidOn" error={errors.paidOn}>
+            <Field label="Date" htmlFor="paidOn" required error={errors.paidOn}>
               <Input
-                {...controlProps("paidOn", errors.paidOn)}
+                {...controlProps("paidOn", errors.paidOn, true)}
                 type="date"
                 max={today}
                 value={paidOn}
                 onChange={(e) => setPaidOn(e.target.value)}
               />
             </Field>
-            <Field label="Note" htmlFor="note" optional={method !== "other"} error={errors.note}>
+            <Field
+              label="Note"
+              htmlFor="note"
+              required={method === "other"}
+              optional={method !== "other"}
+              error={errors.note}
+            >
               <Textarea
-                {...controlProps("note", errors.note)}
+                {...controlProps("note", errors.note, method === "other")}
                 rows={2}
                 maxLength={300}
                 value={note}
@@ -151,7 +163,7 @@ export function RecordPayment({
               />
               <span>
                 The student paid AIOU directly
-                <span className="block text-xs text-neutral-600">
+                <span className="block text-xs text-muted-foreground">
                   It counts toward what the student has paid, but it is not money the office received.
                 </span>
               </span>
@@ -172,6 +184,142 @@ export function RecordPayment({
             </DialogFooter>
           </form>
         )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Owner only. Moves a posted payment to another admission, keeping the same receipt number. */
+export function MovePayment({
+  admissionId,
+  studentId,
+  paymentId,
+  receiptNo,
+}: {
+  admissionId: string;
+  studentId: string;
+  paymentId: string;
+  receiptNo: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [targets, setTargets] = useState<MoveTarget[] | null>(null);
+  const [target, setTarget] = useState("");
+  const [query, setQuery] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function load(q: string) {
+    startTransition(async () => {
+      const result = await searchMoveTargets({
+        studentId,
+        currentAdmissionId: admissionId,
+        query: q,
+      });
+      if (result.ok) {
+        setTargets(result.data.targets);
+        setTarget((current) =>
+          result.data.targets.some((t) => t.id === current) ? current : (result.data.targets[0]?.id ?? ""),
+        );
+      } else setError(result.error);
+    });
+  }
+
+  function openDialog(next: boolean) {
+    setOpen(next);
+    setError(null);
+    setQuery("");
+    if (next) load("");
+  }
+
+  function submit(event: React.SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (target === "") {
+      setError("Choose the admission this payment belongs to.");
+      return;
+    }
+    startTransition(async () => {
+      const result = await movePayment({ paymentId, fromAdmissionId: admissionId, toAdmissionId: target });
+      if (result.ok) setOpen(false);
+      else setError(result.error);
+    });
+  }
+
+  const items = (targets ?? []).map((t) => ({ value: t.id, label: t.label }));
+
+  return (
+    <Dialog open={open} onOpenChange={openDialog}>
+      <DialogTrigger render={<Button variant="ghost" size="sm" />}>
+        Move<span className="sr-only"> {receiptNo}</span>
+      </DialogTrigger>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-md">
+        <form onSubmit={submit} noValidate className="space-y-4">
+          <DialogHeader>
+            <DialogTitle>Move {receiptNo}</DialogTitle>
+            <DialogDescription>
+              The payment keeps its receipt number and moves to another admission. Its amount fills that
+              admission&apos;s oldest unpaid fees first.
+            </DialogDescription>
+          </DialogHeader>
+
+          {targets === null ? (
+            <p className="text-sm text-muted-foreground">Loading admissions…</p>
+          ) : items.length === 0 && query === "" ? (
+            <p className="text-sm text-muted-foreground">
+              This student has no other admission. Search by student name to move it elsewhere.
+            </p>
+          ) : (
+            <Field label="Move to" htmlFor="move-target" required>
+              <Select
+                items={items}
+                value={target}
+                onValueChange={(v) => v !== null && setTarget(v)}
+                disabled={pending}
+              >
+                <SelectTrigger id="move-target" className="w-full" aria-required>
+                  <SelectValue placeholder="Choose an admission" />
+                </SelectTrigger>
+                <SelectContent>
+                  {items.map((t) => (
+                    <SelectItem key={t.value} value={t.value}>
+                      {t.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+          )}
+
+          <Field label="Or search another student" htmlFor="move-search" optional>
+            <Input
+              id="move-search"
+              type="search"
+              maxLength={80}
+              placeholder="Student name"
+              value={query}
+              onChange={(e) => {
+                const value = e.target.value;
+                setQuery(value);
+                if (searchTimer.current) clearTimeout(searchTimer.current);
+                searchTimer.current = setTimeout(() => load(value), 300);
+              }}
+            />
+          </Field>
+
+          {error ? (
+            <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+              {error}
+            </p>
+          ) : null}
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={pending || target === ""}>
+              {pending ? "Moving…" : "Move payment"}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );
@@ -210,7 +358,7 @@ export function VoidPayment({
       <DialogTrigger render={<Button variant="ghost" size="sm" />}>
         Void<span className="sr-only"> {receiptNo}</span>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-md">
         <form onSubmit={submit} noValidate className="space-y-4">
           <DialogHeader>
             <DialogTitle>Void {receiptNo}</DialogTitle>
@@ -218,9 +366,12 @@ export function VoidPayment({
               The payment stays on the list, crossed out. The fees it paid become unpaid again.
             </DialogDescription>
           </DialogHeader>
-          <Field label="Reason" htmlFor="void-reason" error={error ?? undefined}>
+          <p className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2.5 text-sm text-danger-800 dark:border-danger-800/60 dark:bg-danger-950/40 dark:text-danger-200">
+            This is a money correction — give a clear reason. It is recorded in the audit log.
+          </p>
+          <Field label="Reason" htmlFor="void-reason" required error={error ?? undefined}>
             <Textarea
-              {...controlProps("void-reason", error ?? undefined)}
+              {...controlProps("void-reason", error ?? undefined, true)}
               rows={2}
               maxLength={300}
               value={reason}

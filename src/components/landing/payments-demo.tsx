@@ -10,6 +10,21 @@ const PAYMENTS = [
 ] as const;
 const TOTAL = 15000;
 
+function Tile({ label, value, done }: { label: string; value: string; done?: boolean }) {
+  return (
+    <div className="min-w-0 rounded-md border border-border bg-muted px-3 py-2.5">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p
+        className={`mt-0.5 truncate font-mono text-sm font-medium tabular-nums sm:text-base ${
+          done ? "text-success-700 dark:text-success-300" : ""
+        }`}
+      >
+        {value}
+      </p>
+    </div>
+  );
+}
+
 export function PaymentsDemo() {
   const [ref, inView] = useInView<HTMLDivElement>();
   const step = useCycle(PAYMENTS.length + 1, 2200, inView);
@@ -20,28 +35,20 @@ export function PaymentsDemo() {
     <div ref={ref}>
       <DemoFrame title="Payments" label="A sample admission where two payments are recorded and the balance falls to zero.">
         <div className="grid grid-cols-2 gap-2">
-          <div className="rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5">
-            <p className="text-xs text-neutral-600">Paid</p>
-            <p className="mt-0.5 font-mono text-base font-medium tabular-nums">{formatRupees(paid)}</p>
-          </div>
-          <div className="rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5">
-            <p className="text-xs text-neutral-600">Balance</p>
-            <p className={`mt-0.5 font-mono text-base font-medium tabular-nums ${balance === 0 ? "text-success-700 dark:text-success-300" : ""}`}>
-              {formatRupees(balance)}
-            </p>
-          </div>
+          <Tile label="Paid" value={formatRupees(paid)} />
+          <Tile label="Balance" value={formatRupees(balance)} done={balance === 0} />
         </div>
-        <ul className="mt-3 min-h-[5.5rem] divide-y divide-neutral-200 rounded-md border border-neutral-200">
+        <ul className="mt-3 min-h-[5.5rem] divide-y divide-border rounded-md border border-border">
           {PAYMENTS.slice(0, step).map((p) => (
             <li key={p.receipt} className="landing-rise flex items-center justify-between gap-3 px-3 py-2 text-sm">
-              <span>
+              <span className="min-w-0">
                 <span className="font-mono">{p.receipt}</span>
-                <span className="ml-2 text-xs text-neutral-600">{p.method}</span>
+                <span className="ml-2 text-xs text-muted-foreground">{p.method}</span>
               </span>
-              <span className="font-mono tabular-nums">{formatRupees(p.amount)}</span>
+              <span className="shrink-0 font-mono tabular-nums">{formatRupees(p.amount)}</span>
             </li>
           ))}
-          {step === 0 ? <li className="px-3 py-2 text-sm text-neutral-600">No payments yet.</li> : null}
+          {step === 0 ? <li className="px-3 py-2 text-sm text-muted-foreground">No payments yet.</li> : null}
         </ul>
       </DemoFrame>
     </div>

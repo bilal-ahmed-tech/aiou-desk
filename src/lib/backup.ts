@@ -6,7 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type Db = SupabaseClient<Database>;
 
-export const DATASETS = ["students", "admissions", "fees", "payments", "refunds", "ledger"] as const;
+export const DATASETS = ["students", "admissions", "fees", "payments", "documents", "refunds", "ledger"] as const;
 export type Dataset = (typeof DATASETS)[number];
 
 export const DATASET_LABELS: Record<Dataset, string> = {
@@ -14,9 +14,17 @@ export const DATASET_LABELS: Record<Dataset, string> = {
   admissions: "Admissions",
   fees: "Fees by semester",
   payments: "Payments",
+  documents: "Documents",
   refunds: "Refunds",
   ledger: "Income and expenses",
 };
+
+/** The file name part of a storage path. Only the name is ever exported, never the path or the file. */
+export function fileBaseName(path: string | null | undefined): string | null {
+  if (path === null || path === undefined) return null;
+  const base = path.split("/").pop() ?? "";
+  return base === "" ? null : base;
+}
 
 export function isDataset(value: string | null): value is Dataset {
   return DATASETS.some((d) => d === value);
@@ -83,8 +91,30 @@ export async function loadDataset(set: Dataset, client?: Db): Promise<BackupResu
       if (r.error) return { ok: false, error: friendlyError(r.error).message };
       return {
         ok: true,
-        headers: ["receipt_no", "paid_on", "student", "programme", "amount", "method", "paid_direct_to_aiou", "status", "void_reason", "note"],
-        rows: r.data.map((p) => [p.receipt_no, p.paid_on, p.admissions.students.full_name, p.admissions.programme_name, p.amount, p.method, p.paid_direct_to_aiou, p.status, p.void_reason, p.note]),
+        headers: ["receipt_no", "paid_on", "student", "programme", "amount", "method", "paid_direct_to_aiou", "status", "void_reason", "note", "proof_name"],
+        rows: r.data.map((p) => [p.receipt_no, p.paid_on, p.admissions.students.full_name, p.admissions.programme_name, p.amount, p.method, p.paid_direct_to_aiou, p.status, p.void_reason, p.note, fileBaseName(p.proof_path)]),
+      };
+    }
+    case "documents": {
+      const r = await readAll((a, b) =>
+        supabase.from("documents").select("*, students(full_name)").order("created_at").range(a, b),
+      );
+      if (r.error) return { ok: false, error: friendlyError(r.error).message };
+      return {
+        ok: true,
+        // The Sheet keeps only file names: the original upload name, or the stored
+        // file's name when none was given. Storage paths and passwords stay out.
+        headers: ["student", "category", "other_name", "file_name", "mime_type", "size_bytes", "uploaded_at", "replaced"],
+        rows: r.data.map((d) => [
+          d.students.full_name,
+          d.category,
+          d.other_name,
+          d.original_name ?? fileBaseName(d.storage_path),
+          d.mime_type,
+          d.size_bytes,
+          d.created_at,
+          d.replaced_at !== null,
+        ]),
       };
     }
     case "refunds": {

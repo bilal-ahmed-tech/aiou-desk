@@ -1,28 +1,22 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import { useFormStatus } from "react-dom";
+import { Loader2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { signIn } from "./actions";
 
-export function LoginForm() {
-  const error = useSearchParams().get("error");
+/** The fields and the button, disabled together while the sign-in runs. */
+function LoginFields() {
+  const { pending } = useFormStatus();
 
   return (
-    <form action={signIn} className="space-y-4">
-      {error ? (
-        <p
-          role="alert"
-          className="rounded-md border border-danger-200 bg-danger-50 px-3 py-2 text-sm text-danger-700 dark:text-danger-300"
-        >
-          {error}
-        </p>
-      ) : null}
-
+    <fieldset disabled={pending} className="space-y-4">
       <div className="space-y-1.5">
         <Label htmlFor="email">Email</Label>
-        <Input id="email" name="email" type="email" autoComplete="email" required />
+        <Input id="email" name="email" type="email" autoComplete="email" autoFocus required />
       </div>
 
       <div className="space-y-1.5">
@@ -36,9 +30,30 @@ export function LoginForm() {
         />
       </div>
 
-      <Button type="submit" size="lg" className="w-full">
-        Sign in
+      <Button type="submit" size="lg" className="w-full" disabled={pending} aria-busy={pending}>
+        {pending ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+        {pending ? "Signing in…" : "Sign in"}
       </Button>
+    </fieldset>
+  );
+}
+
+export function LoginForm() {
+  const error = useSearchParams().get("error");
+
+  return (
+    <form action={signIn} className="space-y-4">
+      {error ? (
+        <p
+          role="alert"
+          className="flex items-start gap-2 rounded-md border border-danger-200 bg-danger-50 px-3 py-2 text-sm text-danger-700 dark:text-danger-300"
+        >
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
+        </p>
+      ) : null}
+
+      <LoginFields />
     </form>
   );
 }

@@ -1,5 +1,13 @@
+import { FileDropzone } from "@/components/media/file-dropzone";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -9,15 +17,17 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { StatusBadge } from "@/components/status-badge";
-import { Field } from "@/components/enrolment/field";
+import { Field, MONEY_INPUT, controlProps } from "@/components/enrolment/field";
 import { ADMISSION_STATUSES, WHATSAPP_MODES, labelOf, type UserRole } from "@/data/labels";
 import { getCampus } from "@/data/campuses";
-import { getDistrict } from "@/data/districts";
+import { getDistrict, getProvince } from "@/data/districts";
+import { PAYMENT_METHODS } from "@/data/payment-methods";
 import { getProgramme } from "@/data/programmes";
 import {
   deliveryOf,
   previewFor,
   semesterLabels,
+  type Errors,
   type FormState,
   type SuggestedFee,
 } from "@/lib/enrolment";
@@ -25,12 +35,15 @@ import { formatRupees } from "@/lib/format";
 import { formatCnic, formatPhone } from "@/lib/identity";
 import { formatSession } from "@/lib/sessions";
 
-const HEAD = "text-xs font-medium tracking-wide text-neutral-600 uppercase";
+const HEAD = "text-xs font-medium tracking-wide text-muted-foreground uppercase";
+const METHOD_ITEMS = PAYMENT_METHODS.map((method) => ({ value: method.value, label: method.label }));
+const FILE_ACCEPT = "image/jpeg,image/png,image/webp,application/pdf";
+const PHOTO_ACCEPT = "image/jpeg,image/png,image/webp";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-1 py-2 sm:grid-cols-[11rem_1fr] sm:gap-4">
-      <dt className="text-sm text-neutral-600">{label}</dt>
+      <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd className="text-sm">{children}</dd>
     </div>
   );
@@ -41,11 +54,16 @@ export function StepReview({
   state,
   role,
   suggestions,
+  errors,
+  today,
   onChange,
 }: {
   state: FormState;
   role: UserRole;
   suggestions: readonly SuggestedFee[];
+  errors: Errors;
+  /** "2026-12-09" in Pakistan time, worked out on the server. */
+  today: string;
   onChange: (patch: Partial<FormState>) => void;
 }) {
   const owner = role === "owner";
@@ -59,21 +77,23 @@ export function StepReview({
     <div className="space-y-6">
       <h2 className="text-base font-semibold">Review</h2>
 
-      <div className="grid gap-x-8 lg:grid-cols-2">
-        <dl className="divide-y divide-neutral-200">
+      <div className="grid gap-x-8 gap-y-5 lg:grid-cols-2">
+        <section className="space-y-2">
+          <h3 className="text-sm font-semibold">Student</h3>
+          <dl className="divide-y divide-border rounded-lg border border-border px-4">
           <Row label="Student">
             {student ? (
               <>
                 <p className="font-medium">{student.fullName}</p>
-                <p className="text-neutral-600">
+                <p className="text-muted-foreground">
                   Father: {student.fatherName} · {formatPhone(student.phone)}
                 </p>
-                <p className="text-neutral-600">Already saved</p>
+                <p className="text-muted-foreground">Already saved</p>
               </>
             ) : (
               <>
                 <p className="font-medium">{state.fullName.trim()}</p>
-                <p className="text-neutral-600">Father: {state.fatherName.trim()}</p>
+                <p className="text-muted-foreground">Father: {state.fatherName.trim()}</p>
               </>
             )}
           </Row>
@@ -84,7 +104,7 @@ export function StepReview({
               </Row>
               <Row label="Phone">
                 <span className="font-mono tabular-nums">{formatPhone(state.phone)}</span>
-                <span className="text-neutral-600">
+                <span className="text-muted-foreground">
                   {" "}
                   · WhatsApp: {labelOf(WHATSAPP_MODES, state.whatsappMode).toLowerCase()}
                   {state.whatsappMode === "different" ? ` (${state.whatsappNumber})` : ""}
@@ -92,30 +112,54 @@ export function StepReview({
               </Row>
               {state.email.trim() !== "" ? <Row label="Email">{state.email.trim()}</Row> : null}
               {state.districtCode !== "" ? (
-                <Row label="District">{getDistrict(state.districtCode)?.name}</Row>
+                <Row label="Location">
+                  {[
+                    state.tehsil.trim(),
+                    getDistrict(state.districtCode)?.name,
+                    getProvince(state.provinceCode)?.name,
+                  ]
+                    .filter((part): part is string => part !== undefined && part !== "")
+                    .join(", ")}
+                </Row>
+              ) : null}
+              {state.address.trim() !== "" ? <Row label="Address">{state.address.trim()}</Row> : null}
+              {state.referralName.trim() !== "" ? (
+                <Row label="Referred by">
+                  {state.referralName.trim()}
+                  {state.referralPhone.trim() !== "" ? (
+                    <span className="text-muted-foreground">
+                      {" "}
+                      · <span className="font-mono tabular-nums">{formatPhone(state.referralPhone)}</span>
+                    </span>
+                  ) : null}
+                </Row>
               ) : null}
             </>
           )}
-        </dl>
+          </dl>
+        </section>
 
-        <dl className="divide-y divide-neutral-200 border-t border-neutral-200 lg:border-t-0">
+        <section className="space-y-2">
+          <h3 className="text-sm font-semibold">Admission</h3>
+          <dl className="divide-y divide-border rounded-lg border border-border px-4">
           <Row label="Programme">{programme?.fullName}</Row>
           {faceToFace ? <Row label="Campus">{getCampus(state.campusCode)?.name}</Row> : null}
           <Row label="Starting session">{formatSession(state.startSession)}</Row>
           <Row label="Semesters">
             {state.semesterCount}
-            <span className="ml-2 text-neutral-600">Fees recorded for the first year only</span>
+            <span className="ml-2 text-muted-foreground">Fees recorded for the first year only</span>
           </Row>
           <Row label="Status">
             <StatusBadge status={state.status} />
-            <span className="ml-2 text-neutral-600">
+            <span className="ml-2 text-muted-foreground">
               {ADMISSION_STATUSES.find((item) => item.value === state.status)?.help}
             </span>
           </Row>
-        </dl>
+          </dl>
+        </section>
       </div>
 
-      <div className="rounded-lg border border-neutral-200 bg-card">
+      <div className="rounded-lg border border-border bg-card">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
@@ -134,7 +178,7 @@ export function StepReview({
               <TableRow key={index} className="h-9">
                 <TableCell className="pl-4">
                   Semester {index + 1}
-                  <span className="ml-2 text-xs text-neutral-600">{labels[index]}</span>
+                  <span className="ml-2 text-xs text-muted-foreground">{labels[index]}</span>
                 </TableCell>
                 <TableCell className="text-right font-mono tabular-nums">
                   {formatRupees(semester.studentFee)}
@@ -161,7 +205,7 @@ export function StepReview({
             ))}
           </TableBody>
         </Table>
-        <div className="flex flex-wrap items-baseline justify-between gap-3 border-t border-neutral-200 px-4 py-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-3 border-t border-border px-4 py-3">
           <span className="font-semibold">Student will pay</span>
           <span className="font-mono text-lg font-semibold tabular-nums">
             {formatRupees(preview.studentWillPay)}
@@ -187,6 +231,161 @@ export function StepReview({
             onChange={(event) => onChange({ admissionNotes: event.target.value })}
           />
         </Field>
+      </div>
+
+      <div className="space-y-4 border-t border-border pt-5">
+        <div className="space-y-1">
+          <h3 className="text-sm font-semibold">First payment</h3>
+          <p className="text-sm text-muted-foreground">
+            Optional. It is recorded right after the enrolment is saved.
+          </p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Amount (Rs)" htmlFor="firstPaymentAmount" optional error={errors.firstPaymentAmount}>
+            <Input
+              {...controlProps("firstPaymentAmount", errors.firstPaymentAmount)}
+              inputMode="numeric"
+              className={MONEY_INPUT}
+              placeholder={state.firstPaymentAmount === "" ? "No payment" : undefined}
+              value={state.firstPaymentAmount}
+              onChange={(event) => onChange({ firstPaymentAmount: event.target.value })}
+            />
+          </Field>
+          <Field label="Date" htmlFor="firstPaymentDate" optional error={errors.firstPaymentDate}>
+            <Input
+              {...controlProps("firstPaymentDate", errors.firstPaymentDate)}
+              type="date"
+              max={today}
+              value={state.firstPaymentDate}
+              onChange={(event) => onChange({ firstPaymentDate: event.target.value })}
+            />
+          </Field>
+          <Field label="Method" htmlFor="firstPaymentMethod" optional>
+            <Select
+              items={METHOD_ITEMS}
+              value={state.firstPaymentMethod}
+              onValueChange={(value) => {
+                const method = PAYMENT_METHODS.find((item) => item.value === value);
+                if (method) onChange({ firstPaymentMethod: method.value });
+              }}
+            >
+              <SelectTrigger id="firstPaymentMethod" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {METHOD_ITEMS.map((method) => (
+                  <SelectItem key={method.value} value={method.value}>
+                    {method.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field
+            label="Note"
+            htmlFor="firstPaymentNote"
+            optional={state.firstPaymentMethod !== "other"}
+            error={errors.firstPaymentNote}
+          >
+            <Input
+              {...controlProps("firstPaymentNote", errors.firstPaymentNote)}
+              autoComplete="off"
+              maxLength={300}
+              value={state.firstPaymentNote}
+              onChange={(event) => onChange({ firstPaymentNote: event.target.value })}
+            />
+          </Field>
+        </div>
+        <Field
+          label="Payment screenshot"
+          htmlFor="firstPaymentProof"
+          optional
+          hint="JPG, PNG, WebP or PDF, up to 5 MB. The student's screenshot of the payment."
+        >
+          <FileDropzone
+            id="firstPaymentProof"
+            accept={FILE_ACCEPT}
+            label="Drop the payment screenshot here"
+            hint="Click, drop a file, or paste it — JPG, PNG, WebP or PDF, up to 5 MB"
+            fileName={state.firstPaymentProof?.name ?? null}
+            onSelect={(file) => onChange({ firstPaymentProof: file })}
+            onClear={() => onChange({ firstPaymentProof: null })}
+          />
+        </Field>
+      </div>
+
+      <div className="space-y-4 border-t border-border pt-5">
+        <div className="space-y-1">
+          <h3 className="text-sm font-semibold">Photo and documents</h3>
+          <p className="text-sm text-muted-foreground">
+            Optional. Only a photo is added now; other documents can be added on the admission page.
+          </p>
+        </div>
+        <Field
+          label="Student photo"
+          htmlFor="studentPhoto"
+          optional
+          hint="A clear photo of the student. JPG, PNG or WebP, up to 5 MB."
+        >
+          <FileDropzone
+            id="studentPhoto"
+            accept={PHOTO_ACCEPT}
+            label="Drop the student photo here"
+            hint="Click, drop a file, or paste it — JPG, PNG or WebP, up to 5 MB"
+            fileName={state.studentPhoto?.name ?? null}
+            onSelect={(file) => onChange({ studentPhoto: file })}
+            onClear={() => onChange({ studentPhoto: null })}
+          />
+        </Field>
+      </div>
+
+      <div className="space-y-4 border-t border-border pt-5">
+        <div className="space-y-1">
+          <h3 className="text-sm font-semibold">AIOU logins</h3>
+          <p className="text-sm text-muted-foreground">
+            Optional. Passwords are stored encrypted; only the owner can see them again.
+          </p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="LMS username" htmlFor="lmsUsername" optional>
+            <Input
+              id="lmsUsername"
+              autoComplete="off"
+              maxLength={80}
+              value={state.lmsUsername}
+              onChange={(event) => onChange({ lmsUsername: event.target.value })}
+            />
+          </Field>
+          <Field label="LMS password" htmlFor="lmsPassword" optional>
+            <Input
+              id="lmsPassword"
+              type="password"
+              autoComplete="new-password"
+              maxLength={200}
+              value={state.lmsPassword}
+              onChange={(event) => onChange({ lmsPassword: event.target.value })}
+            />
+          </Field>
+          <Field label="CMS username" htmlFor="cmsUsername" optional>
+            <Input
+              id="cmsUsername"
+              autoComplete="off"
+              maxLength={80}
+              value={state.cmsUsername}
+              onChange={(event) => onChange({ cmsUsername: event.target.value })}
+            />
+          </Field>
+          <Field label="CMS password" htmlFor="cmsPassword" optional>
+            <Input
+              id="cmsPassword"
+              type="password"
+              autoComplete="new-password"
+              maxLength={200}
+              value={state.cmsPassword}
+              onChange={(event) => onChange({ cmsPassword: event.target.value })}
+            />
+          </Field>
+        </div>
       </div>
     </div>
   );

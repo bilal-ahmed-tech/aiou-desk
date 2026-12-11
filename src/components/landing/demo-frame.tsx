@@ -11,14 +11,14 @@ export function DemoFrame({
 }) {
   return (
     <figure
-      className="overflow-hidden rounded-lg border border-neutral-200 bg-card shadow-card"
+      className="overflow-hidden rounded-lg border border-border bg-card shadow-card"
       aria-label={label}
     >
-      <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-2.5">
-        <span className="text-sm font-medium">{title}</span>
-        <span className="text-xs text-neutral-600">Sample data</span>
+      <div className="flex items-center justify-between gap-3 border-b border-border bg-muted/50 px-3 py-2 sm:px-4 sm:py-2.5">
+        <span className="truncate text-sm font-medium">{title}</span>
+        <span className="shrink-0 text-xs text-muted-foreground">Sample data</span>
       </div>
-      <div aria-hidden="true" className="p-4">
+      <div aria-hidden="true" className="p-3 sm:p-4">
         {children}
       </div>
     </figure>

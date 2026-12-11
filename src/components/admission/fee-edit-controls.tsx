@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { updateDiscount, updateFee } from "@/app/(app)/admissions/[id]/fee-actions";
-import { Field, MONEY_INPUT, controlProps } from "@/components/enrolment/field";
+import { Field, MONEY_INPUT, controlProps } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -47,16 +47,19 @@ export function EditFee({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button variant="ghost" size="sm" aria-label={`Edit fee, ${label}`} />}>Edit</DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto">
         <form onSubmit={submit} noValidate className="space-y-4">
           <DialogHeader>
             <DialogTitle>Edit fee, {label}</DialogTitle>
             <DialogDescription>What the student pays for this fee. The change is logged.</DialogDescription>
           </DialogHeader>
-          <Field label="Student fee" htmlFor="fee-amount" error={error ?? undefined}>
-            <Input {...controlProps("fee-amount", error ?? undefined)} className={MONEY_INPUT} inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} />
+          <Field label="Student fee" htmlFor="fee-amount" required error={error ?? undefined}>
+            <Input {...controlProps("fee-amount", error ?? undefined, true)} className={MONEY_INPUT} inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} />
           </Field>
           <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
             <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Save fee"}</Button>
           </DialogFooter>
         </form>
@@ -95,7 +98,7 @@ export function EditDiscount({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button variant="outline" size="sm" />}>Change discount</DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto">
         <form onSubmit={submit} noValidate className="space-y-4">
           <DialogHeader>
             <DialogTitle>Discount</DialogTitle>
@@ -111,12 +114,15 @@ export function EditDiscount({
             ))}
           </fieldset>
           {kind === "none" ? null : (
-            <Field label={kind === "percent" ? "Percent" : "Amount"} htmlFor="discount-amount" error={error ?? undefined}>
-              <Input {...controlProps("discount-amount", error ?? undefined)} className={MONEY_INPUT} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} />
+            <Field label={kind === "percent" ? "Percent" : "Amount"} htmlFor="discount-amount" required error={error ?? undefined}>
+              <Input {...controlProps("discount-amount", error ?? undefined, true)} className={MONEY_INPUT} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} />
             </Field>
           )}
           {kind === "none" && error ? <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">{error}</p> : null}
           <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
             <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Save discount"}</Button>
           </DialogFooter>
         </form>

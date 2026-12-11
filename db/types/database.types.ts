@@ -362,6 +362,13 @@ export type Database = {
             foreignKeyName: "fee_items_admission_id_fkey"
             columns: ["admission_id"]
             isOneToOne: false
+            referencedRelation: "attention_next_year"
+            referencedColumns: ["admission_id"]
+          },
+          {
+            foreignKeyName: "fee_items_admission_id_fkey"
+            columns: ["admission_id"]
+            isOneToOne: false
             referencedRelation: "attention_no_news"
             referencedColumns: ["admission_id"]
           },
@@ -539,6 +546,13 @@ export type Database = {
             columns: ["admission_id"]
             isOneToOne: false
             referencedRelation: "attention_balances"
+            referencedColumns: ["admission_id"]
+          },
+          {
+            foreignKeyName: "objections_admission_id_fkey"
+            columns: ["admission_id"]
+            isOneToOne: false
+            referencedRelation: "attention_next_year"
             referencedColumns: ["admission_id"]
           },
           {
@@ -725,6 +739,13 @@ export type Database = {
             foreignKeyName: "payments_admission_id_fkey"
             columns: ["admission_id"]
             isOneToOne: false
+            referencedRelation: "attention_next_year"
+            referencedColumns: ["admission_id"]
+          },
+          {
+            foreignKeyName: "payments_admission_id_fkey"
+            columns: ["admission_id"]
+            isOneToOne: false
             referencedRelation: "attention_no_news"
             referencedColumns: ["admission_id"]
           },
@@ -876,6 +897,13 @@ export type Database = {
             columns: ["admission_id"]
             isOneToOne: false
             referencedRelation: "attention_balances"
+            referencedColumns: ["admission_id"]
+          },
+          {
+            foreignKeyName: "refunds_admission_id_fkey"
+            columns: ["admission_id"]
+            isOneToOne: false
+            referencedRelation: "attention_next_year"
             referencedColumns: ["admission_id"]
           },
           {
@@ -1054,6 +1082,9 @@ export type Database = {
           id: string
           notes: string | null
           phone: string
+          referral_name: string | null
+          referral_phone: string | null
+          tehsil: string | null
           updated_at: string
           version: number
           whatsapp_mode: Database["public"]["Enums"]["whatsapp_mode"]
@@ -1072,6 +1103,9 @@ export type Database = {
           id?: string
           notes?: string | null
           phone: string
+          referral_name?: string | null
+          referral_phone?: string | null
+          tehsil?: string | null
           updated_at?: string
           version?: number
           whatsapp_mode?: Database["public"]["Enums"]["whatsapp_mode"]
@@ -1089,6 +1123,9 @@ export type Database = {
           id?: string
           notes?: string | null
           phone?: string
+          referral_name?: string | null
+          referral_phone?: string | null
+          tehsil?: string | null
           updated_at?: string
           version?: number
           whatsapp_mode?: Database["public"]["Enums"]["whatsapp_mode"]
@@ -1179,6 +1216,13 @@ export type Database = {
             columns: ["admission_id"]
             isOneToOne: false
             referencedRelation: "attention_balances"
+            referencedColumns: ["admission_id"]
+          },
+          {
+            foreignKeyName: "voucher_snapshots_admission_id_fkey"
+            columns: ["admission_id"]
+            isOneToOne: false
+            referencedRelation: "attention_next_year"
             referencedColumns: ["admission_id"]
           },
           {
@@ -1453,6 +1497,13 @@ export type Database = {
             foreignKeyName: "objections_admission_id_fkey"
             columns: ["admission_id"]
             isOneToOne: false
+            referencedRelation: "attention_next_year"
+            referencedColumns: ["admission_id"]
+          },
+          {
+            foreignKeyName: "objections_admission_id_fkey"
+            columns: ["admission_id"]
+            isOneToOne: false
             referencedRelation: "attention_no_news"
             referencedColumns: ["admission_id"]
           },
@@ -1554,6 +1605,13 @@ export type Database = {
             foreignKeyName: "fee_items_admission_id_fkey"
             columns: ["admission_id"]
             isOneToOne: false
+            referencedRelation: "attention_next_year"
+            referencedColumns: ["admission_id"]
+          },
+          {
+            foreignKeyName: "fee_items_admission_id_fkey"
+            columns: ["admission_id"]
+            isOneToOne: false
             referencedRelation: "attention_no_news"
             referencedColumns: ["admission_id"]
           },
@@ -1631,6 +1689,13 @@ export type Database = {
             columns: ["admission_id"]
             isOneToOne: false
             referencedRelation: "attention_balances"
+            referencedColumns: ["admission_id"]
+          },
+          {
+            foreignKeyName: "fee_items_admission_id_fkey"
+            columns: ["admission_id"]
+            isOneToOne: false
+            referencedRelation: "attention_next_year"
             referencedColumns: ["admission_id"]
           },
           {
@@ -1723,6 +1788,13 @@ export type Database = {
             foreignKeyName: "payments_admission_id_fkey"
             columns: ["admission_id"]
             isOneToOne: false
+            referencedRelation: "attention_next_year"
+            referencedColumns: ["admission_id"]
+          },
+          {
+            foreignKeyName: "payments_admission_id_fkey"
+            columns: ["admission_id"]
+            isOneToOne: false
             referencedRelation: "attention_no_news"
             referencedColumns: ["admission_id"]
           },
@@ -1766,22 +1838,6 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
-      }
-      update_fee_item: {
-        Args: { p_fee_item_id: string; p_student_fee: number }
-        Returns: undefined
-      }
-      set_discount: {
-        Args: { p_admission_id: string; p_type: string; p_value: number }
-        Returns: undefined
-      }
-      add_year_fees: {
-        Args: {
-          p_admission_id: string
-          p_aiou_fees?: number[]
-          p_student_fees: number[]
-        }
-        Returns: number
       }
       add_extra_fee: {
         Args: {
@@ -1861,8 +1917,16 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      add_year_fees: {
+        Args: {
+          p_admission_id: string
+          p_aiou_fees?: number[]
+          p_student_fees: number[]
+        }
+        Returns: number
+      }
       dashboard_by_month: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           collected: number
           commission_earned: number
@@ -1905,12 +1969,15 @@ export type Database = {
           p_phone?: string
           p_programme_code: string
           p_programme_name: string
+          p_referral_name?: string
+          p_referral_phone?: string
           p_semester_count: number
           p_start_session: unknown
           p_status?: Database["public"]["Enums"]["admission_status"]
           p_student_fees: number[]
           p_student_id?: string
           p_student_notes?: string
+          p_tehsil?: string
           p_whatsapp_mode?: Database["public"]["Enums"]["whatsapp_mode"]
           p_whatsapp_number?: string
         }
@@ -1978,6 +2045,34 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "admissions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      move_payment: {
+        Args: { p_payment_id: string; p_to_admission_id: string }
+        Returns: {
+          admission_id: string
+          amount: number
+          created_at: string
+          created_by: string | null
+          id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          note: string | null
+          paid_direct_to_aiou: boolean
+          paid_on: string
+          proof_path: string | null
+          receipt_no: string | null
+          receipt_seq: number
+          status: Database["public"]["Enums"]["payment_status"]
+          updated_at: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "payments"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -2167,6 +2262,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      set_discount: {
+        Args: { p_admission_id: string; p_type: string; p_value: number }
+        Returns: undefined
+      }
       set_needs_check: {
         Args: { p_admission_id: string; p_needs_check: boolean }
         Returns: {
@@ -2213,6 +2312,10 @@ export type Database = {
           semester_number: number
           student_fee: number
         }[]
+      }
+      update_fee_item: {
+        Args: { p_fee_item_id: string; p_student_fee: number }
+        Returns: undefined
       }
       void_ledger_entry: {
         Args: { p_entry_id: string; p_reason: string }

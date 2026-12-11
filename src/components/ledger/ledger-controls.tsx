@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Plus } from "lucide-react";
 import { addEntry, voidEntry } from "@/app/(app)/ledger/actions";
-import { Field, MONEY_INPUT, controlProps } from "@/components/enrolment/field";
+import { Field, MONEY_INPUT, controlProps } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -61,14 +62,17 @@ export function AddEntry({ categories, today }: { categories: LedgerCategory[]; 
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button />}>Add entry</DialogTrigger>
-      <DialogContent>
+      <DialogTrigger render={<Button />}>
+        <Plus aria-hidden="true" />
+        Add entry
+      </DialogTrigger>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto">
         <form onSubmit={submit} noValidate className="space-y-4">
           <DialogHeader>
             <DialogTitle>Add entry</DialogTitle>
             <DialogDescription>Money in or out that is not a student payment.</DialogDescription>
           </DialogHeader>
-          <Field label="Type" htmlFor="kind">
+          <Field label="Type" htmlFor="kind" required>
             <Select
               items={kindItems}
               value={kind}
@@ -79,7 +83,7 @@ export function AddEntry({ categories, today }: { categories: LedgerCategory[]; 
                 }
               }}
             >
-              <SelectTrigger id="kind" className="w-full">
+              <SelectTrigger id="kind" className="w-full" aria-required>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -91,9 +95,9 @@ export function AddEntry({ categories, today }: { categories: LedgerCategory[]; 
               </SelectContent>
             </Select>
           </Field>
-          <Field label="Category" htmlFor="category" error={errors.category}>
+          <Field label="Category" htmlFor="category" required error={errors.category}>
             <Select items={choices} value={categoryId} onValueChange={(v) => v !== null && setCategoryId(v)}>
-              <SelectTrigger id="category" className="w-full">
+              <SelectTrigger id="category" className="w-full" aria-required>
                 <SelectValue placeholder="Choose a category" />
               </SelectTrigger>
               <SelectContent>
@@ -105,11 +109,11 @@ export function AddEntry({ categories, today }: { categories: LedgerCategory[]; 
               </SelectContent>
             </Select>
           </Field>
-          <Field label="Amount (Rs)" htmlFor="amount" error={errors.amount}>
-            <Input {...controlProps("amount", errors.amount)} inputMode="numeric" className={MONEY_INPUT} value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <Field label="Amount (Rs)" htmlFor="amount" required error={errors.amount}>
+            <Input {...controlProps("amount", errors.amount, true)} inputMode="numeric" className={MONEY_INPUT} value={amount} onChange={(e) => setAmount(e.target.value)} />
           </Field>
-          <Field label="Date" htmlFor="entry-date">
-            <Input id="entry-date" type="date" max={today} value={date} onChange={(e) => setDate(e.target.value)} />
+          <Field label="Date" htmlFor="entry-date" required>
+            <Input id="entry-date" type="date" aria-required max={today} value={date} onChange={(e) => setDate(e.target.value)} />
           </Field>
           <Field label="Note" htmlFor="entry-note" optional>
             <Textarea id="entry-note" rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
@@ -154,14 +158,17 @@ export function VoidEntry({ entryId, label }: { entryId: string; label: string }
       <DialogTrigger render={<Button variant="ghost" size="sm" />}>
         Void<span className="sr-only"> {label}</span>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto">
         <form onSubmit={submit} noValidate className="space-y-4">
           <DialogHeader>
             <DialogTitle>Void entry</DialogTitle>
             <DialogDescription>It stays on the list, crossed out, and no longer counts in the totals.</DialogDescription>
           </DialogHeader>
-          <Field label="Reason" htmlFor="void-entry-reason" error={error ?? undefined}>
-            <Textarea {...controlProps("void-entry-reason", error ?? undefined)} rows={2} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
+          <p className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2.5 text-sm text-danger-800 dark:border-danger-800/60 dark:bg-danger-950/40 dark:text-danger-200">
+            Voiding an entry changes this month&apos;s totals. Give a clear reason.
+          </p>
+          <Field label="Reason" htmlFor="void-entry-reason" required error={error ?? undefined}>
+            <Textarea {...controlProps("void-entry-reason", error ?? undefined, true)} rows={2} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
           </Field>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
