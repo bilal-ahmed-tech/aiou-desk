@@ -18,7 +18,7 @@ export function FeesDemo() {
   return (
     <div ref={ref}>
       <DemoFrame title="Ayesha Khan, Intermediate" label="A sample admission. Year one fees are entered, the dashboard reminds you that year two is missing, then year two is added.">
-        <ul className="divide-y divide-neutral-200 rounded-md border border-neutral-200">
+        <ul className="divide-y divide-border rounded-md border border-border">
           {rows.map((row) => (
             <li
               key={row.name}
@@ -26,16 +26,16 @@ export function FeesDemo() {
                 row.show ? "opacity-100" : "h-0 overflow-hidden py-0 opacity-0"
               }`}
             >
-              <span>{row.name}</span>
-              <span className="font-mono tabular-nums">{row.fee}</span>
+              <span className="truncate">{row.name}</span>
+              <span className="shrink-0 font-mono tabular-nums">{row.fee}</span>
             </li>
           ))}
         </ul>
         <div
           className={`mt-3 rounded-md border px-3 py-2 text-sm transition-colors duration-500 ${
             step === 1
-              ? "border-warning-700 bg-warning-50 text-neutral-900"
-              : "border-neutral-200 bg-neutral-50 text-neutral-700"
+              ? "border-warning-700 bg-warning-50 text-foreground"
+              : "border-border bg-muted text-muted-foreground"
           }`}
         >
           {step === 0 ? "Year 1 recorded. Year 2 is not due yet." : null}

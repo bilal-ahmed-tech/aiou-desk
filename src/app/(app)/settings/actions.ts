@@ -8,6 +8,7 @@ import { fail, ok, type ActionResult } from "@/lib/result";
 import { createClient } from "@/lib/supabase/server";
 
 const schema = z.object({
+  profileName: z.string().trim().max(80),
   teacherName: z.string().trim().max(80),
   teacherPhone: z.string().trim().max(30),
   noNewsDays: z.number().int().min(1, "Choose 1 to 365 days.").max(365, "Choose 1 to 365 days."),
@@ -42,7 +43,15 @@ export async function saveSettings(input: unknown): Promise<ActionResult> {
     .eq("id", true);
   if (error) return fail(error);
 
+  // The owner's display name lives on their profile; RLS lets an owner
+  // update their own row, and the shell reads it for the sidebar footer.
+  const { error: profileError } = await supabase
+    .from("profiles")
+    .update({ full_name: d.profileName })
+    .eq("id", user.id);
+  if (profileError) return fail(profileError);
+
+  revalidatePath("/", "layout");
   revalidatePath("/settings");
-  revalidatePath("/");
   return ok(undefined);
 }

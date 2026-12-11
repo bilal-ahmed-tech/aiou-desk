@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { addNextYear } from "@/app/(app)/admissions/[id]/next-year/actions";
-import { MONEY_INPUT, controlProps } from "@/components/enrolment/field";
+import { MONEY_INPUT, RequiredMark, controlProps } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { UserRole } from "@/data/labels";
@@ -69,13 +69,13 @@ export function NextYearForm({
 
   if (saved) {
     return (
-      <div role="status" className="space-y-4 rounded-lg border border-neutral-200 bg-card p-5">
+      <div role="status" className="max-w-xl space-y-4 rounded-xl border border-border bg-card p-5 shadow-[0_1px_2px_rgb(15_23_42/0.05)] dark:shadow-[0_1px_2px_rgb(0_0_0/0.4)]">
         <h2 className="text-base font-semibold">Next year added</h2>
-        <p className="text-sm text-neutral-600">
+        <p className="text-sm text-muted-foreground">
           The fees are on the admission now.
           {semestersLeftAfter > 0 ? " The dashboard will remind you again before the following year." : ""}
         </p>
-        <Button render={<Link href="/" />}>Back to the dashboard</Button>
+        <Button render={<Link href="/" />} nativeButton={false}>Back to the dashboard</Button>
       </div>
     );
   }
@@ -85,20 +85,28 @@ export function NextYearForm({
     .reduce((sum, fee) => sum + (parseMoney(fee) ?? 0), 0);
 
   return (
-    <form ref={formRef} onSubmit={submit} noValidate className="max-w-xl space-y-4">
-      <p className="text-sm text-neutral-600">
+    <form
+      ref={formRef}
+      onSubmit={submit}
+      noValidate
+      className="max-w-xl space-y-4 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgb(15_23_42/0.05)] sm:p-5 dark:shadow-[0_1px_2px_rgb(0_0_0/0.4)]"
+    >
+      <p className="text-sm text-muted-foreground">
         The fields start from last year&apos;s fees. Change them if the fee has changed.
         {owner ? " Leave the AIOU fee empty to copy it from last year; it stays unconfirmed until you enter it." : ""}
       </p>
 
       <div className="space-y-2">
         <div
-          className={`grid gap-3 text-xs font-medium text-neutral-600 ${
+          className={`grid gap-3 text-xs font-medium text-muted-foreground ${
             owner ? "grid-cols-[6rem_1fr_1fr]" : "grid-cols-[6rem_1fr]"
           }`}
         >
           <span>Semester</span>
-          <span className="text-right">Student fee (Rs)</span>
+          <span className="text-right">
+            Student fee (Rs)
+            <RequiredMark />
+          </span>
           {owner ? <span className="text-right">AIOU fee (Rs)</span> : null}
         </div>
         {labels.map((label, index) => (
@@ -108,11 +116,11 @@ export function NextYearForm({
           >
             <div className="pt-2.5">
               <p className="text-sm font-medium">Semester {firstSemester + index}</p>
-              <p className="text-xs text-neutral-600">{label}</p>
+              <p className="text-xs text-muted-foreground">{label}</p>
             </div>
             <div className="space-y-1">
               <Input
-                {...controlProps(`studentFee${index}`, errors[`studentFee${index}`])}
+                {...controlProps(`studentFee${index}`, errors[`studentFee${index}`], true)}
                 aria-label={`Student fee, semester ${firstSemester + index}`}
                 inputMode="numeric"
                 className={MONEY_INPUT}
@@ -153,8 +161,8 @@ export function NextYearForm({
         </p>
       ) : null}
 
-      <p className="flex items-center justify-between border-t border-neutral-200 pt-3 text-sm">
-        <span className="text-neutral-600">Fee for this year</span>
+      <p className="flex items-center justify-between border-t border-border pt-3 text-sm">
+        <span className="text-muted-foreground">Fee for this year</span>
         <span className="font-mono font-medium tabular-nums">{formatRupees(total)}</span>
       </p>
 
@@ -168,7 +176,7 @@ export function NextYearForm({
         <Button type="submit" disabled={pending}>
           {pending ? "Saving…" : "Add next year"}
         </Button>
-        <Button variant="outline" render={<Link href="/" />}>
+        <Button variant="outline" render={<Link href="/" />} nativeButton={false}>
           Cancel
         </Button>
       </div>

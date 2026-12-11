@@ -24,7 +24,11 @@ export function RolesDemo() {
 
   return (
     <div>
-      <div role="radiogroup" aria-label="View the admission as" className="mb-3 inline-flex rounded-md border border-neutral-200 bg-card p-0.5">
+      <div
+        role="radiogroup"
+        aria-label="View the admission as"
+        className="mb-3 inline-flex rounded-md border border-border bg-card p-0.5"
+      >
         {ROLES.map((r) => (
           <button
             key={r.value}
@@ -32,8 +36,10 @@ export function RolesDemo() {
             role="radio"
             aria-checked={role === r.value}
             onClick={() => setRole(r.value)}
-            className={`rounded-sm px-3 py-1.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
-              role === r.value ? "bg-neutral-900 text-neutral-50" : "text-neutral-700 hover:bg-neutral-100"
+            className={`rounded-sm px-3 py-1.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              role === r.value
+                ? "bg-foreground text-background"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
           >
             {r.label}
@@ -41,16 +47,18 @@ export function RolesDemo() {
         ))}
       </div>
       <DemoFrame title="Ayesha Khan, Matric" label={`The same admission as the ${role} sees it.`}>
-        <dl className="divide-y divide-neutral-200 rounded-md border border-neutral-200">
+        <dl className="divide-y divide-border rounded-md border border-border">
           {rows.map(([label, value]) => (
             <div key={label} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-              <dt className="text-neutral-600">{label}</dt>
-              <dd className="font-mono tabular-nums">{value}</dd>
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="truncate font-mono tabular-nums">{value}</dd>
             </div>
           ))}
         </dl>
-        <p className="mt-3 text-xs text-neutral-600">
-          {owner ? "The owner sees the AIOU fee and the commission." : "The assistant never receives the AIOU fee or the commission."}
+        <p className="mt-3 text-xs text-muted-foreground">
+          {owner
+            ? "The owner sees the AIOU fee and the commission."
+            : "The assistant never receives the AIOU fee or the commission."}
         </p>
       </DemoFrame>
     </div>

@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ChevronLeft, ChevronRight, FileDown, FileSpreadsheet } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
+import { DownloadButton } from "@/components/reports/download-button";
 import { PrintButton } from "@/components/reports/print-button";
+import { YearSelect } from "@/components/reports/year-select";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -19,7 +23,7 @@ import { loadYearReport } from "@/lib/reports";
 
 export const metadata: Metadata = { title: "Reports" };
 
-const HEAD = "text-xs font-medium tracking-wide text-neutral-600 uppercase";
+const HEAD = "text-xs font-medium tracking-wide text-muted-foreground uppercase";
 const NUM = "text-right font-mono tabular-nums";
 
 export default async function ReportsPage({
@@ -30,32 +34,50 @@ export default async function ReportsPage({
   const [user, params] = await Promise.all([requireActiveUser(), searchParams]);
   if (user.role !== "owner") redirect("/");
 
+  const FIRST_YEAR = 2020;
   const thisYear = Number(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" }).slice(0, 4));
   const asked = Number(typeof params.year === "string" ? params.year : thisYear);
-  const year = Number.isInteger(asked) && asked >= 2020 && asked <= thisYear ? asked : thisYear;
+  const year = Number.isInteger(asked) && asked >= FIRST_YEAR && asked <= thisYear ? asked : thisYear;
   const result = await loadYearReport(year);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 print:block">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Report for {year}</h1>
-          <p className="mt-1 text-sm text-neutral-600">Every month, and the commission from each confirmed admission.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Every month, and the commission from each confirmed admission.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 print:hidden">
-          {year > 2020 ? (
-            <Button variant="outline" size="sm" render={<Link href={`/reports?year=${year - 1}`} />}>
-              {year - 1}
+          <YearSelect year={year} firstYear={FIRST_YEAR} currentYear={thisYear} />
+          {year > FIRST_YEAR ? (
+            <Button
+              variant="outline"
+              size="icon-sm"
+              aria-label={`Show ${year - 1}`}
+              render={<Link href={`/reports?year=${year - 1}`} />} nativeButton={false}
+            >
+              <ChevronLeft aria-hidden="true" />
             </Button>
           ) : null}
           {year < thisYear ? (
-            <Button variant="outline" size="sm" render={<Link href={`/reports?year=${year + 1}`} />}>
-              {year + 1}
+            <Button
+              variant="outline"
+              size="icon-sm"
+              aria-label={`Show ${year + 1}`}
+              render={<Link href={`/reports?year=${year + 1}`} />} nativeButton={false}
+            >
+              <ChevronRight aria-hidden="true" />
             </Button>
           ) : null}
-          <Button variant="outline" size="sm" render={<a href={`/reports/export?year=${year}`} download />}>
-            Download for Excel
-          </Button>
+          <span className="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden="true" />
+          <DownloadButton href={`/reports/pdf?year=${year}`} filename={`aiou-report-${year}.pdf`}>
+            <FileDown aria-hidden="true" />
+            PDF
+          </DownloadButton>
+          <DownloadButton href={`/reports/export?year=${year}`} filename={`aiou-desk-${year}.csv`}>
+            <FileSpreadsheet aria-hidden="true" />
+            Excel
+          </DownloadButton>
           <PrintButton />
         </div>
       </header>
@@ -68,7 +90,7 @@ export default async function ReportsPage({
         <>
           <section aria-labelledby="months-heading" className="space-y-3">
             <h2 id="months-heading" className="text-sm font-semibold">Month by month</h2>
-            <div className="rounded-lg border border-neutral-200 bg-card">
+            <div className="rounded-lg border border-border bg-card">
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
@@ -82,7 +104,7 @@ export default async function ReportsPage({
                 </TableHeader>
                 <TableBody>
                   {result.data.months.map((m) => (
-                    <TableRow key={m.month} className="h-9">
+                    <TableRow key={m.month} className="h-9 hover:bg-muted/30 transition-colors">
                       <TableCell className="pl-4">{formatMonth(m.month.slice(0, 7))}</TableCell>
                       <TableCell className={NUM}>{formatRupees(m.commission)}</TableCell>
                       <TableCell className={NUM}>{formatRupees(m.collected)}</TableCell>
@@ -109,11 +131,15 @@ export default async function ReportsPage({
           <section aria-labelledby="commission-heading" className="space-y-3">
             <h2 id="commission-heading" className="text-sm font-semibold">Commission by admission</h2>
             {result.data.commissionLines.length === 0 ? (
-              <p className="rounded-lg border border-neutral-200 bg-card px-4 py-4 text-sm text-neutral-600">
-                No admission was confirmed in {year}.
-              </p>
+              <EmptyState
+                icon={FileSpreadsheet}
+                title={`No confirmed admissions in ${year}`}
+                className="py-8"
+              >
+                Commission lines appear here once an admission is confirmed.
+              </EmptyState>
             ) : (
-              <div className="rounded-lg border border-neutral-200 bg-card">
+              <div className="rounded-lg border border-border bg-card">
                 <Table>
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">
@@ -127,10 +153,13 @@ export default async function ReportsPage({
                   </TableHeader>
                   <TableBody>
                     {result.data.commissionLines.map((c) => (
-                      <TableRow key={c.admissionId} className="h-9">
+                      <TableRow key={c.admissionId} className="h-9 hover:bg-muted/30 transition-colors">
                         <TableCell className="pl-4">{formatDate(c.confirmedOn)}</TableCell>
                         <TableCell>
-                          <Link href={`/admissions/${c.admissionId}`} className="underline-offset-2 hover:underline">
+                          <Link
+                            href={`/admissions/${c.admissionId}`}
+                            className="font-medium text-foreground underline-offset-2 hover:text-brand-700 hover:underline"
+                          >
                             {c.studentName}
                           </Link>
                         </TableCell>

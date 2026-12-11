@@ -19,7 +19,7 @@ export function MemberToggle({ userId, name, active }: { userId: string; name: s
   return (
     <div className="flex flex-col items-end">
       <Button variant="outline" size="sm" disabled={pending} onClick={toggle}>
-        {active ? "Turn off access" : "Turn on access"}
+        {pending ? "Working…" : active ? "Turn off access" : "Turn on access"}
         <span className="sr-only"> for {name}</span>
       </Button>
       {error ? (

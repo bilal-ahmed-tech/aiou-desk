@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleCheck, LoaderCircle, Printer } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { StepFees } from "@/components/enrolment/step-fees";
 import { StepProgramme } from "@/components/enrolment/step-programme";
@@ -14,11 +14,13 @@ import { defaultSemesters, getProgramme } from "@/data/programmes";
 import {
   campusOptions,
   deliveryOf,
+  hasExtras,
   initialState,
   firstYearCount,
   parseSemesterCount,
   suggestionFor,
   toInput,
+  validateExtras,
   validateFees,
   validateProgramme,
   validateStudent,
@@ -29,7 +31,13 @@ import {
   type SuggestedFee,
 } from "@/lib/enrolment";
 import { sessionRank, type Session } from "@/lib/sessions";
-import { enrolStudent, findStudentByCnic, getFeeSuggestions } from "@/app/(app)/enrolments/new/actions";
+import { useFormPersistence } from "@/lib/use-form-persistence";
+import {
+  enrolStudent,
+  findStudentByCnic,
+  getFeeSuggestions,
+  saveEnrolmentExtras,
+} from "@/app/(app)/enrolments/new/actions";
 
 interface Suggestions {
   programmeCode: string;
@@ -37,22 +45,47 @@ interface Suggestions {
   failed: boolean;
 }
 
+/** The extras from the review step, as the form data saveEnrolmentExtras expects. */
+function extrasFormData(saved: EnrolledSummary, state: FormState): FormData {
+  const data = new FormData();
+  data.set("admissionId", saved.admissionId);
+  data.set("studentId", saved.studentId);
+  data.set("amount", state.firstPaymentAmount.trim());
+  data.set("paidOn", state.firstPaymentDate);
+  data.set("method", state.firstPaymentMethod);
+  data.set("note", state.firstPaymentNote.trim());
+  data.set("lmsUsername", state.lmsUsername.trim());
+  data.set("lmsPassword", state.lmsPassword);
+  data.set("cmsUsername", state.cmsUsername.trim());
+  data.set("cmsPassword", state.cmsPassword);
+  if (state.firstPaymentProof) data.set("proof", state.firstPaymentProof);
+  if (state.studentPhoto) data.set("photo", state.studentPhoto);
+  return data;
+}
+
 /** The four-step enrolment form. Nothing is saved until the last step. */
 export function EnrolmentWizard({
   role,
   sessions,
   currentSession,
+  today,
 }: {
   role: UserRole;
   sessions: readonly Session[];
   currentSession: string;
+  /** "2026-12-09" in Pakistan time, worked out on the server. */
+  today: string;
 }) {
-  const [state, setState] = useState<FormState>(() => initialState(currentSession));
+  const [state, setState, clearState] = useFormPersistence<FormState>(
+    "enrolment-draft",
+    initialState(currentSession, today),
+  );
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Errors>({});
   const [duplicate, setDuplicate] = useState<ExistingStudent | null>(null);
   const [suggestions, setSuggestions] = useState<Suggestions | null>(null);
   const [saved, setSaved] = useState<EnrolledSummary | null>(null);
+  const [extrasWarnings, setExtrasWarnings] = useState<string[]>([]);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -63,12 +96,14 @@ export function EnrolmentWizard({
   }
 
   function reset() {
-    setState(initialState(currentSession));
+    clearState();
+    setState(initialState(currentSession, today));
     setStep(0);
     setErrors({});
     setDuplicate(null);
     setSuggestions(null);
     setSaved(null);
+    setExtrasWarnings([]);
     setSubmitError(null);
   }
 
@@ -156,23 +191,81 @@ export function EnrolmentWizard({
 
     if (step === 2) return goTo(3, validateFees(state, role));
 
+    const found = validateExtras(state, today);
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+
     startTransition(async () => {
       const result = await enrolStudent(toInput(state, role));
-      if (result.ok) setSaved(result.data);
-      else setSubmitError(result.error);
+      if (!result.ok) {
+        setSubmitError(result.error);
+        return;
+      }
+      setSaved(result.data);
+      // Clear localStorage draft after successful save
+      clearState();
+      // The enrolment is saved. Extras are tried one by one; failures warn, never undo.
+      if (hasExtras(state)) {
+        const extras = await saveEnrolmentExtras(extrasFormData(result.data, state));
+        if (extras.ok) {
+          if (extras.data.warnings.length > 0) setExtrasWarnings(extras.data.warnings);
+        } else {
+          setExtrasWarnings([extras.error]);
+        }
+      }
     });
   }
 
   if (saved) {
     return (
-      <div className="max-w-xl space-y-4 rounded-lg border border-neutral-200 bg-card p-6">
-        <h2 className="text-base font-semibold">Enrolment saved</h2>
-        <p className="text-sm text-neutral-600">
-          {saved.studentName === "" ? "The student" : saved.studentName} is enrolled in{" "}
-          {saved.programmeName}, starting {saved.sessionLabel}.
-        </p>
+      <div
+        role="status"
+        aria-live="polite"
+        className="max-w-xl space-y-5 rounded-xl border border-border bg-card p-6"
+      >
+        <div className="flex items-start gap-3">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-success-700 text-white">
+            <CircleCheck className="size-6" aria-hidden="true" />
+          </span>
+          <div className="space-y-1">
+            <h2 className="text-lg font-semibold tracking-tight">Enrolment saved</h2>
+            <p className="text-sm text-muted-foreground">
+              {saved.studentName === "" ? "The student" : saved.studentName} is enrolled in{" "}
+              {saved.programmeName}, starting {saved.sessionLabel}.
+            </p>
+          </div>
+        </div>
+        {extrasWarnings.length > 0 ? (
+          <div
+            role="alert"
+            className="space-y-1 rounded-lg border border-warning-700 bg-warning-50 px-4 py-3 text-sm text-warning-800 dark:text-warning-300"
+          >
+            <p className="font-medium">The enrolment is saved, but some extras were not:</p>
+            <ul className="list-disc pl-5">
+              {extrasWarnings.map((warning) => (
+                <li key={warning}>{warning}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         <div className="flex flex-wrap gap-2">
-          <Button type="button" onClick={reset}>
+          <Button
+            type="button"
+            render={<Link href={`/students/${saved.studentId}`} />}
+            nativeButton={false}
+          >
+            View student
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            render={<Link href={`/admissions/${saved.admissionId}/voucher`} />}
+            nativeButton={false}
+          >
+            <Printer aria-hidden="true" />
+            Print voucher
+          </Button>
+          <Button type="button" variant="outline" onClick={reset}>
             Enrol another student
           </Button>
           <Link href="/" className={buttonVariants({ variant: "outline" })}>
@@ -189,7 +282,11 @@ export function EnrolmentWizard({
     <div className="space-y-5">
       <Stepper current={step} />
 
-      <div className="rounded-lg border border-neutral-200 bg-card p-4 sm:p-6">
+      <div
+        key={step}
+        aria-live="polite"
+        className="animate-in fade-in-0 slide-in-from-bottom-1 rounded-xl border border-border bg-card p-4 duration-200 sm:p-6"
+      >
         {step === 0 ? (
           <StepStudent
             state={state}
@@ -226,7 +323,14 @@ export function EnrolmentWizard({
           />
         ) : null}
         {step === 3 ? (
-          <StepReview state={state} role={role} suggestions={suggestionRows} onChange={update} />
+          <StepReview
+            state={state}
+            role={role}
+            suggestions={suggestionRows}
+            errors={errors}
+            today={today}
+            onChange={update}
+          />
         ) : null}
       </div>
 
@@ -265,8 +369,25 @@ export function EnrolmentWizard({
           <span />
         )}
         <Button type="button" size="lg" disabled={pending} onClick={next}>
-          {step === 3 ? (pending ? "Saving…" : "Save enrolment") : "Next"}
-          {step === 3 ? null : <ArrowRight aria-hidden="true" />}
+          {pending ? (
+            <>
+              <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" />
+              {step === 0
+                ? "Checking CNIC…"
+                : step === 1
+                  ? "Loading fees…"
+                  : step === 3
+                    ? "Saving enrolment…"
+                    : "Next"}
+            </>
+          ) : step === 3 ? (
+            "Save enrolment"
+          ) : (
+            <>
+              Next
+              <ArrowRight aria-hidden="true" />
+            </>
+          )}
         </Button>
       </div>
     </div>

@@ -20,8 +20,8 @@ const DISCOUNT_TYPES = [
 /** A figure worked out by the app. It looks different from a box you can type in. */
 function Computed({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-sm bg-neutral-100 px-3 py-2">
-      <span className="text-sm text-neutral-600">{label}</span>
+    <div className="flex items-center justify-between gap-3 rounded-sm bg-muted px-3 py-2">
+      <span className="text-sm text-muted-foreground">{label}</span>
       <output className="font-mono text-sm tabular-nums">{value}</output>
     </div>
   );
@@ -69,7 +69,7 @@ export function FeePreview({
     <section
       aria-labelledby="fee-preview-heading"
       className={`space-y-3 rounded-lg border bg-card p-4 ${
-        warn ? "border-warning-700" : "border-neutral-200"
+        warn ? "border-warning-700" : "border-border"
       }`}
     >
       <h3 id="fee-preview-heading" className="text-sm font-semibold">
@@ -87,7 +87,7 @@ export function FeePreview({
       {owner ? (
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-sm text-neutral-600">Discount</span>
+            <span className="text-sm text-muted-foreground">Discount</span>
             <span
               className={`font-mono text-sm tabular-nums ${
                 preview.discount > 0 ? "text-danger-700 dark:text-danger-300" : ""
@@ -133,7 +133,7 @@ export function FeePreview({
         </div>
       ) : null}
 
-      <div className="flex items-baseline justify-between gap-3 border-t border-neutral-200 pt-3">
+      <div className="flex items-baseline justify-between gap-3 border-t border-border pt-3">
         <span className="text-base font-semibold">Student will pay</span>
         <output className="font-mono text-lg font-semibold tabular-nums">
           {formatRupees(preview.studentWillPay)}
@@ -142,9 +142,9 @@ export function FeePreview({
 
       {owner ? (
         <div className="flex items-baseline justify-between gap-3">
-          <span className="text-sm text-neutral-600">Your commission</span>
+          <span className="text-sm text-muted-foreground">Your commission</span>
           {preview.yourCommission === null ? (
-            <span className="text-sm text-neutral-600">Enter the AIOU fee</span>
+            <span className="text-sm text-muted-foreground">Enter the AIOU fee</span>
           ) : (
             <output
               className={`font-mono text-2xl font-semibold tabular-nums ${
@@ -160,7 +160,7 @@ export function FeePreview({
       ) : null}
 
       {owner && aiouFromSuggestion ? (
-        <p className="text-xs text-neutral-600">
+        <p className="text-xs text-muted-foreground">
           Some AIOU fees are taken from the last admission. They count as not confirmed until you
           enter them.
         </p>

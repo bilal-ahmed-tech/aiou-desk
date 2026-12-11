@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { categoryNameError, cleanCategoryName } from "@/components/ledger/category-utils";
 import { requireActiveUser } from "@/lib/auth";
 import { fail, ok, type ActionResult } from "@/lib/result";
 import { createClient } from "@/lib/supabase/server";
@@ -52,5 +53,83 @@ export async function voidEntry(input: unknown): Promise<ActionResult> {
   if (error) return fail(error);
   revalidatePath("/ledger");
   revalidatePath("/");
+  return ok(undefined);
+}
+
+// ---------------------------------------------------------------------------
+// Category management (owner only). Categories are never deleted; they are
+// switched off with is_active so old entries keep their name.
+// ---------------------------------------------------------------------------
+
+const kindSchema = z.enum(["income", "expense"]);
+const categoryNameSchema = z.string().max(200);
+const categoryIdSchema = z.uuid();
+
+function categoryNameProblem(raw: string): string | null {
+  return categoryNameError(cleanCategoryName(raw));
+}
+
+function duplicateCategory() {
+  return { ok: false as const, error: "A category with that name already exists for this type.", kind: "duplicate" as const };
+}
+
+export async function addCategory(input: unknown): Promise<ActionResult> {
+  const user = await requireActiveUser();
+  if (user.role !== "owner") return fail({ code: "42501", message: "Only the owner can change categories." });
+  const parsed = z.object({ kind: kindSchema, name: categoryNameSchema }).safeParse(input);
+  if (!parsed.success) return fail({ code: "P0001", message: "Check the category." });
+  const problem = categoryNameProblem(parsed.data.name);
+  if (problem !== null) return fail({ code: "P0001", message: problem });
+  const name = cleanCategoryName(parsed.data.name);
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("ledger_categories").insert({ kind: parsed.data.kind, name });
+  if (error) {
+    if (error.code === "23505") return duplicateCategory();
+    return fail(error);
+  }
+  revalidatePath("/ledger");
+  return ok(undefined);
+}
+
+export async function renameCategory(input: unknown): Promise<ActionResult> {
+  const user = await requireActiveUser();
+  if (user.role !== "owner") return fail({ code: "42501", message: "Only the owner can change categories." });
+  const parsed = z.object({ categoryId: categoryIdSchema, name: categoryNameSchema }).safeParse(input);
+  if (!parsed.success) return fail({ code: "P0001", message: "Check the category." });
+  const problem = categoryNameProblem(parsed.data.name);
+  if (problem !== null) return fail({ code: "P0001", message: problem });
+  const name = cleanCategoryName(parsed.data.name);
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("ledger_categories")
+    .update({ name })
+    .eq("id", parsed.data.categoryId)
+    .select("id");
+  if (error) {
+    if (error.code === "23505") return duplicateCategory();
+    return fail(error);
+  }
+  if (data.length === 0) return fail({ code: "P0001", message: "That category could not be found." });
+  revalidatePath("/ledger");
+  return ok(undefined);
+}
+
+export async function setCategoryActive(input: unknown): Promise<ActionResult> {
+  const user = await requireActiveUser();
+  if (user.role !== "owner") return fail({ code: "42501", message: "Only the owner can change categories." });
+  const parsed = z.object({ categoryId: categoryIdSchema, active: z.boolean() }).safeParse(input);
+  if (!parsed.success) return fail({ code: "P0001", message: "Check the request." });
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("ledger_categories")
+    .update({ is_active: parsed.data.active })
+    .eq("id", parsed.data.categoryId)
+    .select("id");
+  if (error) return fail(error);
+  if (data.length === 0) return fail({ code: "P0001", message: "That category could not be found." });
+  revalidatePath("/ledger");
   return ok(undefined);
 }

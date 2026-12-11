@@ -11,13 +11,17 @@ export default async function SettingsPage() {
   if (user.role !== "owner") redirect("/");
 
   const supabase = await createClient();
-  const { data, error } = await supabase.from("settings").select("*").eq("id", true).maybeSingle();
+  const [settingsResult, profileResult] = await Promise.all([
+    supabase.from("settings").select("*").eq("id", true).maybeSingle(),
+    supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
+  ]);
+  const { data, error } = settingsResult;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300">
       <header>
         <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
-        <p className="mt-1 text-sm text-neutral-600">Only the owner can see this page.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Only the owner can see this page.</p>
       </header>
       {error || data === null ? (
         <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
@@ -26,6 +30,7 @@ export default async function SettingsPage() {
       ) : (
         <SettingsForm
           initial={{
+            profileName: profileResult.data?.full_name ?? "",
             teacherName: data.teacher_name,
             teacherPhone: data.teacher_phone,
             noNewsDays: data.no_news_days,

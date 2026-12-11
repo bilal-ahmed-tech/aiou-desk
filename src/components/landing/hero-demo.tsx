@@ -12,9 +12,17 @@ const ATTENTION = [
 
 function Tile({ label, children, strong }: { label: string; children: React.ReactNode; strong?: boolean }) {
   return (
-    <div className="rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5">
-      <p className="text-xs text-neutral-600">{label}</p>
-      <p className={`mt-0.5 whitespace-nowrap ${strong ? "text-sm font-semibold sm:text-lg" : "text-sm font-medium sm:text-base"}`}>{children}</p>
+    <div className="min-w-0 rounded-md border border-border bg-muted px-2 py-2 sm:px-3 sm:py-2.5">
+      <p className="truncate text-[10px] text-muted-foreground sm:text-xs">{label}</p>
+      <p
+        className={`mt-0.5 whitespace-nowrap tabular-nums ${
+          strong
+            ? "text-xs font-semibold sm:text-sm lg:text-base"
+            : "text-xs font-medium sm:text-sm"
+        }`}
+      >
+        {children}
+      </p>
     </div>
   );
 }
@@ -22,7 +30,7 @@ function Tile({ label, children, strong }: { label: string; children: React.Reac
 export function HeroDemo() {
   return (
     <DemoFrame title="Dashboard" label="A sample dashboard with totals for all months and a list of students who need attention.">
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-1 gap-1.5 min-[400px]:grid-cols-3 sm:gap-2">
         <Tile label="Collected">
           <CountUp to={482000} />
         </Tile>
@@ -33,8 +41,8 @@ export function HeroDemo() {
           <CountUp to={141200} />
         </Tile>
       </div>
-      <p className="mt-4 text-xs font-medium text-neutral-600">Needs attention</p>
-      <ul className="mt-2 divide-y divide-neutral-200 rounded-md border border-neutral-200">
+      <p className="mt-4 text-xs font-medium text-muted-foreground">Needs attention</p>
+      <ul className="mt-2 divide-y divide-border rounded-md border border-border">
         {ATTENTION.map((row) => (
           <li
             key={row.name}
@@ -43,9 +51,9 @@ export function HeroDemo() {
           >
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">{row.name}</p>
-              <p className="truncate text-xs text-neutral-600">{row.detail}</p>
+              <p className="truncate text-xs text-muted-foreground">{row.detail}</p>
             </div>
-            <p className="shrink-0 text-xs text-neutral-700">{row.meta}</p>
+            <p className="shrink-0 text-xs text-muted-foreground">{row.meta}</p>
           </li>
         ))}
       </ul>

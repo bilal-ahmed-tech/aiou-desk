@@ -56,7 +56,7 @@ export function StepFees({
     <div className="space-y-5">
       <div className="space-y-1">
         <h2 className="text-base font-semibold">Fees for the first year</h2>
-        <p className="text-sm text-neutral-600">
+        <p className="text-sm text-muted-foreground">
           {total > count
             ? `Enter the fee for the first ${count} semesters only. The dashboard reminds you when the next year's fee is pending, and you add it then.`
             : "This programme has no more semesters after these."}
@@ -65,7 +65,7 @@ export function StepFees({
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-4">
-          <p className="text-sm text-neutral-600">
+          <p className="text-sm text-muted-foreground">
             {suggestionsFailed
               ? "The fees of the last admission could not be loaded. Enter the fees by hand."
               : latest
@@ -75,12 +75,18 @@ export function StepFees({
 
           <div className="space-y-2">
             <div
-              className={`grid items-end gap-3 text-xs font-medium text-neutral-600 ${
+              className={`grid items-end gap-3 text-xs font-medium text-muted-foreground ${
                 owner ? "grid-cols-[6rem_1fr_1fr]" : "grid-cols-[6rem_1fr]"
               }`}
             >
               <span>Semester</span>
-              <span className="text-right">Student fee (Rs)</span>
+              <span className="text-right">
+                Student fee (Rs)
+                <span className="text-danger-600 dark:text-danger-400" aria-hidden="true">
+                  {" "}
+                  *
+                </span>
+              </span>
               {owner ? <span className="text-right">AIOU fee (Rs)</span> : null}
             </div>
 
@@ -97,11 +103,11 @@ export function StepFees({
                 >
                   <div className="pt-2.5">
                     <p className="text-sm font-medium">Semester {index + 1}</p>
-                    <p className="text-xs text-neutral-600">{labels[index]}</p>
+                    <p className="text-xs text-muted-foreground">{labels[index]}</p>
                   </div>
                   <div className="space-y-1">
                     <Input
-                      {...controlProps(`studentFee${index}`, studentError)}
+                      {...controlProps(`studentFee${index}`, studentError, true)}
                       aria-label={`Student fee, semester ${index + 1}`}
                       inputMode="numeric"
                       className={MONEY_INPUT}
@@ -151,7 +157,7 @@ export function StepFees({
           ) : null}
 
           {owner ? (
-            <p className="text-sm text-neutral-600">
+            <p className="text-sm text-muted-foreground">
               Leave the AIOU fee empty to copy it from the last admission. It stays marked as not
               confirmed until you enter it yourself.
             </p>

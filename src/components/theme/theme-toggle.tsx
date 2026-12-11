@@ -20,7 +20,11 @@ const useMounted = () =>
     () => false,
   );
 
-/** Light, Dark or System. With `compact`, only the icons show. */
+/**
+ * Light, Dark or System. With `compact`, only the icons show. The chosen
+ * option is a filled primary chip so the active theme is unmistakable in
+ * both light and dark mode.
+ */
 export function ThemeToggle({ compact = false }: { compact?: boolean }) {
   const { theme, setTheme } = useTheme();
   const mounted = useMounted();
@@ -29,7 +33,7 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
     <div
       role="radiogroup"
       aria-label="Colour theme"
-      className="flex items-center gap-0.5 rounded-md bg-neutral-100 p-0.5"
+      className="flex items-center gap-0.5 rounded-md bg-muted p-0.5"
     >
       {OPTIONS.map(({ value, label, Icon }) => {
         const chosen = mounted && theme === value;
@@ -43,10 +47,11 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
             title={label}
             onClick={() => setTheme(value)}
             className={cn(
-              "flex h-7 flex-1 items-center justify-center gap-1.5 rounded-sm px-2 text-xs font-medium",
+              "flex items-center justify-center gap-1.5 rounded-sm font-medium transition-colors duration-150 ease-out",
+              compact ? "size-7" : "h-7 px-2.5 text-xs",
               chosen
-                ? "bg-card text-neutral-900 shadow-card"
-                : "text-neutral-600 hover:bg-neutral-200 hover:text-neutral-900",
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
           >
             <Icon className="size-3.5" aria-hidden="true" />

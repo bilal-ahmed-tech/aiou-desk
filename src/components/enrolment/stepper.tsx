@@ -1,45 +1,65 @@
 import { Check } from "lucide-react";
+import { cn } from "cn";
 
 export const STEPS = ["Student", "Programme", "Fees", "Review"] as const;
 
-/** Shows where the person is. Steps already done show a tick. */
+/** Shows where the person is. Done steps show a tick, the current step a ring. */
 export function Stepper({ current }: { current: number }) {
   return (
-    <ol aria-label="Steps" className="flex flex-wrap items-center gap-x-2 gap-y-2">
-      {STEPS.map((name, index) => {
-        const done = index < current;
-        const active = index === current;
-        return (
-          <li
-            key={name}
-            aria-current={active ? "step" : undefined}
-            className="flex items-center gap-2"
-          >
-            <span
-              className={`flex size-6 items-center justify-center rounded-sm text-xs font-semibold ${
-                done
-                  ? "bg-success-700 text-white"
-                  : active
-                    ? "bg-brand-600 text-white"
-                    : "border border-neutral-300 text-neutral-600"
-              }`}
+    <nav aria-label="Progress">
+      <p className="mb-3 text-sm text-muted-foreground sm:hidden">
+        Step {current + 1} of {STEPS.length}: {STEPS[current]}
+      </p>
+      <ol aria-label="Steps" className="flex items-center">
+        {STEPS.map((name, index) => {
+          const done = index < current;
+          const active = index === current;
+          const last = index === STEPS.length - 1;
+          return (
+            <li
+              key={name}
+              aria-current={active ? "step" : undefined}
+              className={cn("flex items-center", last ? "" : "min-w-0 flex-1")}
             >
-              {done ? <Check className="size-3.5" aria-hidden="true" /> : index + 1}
-              {done ? <span className="sr-only">Done: </span> : null}
-            </span>
-            <span
-              className={`text-sm ${
-                active ? "font-semibold text-neutral-900" : "text-neutral-600"
-              } ${active ? "" : "hidden sm:inline"}`}
-            >
-              {name}
-            </span>
-            {index < STEPS.length - 1 ? (
-              <span aria-hidden="true" className="hidden h-px w-6 bg-neutral-300 sm:block" />
-            ) : null}
-          </li>
-        );
-      })}
-    </ol>
+              <span className="flex shrink-0 items-center gap-2">
+                <span
+                  className={cn(
+                    "flex size-7 items-center justify-center rounded-full text-xs font-semibold transition-colors",
+                    done && "bg-primary text-primary-foreground",
+                    active &&
+                      "border-2 border-primary bg-background text-primary ring-4 ring-primary/15",
+                    !done && !active && "border border-border bg-card text-muted-foreground",
+                  )}
+                >
+                  {done ? <Check className="size-4" aria-hidden="true" /> : index + 1}
+                  {done ? <span className="sr-only">Done: </span> : null}
+                </span>
+                <span
+                  className={cn(
+                    "text-sm whitespace-nowrap max-md:sr-only",
+                    active
+                      ? "font-semibold text-foreground"
+                      : done
+                        ? "text-foreground"
+                        : "text-muted-foreground",
+                  )}
+                >
+                  {name}
+                </span>
+              </span>
+              {last ? null : (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "mx-2 h-px min-w-4 flex-1 sm:mx-3",
+                    done ? "bg-primary" : "bg-border",
+                  )}
+                />
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 }

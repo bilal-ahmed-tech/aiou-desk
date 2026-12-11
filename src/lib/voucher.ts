@@ -112,3 +112,53 @@ function paymentLines(detail: AdmissionDetail): VoucherPaymentLine[] {
     };
   });
 }
+
+/** A print is a duplicate once an earlier copy of the same kind and copy was already saved. */
+export function isDuplicateCopy(printedBefore: number, printedThisVisit: number): boolean {
+  return printedBefore + printedThisVisit > 0;
+}
+
+export interface StatementOptions {
+  /** Office copy: also shows the AIOU fee and the commission. Only the owner has them to show. */
+  officeCopy: boolean;
+}
+
+export interface Statement {
+  studentName: string;
+  fatherName: string;
+  programme: string;
+  fees: VoucherFeeLine[];
+  payments: VoucherPaymentLine[];
+  totals: { due: number; paid: number; remaining: number; credit: number };
+  office: { aiouTotal: number; commission: number | null } | null;
+}
+
+/**
+ * Everything about one admission on a single statement: every fee, every payment
+ * with the balance left after it, and the totals. Voided payments never appear.
+ */
+export function buildStatement(detail: AdmissionDetail, options: StatementOptions): Statement {
+  return {
+    studentName: detail.header.studentName,
+    fatherName: detail.header.fatherName,
+    programme: detail.header.programmeName,
+    fees: detail.fees.map<VoucherFeeLine>((line) => ({
+      description: line.description,
+      fee: line.studentFee,
+      discount: line.discount,
+      paid: line.paid,
+      remaining: line.remaining,
+    })),
+    payments: paymentLines(detail),
+    totals: {
+      due: detail.money.totalDue,
+      paid: detail.money.paid,
+      remaining: detail.money.balance,
+      credit: detail.money.credit,
+    },
+    office:
+      options.officeCopy && detail.money.aiouTotal !== null
+        ? { aiouTotal: detail.money.aiouTotal, commission: detail.money.commission }
+        : null,
+  };
+}

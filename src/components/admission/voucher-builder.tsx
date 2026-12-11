@@ -1,15 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { saveVoucherCopy } from "@/app/(app)/admissions/[id]/voucher/actions";
 import { AiouLogo } from "@/components/brand/aiou-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DuplicateBadge } from "@/components/voucher/duplicate-badge";
+import { downloadNodeAsPng, downloadPdfFile } from "@/components/voucher/export-files";
+import { VoucherPdfDoc, issuedByText, type IssuedBy } from "@/components/voucher/pdf-docs";
 import { paymentMethodLabel } from "@/data/payment-methods";
 import type { AdmissionDetail } from "@/lib/admission-detail";
 import { formatDate, formatRupees } from "@/lib/format";
-import { DEFAULT_OPTIONS, buildVoucher, type VoucherOptions } from "@/lib/voucher";
+import { DEFAULT_OPTIONS, buildVoucher, isDuplicateCopy, type VoucherOptions } from "@/lib/voucher";
 
 type BoolKey = Exclude<keyof VoucherOptions, "paidToName">;
 
@@ -33,15 +36,26 @@ export function VoucherBuilder({
   detail,
   today,
   initialPaidTo,
+  issuedBy,
+  printedBefore,
 }: {
   detail: AdmissionDetail;
   today: string;
   initialPaidTo: string;
+  issuedBy: IssuedBy;
+  /** How many vouchers of each copy were already saved before this visit. */
+  printedBefore: { student: number; office: number };
 }) {
   const [options, setOptions] = useState<VoucherOptions>({ ...DEFAULT_OPTIONS, paidToName: initialPaidTo });
+  const [printedNow, setPrintedNow] = useState({ student: 0, office: 0 });
+  const [exporting, setExporting] = useState<"image" | "pdf" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const articleRef = useRef<HTMLElement | null>(null);
   const voucher = buildVoucher(detail, options);
+  const copy = options.officeCopy ? "office" : "student";
+  const isDuplicate = isDuplicateCopy(printedBefore[copy], printedNow[copy]);
+  const fileBase = options.officeCopy ? "fee-voucher-office" : "fee-voucher";
 
   const toggle = (key: BoolKey) => setOptions((o) => ({ ...o, [key]: !o[key] }));
 
@@ -57,18 +71,48 @@ export function VoucherBuilder({
         /* storage can be blocked; the name just will not be remembered */
       }
       window.print();
+      if (result.ok) setPrintedNow((n) => ({ ...n, [copy]: n[copy] + 1 }));
     });
+  }
+
+  async function saveImage() {
+    const node = articleRef.current;
+    if (!node) return;
+    setError(null);
+    setExporting("image");
+    try {
+      await downloadNodeAsPng(node, `${fileBase}.png`);
+    } catch {
+      setError("The picture could not be made. Try Print instead.");
+    } finally {
+      setExporting(null);
+    }
+  }
+
+  async function savePdf() {
+    setError(null);
+    setExporting("pdf");
+    try {
+      await downloadPdfFile(
+        <VoucherPdfDoc voucher={voucher} date={formatDate(today)} duplicate={isDuplicate} issuedBy={issuedBy} />,
+        `${fileBase}.pdf`,
+      );
+    } catch {
+      setError("The PDF could not be made. Try Print instead.");
+    } finally {
+      setExporting(null);
+    }
   }
 
   return (
     <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] print:block">
-      <aside className="space-y-4 print:hidden">
+      <aside className="h-fit space-y-4 rounded-xl border border-border bg-card p-4 print:hidden">
         <div>
-          <Link href={`/admissions/${detail.header.id}`} className="text-sm text-neutral-600 underline-offset-2 hover:underline">
+          <Link href={`/admissions/${detail.header.id}`} className="text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
             Back to the admission
           </Link>
           <h1 className="mt-2 text-xl font-semibold tracking-tight">Fee voucher</h1>
-          <p className="mt-1 text-sm text-neutral-600">Tick what should print.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Tick what should print.</p>
         </div>
         <fieldset className="space-y-2.5">
           <legend className="sr-only">What to print</legend>
@@ -82,7 +126,7 @@ export function VoucherBuilder({
               />
               <span>
                 {choice.label}
-                {choice.hint ? <span className="block text-xs text-neutral-600">{choice.hint}</span> : null}
+                {choice.hint ? <span className="block text-xs text-muted-foreground">{choice.hint}</span> : null}
               </span>
             </label>
           ))}
@@ -100,18 +144,30 @@ export function VoucherBuilder({
             {error}
           </p>
         ) : null}
-        <Button onClick={print} disabled={pending} className="w-full">
-          {pending ? "Preparing…" : "Print voucher"}
-        </Button>
+        <div className="space-y-2 border-t border-border pt-3">
+          <Button onClick={print} disabled={pending} className="w-full">
+            {pending ? "Preparing…" : isDuplicate ? "Print another copy" : "Print voucher"}
+          </Button>
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="outline" onClick={saveImage} disabled={exporting !== null || pending}>
+              {exporting === "image" ? "Making…" : "Save as image"}
+            </Button>
+            <Button variant="outline" onClick={savePdf} disabled={exporting !== null || pending}>
+              {exporting === "pdf" ? "Making…" : "Save as PDF"}
+            </Button>
+          </div>
+        </div>
       </aside>
 
       <article
+        ref={articleRef}
         aria-label="Voucher preview"
         className="mx-auto w-full max-w-[210mm] rounded-lg border border-neutral-200 bg-white p-8 text-neutral-900 print:max-w-none print:rounded-none print:border-0 print:p-0"
       >
         <header className="flex flex-col items-center gap-2 border-b-2 border-neutral-900 pb-4 text-center">
           <AiouLogo height={56} />
           <h2 className="text-lg font-semibold">{voucher.office ? "Fee voucher, office copy" : "Fee voucher"}</h2>
+          {isDuplicate ? <DuplicateBadge /> : null}
           {options.date ? <p className="text-sm text-neutral-700">{formatDate(today)}</p> : null}
         </header>
 
@@ -225,6 +281,10 @@ export function VoucherBuilder({
             Paid to: <span className="inline-block min-w-48 border-b border-neutral-900 px-1 font-medium">{voucher.paidTo}</span>
           </p>
         ) : null}
+
+        <p className="mt-8 border-t border-neutral-400 pt-2 text-xs text-neutral-600">
+          Issued by {issuedByText(issuedBy)}
+        </p>
       </article>
     </div>
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -12,7 +13,7 @@ import { formatRupees } from "@/lib/format";
 import type { MonthSummary } from "@/lib/dashboard-mappers";
 import { formatMonth } from "@/lib/months";
 
-const HEAD = "text-xs font-medium tracking-wide text-neutral-600 uppercase";
+const HEAD = "text-xs font-medium tracking-wide text-muted-foreground uppercase";
 const HEAD_RIGHT = `${HEAD} text-right`;
 const MONEY = "text-right font-mono tabular-nums";
 
@@ -30,19 +31,37 @@ export function MonthlyReport({
   months,
   total,
   selected,
+  className = "",
+  actionHref,
+  actionLabel = "Full reports",
 }: {
   months: readonly MonthSummary[];
   total: MonthSummary;
   selected: string | null;
+  className?: string;
+  /** Where the fuller report lives, when one exists for this role. */
+  actionHref?: string | undefined;
+  actionLabel?: string;
 }) {
   const showCommission = total.commissionEarned !== null;
 
   return (
-    <section aria-labelledby="monthly-heading" className="space-y-3">
-      <h2 id="monthly-heading" className="text-sm font-semibold">
-        Month by month
-      </h2>
-      <div className="rounded-lg border border-neutral-200 bg-card">
+    <section aria-labelledby="monthly-heading" className={`space-y-3 ${className}`}>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="monthly-heading" className="text-sm font-semibold text-foreground">
+          Month by month
+        </h2>
+        {actionHref ? (
+          <Link
+            href={actionHref}
+            className="inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-2 transition-colors hover:underline focus-visible:underline cursor-pointer"
+          >
+            {actionLabel}
+            <ArrowRight aria-hidden="true" className="size-3" />
+          </Link>
+        ) : null}
+      </div>
+      <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
@@ -61,13 +80,13 @@ export function MonthlyReport({
               return (
                 <TableRow
                   key={key}
-                  className={`h-9 ${current ? "bg-neutral-100" : ""}`}
+                  className={`h-9 ${current ? "bg-muted" : ""}`}
                   aria-current={current ? "true" : undefined}
                 >
                   <TableCell className="pl-4">
                     <Link
                       href={`/?month=${key}`}
-                      className="font-medium underline-offset-2 hover:underline focus-visible:underline"
+                      className="font-medium text-foreground underline-offset-2 transition-colors hover:text-primary hover:underline focus-visible:underline cursor-pointer"
                     >
                       {formatMonth(key)}
                     </Link>

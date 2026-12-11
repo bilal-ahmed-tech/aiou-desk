@@ -102,7 +102,7 @@ export function StepProgramme({
             }}
           >
             <SelectTrigger
-              {...controlProps("programmeCode", errors.programmeCode)}
+              {...controlProps("programmeCode", errors.programmeCode, true)}
               className="w-full"
             >
               <SelectValue
@@ -134,7 +134,7 @@ export function StepProgramme({
               value={state.campusCode === "" ? null : state.campusCode}
               onValueChange={(value) => onChange({ campusCode: value ?? "" })}
             >
-              <SelectTrigger {...controlProps("campusCode", errors.campusCode)} className="w-full">
+              <SelectTrigger {...controlProps("campusCode", errors.campusCode, true)} className="w-full">
                 <SelectValue placeholder="Choose a campus" />
               </SelectTrigger>
               <SelectContent>
@@ -156,7 +156,7 @@ export function StepProgramme({
               if (value !== null) onSession(value);
             }}
           >
-            <SelectTrigger {...controlProps("startSession", errors.startSession)} className="w-full">
+            <SelectTrigger {...controlProps("startSession", errors.startSession, true)} className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -183,7 +183,7 @@ export function StepProgramme({
           }
         >
           <Input
-            {...controlProps("semesterCount", errors.semesterCount)}
+            {...controlProps("semesterCount", errors.semesterCount, true)}
             inputMode="numeric"
             className={MONEY_INPUT}
             value={state.semesterCount}

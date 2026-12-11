@@ -8,7 +8,7 @@ import {
   resolveObjection,
   updateCheck,
 } from "@/app/(app)/admissions/[id]/workflow-actions";
-import { Field, MONEY_INPUT, controlProps } from "@/components/enrolment/field";
+import { Field, MONEY_INPUT, controlProps } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -49,13 +49,24 @@ function ErrorLine({ message }: { message: string | null }) {
   ) : null;
 }
 
-function Footer({ onCancel, pending, label }: { onCancel: () => void; pending: boolean; label: string }) {
+function Footer({
+  onCancel,
+  pending,
+  label,
+  danger = false,
+}: {
+  onCancel: () => void;
+  pending: boolean;
+  label: string;
+  /** Destructive submits (cancelling an admission) get the danger style. */
+  danger?: boolean;
+}) {
   return (
     <DialogFooter>
       <Button type="button" variant="outline" onClick={onCancel}>
         Cancel
       </Button>
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" variant={danger ? "destructive" : "default"} disabled={pending}>
         {pending ? "Saving…" : label}
       </Button>
     </DialogFooter>
@@ -98,7 +109,7 @@ export function ChangeStatus({ admissionId, current }: { admissionId: string; cu
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button variant="outline" size="sm" />}>Change status</DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto">
         <form onSubmit={submit} noValidate className="space-y-4">
           <DialogHeader>
             <DialogTitle>Change status</DialogTitle>
@@ -106,9 +117,9 @@ export function ChangeStatus({ admissionId, current }: { admissionId: string; cu
               To record an AIOU objection, use Add objection instead. Open objections must be resolved first.
             </DialogDescription>
           </DialogHeader>
-          <Field label="Status" htmlFor="status">
+          <Field label="Status" htmlFor="status" required>
             <Select items={STATUS_ITEMS} value={status} onValueChange={(v) => v !== null && setStatus(v)}>
-              <SelectTrigger id="status" className="w-full">
+              <SelectTrigger id="status" className="w-full" aria-required>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -122,9 +133,12 @@ export function ChangeStatus({ admissionId, current }: { admissionId: string; cu
           </Field>
           {status === "cancelled" ? (
             <>
-              <Field label="Reason" htmlFor="reason">
+              <p className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2.5 text-sm text-danger-800 dark:border-danger-800/60 dark:bg-danger-950/40 dark:text-danger-200">
+                Cancelling keeps the record but stops the admission. Payments and fees stay for the books.
+              </p>
+              <Field label="Reason" htmlFor="reason" required>
                 <Select items={REASON_ITEMS} value={reason} onValueChange={(v) => v !== null && setReason(v)}>
-                  <SelectTrigger id="reason" className="w-full">
+                  <SelectTrigger id="reason" className="w-full" aria-required>
                     <SelectValue placeholder="Choose a reason" />
                   </SelectTrigger>
                   <SelectContent>
@@ -142,7 +156,7 @@ export function ChangeStatus({ admissionId, current }: { admissionId: string; cu
             </>
           ) : null}
           <ErrorLine message={error} />
-          <Footer onCancel={() => setOpen(false)} pending={pending} label="Save status" />
+          <Footer onCancel={() => setOpen(false)} pending={pending} label="Save status" danger={status === "cancelled"} />
         </form>
       </DialogContent>
     </Dialog>
@@ -155,6 +169,7 @@ export function AddObjection({ admissionId, today }: { admissionId: string; toda
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
   const [date, setDate] = useState(today);
+  const [dateError, setDateError] = useState<string | undefined>(undefined);
   const { error, setError, pending, run } = useRun();
 
   function submit(event: React.SyntheticEvent<HTMLFormElement>) {
@@ -163,6 +178,12 @@ export function AddObjection({ admissionId, today }: { admissionId: string; toda
       setError("Write what AIOU objected to.");
       return;
     }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > today) {
+      setDateError("Choose today or an earlier date.");
+      document.getElementById("objection-date")?.focus();
+      return;
+    }
+    setDateError(undefined);
     run(
       () => addObjection({ admissionId, note, objectedOn: date }),
       () => {
@@ -175,17 +196,17 @@ export function AddObjection({ admissionId, today }: { admissionId: string; toda
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button variant="outline" size="sm" />}>Add objection</DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto">
         <form onSubmit={submit} noValidate className="space-y-4">
           <DialogHeader>
             <DialogTitle>Add objection</DialogTitle>
             <DialogDescription>The admission moves to Objection until every objection is resolved.</DialogDescription>
           </DialogHeader>
-          <Field label="What did AIOU object to?" htmlFor="objection-note">
-            <Textarea id="objection-note" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
+          <Field label="What did AIOU object to?" htmlFor="objection-note" required>
+            <Textarea id="objection-note" rows={3} maxLength={500} aria-required value={note} onChange={(e) => setNote(e.target.value)} />
           </Field>
-          <Field label="Date" htmlFor="objection-date">
-            <Input id="objection-date" type="date" max={today} value={date} onChange={(e) => setDate(e.target.value)} />
+          <Field label="Date" htmlFor="objection-date" required error={dateError}>
+            <Input {...controlProps("objection-date", dateError, true)} type="date" max={today} value={date} onChange={(e) => setDate(e.target.value)} />
           </Field>
           <ErrorLine message={error} />
           <Footer onCancel={() => setOpen(false)} pending={pending} label="Add objection" />
@@ -257,6 +278,7 @@ export function AddExtraFee({ admissionId, owner }: { admissionId: string; owner
   const [description, setDescription] = useState("");
   const [fee, setFee] = useState("");
   const [aiou, setAiou] = useState("");
+  const [dueDate, setDueDate] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { error, pending, run } = useRun();
 
@@ -268,6 +290,7 @@ export function AddExtraFee({ admissionId, owner }: { admissionId: string; owner
     if (description.trim() === "") found.description = "Write what the fee is for.";
     if (studentFee === null) found.fee = "Enter the fee.";
     if (aiou.trim() !== "" && aiouFee === null) found.aiou = "Enter a whole number.";
+    if (dueDate !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) found.dueDate = "Choose a date.";
     setErrors(found);
     const first = Object.keys(found)[0];
     if (first !== undefined || studentFee === null) {
@@ -275,12 +298,20 @@ export function AddExtraFee({ admissionId, owner }: { admissionId: string; owner
       return;
     }
     run(
-      () => addExtraFee({ admissionId, description, studentFee, aiouFee: owner ? aiouFee : null }),
+      () =>
+        addExtraFee({
+          admissionId,
+          description,
+          studentFee,
+          aiouFee: owner ? aiouFee : null,
+          dueDate: dueDate === "" ? null : dueDate,
+        }),
       () => {
         setOpen(false);
         setDescription("");
         setFee("");
         setAiou("");
+        setDueDate("");
       },
     );
   }
@@ -288,23 +319,26 @@ export function AddExtraFee({ admissionId, owner }: { admissionId: string; owner
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button variant="outline" size="sm" />}>Add extra fee</DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto">
         <form onSubmit={submit} noValidate className="space-y-4">
           <DialogHeader>
             <DialogTitle>Add extra fee</DialogTitle>
             <DialogDescription>For a one-off charge such as a late fee. Discounts do not apply to it.</DialogDescription>
           </DialogHeader>
-          <Field label="What is it for?" htmlFor="description" error={errors.description}>
-            <Input {...controlProps("description", errors.description)} maxLength={120} value={description} onChange={(e) => setDescription(e.target.value)} />
+          <Field label="What is it for?" htmlFor="description" required error={errors.description}>
+            <Input {...controlProps("description", errors.description, true)} maxLength={120} value={description} onChange={(e) => setDescription(e.target.value)} />
           </Field>
-          <Field label="Student fee (Rs)" htmlFor="fee" error={errors.fee}>
-            <Input {...controlProps("fee", errors.fee)} inputMode="numeric" className={MONEY_INPUT} value={fee} onChange={(e) => setFee(e.target.value)} />
+          <Field label="Student fee (Rs)" htmlFor="fee" required error={errors.fee}>
+            <Input {...controlProps("fee", errors.fee, true)} inputMode="numeric" className={MONEY_INPUT} value={fee} onChange={(e) => setFee(e.target.value)} />
           </Field>
           {owner ? (
             <Field label="AIOU fee (Rs)" htmlFor="aiou" optional error={errors.aiou}>
               <Input {...controlProps("aiou", errors.aiou)} inputMode="numeric" className={MONEY_INPUT} value={aiou} onChange={(e) => setAiou(e.target.value)} />
             </Field>
           ) : null}
+          <Field label="Due date" htmlFor="due-date" optional error={errors.dueDate}>
+            <Input {...controlProps("due-date", errors.dueDate)} type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+          </Field>
           <ErrorLine message={error} />
           <Footer onCancel={() => setOpen(false)} pending={pending} label="Add fee" />
         </form>

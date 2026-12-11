@@ -20,30 +20,37 @@ export function EnrolDemo() {
   return (
     <div ref={ref}>
       <DemoFrame title="New enrolment" label="A sample enrolment form that moves through four steps: student, programme, fees and review.">
-        <ol className="flex items-center gap-2">
+        <ol className="flex items-center gap-1.5 sm:gap-2">
           {STEPS.map((name, index) => (
-            <li key={name} className="flex flex-1 items-center gap-2">
+            <li key={name} className="flex min-w-0 flex-1 items-center gap-2">
               <span
                 className={`flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium transition-colors duration-300 ${
                   index < step
-                    ? "border-brand-600 bg-brand-600 text-white"
+                    ? "border-primary bg-primary text-primary-foreground"
                     : index === step
-                      ? "border-brand-600 text-brand-700"
-                      : "border-neutral-300 text-neutral-600"
+                      ? "border-primary text-primary"
+                      : "border-border text-muted-foreground"
                 }`}
               >
                 {index < step ? <Check className="size-3.5" /> : index + 1}
               </span>
-              <span className={`hidden text-xs sm:inline ${index === step ? "font-medium" : "text-neutral-600"}`}>{name}</span>
-              {index < STEPS.length - 1 ? <span className="h-px flex-1 bg-neutral-200" /> : null}
+              <span
+                className={`hidden truncate text-xs sm:inline ${index === step ? "font-medium" : "text-muted-foreground"}`}
+              >
+                {name}
+              </span>
+              {index < STEPS.length - 1 ? <span className="h-px flex-1 bg-border" /> : null}
             </li>
           ))}
         </ol>
-        <dl key={step} className="landing-rise mt-4 divide-y divide-neutral-200 rounded-md border border-neutral-200">
+        <dl
+          key={step}
+          className="landing-rise mt-4 divide-y divide-border rounded-md border border-border"
+        >
           {(BODY[step] ?? []).map(([label, value]) => (
             <div key={label} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-              <dt className="text-neutral-600">{label}</dt>
-              <dd className="font-medium">{value}</dd>
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="truncate font-medium">{value}</dd>
             </div>
           ))}
         </dl>

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { getDistrict } from "@/data/districts";
 import { requireActiveUser } from "@/lib/auth";
 import { normalizePhone } from "@/lib/identity";
 import { fail, ok, type ActionResult } from "@/lib/result";
@@ -17,8 +18,18 @@ const schema = z
     whatsappMode: z.enum(["same_as_phone", "different", "none"]),
     whatsappNumber: z.string().trim(),
     email: z.string().trim().max(120),
-    address: z.string().trim().max(300),
+    provinceCode: z.string().trim().max(60),
+    districtCode: z
+      .string()
+      .trim()
+      .min(1, "Choose the district.")
+      .max(60)
+      .refine((code) => getDistrict(code) !== undefined, "Choose a district from the list."),
+    tehsil: z.string().trim().min(1, "Enter the tehsil or town.").max(120),
+    address: z.string().trim().min(1, "Enter the address.").max(300),
     notes: z.string().trim().max(1000),
+    referralName: z.string().trim().max(120),
+    referralPhone: z.string().trim().max(30),
   })
   .refine((d) => d.email === "" || z.email().safeParse(d.email).success, {
     message: "Enter a valid email or leave it empty.",
@@ -40,6 +51,13 @@ export async function updateStudent(input: unknown): Promise<ActionResult> {
     whatsapp = normalizePhone(d.whatsappNumber);
     if (whatsapp === null) return fail({ code: "P0001", message: "Enter a valid WhatsApp number." });
   }
+  let referralPhone: string | null = null;
+  if (d.referralPhone !== "") {
+    referralPhone = normalizePhone(d.referralPhone);
+    if (referralPhone === null) {
+      return fail({ code: "P0001", message: "Enter a valid referral phone number." });
+    }
+  }
 
   const supabase = await createClient();
   // The version check stops one person's edit from silently overwriting another's.
@@ -52,8 +70,12 @@ export async function updateStudent(input: unknown): Promise<ActionResult> {
       whatsapp_mode: d.whatsappMode,
       whatsapp_number: whatsapp,
       email: d.email === "" ? null : d.email,
-      address: d.address === "" ? null : d.address,
+      district_code: d.districtCode,
+      tehsil: d.tehsil,
+      address: d.address,
       notes: d.notes === "" ? null : d.notes,
+      referral_name: d.referralName === "" ? null : d.referralName,
+      referral_phone: referralPhone,
     })
     .eq("id", d.studentId)
     .eq("version", d.version)

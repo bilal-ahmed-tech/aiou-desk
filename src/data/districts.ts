@@ -174,6 +174,8 @@ export const DISTRICTS = [
   { code: "sibi", name: "Sibi", provinceCode: "balochistan" },
   { code: "sohbatpur", name: "Sohbatpur", provinceCode: "balochistan" },
   { code: "surab", name: "Surab", provinceCode: "balochistan" },
+  { code: "lehri", name: "Lehri", provinceCode: "balochistan" },
+  { code: "shaheed-sikandarabad", name: "Shaheed Sikandarabad", provinceCode: "balochistan" },
   { code: "usta-muhammad", name: "Usta Muhammad", provinceCode: "balochistan" },
   { code: "washuk", name: "Washuk", provinceCode: "balochistan" },
   { code: "zhob", name: "Zhob", provinceCode: "balochistan" },
@@ -206,6 +208,7 @@ export const DISTRICTS = [
   { code: "skardu", name: "Skardu", provinceCode: "gilgit-baltistan" },
   { code: "tangir", name: "Tangir", provinceCode: "gilgit-baltistan" },
   { code: "darel", name: "Darel", provinceCode: "gilgit-baltistan" },
+  { code: "gupis-yasin", name: "Gupis-Yasin", provinceCode: "gilgit-baltistan" },
 ] as const satisfies readonly District[];
 
 export type DistrictCode = (typeof DISTRICTS)[number]["code"];
@@ -216,6 +219,14 @@ const DISTRICTS_BY_CODE: ReadonlyMap<string, District> = new Map(
 
 export function getDistrict(code: string): District | undefined {
   return DISTRICTS_BY_CODE.get(code);
+}
+
+const PROVINCES_BY_CODE: ReadonlyMap<string, Province> = new Map(
+  PROVINCES.map((province) => [province.code, province]),
+);
+
+export function getProvince(code: string): Province | undefined {
+  return PROVINCES_BY_CODE.get(code);
 }
 
 export function districtsInProvince(provinceCode: string): District[] {

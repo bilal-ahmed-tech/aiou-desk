@@ -4,9 +4,61 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireActiveUser } from "@/lib/auth";
 import { fail, ok, type ActionResult } from "@/lib/result";
+import { createAuthAdminClient } from "@/lib/supabase/auth-admin";
 import { createClient } from "@/lib/supabase/server";
 
 const schema = z.object({ userId: z.uuid(), active: z.boolean() });
+
+const memberSchema = z.object({
+  fullName: z.string().trim().min(2, "Enter their full name.").max(80),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(254)
+    .refine((v) => z.email().safeParse(v).success, "Enter a valid email address."),
+  password: z.string().min(8, "Use at least 8 characters.").max(72),
+});
+
+/**
+ * Owner only. Creates an assistant login through the Supabase Auth admin API. The
+ * handle_new_user trigger gives them a profile (role assistant, access on), so they
+ * appear on the team list straight away.
+ */
+export async function addTeamMember(input: unknown): Promise<ActionResult> {
+  const user = await requireActiveUser();
+  if (user.role !== "owner") return fail({ code: "42501", message: "Only the owner can add team members." });
+  const parsed = memberSchema.safeParse(input);
+  if (!parsed.success) {
+    return fail({ code: "P0001", message: parsed.error.issues[0]?.message ?? "Check the details." });
+  }
+  const d = parsed.data;
+
+  const admin = createAuthAdminClient();
+  if (admin === null) {
+    return fail({ code: "P0001", message: "Adding members is not set up on this server yet." });
+  }
+
+  const { error } = await admin.auth.admin.createUser({
+    email: d.email,
+    password: d.password,
+    email_confirm: true,
+    user_metadata: { full_name: d.fullName },
+  });
+  if (error) {
+    const code = (error as { code?: string }).code;
+    if (code === "email_exists" || code === "user_already_exists") {
+      return fail({ code: "23505", message: "An account with this email already exists." });
+    }
+    if (/password/i.test(error.message)) {
+      return fail({ code: "P0001", message: "That password was refused. Try a longer, less common one." });
+    }
+    return fail({ code: "P0001", message: "The account could not be created. Please try again." });
+  }
+
+  revalidatePath("/team");
+  return ok(undefined);
+}
 
 /** Owner only. Turns a team member's access on or off. The owner cannot lock themselves out. */
 export async function setMemberActive(input: unknown): Promise<ActionResult> {

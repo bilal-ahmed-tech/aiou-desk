@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isDue, isFrequency, parseSheetId } from "@/lib/backup-schedule";
-import { tableToJson } from "@/lib/backup";
+import { DATASETS, DATASET_LABELS, fileBaseName, tableToJson } from "@/lib/backup";
 
 const NOW = new Date("2026-12-10T12:00:00Z");
 const ago = (ms: number) => new Date(NOW.getTime() - ms).toISOString();
@@ -41,5 +41,30 @@ describe("isFrequency and tableToJson", () => {
   });
   it("writes one object per row keyed by column", () => {
     expect(JSON.parse(tableToJson(["a", "b"], [[1, null]]))).toEqual([{ a: 1, b: null }]);
+  });
+});
+
+describe("fileBaseName", () => {
+  it("keeps only the last part of a storage path", () => {
+    expect(fileBaseName("students/abc/doc-123.jpg")).toBe("doc-123.jpg");
+    expect(fileBaseName("proofs/pay-1.png")).toBe("pay-1.png");
+  });
+  it("returns the name itself when there are no folders", () => {
+    expect(fileBaseName("cnic.pdf")).toBe("cnic.pdf");
+  });
+  it("is null for empty or missing paths", () => {
+    expect(fileBaseName(null)).toBeNull();
+    expect(fileBaseName(undefined)).toBeNull();
+    expect(fileBaseName("")).toBeNull();
+    expect(fileBaseName("folder/")).toBeNull();
+  });
+});
+
+describe("backup datasets", () => {
+  it("includes a Documents tab between Payments and Refunds", () => {
+    expect(DATASETS).toContain("documents");
+    expect(DATASET_LABELS.documents).toBe("Documents");
+    expect(DATASETS.indexOf("documents")).toBeGreaterThan(DATASETS.indexOf("payments"));
+    expect(DATASETS.indexOf("documents")).toBeLessThan(DATASETS.indexOf("refunds"));
   });
 });
