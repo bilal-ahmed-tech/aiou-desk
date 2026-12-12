@@ -203,7 +203,7 @@ export function StatementView({
                         {p.splits.map((part) => (
                           <span key={part.fee} className="block">
                             {splitLabel(part)}: {formatRupees(part.amount)}
-                            <span className="block text-xs text-neutral-700">{formatRupees(part.leftForFee)} left</span>
+                            {part.leftForFee > 0 ? <span className="block text-xs text-neutral-700">{formatRupees(part.leftForFee)} left</span> : null}
                           </span>
                         ))}
                         {p.credit > 0 ? <span className="block text-xs text-neutral-700">Credit kept: {formatRupees(p.credit)}</span> : null}

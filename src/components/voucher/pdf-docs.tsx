@@ -114,7 +114,7 @@ function PaymentsTable({ payments }: { payments: VoucherPaymentLine[] }) {
           <View style={s.colToward}>
             {p.splits.map((part) => (
               <Text key={part.fee}>
-                {splitLabel(part)}: {money(part.amount)} ({money(part.leftForFee)} left)
+                {splitLabel(part)}: {money(part.amount)}{part.leftForFee > 0 ? ` (${money(part.leftForFee)} left)` : ""}
               </Text>
             ))}
             {p.credit > 0 ? <Text style={s.muted}>Credit kept: {money(p.credit)}</Text> : null}
