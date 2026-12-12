@@ -152,11 +152,11 @@ async function main() {
   const students: any[] = [];
 
   for (let i = 0; i < 20; i++) {
-    const name = PAKISTAN_NAMES[i % PAKISTAN_NAMES.length];
-    const [firstName, lastName] = name.split(" ");
+    const name = PAKISTAN_NAMES[i % PAKISTAN_NAMES.length] ?? "Student Khan";
+    const [firstName = "Student", lastName = "Khan"] = name.split(" ");
     const cnic = `${String(50000 + i).padStart(5, "0")}${String(10000000 + i * 1234).padStart(8, "0")}`;
     const phone = `+92300${String(1000000 + i * 5678).slice(0, 7)}`;
-    const district = DISTRICTS[i % DISTRICTS.length];
+    const district = DISTRICTS[i % DISTRICTS.length] ?? "lahore";
     const hasReferral = i < 10;
 
     const student = {
@@ -198,6 +198,7 @@ async function main() {
     const student = students[i];
     const programme = PROGRAMMES[i % PROGRAMMES.length];
     const session = SESSIONS[i % SESSIONS.length];
+    if (programme === undefined || session === undefined) continue;
     const status = ADMISSION_STATUSES[i % ADMISSION_STATUSES.length];
     const semesterCount = 2 + (i % 3); // 2-4 semesters
     const deliveryMode = i % 4 === 0 ? "face_to_face" : "odl";
