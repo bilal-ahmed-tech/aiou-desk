@@ -29,7 +29,7 @@ export const NavCollapsedContext = createContext(false);
 
 /** Icons for the known routes; anything unmapped falls back to a dot. */
 export const NAV_ICONS: Record<string, LucideIcon> = {
-  "/": LayoutDashboard,
+  "/dashboard": LayoutDashboard,
   "/enrolments/new": UserPlus,
   "/ledger": BookOpen,
   "/students": GraduationCap,

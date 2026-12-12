@@ -46,7 +46,7 @@ export interface AppShellProps {
 function Brand({ rail = false }: { rail?: boolean }) {
   return (
     <Link
-      href="/"
+      href="/dashboard"
       aria-label="AIOU Desk — dashboard"
       className={cn(
         "flex items-center rounded-md py-1 text-foreground transition-colors hover:bg-accent",
@@ -56,7 +56,9 @@ function Brand({ rail = false }: { rail?: boolean }) {
       <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-brand-600 text-sm font-bold text-white">
         A
       </span>
-      {rail ? null : <span className="text-[15px] font-semibold tracking-tight">AIOU Desk</span>}
+      {rail ? null : (
+        <span className="hidden text-[15px] font-semibold tracking-tight whitespace-nowrap min-[340px]:inline">AIOU Desk</span>
+      )}
     </Link>
   );
 }

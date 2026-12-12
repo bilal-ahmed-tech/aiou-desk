@@ -16,7 +16,7 @@ test("enrol for one year, pay in parts, then add the next year", async ({ page }
   await page.getByLabel(/email/i).fill(email ?? "");
   await page.getByLabel(/password/i).fill(password ?? "");
   await page.getByRole("button", { name: /sign in/i }).click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/dashboard");
 
   // 1. Enrol with the first year only.
   await page.goto("/enrolments/new");

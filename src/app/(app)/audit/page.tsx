@@ -47,7 +47,7 @@ export default async function AuditPage({
   searchParams: Promise<{ table?: string | string[]; order?: string | string[]; page?: string | string[] }>;
 }) {
   const user = await requireActiveUser();
-  if (user.role !== "owner") redirect("/");
+  if (user.role !== "owner") redirect("/dashboard");
 
   const params = await searchParams;
   const table = cleanAuditTable(typeof params.table === "string" ? params.table : "");

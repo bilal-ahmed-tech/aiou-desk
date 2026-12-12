@@ -114,7 +114,7 @@ export default async function PaymentsPage({
                   <TableHead className={`${HEAD} pl-4`}>Receipt</TableHead>
                   <TableHead className={HEAD}>Date</TableHead>
                   <TableHead className={HEAD}>Student</TableHead>
-                  <TableHead className={HEAD}>Programme</TableHead>
+                  <TableHead className={`${HEAD} hidden xl:table-cell`}>Programme</TableHead>
                   <TableHead className={HEAD}>Method</TableHead>
                   <TableHead className={`${HEAD} text-right`}>Amount</TableHead>
                   <TableHead className={`${HEAD} text-right`}>Balance after</TableHead>
@@ -137,7 +137,7 @@ export default async function PaymentsPage({
                         {p.studentName}
                       </Link>
                     </TableCell>
-                    <TableCell>{p.programmeName}</TableCell>
+                    <TableCell className="hidden xl:table-cell">{p.programmeName}</TableCell>
                     <TableCell>
                       {paymentMethodLabel(p.method)}
                       {p.paidDirectToAiou ? <span className="ml-2 text-xs text-muted-foreground">paid to AIOU</span> : null}

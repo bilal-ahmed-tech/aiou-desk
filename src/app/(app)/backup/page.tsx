@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Backup and import" };
 
 export default async function BackupPage() {
   const user = await requireActiveUser();
-  if (user.role !== "owner") redirect("/");
+  if (user.role !== "owner") redirect("/dashboard");
 
   const supabase = await createClient();
   const { data: settings } = await supabase

@@ -39,7 +39,7 @@ export async function recordRefund(input: unknown): Promise<ActionResult> {
   });
   if (error) return fail(error);
   revalidatePath(`/admissions/${d.admissionId}`);
-  revalidatePath("/");
+  revalidatePath("/dashboard");
   return ok(undefined);
 }
 
@@ -63,6 +63,6 @@ export async function voidRefund(input: unknown): Promise<ActionResult> {
   });
   if (error) return fail(error);
   revalidatePath(`/admissions/${parsed.data.admissionId}`);
-  revalidatePath("/");
+  revalidatePath("/dashboard");
   return ok(undefined);
 }

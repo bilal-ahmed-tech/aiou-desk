@@ -35,6 +35,6 @@ export async function addNextYear(input: unknown): Promise<ActionResult<{ added:
   const { data: added, error } = await supabase.rpc("add_year_fees", args);
   if (error) return fail(error);
 
-  revalidatePath("/");
+  revalidatePath("/dashboard");
   return ok({ added });
 }
