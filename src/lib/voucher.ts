@@ -45,8 +45,8 @@ export interface VoucherFeeLine {
 export interface VoucherPaymentSplit {
   /** For example "Semester 1". */
   fee: string;
-  /** 1 for the first payment toward this fee, 2 for the second, and so on. */
-  installment: number;
+  /** 1 for the first payment toward this fee, 2 for the second. Null when one payment cleared the fee. */
+  installment: number | null;
   amount: number;
   /** What was still to pay on this fee right after this payment. */
   leftForFee: number;
@@ -66,9 +66,9 @@ export interface VoucherPaymentLine {
   credit: number;
 }
 
-/** "Semester 1, installment 2" */
+/** "Semester 1, installment 2", or just "Semester 1" when one payment cleared it. */
 export function splitLabel(split: VoucherPaymentSplit): string {
-  return `${split.fee}, installment ${split.installment}`;
+  return split.installment === null ? split.fee : `${split.fee}, installment ${split.installment}`;
 }
 
 export interface Voucher {
@@ -120,6 +120,11 @@ function paymentLines(detail: AdmissionDetail): VoucherPaymentLine[] {
     .filter((p) => p.status === "posted")
     .sort((a, b) => a.paidOn.localeCompare(b.paidOn) || a.receiptNo.localeCompare(b.receiptNo));
   const feeOrder = new Map(detail.fees.map((fee, index) => [fee.id, index]));
+  const postedIds = new Set(posted.map((p) => p.id));
+  const paymentsOnFee = new Map<string, number>();
+  for (const a of detail.allocations) {
+    if (a.amount > 0 && postedIds.has(a.paymentId)) paymentsOnFee.set(a.feeItemId, (paymentsOnFee.get(a.feeItemId) ?? 0) + 1);
+  }
   const installments = new Map<string, number>();
   const paidOnFee = new Map<string, number>();
   let running = 0;
@@ -135,7 +140,10 @@ function paymentLines(detail: AdmissionDetail): VoucherPaymentLine[] {
       installments.set(a.feeItemId, number);
       const paid = (paidOnFee.get(a.feeItemId) ?? 0) + a.amount;
       paidOnFee.set(a.feeItemId, paid);
-      return [{ fee: fee.description, installment: number, amount: a.amount, leftForFee: Math.max(fee.amountDue - paid, 0) }];
+      const left = Math.max(fee.amountDue - paid, 0);
+      // Only a fee that was paid in parts has installments: more than one payment, or this one left something.
+      const split = (paymentsOnFee.get(a.feeItemId) ?? 0) > 1 || left > 0;
+      return [{ fee: fee.description, installment: split ? number : null, amount: a.amount, leftForFee: left }];
     });
     const applied = splits.reduce((sum, part) => sum + part.amount, 0);
     return {
