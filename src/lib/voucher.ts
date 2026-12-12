@@ -39,6 +39,8 @@ export interface VoucherFeeLine {
   discount: number;
   paid: number;
   remaining: number;
+  /** When the rest is promised, shown only while something is left to pay. */
+  dueDate: string | null;
 }
 
 /** The part of one payment that went to one semester (or extra fee). */
@@ -90,6 +92,7 @@ export function buildVoucher(detail: AdmissionDetail, options: VoucherOptions): 
     discount: line.discount,
     paid: line.paid,
     remaining: line.remaining,
+    dueDate: line.remaining > 0 ? line.dueDate : null,
   }));
 
   return {
@@ -194,6 +197,7 @@ export function buildStatement(detail: AdmissionDetail, options: StatementOption
       discount: line.discount,
       paid: line.paid,
       remaining: line.remaining,
+      dueDate: line.remaining > 0 ? line.dueDate : null,
     })),
     payments: paymentLines(detail),
     totals: {

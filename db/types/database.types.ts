@@ -1365,6 +1365,8 @@ export type Database = {
           balance_due: number | null
           due_now: number | null
           items_due: number | null
+          overdue_amount: number | null
+          overdue_since: string | null
           phone: string | null
           programme_name: string | null
           student_id: string | null
@@ -1631,6 +1633,7 @@ export type Database = {
           created_at: string | null
           description: string | null
           discount_applied: number | null
+          due_date: string | null
           fee_item_id: string | null
           is_due: boolean | null
           kind: Database["public"]["Enums"]["fee_item_kind"] | null
@@ -2312,6 +2315,10 @@ export type Database = {
           semester_number: number
           student_fee: number
         }[]
+      }
+      set_fee_due_date: {
+        Args: { p_fee_item_id: string; p_due_date: string }
+        Returns: undefined
       }
       update_fee_item: {
         Args: { p_fee_item_id: string; p_student_fee: number }

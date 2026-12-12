@@ -77,6 +77,8 @@ export async function loadDashboard(role: UserRole): Promise<DashboardResult> {
     supabase
       .from("attention_balances")
       .select("*", { count: "exact" })
+      // Late balances first, longest-late first, then the biggest amounts.
+      .order("overdue_since", { ascending: true, nullsFirst: false })
       .order("due_now", { ascending: false })
       .limit(LIST_LIMIT),
     supabase

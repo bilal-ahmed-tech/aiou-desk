@@ -36,6 +36,8 @@ export interface FeeLine {
   paid: number;
   remaining: number;
   isDue: boolean;
+  /** The date the student promised to pay the rest by, if one was set. */
+  dueDate: string | null;
 }
 
 export interface PaymentLine {
@@ -161,6 +163,7 @@ export async function loadAdmissionDetail(id: string): Promise<AdmissionDetailRe
     paid: Number(row.paid ?? 0),
     remaining: Number(row.remaining ?? 0),
     isDue: row.is_due ?? false,
+    dueDate: row.due_date,
   }));
   const semesters = feeLines.filter((line) => line.kind === "semester").length;
 
