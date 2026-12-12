@@ -46,14 +46,14 @@ export function HeroDemo() {
         {ATTENTION.map((row) => (
           <li
             key={row.name}
-            className="landing-rise flex items-center justify-between gap-3 px-3 py-2"
+            className="landing-rise flex flex-col gap-0.5 px-3 py-2 min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between min-[420px]:gap-3"
             style={{ "--d": `${row.delay}ms` } as React.CSSProperties}
           >
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">{row.name}</p>
               <p className="truncate text-xs text-muted-foreground">{row.detail}</p>
             </div>
-            <p className="shrink-0 text-xs text-muted-foreground">{row.meta}</p>
+            <p className="text-xs text-muted-foreground min-[420px]:shrink-0">{row.meta}</p>
           </li>
         ))}
       </ul>

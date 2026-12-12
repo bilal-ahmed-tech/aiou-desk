@@ -26,7 +26,7 @@ export async function updateFee(input: unknown): Promise<ActionResult> {
   });
   if (error) return fail(error);
   revalidatePath(`/admissions/${parsed.data.admissionId}`);
-  revalidatePath("/");
+  revalidatePath("/dashboard");
   return ok(undefined);
 }
 
@@ -51,7 +51,7 @@ export async function updateDiscount(input: unknown): Promise<ActionResult> {
   });
   if (error) return fail(error);
   revalidatePath(`/admissions/${parsed.data.admissionId}`);
-  revalidatePath("/");
+  revalidatePath("/dashboard");
   return ok(undefined);
 }
 
@@ -74,6 +74,6 @@ export async function setFeeDueDate(input: unknown): Promise<ActionResult> {
   });
   if (error) return fail(error);
   revalidatePath(`/admissions/${parsed.data.admissionId}`);
-  revalidatePath("/");
+  revalidatePath("/dashboard");
   return ok(undefined);
 }

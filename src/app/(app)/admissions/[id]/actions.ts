@@ -48,7 +48,7 @@ export async function recordPayment(input: unknown): Promise<ActionResult<{ rece
   if (error) return fail(error);
 
   revalidatePath(`/admissions/${data.admissionId}`);
-  revalidatePath("/");
+  revalidatePath("/dashboard");
   return ok({ receiptNo: payment.receipt_no ?? "" });
 }
 
@@ -80,7 +80,7 @@ export async function movePayment(input: unknown): Promise<ActionResult> {
 
   revalidatePath(`/admissions/${d.fromAdmissionId}`);
   revalidatePath(`/admissions/${d.toAdmissionId}`);
-  revalidatePath("/");
+  revalidatePath("/dashboard");
   return ok(undefined);
 }
 
@@ -171,6 +171,6 @@ export async function voidPayment(input: unknown): Promise<ActionResult> {
   if (error) return fail(error);
 
   revalidatePath(`/admissions/${parsed.data.admissionId}`);
-  revalidatePath("/");
+  revalidatePath("/dashboard");
   return ok(undefined);
 }

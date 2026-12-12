@@ -61,7 +61,7 @@ export function SummaryStrip({
     period === "month" ? deltaVsPrevious(summary.collected, previous, (m) => m.collected) : null;
 
   return (
-    <div className="grid grid-cols-2 gap-3 [&>*:first-child]:col-span-2">
+    <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 [&>*:first-child]:col-span-full">
       <StatTile
         size="large"
         label="Still to collect"

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("signed-out visitor", () => {
-  test("sees the welcome page at / and can reach sign in", async ({ page }) => {
+  test("sees the home page at / and can reach sign in", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("admission");
     await page.getByRole("link", { name: "Sign in" }).first().click();

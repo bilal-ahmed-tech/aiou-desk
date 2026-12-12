@@ -268,7 +268,7 @@ export function EnrolmentWizard({
           <Button type="button" variant="outline" onClick={reset}>
             Enrol another student
           </Button>
-          <Link href="/" className={buttonVariants({ variant: "outline" })}>
+          <Link href="/dashboard" className={buttonVariants({ variant: "outline" })}>
             Back to the dashboard
           </Link>
         </div>

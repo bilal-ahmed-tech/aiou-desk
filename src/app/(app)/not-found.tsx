@@ -11,7 +11,7 @@ export default function NotFound() {
           The page you are looking for does not exist or may have moved.
         </p>
       </div>
-      <Link href="/" className={buttonVariants({})}>
+      <Link href="/dashboard" className={buttonVariants({})}>
         Back to the dashboard
       </Link>
     </div>

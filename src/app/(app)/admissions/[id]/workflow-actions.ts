@@ -9,7 +9,7 @@ import type { Enums, Functions } from "@/lib/supabase/types";
 
 function refresh(admissionId: string) {
   revalidatePath(`/admissions/${admissionId}`);
-  revalidatePath("/");
+  revalidatePath("/dashboard");
 }
 
 function invalid(error: z.ZodError): ActionResult {

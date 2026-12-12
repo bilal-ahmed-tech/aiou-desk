@@ -60,7 +60,7 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
     <div className="space-y-6">
       <header className="space-y-4">
         <Link
-          href="/"
+          href="/dashboard"
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
         >
           <ArrowLeft aria-hidden="true" className="size-3.5" />
@@ -133,7 +133,7 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
 
       <MoneyTiles detail={detail} owner={user.role === "owner"} />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
           <AdmissionFacts detail={detail} />
           <Suspense
