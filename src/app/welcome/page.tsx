@@ -20,30 +20,35 @@ export const metadata: Metadata = {
 const FEATURES = [
   {
     id: "dashboard",
+    span: "lg:col-span-4",
     title: "One dashboard for every month",
     text: "Open the desk and see the whole picture first: what came in, what is still to collect and what needs you today. Pick a month only when you want to narrow it down.",
     demo: <HeroDemo />,
   },
   {
     id: "enrol",
+    span: "lg:col-span-2",
     title: "Enrol a student in one pass",
     text: "Enter the student, the programme and the first year's fee. The student and the admission are created together, and a student who is already saved is found by CNIC instead of being entered twice.",
     demo: <EnrolDemo />,
   },
   {
     id: "fees",
+    span: "lg:col-span-3",
     title: "Fees one year at a time",
     text: "A student comes for Matric and pays for one year. You enter that year only. When the next year is due, the dashboard reminds you, and you add it when the student comes back.",
     demo: <FeesDemo />,
   },
   {
     id: "payments",
+    span: "lg:col-span-3",
     title: "Payments and balances that add up",
     text: "Record each payment with its method and date. It fills the oldest unpaid fee first, keeps any extra as credit, and the balance is always worked out for you. A payment is never deleted, only voided with a reason.",
     demo: <PaymentsDemo />,
   },
   {
     id: "voucher",
+    span: "lg:col-span-3",
     title: "A voucher you control",
     text: "Print a fee voucher with the AIOU logo and tick exactly what should appear: the fees, the pending amount, the payments, the total and remaining fee, and a Paid to line. Nothing prints that you did not choose.",
     demo: (
@@ -57,10 +62,18 @@ const FEATURES = [
   },
   {
     id: "roles",
+    span: "lg:col-span-3",
     title: "Owner and assistant, kept apart",
     text: "Assistants can enrol, record payments and follow up. The AIOU fee, the commission and the net are never sent to their screen, and only the owner can give a discount. The database enforces this, not just the page.",
     demo: <RolesDemo />,
   },
+] as const;
+
+const FACTS = [
+  { big: "13 digits", text: "CNIC checked as it is typed, never longer" },
+  { big: "One year", text: "of fees at a time, the next when it is due" },
+  { big: "Never deleted", text: "a payment is voided with a reason, and kept" },
+  { big: "Two roles", text: "owner and assistant, enforced by the database" },
 ] as const;
 
 const STEPS = [
@@ -143,21 +156,20 @@ export default function WelcomePage() {
 
       <main id="main">
         {/* ── Hero ─────────────────────────────────────────────────── */}
-        <section className="mx-auto max-w-6xl px-4 pt-16 sm:pt-24">
-          <Reveal className="mx-auto max-w-3xl text-center">
+        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
+          <Reveal className="min-w-0">
             <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
               <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
               For AIOU education agents
             </p>
-            <h1 className="mt-6 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-              Enrol. Collect. Voucher. Get paid.
+            <h1 className="mt-5 text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-5xl">
+              Every admission, fee and payment on one desk.
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              AIOU Desk runs the whole agency from one screen — students, year-by-year fees,
-              part payments, printable vouchers and a dashboard that shows what needs you today.
-              Built for the owner and the assistants.
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              Enrol a student in about a minute, collect fees in parts, print a voucher you
+              control, and open a dashboard that tells you what needs you today.
             </p>
-            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link href="/login" className={buttonVariants({ size: "lg" })}>
                 Sign in
               </Link>
@@ -165,21 +177,30 @@ export default function WelcomePage() {
                 See what it does
               </a>
             </div>
-            <p className="mt-5 text-sm text-muted-foreground">
+            <p className="mt-4 text-sm text-muted-foreground">
               Accounts are created by the owner. There is no public sign-up.
             </p>
           </Reveal>
-          <Reveal delay={150} className="mx-auto mt-14 max-w-5xl sm:mt-20">
-            <div className="transition-transform duration-300 ease-out motion-safe:hover:-translate-y-1">
-              <ProductShot>
-                <MockImage
-                  file="hero-dashboard.png"
-                  width={1600}
-                  height={1000}
-                  alt="Screenshot of the AIOU Desk dashboard: totals for all months across the top, a month-by-month table, and a needs-attention list on the right."
-                />
-              </ProductShot>
-            </div>
+          <Reveal delay={150} className="min-w-0">
+            <ProductShot>
+              <HeroDemo />
+            </ProductShot>
+          </Reveal>
+        </section>
+
+        {/* ── Facts ────────────────────────────────────────────────── */}
+        <section aria-label="What the desk guarantees" className="mx-auto mt-16 max-w-6xl px-4 sm:mt-24">
+          <Reveal>
+            <dl className="grid divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+              {FACTS.map((fact) => (
+                <div key={fact.big} className="p-6">
+                  <dt className="text-xl font-semibold tracking-tight">{fact.big}</dt>
+                  <dd className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                    {fact.text}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </Reveal>
         </section>
 
@@ -237,28 +258,23 @@ export default function WelcomePage() {
                 The pictures below are samples built from the real screens, with made-up names.
               </p>
             </Reveal>
-            <div className="mt-12 sm:mt-16">
+            <div className="mt-10 grid gap-4 sm:mt-14 lg:grid-cols-6">
               {FEATURES.map((feature, index) => (
                 <Reveal
                   key={feature.id}
                   id={feature.id}
-                  delay={(index % 2) * 120}
-                  className="grid scroll-mt-20 gap-8 border-t border-border py-14 first:border-t-0 first:pt-0 sm:py-20 lg:grid-cols-12 lg:gap-12"
+                  delay={(index % 3) * 100}
+                  className={`${feature.span} scroll-mt-20`}
                 >
-                  <div className="lg:col-span-5">
-                    <p className="font-mono text-sm tabular-nums text-muted-foreground">
-                      {String(index + 1).padStart(2, "0")}
-                    </p>
-                    <h3 className="mt-3 text-xl font-semibold tracking-tight sm:text-2xl">
-                      {feature.title}
-                    </h3>
-                    <p className="mt-4 max-w-md leading-relaxed text-muted-foreground">
+                  <article className="flex h-full flex-col rounded-2xl border border-border bg-background p-5 transition-colors duration-200 hover:border-primary/40 sm:p-6">
+                    <h3 className="text-lg font-semibold tracking-tight">{feature.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                       {feature.text}
                     </p>
-                  </div>
-                  <div className="min-w-0 transition-transform duration-300 ease-out motion-safe:hover:-translate-y-1 lg:col-span-7">
-                    {feature.demo}
-                  </div>
+                    <div className="mt-5 min-w-0 flex-1 rounded-xl bg-muted/50 p-2 sm:p-3">
+                      {feature.demo}
+                    </div>
+                  </article>
                 </Reveal>
               ))}
             </div>
