@@ -8,7 +8,7 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { paymentMethodLabel } from "@/data/payment-methods";
 import { formatDate } from "@/lib/format";
-import type { Statement, Voucher, VoucherFeeLine, VoucherPaymentLine } from "@/lib/voucher";
+import { splitLabel, type Statement, type Voucher, type VoucherFeeLine, type VoucherPaymentLine } from "@/lib/voucher";
 
 const nf = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
@@ -51,6 +51,7 @@ const s = StyleSheet.create({
   colRcpt: { width: 80 },
   colDate: { width: 75 },
   colMethod: { width: 80 },
+  colToward: { width: 110 },
   colNum: { width: 80, textAlign: "right" },
   totals: { marginTop: 12, marginLeft: "auto", width: 220 },
   totalRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 2 },
@@ -98,6 +99,7 @@ function PaymentsTable({ payments }: { payments: VoucherPaymentLine[] }) {
         <Text style={s.colRcpt}>Receipt</Text>
         <Text style={s.colDate}>Date</Text>
         <Text style={s.colMethod}>Method</Text>
+        <Text style={s.colToward}>Paid toward</Text>
         <Text style={s.colNum}>Amount</Text>
         <Text style={s.colNum}>Balance after</Text>
       </View>
@@ -109,6 +111,14 @@ function PaymentsTable({ payments }: { payments: VoucherPaymentLine[] }) {
             {paymentMethodLabel(p.method)}
             {p.hasProof ? " (proof)" : ""}
           </Text>
+          <View style={s.colToward}>
+            {p.splits.map((part) => (
+              <Text key={part.fee}>
+                {splitLabel(part)}: {money(part.amount)} ({money(part.leftForFee)} left)
+              </Text>
+            ))}
+            {p.credit > 0 ? <Text style={s.muted}>Credit kept: {money(p.credit)}</Text> : null}
+          </View>
           <Text style={s.colNum}>{money(p.amount)}</Text>
           <Text style={s.colNum}>{money(p.balanceAfter)}</Text>
         </View>

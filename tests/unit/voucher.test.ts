@@ -19,6 +19,11 @@ const detail: AdmissionDetail = {
     { id: "p1", receiptNo: "R-1", paidOn: "2026-12-01", method: "cash", amount: 4000, status: "posted", voidReason: null, note: null, paidDirectToAiou: false, hasProof: false },
     { id: "p2", receiptNo: "R-2", paidOn: "2026-12-02", method: "cash", amount: 9000, status: "voided", voidReason: "typo", note: null, paidDirectToAiou: false, hasProof: false },
   ],
+  allocations: [
+    { paymentId: "p1", feeItemId: "f1", amount: 4000 },
+    { paymentId: "p2", feeItemId: "f1", amount: 3500 },
+    { paymentId: "p2", feeItemId: "f2", amount: 5500 },
+  ],
   objections: [],
   refunds: [],
   allYearsEntered: true,
@@ -99,5 +104,49 @@ describe("isDuplicateCopy", () => {
     expect(isDuplicateCopy(1, 0)).toBe(true);
     expect(isDuplicateCopy(0, 1)).toBe(true);
     expect(isDuplicateCopy(2, 3)).toBe(true);
+  });
+});
+
+describe("installments per semester", () => {
+  const two: AdmissionDetail = {
+    ...detail,
+    money: { ...detail.money, paid: 12000, balance: 3000 },
+    fees: [
+      { ...detail.fees[0]!, paid: 7500, remaining: 0 },
+      { ...detail.fees[1]!, paid: 4500, remaining: 3000 },
+    ],
+    payments: [
+      { ...detail.payments[0]!, id: "p1", receiptNo: "R-1", paidOn: "2026-12-01", amount: 4000 },
+      { ...detail.payments[0]!, id: "p3", receiptNo: "R-3", paidOn: "2026-12-05", method: "bank_transfer", amount: 8000 },
+    ],
+    allocations: [
+      { paymentId: "p1", feeItemId: "f1", amount: 4000 },
+      { paymentId: "p3", feeItemId: "f1", amount: 3500 },
+      { paymentId: "p3", feeItemId: "f2", amount: 4500 },
+    ],
+  };
+
+  it("numbers each payment toward a semester and says what is left for it", () => {
+    const lines = buildVoucher(two, DEFAULT_OPTIONS).payments ?? [];
+    expect(lines[0]?.splits).toEqual([{ fee: "Semester 1", installment: 1, amount: 4000, leftForFee: 3500 }]);
+    expect(lines[1]?.splits).toEqual([
+      { fee: "Semester 1", installment: 2, amount: 3500, leftForFee: 0 },
+      { fee: "Semester 2", installment: 1, amount: 4500, leftForFee: 3000 },
+    ]);
+    expect(lines[1]?.method).toBe("bank_transfer");
+    expect(lines[1]?.paidOn).toBe("2026-12-05");
+  });
+  it("shows any part not put on a fee as credit kept", () => {
+    const withCredit: AdmissionDetail = { ...two, allocations: two.allocations.filter((a) => a.paymentId !== "p3" || a.feeItemId === "f1") };
+    expect(buildVoucher(withCredit, DEFAULT_OPTIONS).payments?.[1]?.credit).toBe(4500);
+  });
+  it("gives the statement the same split", () => {
+    expect(buildStatement(two, { officeCopy: false }).payments[1]?.splits).toHaveLength(2);
+  });
+  it("a payment with no saved split shows no semester and no credit invented", () => {
+    const none: AdmissionDetail = { ...two, allocations: [] };
+    const first = buildVoucher(none, DEFAULT_OPTIONS).payments?.[0];
+    expect(first?.splits).toEqual([]);
+    expect(first?.credit).toBe(4000);
   });
 });
