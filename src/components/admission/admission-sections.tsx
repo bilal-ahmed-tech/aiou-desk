@@ -3,6 +3,7 @@ import { CheckCircle2, CircleAlert, Inbox } from "lucide-react";
 import { RecordRefund, VoidRefund } from "@/components/admission/refund-controls";
 import { ResolveObjection } from "@/components/admission/workflow-dialogs";
 import { EditFee } from "@/components/admission/fee-edit-controls";
+import { FeeDueDate } from "@/components/admission/fee-due-date";
 import { PaymentProof } from "@/components/admission/payment-proof";
 import { MovePayment, VoidPayment } from "@/components/admission/payment-actions";
 import { SectionShell } from "@/components/admission/section-shell";
@@ -20,7 +21,8 @@ import { Badge } from "@/components/ui/badge";
 import { CANCEL_REASONS, DELIVERY_MODES, labelOf } from "@/data/labels";
 import { paymentMethodLabel } from "@/data/payment-methods";
 import type { AdmissionDetail } from "@/lib/admission-detail";
-import { formatDate, formatRupees } from "@/lib/format";
+import { dueState, dueText } from "@/lib/due-dates";
+import { formatDate, formatRupees, todayInPakistan } from "@/lib/format";
 import { formatSession } from "@/lib/sessions";
 
 const HEAD = "text-xs font-medium tracking-wide text-muted-foreground uppercase";
@@ -135,12 +137,16 @@ export function FeesTable({
   detail,
   actions,
   canEdit = false,
+  canSetDueDate = false,
 }: {
   detail: AdmissionDetail;
   actions?: React.ReactNode;
   /** The owner can edit what the student pays for a fee. */
   canEdit?: boolean;
+  /** Anyone on the team can set the date a student promised to pay the rest by. */
+  canSetDueDate?: boolean;
 }) {
+  const today = todayInPakistan(new Date());
   const pending = detail.header.semesterCount - detail.fees.filter((f) => f.kind === "semester").length;
   return (
     <SectionShell
@@ -187,6 +193,7 @@ export function FeesTable({
                 {fee.isDue ? null : (
                   <span className="ml-2 text-xs text-muted-foreground">not due yet</span>
                 )}
+                <FeeDueLine fee={fee} admissionId={detail.header.id} today={today} canSet={canSetDueDate} />
               </TableCell>
               <TableCell className={MONEY}>{formatRupees(fee.studentFee)}</TableCell>
               <TableCell className={MONEY}>
@@ -211,6 +218,49 @@ export function FeesTable({
         </TableBody>
       </Table>
     </SectionShell>
+  );
+}
+
+/** Second line of a fee row: when the rest is promised, in red once it is late. */
+function FeeDueLine({
+  fee,
+  admissionId,
+  today,
+  canSet,
+}: {
+  fee: AdmissionDetail["fees"][number];
+  admissionId: string;
+  today: string;
+  canSet: boolean;
+}) {
+  if (fee.remaining <= 0) return null;
+  const state = dueState(fee.dueDate, fee.remaining, today);
+  const text = dueText(fee.dueDate, state);
+  if (text === "" && !canSet) return null;
+  return (
+    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs">
+      {text === "" ? null : (
+        <span
+          className={
+            state.kind === "overdue"
+              ? "font-medium text-danger-700 dark:text-danger-300"
+              : "text-muted-foreground"
+          }
+        >
+          {text}
+          {state.kind === "overdue" ? ` (${state.days} ${state.days === 1 ? "day" : "days"} late)` : ""}
+        </span>
+      )}
+      {canSet ? (
+        <FeeDueDate
+          admissionId={admissionId}
+          feeItemId={fee.id}
+          label={fee.description}
+          current={fee.dueDate}
+          today={today}
+        />
+      ) : null}
+    </div>
   );
 }
 

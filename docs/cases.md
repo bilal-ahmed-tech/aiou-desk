@@ -47,3 +47,12 @@ JPG, PNG, WebP or PDF up to 5 MB, checked by content. Files are private and open
 - `pnpm test:e2e` signed-in journey (needs `E2E_OWNER_EMAIL` and `E2E_OWNER_PASSWORD`).
 
 `db/tests/money_flow.sql` was run against the real project: all 9 cases passed.
+
+## Pay the rest by (migration 0017)
+
+- Any team member can set, change or clear a date on a fee that still has something to pay (admission page, fee row).
+- A past date, a date more than two years away, and a date on a fully paid fee are refused. Clearing is always allowed.
+- A fee counts as due once its date arrives, even before its session starts.
+- The dashboard "Balances due" line shows how much is overdue and since when, and late balances are listed first, longest late first.
+- The voucher, statement and PDF print "Pay the rest by <date>" under a fee while something is left on it.
+- Wording on payments: "installment N" is only printed for a semester paid in parts. A semester cleared by one payment prints without it.

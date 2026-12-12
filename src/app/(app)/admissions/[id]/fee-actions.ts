@@ -54,3 +54,26 @@ export async function updateDiscount(input: unknown): Promise<ActionResult> {
   revalidatePath("/");
   return ok(undefined);
 }
+
+const dueDateSchema = z.object({
+  admissionId: z.uuid(),
+  feeItemId: z.uuid(),
+  dueDate: z.iso.date().nullable(),
+});
+
+/** Anyone on the team sets or clears the date a student promised to pay the rest by. */
+export async function setFeeDueDate(input: unknown): Promise<ActionResult> {
+  await requireActiveUser();
+  const parsed = dueDateSchema.safeParse(input);
+  if (!parsed.success) return fail({ code: "P0001", message: "Pick a valid date." });
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_fee_due_date", {
+    p_fee_item_id: parsed.data.feeItemId,
+    p_due_date: parsed.data.dueDate as string,
+  });
+  if (error) return fail(error);
+  revalidatePath(`/admissions/${parsed.data.admissionId}`);
+  revalidatePath("/");
+  return ok(undefined);
+}
