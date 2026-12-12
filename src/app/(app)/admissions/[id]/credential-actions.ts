@@ -57,3 +57,28 @@ export async function revealCredential(
   if (!row) return fail({ code: "P0001", message: "No password is saved for this student." });
   return ok({ username: row.username, password: row.password });
 }
+
+const removeSchema = z.object({
+  admissionId: z.uuid(),
+  studentId: z.uuid(),
+  system: z.enum(["lms", "cms"]),
+});
+
+/** Owner only. Deletes the saved login and its encrypted password for good. */
+export async function removeCredential(input: unknown): Promise<ActionResult> {
+  const user = await requireActiveUser();
+  if (user.role !== "owner") {
+    return fail({ code: "42501", message: "Only the owner can remove a password." });
+  }
+  const parsed = removeSchema.safeParse(input);
+  if (!parsed.success) return fail({ code: "P0001", message: "Check the request." });
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("remove_credential", {
+    p_student_id: parsed.data.studentId,
+    p_system: parsed.data.system,
+  });
+  if (error) return fail(error);
+  revalidatePath(`/admissions/${parsed.data.admissionId}`);
+  return ok(undefined);
+}

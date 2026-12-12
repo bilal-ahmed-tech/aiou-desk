@@ -81,7 +81,7 @@ export function StatementView({
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] print:block">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] print:block">
       <aside className="h-fit space-y-4 rounded-xl border border-border bg-card p-4 print:hidden">
         <div>
           <Link href={`/admissions/${detail.header.id}`} className="text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
@@ -141,7 +141,7 @@ export function StatementView({
 
         <section className="mt-5">
           <h3 className="mb-1 text-sm font-semibold">Fees</h3>
-          <table className="w-full border-collapse text-sm">
+          <div className="overflow-x-auto print:overflow-visible"><table className="w-full border-collapse text-sm">
             <thead>
               <tr className="text-left text-xs text-neutral-700">
                 <th className={CELL}>Fee</th>
@@ -163,7 +163,7 @@ export function StatementView({
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </section>
 
         <section className="mt-5">
@@ -171,7 +171,7 @@ export function StatementView({
           {statement.payments.length === 0 ? (
             <p className="text-sm text-neutral-700">No payments yet.</p>
           ) : (
-            <table className="w-full border-collapse text-sm">
+            <div className="overflow-x-auto print:overflow-visible"><table className="min-w-[30rem] w-full border-collapse text-sm">
               <thead>
                 <tr className="text-left text-xs text-neutral-700">
                   <th className={CELL}>Receipt</th>
@@ -205,7 +205,7 @@ export function StatementView({
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           )}
         </section>
 
