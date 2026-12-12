@@ -209,7 +209,7 @@ export default async function StudentPage({
       </header>
 
       {tab === "information" ? (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 xl:grid-cols-2">
           <Card title="Identity">
             <Row label="Full name">{s.full_name}</Row>
             <Row label="Father">{s.father_name}</Row>

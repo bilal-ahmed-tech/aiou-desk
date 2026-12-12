@@ -31,7 +31,7 @@ const CHOICES: readonly { key: BoolKey; label: string; hint?: string }[] = [
 const OFFICE_CHOICE = { key: "officeCopy", label: "Office copy", hint: "Also shows the AIOU fee and your commission. Not for the student." } as const;
 
 const CELL = "border-b border-neutral-300 px-2 py-1.5";
-const NUM = `${CELL} text-right font-mono tabular-nums`;
+const NUM = `${CELL} text-right font-mono tabular-nums whitespace-nowrap`;
 
 export function VoucherBuilder({
   detail,
@@ -106,7 +106,7 @@ export function VoucherBuilder({
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] print:block">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] print:block">
       <aside className="h-fit space-y-4 rounded-xl border border-border bg-card p-4 print:hidden">
         <div>
           <Link href={`/admissions/${detail.header.id}`} className="text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
@@ -163,7 +163,7 @@ export function VoucherBuilder({
       <article
         ref={articleRef}
         aria-label="Voucher preview"
-        className="mx-auto w-full max-w-[210mm] rounded-lg border border-neutral-200 bg-white p-8 text-neutral-900 print:max-w-none print:rounded-none print:border-0 print:p-0"
+        className="mx-auto w-full max-w-[210mm] rounded-lg border border-neutral-200 bg-white p-4 text-neutral-900 sm:p-8 print:max-w-none print:rounded-none print:border-0 print:p-0"
       >
         <header className="flex flex-col items-center gap-2 border-b-2 border-neutral-900 pb-4 text-center">
           <AiouLogo height={56} />
@@ -180,7 +180,7 @@ export function VoucherBuilder({
             {voucher.fees.length === 0 ? (
               <p className="text-sm text-neutral-700">Nothing is pending.</p>
             ) : (
-              <table className="w-full border-collapse text-sm">
+              <div className="overflow-x-auto print:overflow-visible"><table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="text-left text-xs text-neutral-700">
                     <th className={CELL}>Fee</th>
@@ -202,7 +202,7 @@ export function VoucherBuilder({
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             )}
           </section>
         ) : null}
@@ -213,7 +213,7 @@ export function VoucherBuilder({
             {voucher.payments.length === 0 ? (
               <p className="text-sm text-neutral-700">No payments yet.</p>
             ) : (
-              <table className="w-full border-collapse text-sm">
+              <div className="overflow-x-auto print:overflow-visible"><table className="min-w-[30rem] w-full border-collapse text-sm">
                 <thead>
                   <tr className="text-left text-xs text-neutral-700">
                     <th className={CELL}>Receipt</th>
@@ -227,8 +227,8 @@ export function VoucherBuilder({
                 <tbody>
                   {voucher.payments.map((p) => (
                     <tr key={p.receiptNo}>
-                      <td className={`${CELL} font-mono`}>{p.receiptNo}</td>
-                      <td className={CELL}>{formatDate(p.paidOn)}</td>
+                      <td className={`${CELL} font-mono whitespace-nowrap`}>{p.receiptNo}</td>
+                      <td className={`${CELL} whitespace-nowrap`}>{formatDate(p.paidOn)}</td>
                       <td className={CELL}>
                         {paymentMethodLabel(p.method)}
                         {p.hasProof ? <span className="block text-xs text-neutral-700">Proof attached</span> : null}
@@ -247,7 +247,7 @@ export function VoucherBuilder({
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             )}
           </section>
         ) : null}
