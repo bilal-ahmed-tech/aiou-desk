@@ -156,16 +156,16 @@ export function VoidEntry({ entryId, label }: { entryId: string; label: string }
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button variant="ghost" size="sm" />}>
-        Void<span className="sr-only"> {label}</span>
+        Cancel<span className="sr-only"> {label}</span>
       </DialogTrigger>
       <DialogContent className="max-h-[85dvh] overflow-y-auto">
         <form onSubmit={submit} noValidate className="space-y-4">
           <DialogHeader>
-            <DialogTitle>Void entry</DialogTitle>
+            <DialogTitle>Cancel entry</DialogTitle>
             <DialogDescription>It stays on the list, crossed out, and no longer counts in the totals.</DialogDescription>
           </DialogHeader>
           <p className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2.5 text-sm text-danger-800 dark:border-danger-800/60 dark:bg-danger-950/40 dark:text-danger-200">
-            Voiding an entry changes this month&apos;s totals. Give a clear reason.
+            Cancelling an entry changes this month&apos;s totals. Give a clear reason.
           </p>
           <Field label="Reason" htmlFor="void-entry-reason" required error={error ?? undefined}>
             <Textarea {...controlProps("void-entry-reason", error ?? undefined, true)} rows={2} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
@@ -175,7 +175,7 @@ export function VoidEntry({ entryId, label }: { entryId: string; label: string }
               Keep entry
             </Button>
             <Button type="submit" variant="destructive" disabled={pending}>
-              {pending ? "Voiding…" : "Void entry"}
+              {pending ? "Cancelling…" : "Cancel entry"}
             </Button>
           </DialogFooter>
         </form>

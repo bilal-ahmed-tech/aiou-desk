@@ -127,7 +127,7 @@ export default async function LedgerPage({
                           </span>
                           {voided ? (
                             <span className="ml-2 rounded-sm bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-                              Voided
+                              Cancelled
                             </span>
                           ) : null}
                         </TableCell>
