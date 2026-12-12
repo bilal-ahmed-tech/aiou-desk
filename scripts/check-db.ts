@@ -58,7 +58,7 @@ async function check() {
   } else if (profiles.data?.length === 0) {
     console.log("❌ No profiles - you need to log in to create your profile");
   } else {
-    const activeStaff = profiles.data.filter((p) => p.is_active && (p.role === "owner" || p.role === "assistant"));
+    const activeStaff = (profiles.data ?? []).filter((p) => p.is_active && (p.role === "owner" || p.role === "assistant"));
     if (activeStaff.length === 0) {
       console.log("❌ No active staff profiles - your profile may not have a role set");
     } else {
