@@ -80,11 +80,20 @@ export interface Money {
   commission: number | null;
 }
 
+/** How much of one payment went to one fee. A payment can be split across several fees. */
+export interface AllocationLine {
+  paymentId: string;
+  feeItemId: string;
+  amount: number;
+}
+
 export interface AdmissionDetail {
   header: AdmissionHeader;
   money: Money;
   fees: FeeLine[];
   payments: PaymentLine[];
+  /** Per-fee split of every payment. Voided payments are included; filter by the payment's status. */
+  allocations: AllocationLine[];
   objections: ObjectionLine[];
   refunds: RefundLine[];
   /** True when every semester of the programme already has a fee. */
@@ -155,6 +164,13 @@ export async function loadAdmissionDetail(id: string): Promise<AdmissionDetailRe
   }));
   const semesters = feeLines.filter((line) => line.kind === "semester").length;
 
+  const feeIds = feeLines.map((line) => line.id);
+  const allocationRows =
+    feeIds.length === 0
+      ? { data: [], error: null }
+      : await supabase.from("payment_allocations").select("payment_id, fee_item_id, amount").in("fee_item_id", feeIds);
+  if (allocationRows.error) return { ok: false, error: friendlyError(allocationRows.error).message };
+
   const m = money.data;
   return {
     ok: true,
@@ -192,6 +208,11 @@ export async function loadAdmissionDetail(id: string): Promise<AdmissionDetailRe
         commission: m?.commission === null || m?.commission === undefined ? null : Number(m.commission),
       },
       fees: feeLines,
+      allocations: allocationRows.data.map((row) => ({
+        paymentId: row.payment_id,
+        feeItemId: row.fee_item_id,
+        amount: Number(row.amount),
+      })),
       payments: (payments.data ?? []).map((row, index) => ({
         id: row.payment_id ?? `pay-${index}`,
         receiptNo: row.receipt_no ?? "",

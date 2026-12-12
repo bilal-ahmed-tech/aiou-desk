@@ -12,7 +12,7 @@ import { VoucherPdfDoc, issuedByText, type IssuedBy } from "@/components/voucher
 import { paymentMethodLabel } from "@/data/payment-methods";
 import type { AdmissionDetail } from "@/lib/admission-detail";
 import { formatDate, formatRupees } from "@/lib/format";
-import { DEFAULT_OPTIONS, buildVoucher, isDuplicateCopy, type VoucherOptions } from "@/lib/voucher";
+import { DEFAULT_OPTIONS, buildVoucher, isDuplicateCopy, splitLabel, type VoucherOptions } from "@/lib/voucher";
 
 type BoolKey = Exclude<keyof VoucherOptions, "paidToName">;
 
@@ -21,7 +21,7 @@ const CHOICES: readonly { key: BoolKey; label: string; hint?: string }[] = [
   { key: "programme", label: "Programme" },
   { key: "fees", label: "All fees", hint: "Each fee with what was paid and what is left." },
   { key: "pendingOnly", label: "Pending fees only", hint: "Used when All fees is off." },
-  { key: "payments", label: "Payments received", hint: "Date, method and receipt. Voided ones never print." },
+  { key: "payments", label: "Payments received", hint: "Date, method, receipt and which semester each installment paid. Voided ones never print." },
   { key: "totals", label: "Totals and remaining fee" },
   { key: "date", label: "Print date" },
   { key: "paidTo", label: "Paid to line", hint: "A line at the bottom with a name." },
@@ -233,6 +233,7 @@ export function VoucherBuilder({
                     <th className={CELL}>Receipt</th>
                     <th className={CELL}>Date</th>
                     <th className={CELL}>Method</th>
+                    <th className={CELL}>Paid toward</th>
                     <th className={`${CELL} text-right`}>Amount</th>
                     <th className={`${CELL} text-right`}>Balance after</th>
                   </tr>
@@ -245,6 +246,15 @@ export function VoucherBuilder({
                       <td className={CELL}>
                         {paymentMethodLabel(p.method)}
                         {p.hasProof ? <span className="block text-xs text-neutral-700">Proof attached</span> : null}
+                      </td>
+                      <td className={CELL}>
+                        {p.splits.map((part) => (
+                          <span key={part.fee} className="block">
+                            {splitLabel(part)}: {formatRupees(part.amount)}
+                            <span className="block text-xs text-neutral-700">{formatRupees(part.leftForFee)} left</span>
+                          </span>
+                        ))}
+                        {p.credit > 0 ? <span className="block text-xs text-neutral-700">Credit kept: {formatRupees(p.credit)}</span> : null}
                       </td>
                       <td className={NUM}>{formatRupees(p.amount)}</td>
                       <td className={NUM}>{formatRupees(p.balanceAfter)}</td>

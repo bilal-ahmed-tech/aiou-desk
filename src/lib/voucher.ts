@@ -41,6 +41,17 @@ export interface VoucherFeeLine {
   remaining: number;
 }
 
+/** The part of one payment that went to one semester (or extra fee). */
+export interface VoucherPaymentSplit {
+  /** For example "Semester 1". */
+  fee: string;
+  /** 1 for the first payment toward this fee, 2 for the second, and so on. */
+  installment: number;
+  amount: number;
+  /** What was still to pay on this fee right after this payment. */
+  leftForFee: number;
+}
+
 export interface VoucherPaymentLine {
   receiptNo: string;
   paidOn: string;
@@ -49,6 +60,15 @@ export interface VoucherPaymentLine {
   /** What was still to pay right after this payment. */
   balanceAfter: number;
   hasProof: boolean;
+  /** Which semesters this payment paid, oldest fee first. */
+  splits: VoucherPaymentSplit[];
+  /** Any part of the payment not yet put on a fee: kept as credit. */
+  credit: number;
+}
+
+/** "Semester 1, installment 2" */
+export function splitLabel(split: VoucherPaymentSplit): string {
+  return `${split.fee}, installment ${split.installment}`;
 }
 
 export interface Voucher {
@@ -99,9 +119,25 @@ function paymentLines(detail: AdmissionDetail): VoucherPaymentLine[] {
   const posted = detail.payments
     .filter((p) => p.status === "posted")
     .sort((a, b) => a.paidOn.localeCompare(b.paidOn) || a.receiptNo.localeCompare(b.receiptNo));
+  const feeOrder = new Map(detail.fees.map((fee, index) => [fee.id, index]));
+  const installments = new Map<string, number>();
+  const paidOnFee = new Map<string, number>();
   let running = 0;
   return posted.map((p) => {
     running += p.amount;
+    const mine = detail.allocations
+      .filter((a) => a.paymentId === p.id && a.amount > 0)
+      .sort((a, b) => (feeOrder.get(a.feeItemId) ?? 0) - (feeOrder.get(b.feeItemId) ?? 0));
+    const splits = mine.flatMap<VoucherPaymentSplit>((a) => {
+      const fee = detail.fees.find((line) => line.id === a.feeItemId);
+      if (fee === undefined) return [];
+      const number = (installments.get(a.feeItemId) ?? 0) + 1;
+      installments.set(a.feeItemId, number);
+      const paid = (paidOnFee.get(a.feeItemId) ?? 0) + a.amount;
+      paidOnFee.set(a.feeItemId, paid);
+      return [{ fee: fee.description, installment: number, amount: a.amount, leftForFee: Math.max(fee.amountDue - paid, 0) }];
+    });
+    const applied = splits.reduce((sum, part) => sum + part.amount, 0);
     return {
       receiptNo: p.receiptNo,
       paidOn: p.paidOn,
@@ -109,6 +145,8 @@ function paymentLines(detail: AdmissionDetail): VoucherPaymentLine[] {
       amount: p.amount,
       balanceAfter: Math.max(detail.money.totalDue - running, 0),
       hasProof: p.hasProof,
+      splits,
+      credit: Math.max(p.amount - applied, 0),
     };
   });
 }

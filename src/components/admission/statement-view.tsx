@@ -11,7 +11,7 @@ import { StatementPdfDoc, issuedByText, type IssuedBy } from "@/components/vouch
 import { paymentMethodLabel } from "@/data/payment-methods";
 import type { AdmissionDetail } from "@/lib/admission-detail";
 import { formatDate, formatRupees } from "@/lib/format";
-import { buildStatement, isDuplicateCopy } from "@/lib/voucher";
+import { buildStatement, isDuplicateCopy, splitLabel } from "@/lib/voucher";
 
 const CELL = "border-b border-neutral-300 px-2 py-1.5";
 const NUM = `${CELL} text-right font-mono tabular-nums`;
@@ -185,6 +185,7 @@ export function StatementView({
                   <th className={CELL}>Receipt</th>
                   <th className={CELL}>Date</th>
                   <th className={CELL}>Method</th>
+                  <th className={CELL}>Paid toward</th>
                   <th className={`${CELL} text-right`}>Amount</th>
                   <th className={`${CELL} text-right`}>Balance after</th>
                 </tr>
@@ -198,7 +199,16 @@ export function StatementView({
                       {paymentMethodLabel(p.method)}
                       {p.hasProof ? <span className="block text-xs text-neutral-700">Proof attached</span> : null}
                     </td>
-                    <td className={NUM}>{formatRupees(p.amount)}</td>
+                    <td className={CELL}>
+                        {p.splits.map((part) => (
+                          <span key={part.fee} className="block">
+                            {splitLabel(part)}: {formatRupees(part.amount)}
+                            <span className="block text-xs text-neutral-700">{formatRupees(part.leftForFee)} left</span>
+                          </span>
+                        ))}
+                        {p.credit > 0 ? <span className="block text-xs text-neutral-700">Credit kept: {formatRupees(p.credit)}</span> : null}
+                      </td>
+                      <td className={NUM}>{formatRupees(p.amount)}</td>
                     <td className={NUM}>{formatRupees(p.balanceAfter)}</td>
                   </tr>
                 ))}
