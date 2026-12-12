@@ -25,7 +25,7 @@ const paymentSchema = z
   });
 
 /** Records a payment. The database fills the oldest unpaid fees first and keeps any extra as credit. */
-export async function recordPayment(input: unknown): Promise<ActionResult<{ receiptNo: string }>> {
+export async function recordPayment(input: unknown): Promise<ActionResult<{ receiptNo: string; paymentId: string }>> {
   await requireActiveUser();
 
   const parsed = paymentSchema.safeParse(input);
@@ -49,7 +49,7 @@ export async function recordPayment(input: unknown): Promise<ActionResult<{ rece
 
   revalidatePath(`/admissions/${data.admissionId}`);
   revalidatePath("/dashboard");
-  return ok({ receiptNo: payment.receipt_no ?? "" });
+  return ok({ receiptNo: payment.receipt_no ?? "", paymentId: payment.id });
 }
 
 const moveSchema = z.object({

@@ -32,7 +32,9 @@ const detail: AdmissionDetail = {
 describe("buildVoucher", () => {
   it("prints everything switched on by default, and no Paid to line", () => {
     const v = buildVoucher(detail, DEFAULT_OPTIONS);
-    expect(v.studentName).toBe("Ayesha Khan");
+    expect(v.student?.rows[0]).toEqual({ label: "Student name", value: "Ayesha Khan" });
+    expect(v.student?.rows.map((r) => r.label)).toEqual(["Student name", "Father's name", "Phone"]);
+    expect(v.programme?.rows.map((r) => r.label)).toEqual(["Programme", "Starting session"]);
     expect(v.fees).toHaveLength(2);
     expect(v.totals).toEqual({ due: 15000, paid: 4000, remaining: 11000, credit: 0 });
     expect(v.paidTo).toBeNull();
@@ -47,7 +49,7 @@ describe("buildVoucher", () => {
   });
   it("prints only what is ticked", () => {
     const v = buildVoucher(detail, { ...DEFAULT_OPTIONS, student: false, programme: false, fees: false, payments: false, totals: false });
-    expect(v).toEqual({ studentName: null, fatherName: null, programme: null, fees: null, payments: null, totals: null, paidTo: null, office: null });
+    expect(v).toEqual({ student: null, programme: null, fees: null, payments: null, totals: null, paidTo: null, office: null });
   });
   it("can list pending fees only", () => {
     const paid = { ...detail, fees: detail.fees.map((f) => (f.id === "f1" ? { ...f, paid: 7500, remaining: 0 } : f)) };
@@ -84,7 +86,8 @@ describe("buildVoucher", () => {
 describe("buildStatement", () => {
   it("lists every fee, every posted payment and the totals", () => {
     const s = buildStatement(detail, { officeCopy: false });
-    expect(s.studentName).toBe("Ayesha Khan");
+    expect(s.student.rows[0]?.value).toBe("Ayesha Khan");
+    expect(s.programme.rows[0]?.label).toBe("Programme");
     expect(s.fees).toHaveLength(2);
     expect(s.payments.map((p) => p.receiptNo)).toEqual(["R-1"]);
     expect(s.payments[0]).toMatchObject({ amount: 4000, balanceAfter: 11000 });

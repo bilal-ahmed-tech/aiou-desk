@@ -1,6 +1,10 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { attachPaymentProof } from "@/app/(app)/admissions/[id]/proof-actions";
+import { FileDropzone } from "@/components/media/file-dropzone";
+import { MAX_DOCUMENT_BYTES, formatBytes } from "@/lib/documents";
+import { resizeImageForUpload } from "@/lib/image-resize";
 import {
   movePayment,
   recordPayment,
@@ -46,6 +50,8 @@ export function RecordPayment({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<string | null>(null);
+  const [proof, setProof] = useState<File | null>(null);
+  const [proofNote, setProofNote] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   function submit(event: React.SyntheticEvent<HTMLFormElement>) {
@@ -71,8 +77,28 @@ export function RecordPayment({
         note: note.trim(),
         paidDirectToAiou: direct,
       });
-      if (result.ok) setReceipt(result.data.receiptNo);
-      else setSubmitError(result.error);
+      if (!result.ok) {
+        setSubmitError(result.error);
+        return;
+      }
+      setReceipt(result.data.receiptNo);
+      if (proof === null) return;
+      // The payment is saved. A failed upload must not look like a failed payment.
+      const prepared = await resizeImageForUpload(proof);
+      if (prepared.size > MAX_DOCUMENT_BYTES) {
+        setProofNote("The payment is saved, but the proof is over 5 MB. Attach a smaller one from the payment row.");
+        return;
+      }
+      const upload = new FormData();
+      upload.set("admissionId", admissionId);
+      upload.set("paymentId", result.data.paymentId);
+      upload.set("file", prepared);
+      const attached = await attachPaymentProof(upload);
+      setProofNote(
+        attached.ok
+          ? "The payment proof is attached."
+          : `The payment is saved, but the proof was not attached: ${attached.error} Attach it from the payment row.`,
+      );
     });
   }
 
@@ -81,7 +107,11 @@ export function RecordPayment({
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (!next) setReceipt(null);
+        if (!next) {
+          setReceipt(null);
+          setProof(null);
+          setProofNote(null);
+        }
       }}
     >
       <DialogTrigger render={<Button />}>Record payment</DialogTrigger>
@@ -94,6 +124,11 @@ export function RecordPayment({
                 Receipt <span className="font-mono">{receipt}</span> is saved on the admission.
               </DialogDescription>
             </DialogHeader>
+            {proofNote ? (
+              <p role="status" className="text-sm text-muted-foreground">
+                {proofNote}
+              </p>
+            ) : null}
             <DialogFooter>
               <Button onClick={() => setOpen(false)}>Done</Button>
             </DialogFooter>
@@ -154,6 +189,21 @@ export function RecordPayment({
                 onChange={(e) => setNote(e.target.value)}
               />
             </Field>
+            <div className="space-y-1.5">
+              <p className="text-sm font-medium">
+                Payment proof <span className="font-normal text-muted-foreground">(optional)</span>
+              </p>
+              <FileDropzone
+                accept="image/jpeg,image/png,image/webp,application/pdf"
+                maxBytes={MAX_DOCUMENT_BYTES}
+                label="Drop the payment screenshot here, or click to choose"
+                hint={`A photo of the slip or a screenshot. JPG, PNG, WebP or PDF, up to ${formatBytes(MAX_DOCUMENT_BYTES)}.`}
+                fileName={proof?.name ?? ""}
+                busy={false}
+                onSelect={setProof}
+                onClear={() => setProof(null)}
+              />
+            </div>
             <label className="flex items-start gap-2 text-sm">
               <input
                 type="checkbox"
