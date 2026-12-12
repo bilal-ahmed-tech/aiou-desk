@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { saveVoucherCopy } from "@/app/(app)/admissions/[id]/voucher/actions";
+import { DetailGrid } from "@/components/voucher/detail-grid";
 import { AiouLogo } from "@/components/brand/aiou-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -171,25 +172,7 @@ export function VoucherBuilder({
           {options.date ? <p className="text-sm text-neutral-700">{formatDate(today)}</p> : null}
         </header>
 
-        {voucher.studentName !== null || voucher.programme !== null ? (
-          <dl className="mt-4 space-y-1 text-sm">
-            {voucher.studentName !== null ? (
-              <div className="flex gap-3">
-                <dt className="w-28 text-neutral-700">Student</dt>
-                <dd className="font-medium">
-                  {voucher.studentName}
-                  {voucher.fatherName ? `, son or daughter of ${voucher.fatherName}` : ""}
-                </dd>
-              </div>
-            ) : null}
-            {voucher.programme !== null ? (
-              <div className="flex gap-3">
-                <dt className="w-28 text-neutral-700">Programme</dt>
-                <dd className="font-medium">{voucher.programme}</dd>
-              </div>
-            ) : null}
-          </dl>
-        ) : null}
+        <DetailGrid groups={[voucher.student, voucher.programme]} />
 
         {voucher.fees !== null ? (
           <section className="mt-5">

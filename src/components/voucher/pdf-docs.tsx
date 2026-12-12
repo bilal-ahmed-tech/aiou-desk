@@ -8,7 +8,14 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { paymentMethodLabel } from "@/data/payment-methods";
 import { formatDate } from "@/lib/format";
-import { splitLabel, type Statement, type Voucher, type VoucherFeeLine, type VoucherPaymentLine } from "@/lib/voucher";
+import {
+  splitLabel,
+  type Statement,
+  type Voucher,
+  type VoucherDetailGroup,
+  type VoucherFeeLine,
+  type VoucherPaymentLine,
+} from "@/lib/voucher";
 
 const nf = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
@@ -34,6 +41,10 @@ const s = StyleSheet.create({
     letterSpacing: 1,
   },
   info: { marginTop: 12, gap: 3 },
+  groups: { marginTop: 12, flexDirection: "row", gap: 10 },
+  group: { flexGrow: 1, flexBasis: 0, borderWidth: 1, borderColor: "#a3a3a3", padding: 8, gap: 5 },
+  groupTitle: { fontSize: 10, fontWeight: "bold" },
+  groupLabel: { fontSize: 8, color: "#525252" },
   infoRow: { flexDirection: "row", gap: 12 },
   infoLabel: { width: 90, color: "#404040" },
   section: { marginTop: 14 },
@@ -48,14 +59,14 @@ const s = StyleSheet.create({
   },
   headRow: { borderBottomWidth: 1, borderBottomColor: "#737373", color: "#404040", fontSize: 8 },
   colDesc: { flexGrow: 1, flexBasis: 0 },
-  colRcpt: { width: 80 },
-  colDate: { width: 75 },
-  colMethod: { width: 80 },
-  colToward: { width: 110 },
+  colRcpt: { width: 72 },
+  colDate: { width: 64 },
+  colMethod: { width: 62 },
+  colToward: { width: 156 },
   colNum: { width: 80, textAlign: "right" },
   totals: { marginTop: 12, marginLeft: "auto", width: 220 },
   totalRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 2 },
-  totalMain: { borderTopWidth: 2, borderTopColor: "#171717", marginTop: 3, paddingTop: 4, fontWeight: "bold", fontSize: 11 },
+  totalMain: { borderTopWidth: 2, borderTopColor: "#171717", marginTop: 3, paddingTop: 4, paddingHorizontal: 4, backgroundColor: "#f5f5f5", fontWeight: "bold", fontSize: 12 },
   office: { marginTop: 12, marginLeft: "auto", width: 220, borderTopWidth: 1, borderTopColor: "#a3a3a3", paddingTop: 4 },
   muted: { color: "#404040" },
   paidTo: { marginTop: 28, borderTopWidth: 1, borderTopColor: "#171717", paddingTop: 6 },
@@ -67,6 +78,26 @@ function InfoRow({ label, value }: { label: string; value: string }) {
     <View style={s.infoRow}>
       <Text style={s.infoLabel}>{label}</Text>
       <Text style={{ fontWeight: "bold" }}>{value}</Text>
+    </View>
+  );
+}
+
+function Details({ groups }: { groups: readonly (VoucherDetailGroup | null)[] }) {
+  const shown = groups.filter((group): group is VoucherDetailGroup => group !== null);
+  if (shown.length === 0) return null;
+  return (
+    <View style={s.groups}>
+      {shown.map((group) => (
+        <View key={group.title} style={s.group}>
+          <Text style={s.groupTitle}>{group.title}</Text>
+          {group.rows.map((row) => (
+            <View key={row.label}>
+              <Text style={s.groupLabel}>{row.label}</Text>
+              <Text style={{ fontWeight: "bold" }}>{row.value}</Text>
+            </View>
+          ))}
+        </View>
+      ))}
     </View>
   );
 }
@@ -259,11 +290,7 @@ export function StatementPdfDoc({
   return (
     <Document>
       <Shell title={statement.office ? "Statement, office copy" : "Statement"} date={date} duplicate={duplicate} issuedBy={issuedByText(issuedBy)}>
-        <View style={s.info}>
-          <InfoRow label="Student" value={statement.studentName} />
-          <InfoRow label="Father" value={statement.fatherName} />
-          <InfoRow label="Programme" value={statement.programme} />
-        </View>
+        <Details groups={[statement.student, statement.programme]} />
         <View style={s.section}>
           <Text style={s.sectionTitle}>Fees</Text>
           <FeesTable fees={statement.fees} />
@@ -302,15 +329,7 @@ export function VoucherPdfDoc({
         duplicate={duplicate}
         issuedBy={issuedByText(issuedBy)}
       >
-        <View style={s.info}>
-          {voucher.studentName !== null ? (
-            <InfoRow
-              label="Student"
-              value={`${voucher.studentName}${voucher.fatherName ? `, son or daughter of ${voucher.fatherName}` : ""}`}
-            />
-          ) : null}
-          {voucher.programme !== null ? <InfoRow label="Programme" value={voucher.programme} /> : null}
-        </View>
+        <Details groups={[voucher.student, voucher.programme]} />
         {voucher.fees !== null ? (
           <View style={s.section}>
             <Text style={s.sectionTitle}>Fees</Text>

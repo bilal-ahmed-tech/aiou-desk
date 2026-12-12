@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { saveStatementCopy } from "@/app/(app)/admissions/[id]/statement/actions";
+import { DetailGrid } from "@/components/voucher/detail-grid";
 import { AiouLogo } from "@/components/brand/aiou-logo";
 import { Button } from "@/components/ui/button";
 import { DuplicateBadge } from "@/components/voucher/duplicate-badge";
@@ -136,19 +137,7 @@ export function StatementView({
           <p className="text-sm text-neutral-700">{formatDate(today)}</p>
         </header>
 
-        <dl className="mt-4 space-y-1 text-sm">
-          <div className="flex gap-3">
-            <dt className="w-28 text-neutral-700">Student</dt>
-            <dd className="font-medium">
-              {statement.studentName}
-              {statement.fatherName ? `, son or daughter of ${statement.fatherName}` : ""}
-            </dd>
-          </div>
-          <div className="flex gap-3">
-            <dt className="w-28 text-neutral-700">Programme</dt>
-            <dd className="font-medium">{statement.programme}</dd>
-          </div>
-        </dl>
+        <DetailGrid groups={[statement.student, statement.programme]} />
 
         <section className="mt-5">
           <h3 className="mb-1 text-sm font-semibold">Fees</h3>

@@ -1,5 +1,7 @@
 /** What a printed fee voucher contains. Pure: the screen and the saved copy use the same code. */
 import type { AdmissionDetail } from "@/lib/admission-detail";
+import { formatPhone } from "@/lib/identity";
+import { formatSession } from "@/lib/sessions";
 
 export const DEFAULT_PAID_TO = "Muhammad Naeem";
 
@@ -73,10 +75,43 @@ export function splitLabel(split: VoucherPaymentSplit): string {
   return split.installment === null ? split.fee : `${split.fee}, installment ${split.installment}`;
 }
 
+/** One labelled fact printed under the title, such as "Father's name: Muhammad Khan". */
+export interface VoucherDetail {
+  label: string;
+  value: string;
+}
+
+/** A titled block of facts: "Student" or "Programme". */
+export interface VoucherDetailGroup {
+  title: string;
+  rows: VoucherDetail[];
+}
+
+function studentGroup(detail: AdmissionDetail): VoucherDetailGroup {
+  const h = detail.header;
+  const rows: VoucherDetail[] = [
+    { label: "Student name", value: h.studentName },
+    { label: "Father's name", value: h.fatherName },
+  ];
+  if (h.phone.trim() !== "") rows.push({ label: "Phone", value: formatPhone(h.phone) });
+  return { title: "Student", rows };
+}
+
+function programmeGroup(detail: AdmissionDetail): VoucherDetailGroup {
+  const h = detail.header;
+  const rows: VoucherDetail[] = [
+    { label: "Programme", value: h.programmeName },
+    { label: "Starting session", value: formatSession(h.startSession) },
+  ];
+  if (h.aiouStudentId) rows.push({ label: "AIOU student ID", value: h.aiouStudentId });
+  return { title: "Programme", rows };
+}
+
 export interface Voucher {
-  studentName: string | null;
-  fatherName: string | null;
-  programme: string | null;
+  /** Labelled student facts, or null when the Student box is unticked. */
+  student: VoucherDetailGroup | null;
+  /** Labelled programme facts, or null when the Programme box is unticked. */
+  programme: VoucherDetailGroup | null;
   fees: VoucherFeeLine[] | null;
   payments: VoucherPaymentLine[] | null;
   totals: { due: number; paid: number; remaining: number; credit: number } | null;
@@ -96,9 +131,8 @@ export function buildVoucher(detail: AdmissionDetail, options: VoucherOptions): 
   }));
 
   return {
-    studentName: options.student ? detail.header.studentName : null,
-    fatherName: options.student ? detail.header.fatherName : null,
-    programme: options.programme ? detail.header.programmeName : null,
+    student: options.student ? studentGroup(detail) : null,
+    programme: options.programme ? programmeGroup(detail) : null,
     fees: options.fees ? fees : options.pendingOnly ? fees.filter((line) => line.remaining > 0) : null,
     payments: options.payments ? paymentLines(detail) : null,
     totals: options.totals
@@ -173,9 +207,8 @@ export interface StatementOptions {
 }
 
 export interface Statement {
-  studentName: string;
-  fatherName: string;
-  programme: string;
+  student: VoucherDetailGroup;
+  programme: VoucherDetailGroup;
   fees: VoucherFeeLine[];
   payments: VoucherPaymentLine[];
   totals: { due: number; paid: number; remaining: number; credit: number };
@@ -188,9 +221,8 @@ export interface Statement {
  */
 export function buildStatement(detail: AdmissionDetail, options: StatementOptions): Statement {
   return {
-    studentName: detail.header.studentName,
-    fatherName: detail.header.fatherName,
-    programme: detail.header.programmeName,
+    student: studentGroup(detail),
+    programme: programmeGroup(detail),
     fees: detail.fees.map<VoucherFeeLine>((line) => ({
       description: line.description,
       fee: line.studentFee,
