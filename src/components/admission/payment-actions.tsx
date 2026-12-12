@@ -393,7 +393,7 @@ export function VoidPayment({
   function submit(event: React.SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     if (reason.trim().length < 3) {
-      setError("Give a reason for voiding this payment.");
+      setError("Give a reason for cancelling this payment.");
       return;
     }
     startTransition(async () => {
@@ -406,18 +406,18 @@ export function VoidPayment({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button variant="ghost" size="sm" />}>
-        Void<span className="sr-only"> {receiptNo}</span>
+        Cancel<span className="sr-only"> payment {receiptNo}</span>
       </DialogTrigger>
       <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-md">
         <form onSubmit={submit} noValidate className="space-y-4">
           <DialogHeader>
-            <DialogTitle>Void {receiptNo}</DialogTitle>
+            <DialogTitle>Cancel payment {receiptNo}</DialogTitle>
             <DialogDescription>
               The payment stays on the list, crossed out. The fees it paid become unpaid again.
             </DialogDescription>
           </DialogHeader>
           <p className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2.5 text-sm text-danger-800 dark:border-danger-800/60 dark:bg-danger-950/40 dark:text-danger-200">
-            This is a money correction — give a clear reason. It is recorded in the audit log.
+            This is a money correction. Give a clear reason. It is saved in the change history.
           </p>
           <Field label="Reason" htmlFor="void-reason" required error={error ?? undefined}>
             <Textarea
@@ -433,7 +433,7 @@ export function VoidPayment({
               Keep payment
             </Button>
             <Button type="submit" variant="destructive" disabled={pending}>
-              {pending ? "Voiding…" : "Void payment"}
+              {pending ? "Cancelling…" : "Cancel payment"}
             </Button>
           </DialogFooter>
         </form>

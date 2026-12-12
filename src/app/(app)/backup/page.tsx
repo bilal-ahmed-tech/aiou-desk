@@ -41,7 +41,7 @@ export default async function BackupPage() {
           Download a backup
         </h2>
         <p className="text-sm text-muted-foreground">
-          Each file opens in Excel and in Google Sheets. Voided payments are included and marked, so the
+          Each file opens in Excel and in Google Sheets. Cancelled payments are included and marked, so the
           files match the books. The Documents file and the proof_name column list file names only; the
           files themselves stay in storage.
         </p>

@@ -148,14 +148,14 @@ export async function searchMoveTargets(input: unknown): Promise<ActionResult<{ 
 const voidSchema = z.object({
   admissionId: z.uuid(),
   paymentId: z.uuid(),
-  reason: z.string().trim().min(3, "Give a reason for voiding this payment.").max(300),
+  reason: z.string().trim().min(3, "Give a reason for cancelling this payment.").max(300),
 });
 
-/** Voids a payment. Only the owner may; the database checks this too. */
+/** Cancels a payment. Only the owner may; the database checks this too. */
 export async function voidPayment(input: unknown): Promise<ActionResult> {
   const user = await requireActiveUser();
   if (user.role !== "owner") {
-    return fail({ code: "42501", message: "Only the owner can void a payment." });
+    return fail({ code: "42501", message: "Only the owner can cancel a payment." });
   }
 
   const parsed = voidSchema.safeParse(input);

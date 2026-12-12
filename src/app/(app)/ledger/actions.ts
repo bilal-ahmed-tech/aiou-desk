@@ -40,7 +40,7 @@ const voidSchema = z.object({ entryId: z.uuid(), reason: z.string().trim().min(3
 
 export async function voidEntry(input: unknown): Promise<ActionResult> {
   const user = await requireActiveUser();
-  if (user.role !== "owner") return fail({ code: "42501", message: "Only the owner can void an entry." });
+  if (user.role !== "owner") return fail({ code: "42501", message: "Only the owner can cancel an entry." });
   const parsed = voidSchema.safeParse(input);
   if (!parsed.success) {
     return fail({ code: "P0001", message: parsed.error.issues[0]?.message ?? "Check the reason." });

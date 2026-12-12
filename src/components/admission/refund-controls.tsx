@@ -124,15 +124,15 @@ export function VoidRefund({ admissionId, refundId }: { admissionId: string; ref
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="ghost" size="sm" />}>Void</DialogTrigger>
+      <DialogTrigger render={<Button variant="ghost" size="sm" />}>Cancel</DialogTrigger>
       <DialogContent className="max-h-[85dvh] overflow-y-auto">
         <form onSubmit={submit} noValidate className="space-y-4">
           <DialogHeader>
-            <DialogTitle>Void this refund</DialogTitle>
+            <DialogTitle>Cancel this refund</DialogTitle>
             <DialogDescription>The money counts as kept by the office again.</DialogDescription>
           </DialogHeader>
           <p className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2.5 text-sm text-danger-800 dark:border-danger-800/60 dark:bg-danger-950/40 dark:text-danger-200">
-            Voiding a refund changes the books. Give a clear reason — it is recorded in the audit log.
+            Cancelling a refund changes the money records. Give a clear reason. It is saved in the change history.
           </p>
           <Field label="Reason" htmlFor="void-refund-reason" required error={error ?? undefined}>
             <Textarea {...controlProps("void-refund-reason", error ?? undefined, true)} rows={2} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
@@ -142,7 +142,7 @@ export function VoidRefund({ admissionId, refundId }: { admissionId: string; ref
               Keep refund
             </Button>
             <Button type="submit" variant="destructive" disabled={pending}>
-              {pending ? "Voiding…" : "Void refund"}
+              {pending ? "Cancelling…" : "Cancel refund"}
             </Button>
           </DialogFooter>
         </form>

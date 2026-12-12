@@ -126,7 +126,7 @@ export default async function PaymentsPage({
                   <TableRow key={p.paymentId} className={`h-9 hover:bg-muted/30 transition-colors ${p.status === "voided" ? "text-muted-foreground" : ""}`}>
                     <TableCell className="pl-4 font-mono tabular-nums">
                       {p.status === "voided" ? <span className="line-through">{p.receiptNo}</span> : p.receiptNo}
-                      {p.status === "voided" ? <Badge variant="secondary" className="ml-2">Voided</Badge> : null}
+                      {p.status === "voided" ? <Badge variant="secondary" className="ml-2">Cancelled</Badge> : null}
                     </TableCell>
                     <TableCell>{formatDate(p.paidOn)}</TableCell>
                     <TableCell>

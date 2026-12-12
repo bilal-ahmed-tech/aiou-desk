@@ -30,7 +30,7 @@ const FEATURES = [
   {
     id: "payments",
     title: "Payments and balances that add up",
-    text: "Record each payment with its method and date. It fills the oldest unpaid fee first and keeps any extra as credit. A payment is never deleted, only voided with a reason.",
+    text: "Record each payment with its method and date. It fills the oldest unpaid fee first and keeps any extra as credit. A payment is never deleted, only cancelled, with a reason.",
     demo: <PaymentsDemo />,
   },
   {

@@ -3,8 +3,8 @@ import { PAYMENT_FILTERS, type PaymentFilter } from "@/lib/payments";
 import { cn } from "@/lib/utils";
 
 const LABELS: Record<PaymentFilter, string> = {
-  posted: "Posted",
-  voided: "Voided",
+  posted: "Active",
+  voided: "Cancelled",
   all: "All",
 };
 
@@ -16,7 +16,7 @@ function href(filter: PaymentFilter, q: string): string {
   return text === "" ? "/payments" : `/payments?${text}`;
 }
 
-/** Posted / Voided / All as a segmented control, keeping the current search text. */
+/** Active / Cancelled / All as a segmented control, keeping the current search text. */
 export function PaymentFilterNav({ current, q }: { current: PaymentFilter; q: string }) {
   return (
     <nav

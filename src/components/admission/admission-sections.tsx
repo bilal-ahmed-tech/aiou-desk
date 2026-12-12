@@ -330,7 +330,7 @@ export function PaymentsTable({
                   )}
                   {p.status === "voided" ? (
                     <Badge variant="destructive" className="ml-2">
-                      Voided
+                      Cancelled
                     </Badge>
                   ) : null}
                   {p.status === "voided" && p.voidReason ? (
@@ -471,7 +471,7 @@ export function RefundsSection({
                   {formatDate(r.returnedOn)}, {paymentMethodLabel(r.method)}
                 </p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {r.status === "voided" ? `Voided: ${r.voidReason ?? ""}` : (r.note ?? "")}
+                  {r.status === "voided" ? `Cancelled: ${r.voidReason ?? ""}` : (r.note ?? "")}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
