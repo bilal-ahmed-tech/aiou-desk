@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AdmissionDetail } from "@/lib/admission-detail";
-import { buildStatement, buildVoucher, DEFAULT_OPTIONS, DEFAULT_PAID_TO, isDuplicateCopy } from "@/lib/voucher";
+import { buildStatement, buildVoucher, DEFAULT_OPTIONS, DEFAULT_PAID_TO, isDuplicateCopy, splitLabel } from "@/lib/voucher";
 
 /** Semester 1 paid in part, semester 2 not yet paid, one payment voided. */
 const detail: AdmissionDetail = {
@@ -148,5 +148,40 @@ describe("installments per semester", () => {
     const first = buildVoucher(none, DEFAULT_OPTIONS).payments?.[0];
     expect(first?.splits).toEqual([]);
     expect(first?.credit).toBe(4000);
+  });
+});
+
+describe("installment wording", () => {
+  const oneShot: AdmissionDetail = {
+    ...detail,
+    money: { ...detail.money, paid: 7500, balance: 7500 },
+    fees: [{ ...detail.fees[0]!, paid: 7500, remaining: 0 }, detail.fees[1]!],
+    payments: [{ ...detail.payments[0]!, amount: 7500 }],
+    allocations: [{ paymentId: "p1", feeItemId: "f1", amount: 7500 }],
+  };
+  it("does not say installment when one payment cleared the fee", () => {
+    const part = buildVoucher(oneShot, DEFAULT_OPTIONS).payments?.[0]?.splits[0];
+    expect(part).toMatchObject({ installment: null, leftForFee: 0 });
+    expect(splitLabel(part!)).toBe("Semester 1");
+  });
+  it("says installment for a first payment that left something to pay", () => {
+    const part = buildVoucher(detail, DEFAULT_OPTIONS).payments?.[0]?.splits[0];
+    expect(part?.installment).toBe(1);
+    expect(splitLabel(part!)).toBe("Semester 1, installment 1");
+  });
+  it("numbers a fee paid in two payments as installment 1 and 2, even when the last clears it", () => {
+    const two: AdmissionDetail = {
+      ...oneShot,
+      payments: [
+        { ...detail.payments[0]!, id: "p1", receiptNo: "R-1", amount: 4000 },
+        { ...detail.payments[0]!, id: "p4", receiptNo: "R-4", paidOn: "2026-12-04", amount: 3500 },
+      ],
+      allocations: [
+        { paymentId: "p1", feeItemId: "f1", amount: 4000 },
+        { paymentId: "p4", feeItemId: "f1", amount: 3500 },
+      ],
+    };
+    const lines = buildVoucher(two, DEFAULT_OPTIONS).payments ?? [];
+    expect(lines.map((l) => l.splits[0]?.installment)).toEqual([1, 2]);
   });
 });
