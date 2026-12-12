@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { revealCredential, saveCredential } from "@/app/(app)/admissions/[id]/credential-actions";
+import {
+  removeCredential,
+  revealCredential,
+  saveCredential,
+} from "@/app/(app)/admissions/[id]/credential-actions";
 import { Field, controlProps } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,6 +41,7 @@ export function CredentialRow({
 }) {
   const [shown, setShown] = useState<{ username: string; password: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const [pending, start] = useTransition();
 
   // The password hides itself, and is dropped from memory, after a short time.
@@ -52,6 +57,17 @@ export function CredentialRow({
       const result = await revealCredential({ studentId, system });
       if (result.ok) setShown(result.data);
       else setError(result.error);
+    });
+  }
+
+  function remove() {
+    setError(null);
+    start(async () => {
+      const result = await removeCredential({ admissionId, studentId, system });
+      if (result.ok) {
+        setShown(null);
+        setConfirmRemove(false);
+      } else setError(result.error);
     });
   }
 
@@ -76,6 +92,12 @@ export function CredentialRow({
               </Button>
             )
           ) : null}
+          {saved && canReveal && !confirmRemove ? (
+            <Button variant="ghost" size="sm" onClick={() => setConfirmRemove(true)}>
+              Remove
+              <span className="sr-only"> {systemLabel} login</span>
+            </Button>
+          ) : null}
           <SaveCredential
             admissionId={admissionId}
             studentId={studentId}
@@ -86,6 +108,19 @@ export function CredentialRow({
           />
         </div>
       </div>
+      {confirmRemove ? (
+        <div role="alert" className="flex flex-wrap items-center gap-2 rounded-md bg-muted px-3 py-2">
+          <span className="text-xs text-foreground">
+            Remove the {systemLabel} login for good? The saved password is deleted.
+          </span>
+          <Button variant="destructive" size="sm" disabled={pending} onClick={remove}>
+            {pending ? "Removing…" : "Yes, remove it"}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => setConfirmRemove(false)}>
+            Keep it
+          </Button>
+        </div>
+      ) : null}
       {shown !== null ? (
         <p className="rounded-md bg-muted px-3 py-2 font-mono text-sm" role="status">
           <span className="select-all">{shown.password}</span>

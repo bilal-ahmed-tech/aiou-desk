@@ -5,10 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Ellipsis, X } from "lucide-react";
 import { NAV_ICONS } from "@/components/app-shell/nav-link";
-import { isActivePath } from "@/lib/nav";
+import { NAV_GROUPS, isActivePath, type NavGroupId } from "@/lib/nav";
 import { cn } from "cn";
 
-type Item = { href: string; label: string };
+type Item = { href: string; label: string; group: NavGroupId };
 
 /** The places used every day, in tab order. The centre one is the main action. */
 const TABS: readonly { href: string; label: string }[] = [
@@ -33,6 +33,10 @@ export function BottomTabBar({ items }: { items: readonly Item[] }) {
   const allowed = new Set(items.map((item) => item.href));
   const tabs = TABS.filter((tab) => allowed.has(tab.href));
   const more = items.filter((item) => !TAB_HREFS.has(item.href));
+  const moreGroups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: more.filter((item) => item.group === group.id),
+  })).filter((group) => group.items.length > 0);
   const moreActive = more.some((item) => isActivePath(item.href, pathname));
 
   useEffect(() => {
@@ -140,30 +144,37 @@ export function BottomTabBar({ items }: { items: readonly Item[] }) {
                 <X className="size-5" aria-hidden="true" />
               </button>
             </div>
-            <ul className="grid grid-cols-2 gap-2 px-4 pb-2">
-              {more.map((item) => {
-                const Icon = NAV_ICONS[item.href];
-                const active = isActivePath(item.href, pathname);
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      onClick={() => setOpen(false)}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "flex min-h-14 items-center gap-3 rounded-lg border px-3 text-sm font-medium transition-colors duration-150 ease-out",
-                        active
-                          ? "border-brand-200 bg-brand-50 text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-200"
-                          : "border-border bg-background text-foreground hover:bg-accent",
-                      )}
-                    >
-                      {Icon ? <Icon className="size-5 shrink-0" aria-hidden="true" /> : null}
-                      <span className="leading-tight">{item.label}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            {moreGroups.map((group) => (
+              <section key={group.id} aria-label={group.label} className="px-4 pb-2">
+                <h3 className="pt-2 pb-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                  {group.label}
+                </h3>
+                <ul className="grid grid-cols-2 gap-2">
+                  {group.items.map((item) => {
+                    const Icon = NAV_ICONS[item.href];
+                    const active = isActivePath(item.href, pathname);
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          onClick={() => setOpen(false)}
+                          aria-current={active ? "page" : undefined}
+                          className={cn(
+                            "flex min-h-14 items-center gap-3 rounded-lg border px-3 text-sm font-medium transition-colors duration-150 ease-out",
+                            active
+                              ? "border-brand-200 bg-brand-50 text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-200"
+                              : "border-border bg-background text-foreground hover:bg-accent",
+                          )}
+                        >
+                          {Icon ? <Icon className="size-5 shrink-0" aria-hidden="true" /> : null}
+                          <span className="leading-tight">{item.label}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
           </div>
         </div>
       ) : null}
