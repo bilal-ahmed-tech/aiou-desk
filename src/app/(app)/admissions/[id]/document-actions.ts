@@ -16,7 +16,8 @@ import type { Enums } from "@/lib/supabase/types";
 
 const fieldsSchema = z
   .object({
-    admissionId: z.uuid(),
+    /** Present when the upload starts from an admission page. The student page leaves it out. */
+    admissionId: z.uuid().optional(),
     studentId: z.uuid(),
     category: z.enum(CATEGORY_VALUES),
     otherName: z.string().trim().max(60),
@@ -30,7 +31,7 @@ export async function uploadDocument(formData: FormData): Promise<ActionResult> 
   await requireActiveUser();
 
   const parsed = fieldsSchema.safeParse({
-    admissionId: formData.get("admissionId"),
+    admissionId: formData.get("admissionId") ?? undefined,
     studentId: formData.get("studentId"),
     category: formData.get("category"),
     otherName: formData.get("otherName") ?? "",
@@ -74,7 +75,8 @@ export async function uploadDocument(formData: FormData): Promise<ActionResult> 
   });
   if (error) return fail(error);
 
-  revalidatePath(`/admissions/${d.admissionId}`);
+  if (d.admissionId) revalidatePath(`/admissions/${d.admissionId}`);
+  revalidatePath(`/students/${d.studentId}`);
   return ok(undefined);
 }
 

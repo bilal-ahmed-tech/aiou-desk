@@ -22,7 +22,7 @@ import { resizeImageForUpload } from "@/lib/image-resize";
 
 const ITEMS = DOCUMENT_CATEGORIES.map((c) => ({ value: c.value, label: c.label }));
 
-export function DocumentUpload({ admissionId, studentId }: { admissionId: string; studentId: string }) {
+export function DocumentUpload({ admissionId, studentId }: { admissionId?: string; studentId: string }) {
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<string>("student_cnic");
   const [otherName, setOtherName] = useState("");
@@ -45,7 +45,7 @@ export function DocumentUpload({ admissionId, studentId }: { admissionId: string
         return;
       }
       const data = new FormData();
-      data.set("admissionId", admissionId);
+      if (admissionId) data.set("admissionId", admissionId);
       data.set("studentId", studentId);
       data.set("category", category);
       data.set("otherName", otherName);

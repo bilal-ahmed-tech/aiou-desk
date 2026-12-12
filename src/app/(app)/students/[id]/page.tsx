@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, MessageCircle, Phone, GraduationCap } from "lucide-react";
 import { z } from "zod";
+import { DocumentUpload, OpenDocument } from "@/components/admission/document-controls";
 import { Avatar } from "@/components/media/avatar";
 import { EditStudent } from "@/components/students/edit-student";
 import { getStudentPhotoUrls } from "@/components/students/student-photos";
@@ -20,7 +21,8 @@ import {
 import { DOCUMENT_CATEGORIES } from "@/data/labels";
 import { getDistrict, getProvince } from "@/data/districts";
 import { requireActiveUser } from "@/lib/auth";
-import { formatRupees } from "@/lib/format";
+import { formatBytes } from "@/lib/documents";
+import { formatDate, formatRupees } from "@/lib/format";
 import { formatCnic, formatPhone, resolveWhatsapp, whatsappUrl } from "@/lib/identity";
 import { formatSession } from "@/lib/sessions";
 import { createClient } from "@/lib/supabase/server";
@@ -80,7 +82,7 @@ export default async function StudentPage({
       .order("created_at", { ascending: false }),
     supabase
       .from("documents")
-      .select("category, created_at")
+      .select("id, category, other_name, original_name, size_bytes, created_at")
       .eq("student_id", id)
       .is("replaced_at", null)
       .order("created_at", { ascending: false }),
@@ -344,9 +346,33 @@ export default async function StudentPage({
               );
             })}
           </ul>
-          <p className="text-xs text-muted-foreground">
-            Upload or replace a document from the admission page.
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              JPG, PNG, WebP or PDF, up to 5 MB. Uploading again replaces the earlier file of that kind.
+            </p>
+            <DocumentUpload studentId={id} />
+          </div>
+          {documents.data.length > 0 ? (
+            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+              {documents.data.map((doc) => {
+                const label =
+                  doc.category === "other"
+                    ? (doc.other_name ?? "Other")
+                    : (DOCUMENT_CATEGORIES.find((c) => c.value === doc.category)?.label ?? doc.category);
+                return (
+                  <li key={doc.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                    <div className="min-w-0">
+                      <p className="font-medium text-foreground">{label}</p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {doc.original_name ?? "File"}, {formatBytes(doc.size_bytes)}, added {formatDate(doc.created_at)}
+                      </p>
+                    </div>
+                    <OpenDocument documentId={doc.id} label={label} />
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
         </section>
       ) : null}
     </div>
