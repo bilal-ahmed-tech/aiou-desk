@@ -93,7 +93,7 @@ export function EditStudent({ student, canEditCnic }: { student: EditableStudent
             <DialogTitle>Edit details</DialogTitle>
             <DialogDescription>
               {canEditCnic
-                ? "As the owner you can correct the CNIC. The change is recorded in the audit log."
+                ? "As the owner you can correct the CNIC. The change is saved in the change history."
                 : "The CNIC can only be changed by the owner. Ask the owner if it was entered wrongly."}
             </DialogDescription>
           </DialogHeader>

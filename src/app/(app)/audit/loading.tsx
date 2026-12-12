@@ -2,7 +2,7 @@ import { Block, TableCardSkeleton } from "@/components/skeletons";
 
 export default function AuditLoading() {
   return (
-    <div className="space-y-6" role="status" aria-label="Loading audit log">
+    <div className="space-y-6" role="status" aria-label="Loading change history">
       <div className="space-y-2">
         <Block className="h-7 w-28" />
         <Block className="h-4 w-96 max-w-full" />

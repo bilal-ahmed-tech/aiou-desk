@@ -22,7 +22,7 @@ const CHOICES: readonly { key: BoolKey; label: string; hint?: string }[] = [
   { key: "programme", label: "Programme" },
   { key: "fees", label: "All fees", hint: "Each fee with what was paid and what is left." },
   { key: "pendingOnly", label: "Pending fees only", hint: "Used when All fees is off." },
-  { key: "payments", label: "Payments received", hint: "Date, method, receipt and which semester each installment paid. Voided ones never print." },
+  { key: "payments", label: "Payments received", hint: "Date, method, receipt and which semester each installment paid. Cancelled ones never print." },
   { key: "totals", label: "Totals and remaining fee" },
   { key: "date", label: "Print date" },
   { key: "paidTo", label: "Paid to line", hint: "A line at the bottom with a name." },

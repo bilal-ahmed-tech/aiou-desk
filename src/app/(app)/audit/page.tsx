@@ -26,7 +26,7 @@ import {
 } from "@/lib/audit";
 import { formatDateTime } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Audit log" };
+export const metadata: Metadata = { title: "Change history" };
 
 const HEAD = "text-xs font-medium tracking-wide text-muted-foreground uppercase";
 const SELECT_CLASS =
@@ -61,7 +61,7 @@ export default async function AuditPage({
   return (
     <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300">
       <header>
-        <h1 className="text-xl font-semibold tracking-tight">Audit log</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Change history</h1>
         <p className="mt-1 max-w-xl text-sm text-muted-foreground">
           {result.ok
             ? `${result.total} ${result.total === 1 ? "change" : "changes"} recorded, ${order === "oldest" ? "oldest" : "newest"} first. `

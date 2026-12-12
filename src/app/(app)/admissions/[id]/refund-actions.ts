@@ -51,7 +51,7 @@ const voidSchema = z.object({
 
 export async function voidRefund(input: unknown): Promise<ActionResult> {
   const user = await requireActiveUser();
-  if (user.role !== "owner") return fail({ code: "42501", message: "Only the owner can void a refund." });
+  if (user.role !== "owner") return fail({ code: "42501", message: "Only the owner can cancel a refund." });
   const parsed = voidSchema.safeParse(input);
   if (!parsed.success) {
     return fail({ code: "P0001", message: parsed.error.issues[0]?.message ?? "Check the reason." });

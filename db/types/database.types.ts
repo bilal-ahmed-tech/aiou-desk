@@ -154,40 +154,6 @@ export type Database = {
         }
         Relationships: []
       }
-      backup_runs: {
-        Row: {
-          destinations: NonNullable<Json>
-          error: string | null
-          finished_at: string | null
-          id: string
-          row_counts: NonNullable<Json>
-          started_at: string
-          status: string
-          trigger: string
-        }
-        ComputedFields: never
-        Insert: {
-          destinations?: NonNullable<Json>
-          error?: string | null
-          finished_at?: string | null
-          id?: string
-          row_counts?: NonNullable<Json>
-          started_at?: string
-          status?: string
-          trigger?: string
-        }
-        Update: {
-          destinations?: NonNullable<Json>
-          error?: string | null
-          finished_at?: string | null
-          id?: string
-          row_counts?: NonNullable<Json>
-          started_at?: string
-          status?: string
-          trigger?: string
-        }
-        Relationships: []
-      }
       credential_reveals: {
         Row: {
           id: number
@@ -1930,19 +1896,6 @@ export type Database = {
       }
       dashboard_by_month: {
         Args: Record<PropertyKey, never>
-        Returns: {
-          collected: number
-          commission_earned: number
-          commission_unknown: number
-          expenses: number
-          month_start: string
-          net: number
-          other_income: number
-          still_to_collect: number
-        }[]
-      }
-      dashboard_month: {
-        Args: { p_month?: string }
         Returns: {
           collected: number
           commission_earned: number
