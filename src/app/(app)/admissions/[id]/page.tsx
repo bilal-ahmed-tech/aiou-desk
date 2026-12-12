@@ -155,6 +155,7 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
           <FeesTable
             detail={detail}
             canEdit={user.role === "owner" && h.status !== "cancelled"}
+            canSetDueDate={h.status !== "cancelled"}
             actions={
               h.status === "cancelled" ? null : (
                 <span className="flex flex-wrap items-center gap-2">

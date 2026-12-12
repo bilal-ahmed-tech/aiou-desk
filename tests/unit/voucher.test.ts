@@ -12,8 +12,8 @@ const detail: AdmissionDetail = {
   },
   money: { totalFees: 15000, totalDiscount: 0, totalDue: 15000, paid: 4000, balance: 11000, credit: 0, aiouTotal: null, commission: null },
   fees: [
-    { id: "f1", kind: "semester", description: "Semester 1", sessionCode: "2026-autumn", studentFee: 7500, discount: 0, amountDue: 7500, paid: 4000, remaining: 3500, isDue: true },
-    { id: "f2", kind: "semester", description: "Semester 2", sessionCode: "2027-spring", studentFee: 7500, discount: 0, amountDue: 7500, paid: 0, remaining: 7500, isDue: false },
+    { id: "f1", kind: "semester", description: "Semester 1", sessionCode: "2026-autumn", studentFee: 7500, discount: 0, amountDue: 7500, paid: 4000, remaining: 3500, isDue: true, dueDate: "2026-12-20" },
+    { id: "f2", kind: "semester", description: "Semester 2", sessionCode: "2027-spring", studentFee: 7500, discount: 0, amountDue: 7500, paid: 0, remaining: 7500, isDue: false, dueDate: null },
   ],
   payments: [
     { id: "p1", receiptNo: "R-1", paidOn: "2026-12-01", method: "cash", amount: 4000, status: "posted", voidReason: null, note: null, paidDirectToAiou: false, hasProof: false },
@@ -183,5 +183,15 @@ describe("installment wording", () => {
     };
     const lines = buildVoucher(two, DEFAULT_OPTIONS).payments ?? [];
     expect(lines.map((l) => l.splits[0]?.installment)).toEqual([1, 2]);
+  });
+});
+
+describe("pay-the-rest-by date on the voucher", () => {
+  it("prints the date only while something is left to pay", () => {
+    const v = buildVoucher(detail, DEFAULT_OPTIONS);
+    expect(v.fees?.map((f) => f.dueDate)).toEqual(["2026-12-20", null]);
+    const cleared: AdmissionDetail = { ...detail, fees: [{ ...detail.fees[0]!, paid: 7500, remaining: 0 }, detail.fees[1]!] };
+    expect(buildVoucher(cleared, DEFAULT_OPTIONS).fees?.[0]?.dueDate).toBeNull();
+    expect(buildStatement(detail, { officeCopy: false }).fees[0]?.dueDate).toBe("2026-12-20");
   });
 });

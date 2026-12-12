@@ -82,7 +82,10 @@ function FeesTable({ fees }: { fees: VoucherFeeLine[] }) {
       </View>
       {fees.map((line) => (
         <View key={line.description} style={s.row}>
-          <Text style={s.colDesc}>{line.description}</Text>
+          <View style={s.colDesc}>
+            <Text>{line.description}</Text>
+            {line.dueDate !== null ? <Text style={s.muted}>Pay the rest by {formatDate(line.dueDate)}</Text> : null}
+          </View>
           <Text style={s.colNum}>{money(line.fee - line.discount)}</Text>
           <Text style={s.colNum}>{money(line.paid)}</Text>
           <Text style={[s.colNum, { fontWeight: "bold" }]}>{money(line.remaining)}</Text>

@@ -209,7 +209,10 @@ export function VoucherBuilder({
                 <tbody>
                   {voucher.fees.map((line) => (
                     <tr key={line.description}>
-                      <td className={CELL}>{line.description}</td>
+                      <td className={CELL}>
+                        {line.description}
+                        {line.dueDate !== null ? <span className="block text-xs text-neutral-700">Pay the rest by {formatDate(line.dueDate)}</span> : null}
+                      </td>
                       <td className={NUM}>{formatRupees(line.fee - line.discount)}</td>
                       <td className={NUM}>{formatRupees(line.paid)}</td>
                       <td className={`${NUM} font-medium`}>{formatRupees(line.remaining)}</td>

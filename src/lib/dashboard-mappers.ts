@@ -163,6 +163,15 @@ export interface BalanceRow {
   programme_name: string | null;
   due_now: number | null;
   phone: string | null;
+  overdue_amount?: number | null;
+  overdue_since?: string | null;
+}
+
+/** "Rs 4,500 due", or when part of it is late, "Rs 4,500 due, Rs 3,000 overdue since 10 Dec 2026". */
+export function balanceMeta(dueNow: number, overdue: number, overdueSince: string | null): string {
+  const due = `${formatRupees(dueNow)} due`;
+  if (overdue <= 0 || overdueSince === null) return due;
+  return `${due}, ${formatRupees(overdue)} overdue since ${formatDate(overdueSince)}`;
 }
 
 export function mapBalances(rows: readonly BalanceRow[]): AttentionItem[] {
@@ -171,7 +180,7 @@ export function mapBalances(rows: readonly BalanceRow[]): AttentionItem[] {
     href: admissionHref(row.admission_id),
     name: text(row.student_name),
     detail: text(row.programme_name),
-    meta: `${formatRupees(Number(row.due_now ?? 0))} due`,
+    meta: balanceMeta(Number(row.due_now ?? 0), Number(row.overdue_amount ?? 0), row.overdue_since ?? null),
     phone: row.phone ?? undefined,
   }));
 }
