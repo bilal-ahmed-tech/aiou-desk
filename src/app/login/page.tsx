@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { AiouLogo } from "@/components/brand/aiou-logo";
-import { MockImage } from "@/components/media/mock-image";
+import { HeroDemo } from "@/components/landing/hero-demo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { LoginForm } from "./login-form";
 
@@ -53,22 +53,9 @@ export default function LoginPage() {
             ))}
           </ul>
         </div>
-        <figure className="flex min-h-0 w-full max-w-lg flex-1 flex-col overflow-hidden rounded-lg border border-border bg-card shadow-card">
-          <div className="shrink-0 border-b border-border bg-muted/50 px-4 py-2.5">
-            <span className="text-sm font-medium">Dashboard</span>
-          </div>
-          <div className="min-h-0 flex-1 p-3">
-            <div className="relative h-full w-full overflow-hidden rounded-md">
-              <MockImage
-                file="login-side.png"
-                width={1200}
-                height={1400}
-                fill
-                alt="Tall mockup of the AIOU Desk dashboard on a laptop, showing the all-months totals and the needs-attention list."
-              />
-            </div>
-          </div>
-        </figure>
+        <div className="w-full max-w-lg">
+          <HeroDemo />
+        </div>
       </div>
     </main>
   );
