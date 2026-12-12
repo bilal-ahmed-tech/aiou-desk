@@ -75,7 +75,7 @@ export function NextYearForm({
           The fees are on the admission now.
           {semestersLeftAfter > 0 ? " The dashboard will remind you again before the following year." : ""}
         </p>
-        <Button render={<Link href="/" />} nativeButton={false}>Back to the dashboard</Button>
+        <Button render={<Link href="/dashboard" />} nativeButton={false}>Back to the dashboard</Button>
       </div>
     );
   }
@@ -176,7 +176,7 @@ export function NextYearForm({
         <Button type="submit" disabled={pending}>
           {pending ? "Saving…" : "Add next year"}
         </Button>
-        <Button variant="outline" render={<Link href="/" />} nativeButton={false}>
+        <Button variant="outline" render={<Link href="/dashboard" />} nativeButton={false}>
           Cancel
         </Button>
       </div>

@@ -12,9 +12,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@db/types/database.types";
 
-/** Pages a signed-out person may open. */
+/** Pages a signed-out person may open. "/" is the public home page and matches only itself. */
 /** /backup/cron is open to the scheduler, which proves itself with a secret. */
-const PUBLIC_PATHS = ["/login", "/welcome", "/backup/cron"];
+const PUBLIC_PATHS = ["/login", "/backup/cron"];
 
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
   let response = NextResponse.next({ request });
@@ -45,14 +45,8 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   const signedIn = data !== null;
 
   const { pathname } = request.nextUrl;
-  const isPublic = PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
-
-  // A signed-out visitor to "/" sees the welcome page, at the same address.
-  if (!signedIn && pathname === "/") {
-    const rewrite = NextResponse.rewrite(new URL("/welcome", request.url));
-    response.cookies.getAll().forEach((cookie) => rewrite.cookies.set(cookie));
-    return rewrite;
-  }
+  const isPublic =
+    pathname === "/" || PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 
   if (!signedIn && !isPublic) {
     const redirect = NextResponse.redirect(new URL("/login", request.url));

@@ -94,7 +94,7 @@ export function MoneyTiles({ detail, owner = false }: { detail: AdmissionDetail;
   return (
     <div
       className={`grid grid-cols-2 gap-3 ${
-        showAiou ? "sm:grid-cols-3 xl:grid-cols-5" : "lg:grid-cols-4"
+        showAiou ? "lg:grid-cols-3 2xl:grid-cols-5" : "lg:grid-cols-4"
       }`}
     >
       <StatTile
@@ -147,6 +147,7 @@ export function FeesTable({
   canSetDueDate?: boolean;
 }) {
   const today = todayInPakistan(new Date());
+  const showDiscount = detail.fees.some((fee) => fee.discount > 0);
   const pending = detail.header.semesterCount - detail.fees.filter((f) => f.kind === "semester").length;
   return (
     <SectionShell
@@ -172,7 +173,7 @@ export function FeesTable({
           <TableRow className="hover:bg-transparent">
             <TableHead className={`${HEAD} pl-4`}>Fee</TableHead>
             <TableHead className={HEAD_RIGHT}>Fee</TableHead>
-            <TableHead className={HEAD_RIGHT}>Discount</TableHead>
+            {showDiscount ? <TableHead className={HEAD_RIGHT}>Discount</TableHead> : null}
             <TableHead className={HEAD_RIGHT}>Paid</TableHead>
             <TableHead className={`${HEAD_RIGHT} ${canEdit ? "" : "pr-4"}`}>Remaining</TableHead>
             {canEdit ? (
@@ -196,9 +197,11 @@ export function FeesTable({
                 <FeeDueLine fee={fee} admissionId={detail.header.id} today={today} canSet={canSetDueDate} />
               </TableCell>
               <TableCell className={MONEY}>{formatRupees(fee.studentFee)}</TableCell>
-              <TableCell className={MONEY}>
-                {fee.discount > 0 ? `−${formatRupees(fee.discount)}` : "–"}
-              </TableCell>
+              {showDiscount ? (
+                <TableCell className={MONEY}>
+                  {fee.discount > 0 ? `−${formatRupees(fee.discount)}` : "–"}
+                </TableCell>
+              ) : null}
               <TableCell className={MONEY}>{formatRupees(fee.paid)}</TableCell>
               <TableCell className={`${MONEY} ${canEdit ? "" : "pr-4"} font-medium`}>
                 {formatRupees(fee.remaining)}

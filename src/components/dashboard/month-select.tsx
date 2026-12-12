@@ -17,7 +17,7 @@ export function MonthSelect({
   monthKey,
   currentKey,
   count = 24,
-  basePath = "/",
+  basePath = "/dashboard",
   allMonths = true,
 }: {
   /** Null shows every month together. */

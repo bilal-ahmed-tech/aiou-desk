@@ -32,7 +32,7 @@ export async function addEntry(input: unknown): Promise<ActionResult> {
   });
   if (error) return fail(error);
   revalidatePath("/ledger");
-  revalidatePath("/");
+  revalidatePath("/dashboard");
   return ok(undefined);
 }
 
@@ -52,7 +52,7 @@ export async function voidEntry(input: unknown): Promise<ActionResult> {
   });
   if (error) return fail(error);
   revalidatePath("/ledger");
-  revalidatePath("/");
+  revalidatePath("/dashboard");
   return ok(undefined);
 }
 

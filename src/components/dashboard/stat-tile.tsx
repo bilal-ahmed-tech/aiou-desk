@@ -54,8 +54,8 @@ export function StatTile({
         {Icon ? <Icon aria-hidden="true" className="size-4 text-muted-foreground" /> : null}
       </div>
       <p
-        className={`mt-1 font-mono font-semibold tabular-nums ${
-          large ? "text-3xl" : "text-2xl"
+        className={`mt-1 font-mono font-semibold whitespace-nowrap tabular-nums ${
+          large ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"
         } ${valueTone}`}
       >
         {value}

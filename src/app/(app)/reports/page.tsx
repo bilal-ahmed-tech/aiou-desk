@@ -32,7 +32,7 @@ export default async function ReportsPage({
   searchParams: Promise<{ year?: string | string[] }>;
 }) {
   const [user, params] = await Promise.all([requireActiveUser(), searchParams]);
-  if (user.role !== "owner") redirect("/");
+  if (user.role !== "owner") redirect("/dashboard");
 
   const FIRST_YEAR = 2020;
   const thisYear = Number(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" }).slice(0, 4));

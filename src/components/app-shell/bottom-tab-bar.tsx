@@ -12,7 +12,7 @@ type Item = { href: string; label: string };
 
 /** The places used every day, in tab order. The centre one is the main action. */
 const TABS: readonly { href: string; label: string }[] = [
-  { href: "/", label: "Home" },
+  { href: "/dashboard", label: "Home" },
   { href: "/students", label: "Students" },
   { href: "/enrolments/new", label: "New" },
   { href: "/payments", label: "Payments" },

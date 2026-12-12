@@ -18,7 +18,7 @@ export async function signIn(formData: FormData) {
     redirect(`/login?error=${encodeURIComponent("The email or password is not right.")}`);
   }
 
-  redirect("/");
+  redirect("/dashboard");
 }
 
 export async function logout() {

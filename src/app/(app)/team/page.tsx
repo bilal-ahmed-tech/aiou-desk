@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Team" };
 
 export default async function TeamPage() {
   const user = await requireActiveUser();
-  if (user.role !== "owner") redirect("/");
+  if (user.role !== "owner") redirect("/dashboard");
 
   const supabase = await createClient();
   const { data, error } = await supabase

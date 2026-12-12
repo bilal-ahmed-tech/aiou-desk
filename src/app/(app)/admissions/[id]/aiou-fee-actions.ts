@@ -31,7 +31,7 @@ export async function confirmAiouFee(input: unknown): Promise<ActionResult> {
   if (data.length === 0) return fail({ code: "P0001", message: "That fee could not be found." });
 
   revalidatePath(`/admissions/${parsed.data.admissionId}`);
-  revalidatePath("/");
+  revalidatePath("/dashboard");
   return ok(undefined);
 }
 
@@ -119,7 +119,7 @@ export async function markAiouFeePaid(formData: FormData): Promise<ActionResult>
   if (data.length === 0) return fail({ code: "P0001", message: "That fee could not be found." });
 
   revalidatePath(`/admissions/${d.admissionId}`);
-  revalidatePath("/");
+  revalidatePath("/dashboard");
   return ok(undefined);
 }
 
@@ -143,7 +143,7 @@ export async function clearAiouFeePaid(input: unknown): Promise<ActionResult> {
   if (data.length === 0) return fail({ code: "P0001", message: "That fee could not be found." });
 
   revalidatePath(`/admissions/${d.admissionId}`);
-  revalidatePath("/");
+  revalidatePath("/dashboard");
   return ok(undefined);
 }
 

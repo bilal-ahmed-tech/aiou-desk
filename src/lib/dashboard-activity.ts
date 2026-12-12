@@ -1,6 +1,5 @@
 import { paymentMethodLabel } from "@/data/payment-methods";
 import { friendlyError } from "@/lib/errors";
-import { formatRupees } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
 /** How many rows the merged "recent activity" feed shows. */
@@ -98,7 +97,7 @@ export async function loadActivity(): Promise<ActivityResult> {
     const admission = one(row.admissions);
     const amount = Number(row.amount ?? 0);
     const method = paymentMethodLabel(row.method ?? "");
-    const parts = [`Paid ${formatRupees(amount)} by ${method}`];
+    const parts = [`paid by ${method}`];
     if (row.receipt_no) parts.push(row.receipt_no);
     if (row.paid_direct_to_aiou) parts.push("paid to AIOU directly");
     feed.push({

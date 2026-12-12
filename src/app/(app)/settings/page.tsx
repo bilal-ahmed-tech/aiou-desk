@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const user = await requireActiveUser();
-  if (user.role !== "owner") redirect("/");
+  if (user.role !== "owner") redirect("/dashboard");
 
   const supabase = await createClient();
   const [settingsResult, profileResult] = await Promise.all([
