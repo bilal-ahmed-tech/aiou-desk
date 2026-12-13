@@ -155,6 +155,7 @@ export default async function StudentPage({
           <div className="flex flex-wrap items-center gap-2">
             {whatsapp ? (
               <Button
+                nativeButton={false}
                 render={
                   <a href={whatsappUrl(whatsapp)} target="_blank" rel="noopener noreferrer" />
                 }
@@ -163,7 +164,7 @@ export default async function StudentPage({
                 WhatsApp
               </Button>
             ) : null}
-            <Button render={<a href={`tel:${s.phone}`} />} variant={whatsapp ? "outline" : "default"}>
+            <Button nativeButton={false} render={<a href={`tel:${s.phone}`} />} variant={whatsapp ? "outline" : "default"}>
               <Phone aria-hidden="true" />
               Call
             </Button>
