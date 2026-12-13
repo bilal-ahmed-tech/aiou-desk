@@ -13,6 +13,8 @@ import { useEffect, useState } from "react";
 export function useFormPersistence<T>(
   key: string,
   initialState: T,
+  /** Cleans up a saved copy before it is used, for example to drop files that cannot be stored. */
+  revive: (saved: T) => T = (saved) => saved,
 ): [T, (state: T | ((current: T) => T)) => void, () => void] {
   const [state, setState] = useState<T>(initialState);
   const [restored, setRestored] = useState(false);
@@ -23,13 +25,13 @@ export function useFormPersistence<T>(
       const saved = localStorage.getItem(key);
       if (saved !== null) {
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        setState(JSON.parse(saved) as T);
+        setState(revive(JSON.parse(saved) as T));
       }
     } catch {
       // Corrupted data: ignore it and keep the initial state.
     }
     setRestored(true);
-  }, [key]);
+  }, [key, revive]);
 
   // Do not overwrite the saved copy with the empty form before it has been restored.
   useEffect(() => {

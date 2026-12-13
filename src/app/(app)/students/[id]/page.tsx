@@ -1,3 +1,5 @@
+import { EducationSection } from "@/components/education/education-section";
+import { isEducationLevel } from "@/lib/education";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -43,6 +45,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 const TABS = [
   { key: "information", label: "Information" },
   { key: "admissions", label: "Admissions" },
+  { key: "education", label: "Education" },
   { key: "documents", label: "Documents" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
@@ -73,7 +76,7 @@ export default async function StudentPage({
   if (!z.uuid().safeParse(id).success) notFound();
 
   const supabase = await createClient();
-  const [student, admissions, documents] = await Promise.all([
+  const [student, admissions, documents, education] = await Promise.all([
     supabase.from("students").select("*").eq("id", id).maybeSingle(),
     supabase
       .from("admission_list")
@@ -86,6 +89,13 @@ export default async function StudentPage({
       .eq("student_id", id)
       .is("replaced_at", null)
       .order("created_at", { ascending: false }),
+    supabase
+      .from("student_education")
+      .select(
+        "id, level, degree_name, institute, roll_no, passing_year, obtained_marks, total_marks, grade, document_id",
+      )
+      .eq("student_id", id)
+      .order("passing_year", { ascending: false }),
   ]);
 
   if (student.error || admissions.error || documents.error) {
@@ -197,6 +207,11 @@ export default async function StudentPage({
                 }`}
               >
                 {t.label}
+                {t.key === "education" && education.data !== null && education.data.length > 0 ? (
+                  <span className="ml-1.5 text-xs tabular-nums text-muted-foreground">
+                    {education.data.length}
+                  </span>
+                ) : null}
                 {t.key === "admissions" && admissions.data.length > 0 ? (
                   <span className="ml-1.5 text-xs tabular-nums text-muted-foreground">
                     {admissions.data.length}
@@ -315,6 +330,30 @@ export default async function StudentPage({
               </TableBody>
             </Table>
           </div>
+        )
+      ) : null}
+
+      {tab === "education" ? (
+        education.error ? (
+          <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+            The education list could not be loaded. Try again.
+          </p>
+        ) : (
+          <EducationSection
+            studentId={id}
+            items={education.data.map((row) => ({
+              id: row.id,
+              documentId: row.document_id,
+              level: isEducationLevel(row.level) ? row.level : "other",
+              degreeName: row.degree_name ?? "",
+              institute: row.institute,
+              rollNo: row.roll_no ?? "",
+              passingYear: String(row.passing_year),
+              obtainedMarks: row.obtained_marks === null ? "" : String(row.obtained_marks),
+              totalMarks: row.total_marks === null ? "" : String(row.total_marks),
+              grade: row.grade ?? "",
+            }))}
+          />
         )
       ) : null}
 

@@ -2,6 +2,7 @@
  * The enrolment form: what the screen keeps, how each step is checked, and what is sent
  * to the server. The same checks run again on the server, and the database has the last word.
  */
+import { checkEducation, isBlankEducation, type EducationDraft } from "@/lib/education";
 import { z } from "zod";
 import { CAMPUSES, type CampusCode } from "@/data/campuses";
 import { PROVINCES, getDistrict } from "@/data/districts";
@@ -75,6 +76,8 @@ export interface FormState {
   /** Picked on the review step, sent with the extras after the enrolment. Never part of toInput. */
   firstPaymentProof: File | null;
   studentPhoto: File | null;
+  /** Previous degrees, one entry each. New students only. */
+  education: EducationDraft[];
   lmsUsername: string;
   lmsPassword: string;
   cmsUsername: string;
@@ -118,6 +121,7 @@ export function initialState(currentSession: string, today: string = todayInPaki
     firstPaymentNote: "",
     firstPaymentProof: null,
     studentPhoto: null,
+    education: [],
     lmsUsername: "",
     lmsPassword: "",
     cmsUsername: "",
@@ -200,7 +204,45 @@ export function validateStudent(state: FormState): Errors {
   if (state.referralPhone.trim() !== "" && !isValidPhone(state.referralPhone)) {
     errors.referralPhone = "Enter the referral's phone number, or leave it empty.";
   }
+  Object.assign(errors, validateEducation(state));
   return errors;
+}
+
+/** The degrees the person filled in. An entry with nothing typed is ignored. */
+export function filledEducation(state: FormState): EducationDraft[] {
+  return state.education.filter((entry) => !isBlankEducation(entry));
+}
+
+/** Errors for the degrees, keyed "education.<number>.<field>" so each box can show its own. */
+export function validateEducation(state: FormState, thisYear: number = new Date().getFullYear()): Errors {
+  const errors: Errors = {};
+  state.education.forEach((entry, index) => {
+    if (isBlankEducation(entry)) return;
+    const result = checkEducation(entry, thisYear);
+    if (!result.ok) {
+      for (const [field, message] of Object.entries(result.errors)) {
+        errors[`education.${index}.${field}`] = message;
+      }
+    }
+  });
+  return errors;
+}
+
+/**
+ * A saved draft can hold files that did not survive being stored as text. Drops
+ * those, and fills in anything an older draft did not have.
+ */
+export function reviveDraft(saved: FormState): FormState {
+  const file = (value: unknown): File | null => (value instanceof File ? value : null);
+  return {
+    ...saved,
+    firstPaymentProof: file(saved.firstPaymentProof),
+    studentPhoto: file(saved.studentPhoto),
+    education: (Array.isArray(saved.education) ? saved.education : []).map((entry) => ({
+      ...entry,
+      certificate: file(entry.certificate),
+    })),
+  };
 }
 
 export function validateProgramme(state: FormState): Errors {
@@ -346,6 +388,7 @@ export function hasExtras(state: FormState): boolean {
     state.firstPaymentAmount.trim() !== "" ||
     state.firstPaymentProof !== null ||
     state.studentPhoto !== null ||
+    filledEducation(state).length > 0 ||
     state.lmsPassword !== "" ||
     state.cmsPassword !== ""
   );

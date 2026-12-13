@@ -14,8 +14,10 @@ import { defaultSemesters, getProgramme } from "@/data/programmes";
 import {
   campusOptions,
   deliveryOf,
+  filledEducation,
   hasExtras,
   initialState,
+  reviveDraft,
   firstYearCount,
   parseSemesterCount,
   suggestionFor,
@@ -60,6 +62,16 @@ function extrasFormData(saved: EnrolledSummary, state: FormState): FormData {
   data.set("cmsPassword", state.cmsPassword);
   if (state.firstPaymentProof) data.set("proof", state.firstPaymentProof);
   if (state.studentPhoto) data.set("photo", state.studentPhoto);
+  const degrees = filledEducation(state);
+  data.set(
+    "education",
+    JSON.stringify(
+      degrees.map(({ certificate: _certificate, ...fields }) => fields),
+    ),
+  );
+  for (const degree of degrees) {
+    if (degree.certificate) data.set(`educationCert_${degree.key}`, degree.certificate);
+  }
   return data;
 }
 
@@ -79,6 +91,7 @@ export function EnrolmentWizard({
   const [state, setState, clearState] = useFormPersistence<FormState>(
     "enrolment-draft",
     initialState(currentSession, today),
+    reviveDraft,
   );
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Errors>({});
