@@ -217,19 +217,93 @@ export function AddObjection({ admissionId, today }: { admissionId: string; toda
 }
 
 export function ResolveObjection({ admissionId, objectionId }: { admissionId: string; objectionId: string }) {
+  const [open, setOpen] = useState(false);
+  const [resolution, setResolution] = useState<"fixed" | "not_fixed">("fixed");
+  const [note, setNote] = useState("");
+  const [noteError, setNoteError] = useState<string | undefined>(undefined);
   const { error, pending, run } = useRun();
+
+  function submit(event: React.SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (note.trim().length < 3) {
+      setNoteError("Write a short note on how it ended.");
+      document.getElementById(`resolve-note-${objectionId}`)?.focus();
+      return;
+    }
+    setNoteError(undefined);
+    run(
+      () => resolveObjection({ admissionId, objectionId, resolution, note }),
+      () => {
+        setOpen(false);
+        setNote("");
+        setResolution("fixed");
+      },
+    );
+  }
+
   return (
-    <div className="flex items-center gap-2">
-      <Button
-        variant="ghost"
-        size="sm"
-        disabled={pending}
-        onClick={() => run(() => resolveObjection({ admissionId, objectionId }), () => undefined)}
-      >
-        {pending ? "Saving…" : "Mark resolved"}
-      </Button>
-      <ErrorLine message={error} />
-    </div>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setNoteError(undefined);
+      }}
+    >
+      <DialogTrigger render={<Button variant="ghost" size="sm" />}>Close objection</DialogTrigger>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto">
+        <form onSubmit={submit} noValidate className="space-y-4">
+          <DialogHeader>
+            <DialogTitle>Close this objection</DialogTitle>
+            <DialogDescription>
+              An objection cannot stay open for ever. Say how it ended. The note is kept with the admission.
+            </DialogDescription>
+          </DialogHeader>
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium text-foreground">How did it end?</legend>
+            {(
+              [
+                { value: "fixed", label: "It was fixed", hint: "The problem was sorted out." },
+                {
+                  value: "not_fixed",
+                  label: "It could not be fixed",
+                  hint: "Close it anyway. If the admission should stop, cancel the admission afterwards.",
+                },
+              ] as const
+            ).map((choice) => (
+              <label
+                key={choice.value}
+                className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-border px-3 py-2.5 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 dark:has-[:checked]:bg-brand-500/10"
+              >
+                <input
+                  type="radio"
+                  name={`resolution-${objectionId}`}
+                  value={choice.value}
+                  checked={resolution === choice.value}
+                  onChange={() => setResolution(choice.value)}
+                  className="mt-1 size-4 accent-[var(--color-brand-600)]"
+                />
+                <span className="text-sm">
+                  <span className="block font-medium text-foreground">{choice.label}</span>
+                  <span className="block text-muted-foreground">{choice.hint}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          <Field label="Note" htmlFor={`resolve-note-${objectionId}`} required error={noteError}>
+            <Textarea
+              {...controlProps(`resolve-note-${objectionId}`, noteError, true)}
+              rows={3}
+              maxLength={500}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="For example: new CNIC copy sent and accepted."
+            />
+          </Field>
+          <ErrorLine message={error} />
+          <Footer onCancel={() => setOpen(false)} pending={pending} label="Close objection" />
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 

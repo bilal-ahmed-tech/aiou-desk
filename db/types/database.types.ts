@@ -439,6 +439,8 @@ export type Database = {
           objected_on: string
           previous_status: Database["public"]["Enums"]["admission_status"]
           resolved_at: string | null
+          resolution: string | null
+          resolution_note: string | null
           resolved_by: string | null
         }
         ComputedFields: never
@@ -451,6 +453,8 @@ export type Database = {
           objected_on: string
           previous_status: Database["public"]["Enums"]["admission_status"]
           resolved_at?: string | null
+          resolution?: string | null
+          resolution_note?: string | null
           resolved_by?: string | null
         }
         Update: {
@@ -462,6 +466,8 @@ export type Database = {
           objected_on?: string
           previous_status?: Database["public"]["Enums"]["admission_status"]
           resolved_at?: string | null
+          resolution?: string | null
+          resolution_note?: string | null
           resolved_by?: string | null
         }
         Relationships: [
@@ -2103,7 +2109,7 @@ export type Database = {
         Returns: undefined
       }
       resolve_objection: {
-        Args: { p_objection_id: string }
+        Args: { p_note: string; p_objection_id: string; p_resolution: string }
         Returns: {
           admission_id: string
           created_at: string
@@ -2113,6 +2119,8 @@ export type Database = {
           objected_on: string
           previous_status: Database["public"]["Enums"]["admission_status"]
           resolved_at: string | null
+          resolution: string | null
+          resolution_note: string | null
           resolved_by: string | null
         }
         SetofOptions: {

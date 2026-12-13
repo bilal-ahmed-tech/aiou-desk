@@ -424,8 +424,15 @@ export function ObjectionsList({
                 <p className="text-foreground">{o.note}</p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   {formatDate(o.objectedOn)},{" "}
-                  {o.resolvedAt ? `resolved ${formatDate(o.resolvedAt)}` : "not resolved"}
+                  {o.resolvedAt
+                    ? `${o.resolution === "not_fixed" ? "closed, not fixed" : "fixed"} ${formatDate(o.resolvedAt)}`
+                    : "still open"}
                 </p>
+                {o.resolutionNote ? (
+                  <p className="mt-1 rounded-md bg-muted px-2.5 py-1.5 text-xs text-foreground">
+                    {o.resolutionNote}
+                  </p>
+                ) : null}
                 {canEdit && o.resolvedAt === null ? (
                   <div className="mt-1.5">
                     <ResolveObjection admissionId={detail.header.id} objectionId={o.id} />
