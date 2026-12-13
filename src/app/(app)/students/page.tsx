@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Search, Users, X } from "lucide-react";
+import { Users } from "lucide-react";
 import { Avatar } from "@/components/media/avatar";
+import { LiveSearch } from "@/components/search/live-search";
 import { getStudentPhotoUrls } from "@/components/students/student-photos";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
@@ -90,38 +91,7 @@ export default async function StudentsPage({
         </Button>
       </header>
 
-      <form action="/students" method="get" role="search" className="flex max-w-lg gap-2">
-        <label htmlFor="student-search" className="sr-only">
-          Search by name, CNIC or phone
-        </label>
-        <div className="relative min-w-0 flex-1">
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-          />
-          <input
-            id="student-search"
-            name="q"
-            type="search"
-            defaultValue={q}
-            maxLength={60}
-            placeholder="Name, CNIC or phone"
-            className="h-10 w-full rounded-lg border border-input bg-background pr-9 pl-9 text-sm transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
-          />
-          {q === "" ? null : (
-            <Link
-              href="/students"
-              aria-label="Clear search"
-              className="absolute top-1/2 right-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              <X className="size-4" aria-hidden="true" />
-            </Link>
-          )}
-        </div>
-        <Button type="submit" variant="outline">
-          Search
-        </Button>
-      </form>
+      <LiveSearch label="Search students" placeholder="Name, CNIC or phone" initial={q} />
 
       {!result.ok ? (
         <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">

@@ -60,4 +60,4 @@ export function controlProps(id: string, error: string | undefined, required = f
 }
 
 /** A number the person types, such as a fee. These boxes are taller and use the number font. */
-export const MONEY_INPUT = "text-right font-mono tabular-nums";
+export const MONEY_INPUT = "font-mono tabular-nums";

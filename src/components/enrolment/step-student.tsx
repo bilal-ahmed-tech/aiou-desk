@@ -11,15 +11,18 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Field, controlProps } from "@/components/enrolment/field";
 import { LocationFields } from "@/components/enrolment/location-fields";
-import { WHATSAPP_MODES } from "@/data/labels";
+import { ADMISSION_STATUSES, WHATSAPP_MODES, labelOf } from "@/data/labels";
 import type { Errors, ExistingStudent, FormState } from "@/lib/enrolment";
+import { formatRupees } from "@/lib/format";
 import { formatPhone, limitCnic, limitPhone } from "@/lib/identity";
+import type { StudentAdmissionSummary } from "@/lib/student-admissions";
 
 /** Step 1: who is being enrolled. A new student, or one who is already saved. */
 export function StepStudent({
   state,
   errors,
   duplicate,
+  history = [],
   onChange,
   onUseExisting,
   onEditCnic,
@@ -29,6 +32,8 @@ export function StepStudent({
   errors: Errors;
   /** Set when the CNIC typed already belongs to a saved student. */
   duplicate: ExistingStudent | null;
+  /** The student's earlier admissions, shown when an existing student is chosen. */
+  history?: readonly StudentAdmissionSummary[];
   onChange: (patch: Partial<FormState>) => void;
   onUseExisting: (student: ExistingStudent) => void;
   onEditCnic: () => void;
@@ -51,8 +56,39 @@ export function StepStudent({
           </Button>
         </div>
         <p className="text-sm text-muted-foreground">
-          This student is already saved. The new admission will be added to their record.
+          This student is already saved. The new admission will be added to their record, and their
+          documents, degrees and logins stay as they are.
         </p>
+        {history.length > 0 ? (
+          <div className="space-y-2">
+            <h3 className="text-sm font-medium">Earlier admissions</h3>
+            <ul className="divide-y divide-border rounded-lg border border-border text-sm">
+              {history.map((a) => (
+                <li key={a.admissionId} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-2">
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium">{a.programmeName}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {labelOf(ADMISSION_STATUSES, a.status)}
+                    </span>
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {a.balanceDue > 0
+                      ? `${formatRupees(a.balanceDue)} still to pay`
+                      : a.credit > 0
+                        ? `${formatRupees(a.credit)} credit stays on this admission`
+                        : "Paid in full"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {history.some((a) => a.credit > 0) ? (
+              <p className="text-xs text-muted-foreground">
+                Credit does not move to the new admission by itself. The owner can refund it, or move a payment, from
+                the old admission.
+              </p>
+            ) : null}
+          </div>
+        ) : null}
       </div>
     );
   }

@@ -9,7 +9,7 @@ import { StepProgramme } from "@/components/enrolment/step-programme";
 import { StepReview } from "@/components/enrolment/step-review";
 import { StepStudent } from "@/components/enrolment/step-student";
 import { Stepper } from "@/components/enrolment/stepper";
-import type { UserRole } from "@/data/labels";
+import { ADMISSION_STATUSES, labelOf, type UserRole } from "@/data/labels";
 import { defaultSemesters, getProgramme } from "@/data/programmes";
 import {
   campusOptions,
@@ -33,11 +33,13 @@ import {
   type SuggestedFee,
 } from "@/lib/enrolment";
 import { sessionRank, type Session } from "@/lib/sessions";
+import { activeInProgramme, type StudentAdmissionSummary } from "@/lib/student-admissions";
 import { useFormPersistence } from "@/lib/use-form-persistence";
 import {
   enrolStudent,
   findStudentByCnic,
   getFeeSuggestions,
+  loadStudentHistory,
   saveEnrolmentExtras,
 } from "@/app/(app)/enrolments/new/actions";
 
@@ -81,18 +83,27 @@ export function EnrolmentWizard({
   sessions,
   currentSession,
   today,
+  preselected = null,
+  initialHistory = [],
 }: {
   role: UserRole;
   sessions: readonly Session[];
   currentSession: string;
   /** "2026-12-09" in Pakistan time, worked out on the server. */
   today: string;
+  /** A saved student chosen before the form opened (a new programme for them). */
+  preselected?: ExistingStudent | null;
+  initialHistory?: readonly StudentAdmissionSummary[];
 }) {
+  // A new programme for a saved student keeps its own draft, apart from the usual one.
   const [state, setState, clearState] = useFormPersistence<FormState>(
-    "enrolment-draft",
-    initialState(currentSession, today),
+    preselected ? `enrolment-draft-student-${preselected.id}` : "enrolment-draft",
+    preselected
+      ? { ...initialState(currentSession, today), studentKind: "existing", existing: preselected }
+      : initialState(currentSession, today),
     reviveDraft,
   );
+  const [history, setHistory] = useState<readonly StudentAdmissionSummary[]>(initialHistory);
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Errors>({});
   const [duplicate, setDuplicate] = useState<ExistingStudent | null>(null);
@@ -110,7 +121,11 @@ export function EnrolmentWizard({
 
   function reset() {
     clearState();
-    setState(initialState(currentSession, today));
+    setState(
+      preselected
+        ? { ...initialState(currentSession, today), studentKind: "existing", existing: preselected }
+        : initialState(currentSession, today),
+    );
     setStep(0);
     setErrors({});
     setDuplicate(null);
@@ -290,6 +305,7 @@ export function EnrolmentWizard({
   }
 
   const suggestionRows = suggestions?.rows ?? [];
+  const repeats = activeInProgramme(history, state.programmeCode);
 
   return (
     <div className="space-y-5">
@@ -306,13 +322,31 @@ export function EnrolmentWizard({
             errors={errors}
             duplicate={duplicate}
             onChange={update}
+            history={history}
             onUseExisting={(student) => {
               setDuplicate(null);
               update({ studentKind: "existing", existing: student });
+              startTransition(async () => {
+                const found = await loadStudentHistory(student.id);
+                setHistory(found.ok ? found.data : []);
+              });
             }}
             onEditCnic={() => setDuplicate(null)}
-            onChooseAnother={() => update({ studentKind: "new", existing: null })}
+            onChooseAnother={() => {
+              setHistory([]);
+              update({ studentKind: "new", existing: null });
+            }}
           />
+        ) : null}
+        {step === 1 && repeats.length > 0 ? (
+          <p
+            role="alert"
+            className="mb-4 rounded-lg border border-warning-700 bg-warning-50 px-4 py-3 text-sm text-warning-800 dark:text-warning-300"
+          >
+            {state.existing?.fullName ?? "This student"} already has an admission in this programme (
+            {repeats.map((a) => labelOf(ADMISSION_STATUSES, a.status).toLowerCase()).join(", ")}). Go on only if this is
+            a second enrolment on purpose, for example a new try after a failed paper.
+          </p>
         ) : null}
         {step === 1 ? (
           <StepProgramme
