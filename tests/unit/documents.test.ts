@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanFileName, formatBytes, sniffMime } from "@/lib/documents";
+import { cleanFileName, contentDisposition, formatBytes, sniffMime } from "@/lib/documents";
 
 const bytes = (...b: number[]) => new Uint8Array([...b, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 
@@ -30,5 +30,20 @@ describe("formatBytes", () => {
     expect(formatBytes(500)).toBe("1 KB");
     expect(formatBytes(2048)).toBe("2 KB");
     expect(formatBytes(1.5 * 1024 * 1024)).toBe("1.5 MB");
+  });
+});
+
+describe("contentDisposition", () => {
+  it("shows a file in place or saves it, with its name", () => {
+    expect(contentDisposition("cnic.jpg", false)).toBe(`inline; filename="cnic.jpg"; filename*=UTF-8''cnic.jpg`);
+    expect(contentDisposition("cnic.jpg", true).startsWith("attachment;")).toBe(true);
+  });
+
+  it("keeps odd names safe and never empty", () => {
+    expect(contentDisposition('a"b.pdf', true)).toContain('filename="a_b.pdf"');
+    expect(contentDisposition("C:\\files\\c.pdf", true)).toContain('filename="c.pdf"');
+    expect(contentDisposition("نتیجہ.pdf", true)).toContain("filename*=UTF-8''%D9%86");
+    expect(contentDisposition(null, false)).toContain('filename="document"');
+    expect(contentDisposition("../../etc/passwd", false)).toContain('filename="passwd"');
   });
 });

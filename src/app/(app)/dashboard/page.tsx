@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Suspense } from "react";
+import DashboardLoading from "../loading";
 import { AttentionPanel } from "@/components/dashboard/attention-panel";
 import { BackupBanner } from "@/components/dashboard/backup-banner";
 import { EmptyDashboard } from "@/components/dashboard/empty-state";
@@ -34,11 +35,18 @@ function ErrorNote({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default async function DashboardPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ month?: string | string[] }>;
-}) {
+type DashboardProps = { searchParams: Promise<{ month?: string | string[] }> };
+
+/** The page shell is ready at once; the sign-in check and the numbers stream in behind a skeleton. */
+export default function DashboardPage(props: DashboardProps) {
+  return (
+    <Suspense fallback={<DashboardLoading />}>
+      <DashboardContent {...props} />
+    </Suspense>
+  );
+}
+
+async function DashboardContent({ searchParams }: DashboardProps) {
   const [user, params] = await Promise.all([requireActiveUser(), searchParams]);
 
   const currentKey = currentMonthKey(new Date());
