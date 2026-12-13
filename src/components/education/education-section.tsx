@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Plus } from "lucide-react";
 import { removeEducation, saveEducation } from "@/app/(app)/students/[id]/education-actions";
-import { OpenDocument } from "@/components/admission/document-controls";
+import { DocumentActions } from "@/components/documents/document-viewer";
 import { EducationFieldset } from "@/components/education/education-fieldset";
 import { FileDropzone } from "@/components/media/file-dropzone";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,8 @@ export interface EducationItem extends EducationFields {
   id: string;
   /** The certificate document, or null when none is on file. */
   documentId: string | null;
+  /** File type of the certificate, for the preview. Null when none is on file. */
+  documentMime: string | null;
 }
 
 const FILE_ACCEPT = "image/jpeg,image/png,image/webp,application/pdf";
@@ -219,8 +221,12 @@ export function EducationSection({ studentId, items }: { studentId: string; item
                     </p>
                   </div>
                   <div className="flex items-center gap-1">
-                    {item.documentId ? (
-                      <OpenDocument documentId={item.documentId} label={`certificate, ${summary}`} />
+                    {item.documentId && item.documentMime ? (
+                      <DocumentActions
+                        documentId={item.documentId}
+                        mime={item.documentMime}
+                        label={`certificate, ${summary}`}
+                      />
                     ) : (
                       <span className="px-2 text-xs text-muted-foreground">No certificate</span>
                     )}

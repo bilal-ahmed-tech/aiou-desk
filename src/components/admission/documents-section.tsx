@@ -1,5 +1,6 @@
 import { Check, FileText, X } from "lucide-react";
-import { DocumentUpload, OpenDocument } from "@/components/admission/document-controls";
+import { DocumentUpload } from "@/components/admission/document-controls";
+import { DocumentActions, DocumentThumb } from "@/components/documents/document-viewer";
 import { SectionShell } from "@/components/admission/section-shell";
 import { DOCUMENT_CATEGORIES } from "@/data/labels";
 import { formatBytes } from "@/lib/documents";
@@ -74,16 +75,17 @@ export async function DocumentsSection({
             return (
               <li
                 key={doc.id}
-                className="flex items-center justify-between gap-3 py-2.5 text-sm first:pt-0 last:pb-0"
+                className="flex items-center gap-3 py-2.5 text-sm first:pt-0 last:pb-0"
               >
-                <div className="min-w-0">
+                <DocumentThumb documentId={doc.id} mime={doc.mime_type} label={label} />
+                <div className="min-w-0 flex-1">
                   <p className="font-medium text-foreground">{label}</p>
                   <p className="truncate text-xs text-muted-foreground">
                     {doc.original_name ?? "File"}, {formatBytes(doc.size_bytes)}, added{" "}
                     {formatDate(doc.created_at)}
                   </p>
                 </div>
-                <OpenDocument documentId={doc.id} label={label} />
+                <DocumentActions documentId={doc.id} mime={doc.mime_type} label={label} />
               </li>
             );
           })}

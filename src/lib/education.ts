@@ -176,3 +176,56 @@ export function marksText(obtained: number | null, total: number | null): string
   if (total !== null) return `out of ${total}`;
   return null;
 }
+
+/** Boards and universities most students have studied under. Anything else is typed in. */
+export const EDUCATION_BOARDS = [
+  "BISE Lahore",
+  "BISE Gujranwala",
+  "BISE Faisalabad",
+  "BISE Multan",
+  "BISE Rawalpindi",
+  "BISE Sargodha",
+  "BISE Sahiwal",
+  "BISE DG Khan",
+  "BISE Bahawalpur",
+  "BSEK Karachi",
+  "BIEK Karachi",
+  "BISE Hyderabad",
+  "BISE Sukkur",
+  "BISE Larkana",
+  "BISE Mirpurkhas",
+  "BISE Peshawar",
+  "BISE Mardan",
+  "BISE Abbottabad",
+  "BISE Kohat",
+  "BISE Swat",
+  "BISE Malakand",
+  "BISE Bannu",
+  "BISE DI Khan",
+  "BISE Quetta",
+  "Federal Board Islamabad",
+  "BISE Mirpur AJK",
+  "Aga Khan Board",
+  "Cambridge or Edexcel",
+  "AIOU",
+] as const;
+
+/** Grades and divisions to pick from. A value outside this list is still shown as it was saved. */
+export const EDUCATION_GRADES = [
+  "A+",
+  "A",
+  "B",
+  "C",
+  "D",
+  "First division",
+  "Second division",
+  "Third division",
+  "Pass",
+] as const;
+
+/** Years to pick from, newest first. */
+export function educationYears(currentYear: number): string[] {
+  const years: string[] = [];
+  for (let year = currentYear; year >= 1960; year -= 1) years.push(String(year));
+  return years;
+}

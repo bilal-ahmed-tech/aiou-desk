@@ -5,7 +5,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, MessageCircle, Phone, GraduationCap } from "lucide-react";
 import { z } from "zod";
-import { DocumentUpload, OpenDocument } from "@/components/admission/document-controls";
+import { DocumentUpload } from "@/components/admission/document-controls";
+import { DocumentActions, DocumentThumb, PhotoPreview } from "@/components/documents/document-viewer";
 import { Avatar } from "@/components/media/avatar";
 import { EditStudent } from "@/components/students/edit-student";
 import { getStudentPhotoUrls } from "@/components/students/student-photos";
@@ -85,7 +86,7 @@ export default async function StudentPage({
       .order("created_at", { ascending: false }),
     supabase
       .from("documents")
-      .select("id, category, other_name, original_name, size_bytes, created_at")
+      .select("id, category, other_name, original_name, mime_type, size_bytes, created_at")
       .eq("student_id", id)
       .is("replaced_at", null)
       .order("created_at", { ascending: false }),
@@ -108,6 +109,15 @@ export default async function StudentPage({
   if (student.data === null) notFound();
   const s = student.data;
   const whatsapp = resolveWhatsapp(s.whatsapp_mode, s.phone, s.whatsapp_number);
+
+  const certificateIds = education.error
+    ? []
+    : education.data.flatMap((row) => (row.document_id === null ? [] : [row.document_id]));
+  const certificateDocs =
+    certificateIds.length === 0
+      ? null
+      : await supabase.from("documents").select("id, mime_type").in("id", certificateIds);
+  const certificateMime = new Map((certificateDocs?.data ?? []).map((d) => [d.id, d.mime_type]));
 
   const photos = await getStudentPhotoUrls([id]);
   const photoUrl = photos.get(id) ?? null;
@@ -141,7 +151,13 @@ export default async function StudentPage({
       <header className="rounded-xl border border-border bg-card p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
-            <Avatar name={s.full_name} src={photoUrl} className="size-14 text-lg sm:size-16" />
+            {photoUrl ? (
+              <PhotoPreview src={photoUrl} name={s.full_name}>
+                <Avatar name={s.full_name} src={photoUrl} className="size-14 text-lg sm:size-16" />
+              </PhotoPreview>
+            ) : (
+              <Avatar name={s.full_name} src={photoUrl} className="size-14 text-lg sm:size-16" />
+            )}
             <div className="min-w-0">
               <h1 className="text-xl font-semibold tracking-tight break-words">{s.full_name}</h1>
               <p className="text-sm text-muted-foreground">
@@ -345,6 +361,7 @@ export default async function StudentPage({
             items={education.data.map((row) => ({
               id: row.id,
               documentId: row.document_id,
+              documentMime: row.document_id === null ? null : (certificateMime.get(row.document_id) ?? null),
               level: isEducationLevel(row.level) ? row.level : "other",
               degreeName: row.degree_name ?? "",
               institute: row.institute,
@@ -400,14 +417,15 @@ export default async function StudentPage({
                     ? (doc.other_name ?? "Other")
                     : (DOCUMENT_CATEGORIES.find((c) => c.value === doc.category)?.label ?? doc.category);
                 return (
-                  <li key={doc.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                    <div className="min-w-0">
+                  <li key={doc.id} className="flex items-center gap-3 px-4 py-3 text-sm">
+                    <DocumentThumb documentId={doc.id} mime={doc.mime_type} label={label} />
+                    <div className="min-w-0 flex-1">
                       <p className="font-medium text-foreground">{label}</p>
                       <p className="truncate text-xs text-muted-foreground">
                         {doc.original_name ?? "File"}, {formatBytes(doc.size_bytes)}, added {formatDate(doc.created_at)}
                       </p>
                     </div>
-                    <OpenDocument documentId={doc.id} label={label} />
+                    <DocumentActions documentId={doc.id} mime={doc.mime_type} label={label} />
                   </li>
                 );
               })}
