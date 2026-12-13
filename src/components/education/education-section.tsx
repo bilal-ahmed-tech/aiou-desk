@@ -104,11 +104,7 @@ function EducationDialog({
                 label="Certificate or marksheet"
                 htmlFor={`${idPrefix}-certificate`}
                 optional
-                hint={
-                  item?.documentId
-                    ? "A certificate is on file. Choose a file to replace it."
-                    : "JPG, PNG, WebP or PDF, up to 5 MB."
-                }
+                hint={item?.documentId ? "A certificate is on file. Choose a file to replace it." : undefined}
               >
                 <FileDropzone
                   id={`${idPrefix}-certificate`}
