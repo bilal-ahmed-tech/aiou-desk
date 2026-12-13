@@ -17,6 +17,14 @@ import type { AttentionList } from "@/lib/dashboard";
 /** How many lines each mini-card shows before "and N more". */
 const ITEMS_SHOWN = 3;
 
+/** Where "see all" goes for each list, when the Admissions page can show exactly that group. */
+const SEE_ALL: Partial<Record<AttentionList["key"], string>> = {
+  objections: "/admissions?status=objection",
+  balances: "/admissions?money=owes",
+  advance: "/admissions?status=advance",
+  no_news: "/admissions?status=in_process",
+};
+
 /**
  * Icon and color for each "needs attention" category.
  */
@@ -152,7 +160,21 @@ function AttentionGroup({ list }: { list: AttentionList }) {
         ))}
       </ul>
       {hidden > 0 ? (
-        <p className="mt-1 pl-6 text-xs text-muted-foreground">and {hidden} more</p>
+        <p className="mt-1 pl-6 text-xs text-muted-foreground">
+          and {hidden} more
+          {SEE_ALL[list.key] ? (
+            <>
+              {" "}
+              ·{" "}
+              <Link
+                href={SEE_ALL[list.key] ?? "/admissions"}
+                className="font-medium text-primary underline-offset-2 hover:underline"
+              >
+                See all {list.total}
+              </Link>
+            </>
+          ) : null}
+        </p>
       ) : null}
     </li>
   );
