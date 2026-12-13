@@ -6,6 +6,7 @@ import { ManageCategories, type ManagedCategory } from "@/components/ledger/mana
 import { LedgerMonthSelect } from "@/components/ledger/ledger-month-select";
 import { FilterChips } from "@/components/search/filter-chips";
 import { LiveSearch } from "@/components/search/live-search";
+import { Pagination } from "@/components/search/pagination";
 import { StatTile } from "@/components/dashboard/stat-tile";
 import {
   Table,
@@ -17,7 +18,7 @@ import {
 } from "@/components/ui/table";
 import { requireActiveUser } from "@/lib/auth";
 import { formatDate, formatRupees, todayInPakistan } from "@/lib/format";
-import { loadLedger } from "@/lib/ledger";
+import { LEDGER_PER_PAGE, loadLedger } from "@/lib/ledger";
 import { currentMonthKey, formatMonth, parseMonthKey } from "@/lib/months";
 import { createClient } from "@/lib/supabase/server";
 import { cleanSearch } from "@/lib/students";
@@ -35,7 +36,12 @@ const HEAD = "text-xs font-medium tracking-wide text-muted-foreground uppercase"
 export default async function LedgerPage({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string | string[]; q?: string | string[]; kind?: string | string[] }>;
+  searchParams: Promise<{
+    month?: string | string[];
+    q?: string | string[];
+    kind?: string | string[];
+    page?: string | string[];
+  }>;
 }) {
   const [user, params] = await Promise.all([requireActiveUser(), searchParams]);
   const now = new Date();
@@ -45,21 +51,23 @@ export default async function LedgerPage({
   const parsed = asked === "all" ? null : parseMonthKey(asked, currentKey);
   const monthKey = parsed !== null && parsed > currentKey ? currentKey : parsed;
 
-  const result = await loadLedger(monthKey);
-
   const q = cleanSearch(typeof params.q === "string" ? params.q : "");
   const kind = KIND_OPTIONS.find((o) => o.value === params.kind)?.value ?? "all";
-  const needle = q.toLowerCase();
-  const shownEntries =
-    result.ok
-      ? result.data.entries.filter(
-          (entry) =>
-            (kind === "all" || entry.kind === kind) &&
-            (needle === "" ||
-              entry.categoryName.toLowerCase().includes(needle) ||
-              (entry.note ?? "").toLowerCase().includes(needle)),
-        )
-      : [];
+  const askedPage = Number(typeof params.page === "string" ? params.page : "1");
+  const page = Number.isInteger(askedPage) && askedPage >= 1 && askedPage <= 10_000 ? askedPage : 1;
+
+  const result = await loadLedger(monthKey, { page, q, kind });
+  const shownEntries = result.ok ? result.data.entries : [];
+  const pages = result.ok ? Math.max(1, Math.ceil(result.data.matching / LEDGER_PER_PAGE)) : 1;
+  const pageLink = (target: number) => {
+    const next = new URLSearchParams();
+    if (typeof params.month === "string" && params.month !== "") next.set("month", params.month);
+    if (q !== "") next.set("q", q);
+    if (kind !== "all") next.set("kind", kind);
+    if (target > 1) next.set("page", String(target));
+    const text = next.toString();
+    return text === "" ? "/ledger" : `/ledger?${text}`;
+  };
   const filtering = q !== "" || kind !== "all";
 
   // The owner also sees switched-off categories so they can manage the list.
@@ -80,7 +88,7 @@ export default async function LedgerPage({
   }
 
   return (
-    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300">
+    <div className="space-y-6 motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in-0">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Income and expenses</h1>
@@ -91,7 +99,9 @@ export default async function LedgerPage({
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <LedgerMonthSelect monthKey={monthKey} currentKey={currentKey} />
-          {result.ok ? <AddEntry categories={result.data.categories} today={todayInPakistan(now)} /> : null}
+          {result.ok ? (
+            <AddEntry categories={result.data.categories} today={todayInPakistan(now)} />
+          ) : null}
           {user.role === "owner" ? <ManageCategories categories={managedCategories} /> : null}
         </div>
       </header>
@@ -112,7 +122,7 @@ export default async function LedgerPage({
             />
           </div>
 
-          {result.data.entries.length > 0 ? (
+          {result.data.entries.length > 0 || filtering ? (
             <div className="space-y-3">
               <LiveSearch label="Search entries" placeholder="Category or note" initial={q} />
               <FilterChips
@@ -137,7 +147,9 @@ export default async function LedgerPage({
                     : `Nothing in ${formatMonth(monthKey)}`
               }
               action={
-                filtering ? null : <AddEntry categories={result.data.categories} today={todayInPakistan(now)} />
+                filtering ? null : (
+                  <AddEntry categories={result.data.categories} today={todayInPakistan(now)} />
+                )
               }
             >
               {filtering
@@ -145,58 +157,76 @@ export default async function LedgerPage({
                 : "Record rent, fuel, printing or any other money in or out that is not a student payment."}
             </EmptyState>
           ) : (
-            <div className="rounded-lg border border-border bg-card">
-              <Table>
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead className={`${HEAD} pl-4`}>Date</TableHead>
-                    <TableHead className={HEAD}>Category</TableHead>
-                    <TableHead className={HEAD}>Note</TableHead>
-                    <TableHead className={`${HEAD} text-right`}>Amount</TableHead>
-                    {user.role === "owner" ? (
-                      <TableHead className="w-16 pr-4">
-                        <span className="sr-only">Actions</span>
-                      </TableHead>
-                    ) : null}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {shownEntries.map((entry) => {
-                    const voided = entry.status === "voided";
-                    return (
-                      <TableRow key={entry.id} className="h-9 hover:bg-muted/30 transition-colors">
-                        <TableCell className="pl-4">{formatDate(entry.entryDate)}</TableCell>
-                        <TableCell>
-                          {entry.categoryName}
-                          <span className="ml-2 text-xs text-muted-foreground">
-                            {entry.kind === "income" ? "income" : "expense"}
-                          </span>
-                          {voided ? (
-                            <span className="ml-2 rounded-sm bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-                              Cancelled
-                            </span>
-                          ) : null}
-                        </TableCell>
-                        <TableCell className="max-w-64 truncate text-neutral-700">
-                          {voided ? `Voided: ${entry.voidReason ?? ""}` : (entry.note ?? "")}
-                        </TableCell>
-                        <TableCell
-                          className={`text-right font-mono tabular-nums ${voided ? "text-muted-foreground line-through" : "font-medium"}`}
+            <>
+              <div className="rounded-lg border border-border bg-card">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className={`${HEAD} pl-4`}>Date</TableHead>
+                      <TableHead className={HEAD}>Category</TableHead>
+                      <TableHead className={HEAD}>Note</TableHead>
+                      <TableHead className={`${HEAD} text-right`}>Amount</TableHead>
+                      {user.role === "owner" ? (
+                        <TableHead className="w-16 pr-4">
+                          <span className="sr-only">Actions</span>
+                        </TableHead>
+                      ) : null}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {shownEntries.map((entry) => {
+                      const voided = entry.status === "voided";
+                      return (
+                        <TableRow
+                          key={entry.id}
+                          className="h-9 transition-colors hover:bg-muted/30"
                         >
-                          {entry.kind === "expense" ? "−" : ""}
-                          {formatRupees(entry.amount)}
-                        </TableCell>
-                        {user.role === "owner" ? (
-                          <TableCell className="pr-4 text-right">
-                            {voided ? null : <VoidEntry entryId={entry.id} label={`${entry.categoryName} ${formatRupees(entry.amount)}`} />}
+                          <TableCell className="pl-4">{formatDate(entry.entryDate)}</TableCell>
+                          <TableCell>
+                            {entry.categoryName}
+                            <span className="ml-2 text-xs text-muted-foreground">
+                              {entry.kind === "income" ? "income" : "expense"}
+                            </span>
+                            {voided ? (
+                              <span className="ml-2 rounded-sm bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                                Cancelled
+                              </span>
+                            ) : null}
                           </TableCell>
-                        ) : null}
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
+                          <TableCell className="max-w-64 truncate text-neutral-700">
+                            {voided ? `Voided: ${entry.voidReason ?? ""}` : (entry.note ?? "")}
+                          </TableCell>
+                          <TableCell
+                            className={`text-right font-mono tabular-nums ${voided ? "text-muted-foreground line-through" : "font-medium"}`}
+                          >
+                            {entry.kind === "expense" ? "−" : ""}
+                            {formatRupees(entry.amount)}
+                          </TableCell>
+                          {user.role === "owner" ? (
+                            <TableCell className="pr-4 text-right">
+                              {voided ? null : (
+                                <VoidEntry
+                                  entryId={entry.id}
+                                  label={`${entry.categoryName} ${formatRupees(entry.amount)}`}
+                                />
+                              )}
+                            </TableCell>
+                          ) : null}
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+              <Pagination
+                page={page}
+                pages={pages}
+                total={result.data.matching}
+                singular="entry"
+                plural="entries"
+                hrefFor={pageLink}
+              />
+            </>
           )}
         </>
       )}
