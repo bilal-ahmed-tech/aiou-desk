@@ -44,12 +44,17 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  nativeButton,
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+  // A button drawn as a link (nativeButton={false}) must still be announced as a link.
+  const asLink = nativeButton === false;
   return (
     <ButtonPrimitive
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
+      {...(nativeButton === undefined ? {} : { nativeButton })}
+      {...(asLink ? { role: "link" } : {})}
       {...props}
     />
   );

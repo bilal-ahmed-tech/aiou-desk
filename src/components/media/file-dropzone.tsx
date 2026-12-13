@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState, type DragEvent, type KeyboardEvent } from "react";
-import { FileUp, Loader2, Paperclip, X } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
+import { FileText, FileUp, Loader2, Paperclip, X } from "lucide-react";
 import { cn } from "cn";
 
 export interface FileDropzoneProps {
@@ -30,9 +30,22 @@ function formatBytes(bytes: number): string {
 }
 
 /**
- * One upload control for the whole app: click to browse, drag & drop onto it,
- * or paste (Ctrl+V) while it has focus. Shows the chosen file with a clear
- * button and inline size/type errors before the parent ever sees the file.
+ * Which dropzone receives a pasted file. The one the person last pointed at or focused wins;
+ * if they have touched none, the newest one on the page (a dialog that just opened) wins.
+ * A zone behind an open dialog never takes a paste.
+ */
+const mounted: string[] = [];
+let lastTouched: string | null = null;
+
+function activeZone(): string | null {
+  if (lastTouched !== null && mounted.includes(lastTouched)) return lastTouched;
+  return mounted[mounted.length - 1] ?? null;
+}
+
+/**
+ * One upload control for the whole app: click to browse, drag and drop onto it, or paste a
+ * copied file or screenshot (Ctrl+V) anywhere on the page. It shows a preview of the chosen
+ * file, a clear button, and size and type errors before the parent ever sees the file.
  */
 export function FileDropzone({
   onSelect,
@@ -48,8 +61,22 @@ export function FileDropzone({
   id,
 }: FileDropzoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const zoneRef = useRef<HTMLDivElement>(null);
+  const zoneId = useId();
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<File | null>(null);
+
+  // The preview follows what the parent says is chosen, so clearing from outside clears it here.
+  const shown = fileName ? chosen : null;
+  const previewUrl = useMemo(
+    () => (shown !== null && shown.type.startsWith("image/") ? URL.createObjectURL(shown) : null),
+    [shown],
+  );
+  useEffect(() => {
+    if (previewUrl === null) return;
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
 
   const take = (file: File | null | undefined) => {
     if (!file) return;
@@ -70,23 +97,47 @@ export function FileDropzone({
       return;
     }
     setError(null);
+    setChosen(file);
     onSelect(file);
   };
+
+  // The paste listener is set up once, so it reads the latest values through refs.
+  const takeRef = useRef(take);
+  const blockedRef = useRef(false);
+  useEffect(() => {
+    takeRef.current = take;
+    blockedRef.current = disabled || busy;
+  });
+
+  useEffect(() => {
+    mounted.push(zoneId);
+    const onDocumentPaste = (event: ClipboardEvent) => {
+      if (blockedRef.current || activeZone() !== zoneId) return;
+      const zone = zoneRef.current;
+      if (zone === null) return;
+      // With a dialog open, only a zone inside it may take the paste.
+      const dialog = document.querySelector('[role="dialog"]');
+      if (dialog !== null && !dialog.contains(zone)) return;
+      const file = Array.from(event.clipboardData?.items ?? [])
+        .find((item) => item.kind === "file")
+        ?.getAsFile();
+      if (!file) return; // Plain text pastes into boxes as usual.
+      event.preventDefault();
+      takeRef.current(file);
+    };
+    document.addEventListener("paste", onDocumentPaste);
+    return () => {
+      document.removeEventListener("paste", onDocumentPaste);
+      const at = mounted.indexOf(zoneId);
+      if (at !== -1) mounted.splice(at, 1);
+      if (lastTouched === zoneId) lastTouched = null;
+    };
+  }, [zoneId]);
 
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setDragging(false);
     if (!disabled && !busy) take(e.dataTransfer.files[0]);
-  };
-
-  const onPaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
-    if (disabled || busy) return;
-    const item = Array.from(e.clipboardData.items).find((i) => i.kind === "file");
-    const file = item?.getAsFile();
-    if (file) {
-      e.preventDefault();
-      take(file);
-    }
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -99,6 +150,7 @@ export function FileDropzone({
   return (
     <div className={cn("space-y-2", className)}>
       <div
+        ref={zoneRef}
         id={id}
         role="button"
         tabIndex={disabled ? -1 : 0}
@@ -112,7 +164,8 @@ export function FileDropzone({
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
-        onPaste={onPaste}
+        onPointerEnter={() => { lastTouched = zoneId; }}
+        onFocus={() => { lastTouched = zoneId; }}
         className={cn(
           "flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed px-4 py-6 text-center transition-colors",
           "focus-visible:border-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none",
@@ -133,7 +186,7 @@ export function FileDropzone({
           {busy ? "Uploading…" : fileName ?? label}
         </p>
         <p className="text-xs text-neutral-500">
-          {hint ?? `Click, drop a file, or paste it — up to ${formatBytes(maxBytes)}`}
+          {hint ?? `Click, drop a file, or paste it with Ctrl+V. Up to ${formatBytes(maxBytes)}.`}
         </p>
         <input
           ref={inputRef}
@@ -150,17 +203,32 @@ export function FileDropzone({
       </div>
 
       {fileName ? (
-        <div className="flex items-center gap-2 rounded-md border border-neutral-200 bg-card px-3 py-2 text-sm dark:border-neutral-800">
-          <Paperclip className="size-3.5 shrink-0 text-neutral-500" aria-hidden="true" />
-          <span className="min-w-0 flex-1 truncate">{fileName}</span>
+        <div className="flex items-center gap-3 rounded-md border border-neutral-200 bg-card p-2 text-sm dark:border-neutral-800">
+          {previewUrl !== null ? (
+            // eslint-disable-next-line @next/next/no-img-element -- a local preview of a file not uploaded yet
+            <img src={previewUrl} alt={`Preview of ${fileName}`} className="size-14 shrink-0 rounded object-cover" />
+          ) : shown?.type === "application/pdf" ? (
+            <span className="flex size-14 shrink-0 items-center justify-center rounded bg-neutral-100 text-neutral-500 dark:bg-neutral-800">
+              <FileText className="size-6" aria-hidden="true" />
+            </span>
+          ) : (
+            <Paperclip className="size-3.5 shrink-0 text-neutral-500" aria-hidden="true" />
+          )}
+          <span className="min-w-0 flex-1">
+            <span className="block truncate">{fileName}</span>
+            {shown !== null ? <span className="block text-xs text-neutral-500">{formatBytes(shown.size)}</span> : null}
+          </span>
           {onClear ? (
             <button
               type="button"
-              onClick={onClear}
+              onClick={() => {
+                setChosen(null);
+                onClear();
+              }}
               aria-label="Remove file"
-              className="rounded p-1 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-800 focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+              className="rounded p-1.5 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-800 focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
             >
-              <X className="size-3.5" aria-hidden="true" />
+              <X className="size-4" aria-hidden="true" />
             </button>
           ) : null}
         </div>

@@ -1,7 +1,7 @@
 -- AIOU Desk: database test for previous education. NOT run automatically.
--- Run in the Supabase SQL editor with an assistant's user id below. Everything is rolled back.
+-- Run in the Supabase SQL editor after putting a real staff user id on the set_config line. Everything is rolled back.
 begin;
-select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-000000000000', 'role', 'authenticated')::text, true);
+select set_config('request.jwt.claims', json_build_object('sub', '<an owner or assistant user id>', 'role', 'authenticated')::text, true);
 set local role authenticated;
 do $$
 declare v_adm public.admissions; v_edu uuid; v_n int;

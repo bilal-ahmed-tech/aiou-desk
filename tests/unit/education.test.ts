@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   certificateName,
+  EDUCATION_BOARDS,
+  EDUCATION_GRADES,
+  educationYears,
   checkEducation,
   digitsOnly,
   emptyEducationFields,
@@ -104,5 +107,19 @@ describe("helpers", () => {
   it("writes marks", () => {
     expect(marksText(820, 1100)).toBe("820 of 1100");
     expect(marksText(null, null)).toBeNull();
+  });
+});
+
+describe("pick lists", () => {
+  it("lists years newest first, down to 1960", () => {
+    const years = educationYears(2026);
+    expect(years[0]).toBe("2026");
+    expect(years.at(-1)).toBe("1960");
+    expect(new Set(years).size).toBe(years.length);
+  });
+
+  it("has no repeated board or grade", () => {
+    expect(new Set(EDUCATION_BOARDS).size).toBe(EDUCATION_BOARDS.length);
+    expect(new Set(EDUCATION_GRADES).size).toBe(EDUCATION_GRADES.length);
   });
 });
