@@ -4,6 +4,8 @@ import { EmptyState } from "@/components/empty-state";
 import { AddEntry, VoidEntry } from "@/components/ledger/ledger-controls";
 import { ManageCategories, type ManagedCategory } from "@/components/ledger/manage-categories";
 import { LedgerMonthSelect } from "@/components/ledger/ledger-month-select";
+import { FilterChips } from "@/components/search/filter-chips";
+import { LiveSearch } from "@/components/search/live-search";
 import { StatTile } from "@/components/dashboard/stat-tile";
 import {
   Table,
@@ -18,6 +20,13 @@ import { formatDate, formatRupees, todayInPakistan } from "@/lib/format";
 import { loadLedger } from "@/lib/ledger";
 import { currentMonthKey, formatMonth, parseMonthKey } from "@/lib/months";
 import { createClient } from "@/lib/supabase/server";
+import { cleanSearch } from "@/lib/students";
+
+const KIND_OPTIONS = [
+  { value: "all", label: "All" },
+  { value: "income", label: "Income" },
+  { value: "expense", label: "Expenses" },
+] as const;
 
 export const metadata: Metadata = { title: "Income and expenses" };
 
@@ -26,7 +35,7 @@ const HEAD = "text-xs font-medium tracking-wide text-muted-foreground uppercase"
 export default async function LedgerPage({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string | string[] }>;
+  searchParams: Promise<{ month?: string | string[]; q?: string | string[]; kind?: string | string[] }>;
 }) {
   const [user, params] = await Promise.all([requireActiveUser(), searchParams]);
   const now = new Date();
@@ -37,6 +46,21 @@ export default async function LedgerPage({
   const monthKey = parsed !== null && parsed > currentKey ? currentKey : parsed;
 
   const result = await loadLedger(monthKey);
+
+  const q = cleanSearch(typeof params.q === "string" ? params.q : "");
+  const kind = KIND_OPTIONS.find((o) => o.value === params.kind)?.value ?? "all";
+  const needle = q.toLowerCase();
+  const shownEntries =
+    result.ok
+      ? result.data.entries.filter(
+          (entry) =>
+            (kind === "all" || entry.kind === kind) &&
+            (needle === "" ||
+              entry.categoryName.toLowerCase().includes(needle) ||
+              (entry.note ?? "").toLowerCase().includes(needle)),
+        )
+      : [];
+  const filtering = q !== "" || kind !== "all";
 
   // The owner also sees switched-off categories so they can manage the list.
   let managedCategories: ManagedCategory[] = [];
@@ -88,15 +112,37 @@ export default async function LedgerPage({
             />
           </div>
 
-          {result.data.entries.length === 0 ? (
+          {result.data.entries.length > 0 ? (
+            <div className="space-y-3">
+              <LiveSearch label="Search entries" placeholder="Category or note" initial={q} />
+              <FilterChips
+                label="Income or expenses"
+                param="kind"
+                options={KIND_OPTIONS}
+                current={kind}
+                basePath="/ledger"
+                keep={{ month: typeof params.month === "string" ? params.month : "", q, kind: "" }}
+              />
+            </div>
+          ) : null}
+
+          {shownEntries.length === 0 ? (
             <EmptyState
               icon={Wallet}
-              title={monthKey === null ? "No entries yet" : `Nothing in ${formatMonth(monthKey)}`}
+              title={
+                filtering
+                  ? "No entries match"
+                  : monthKey === null
+                    ? "No entries yet"
+                    : `Nothing in ${formatMonth(monthKey)}`
+              }
               action={
-                <AddEntry categories={result.data.categories} today={todayInPakistan(now)} />
+                filtering ? null : <AddEntry categories={result.data.categories} today={todayInPakistan(now)} />
               }
             >
-              Record rent, fuel, printing or any other money in or out that is not a student payment.
+              {filtering
+                ? "Try different words, or show both income and expenses."
+                : "Record rent, fuel, printing or any other money in or out that is not a student payment."}
             </EmptyState>
           ) : (
             <div className="rounded-lg border border-border bg-card">
@@ -115,7 +161,7 @@ export default async function LedgerPage({
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {result.data.entries.map((entry) => {
+                  {shownEntries.map((entry) => {
                     const voided = entry.status === "voided";
                     return (
                       <TableRow key={entry.id} className="h-9 hover:bg-muted/30 transition-colors">

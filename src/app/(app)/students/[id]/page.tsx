@@ -3,7 +3,7 @@ import { isEducationLevel } from "@/lib/education";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, MessageCircle, Phone, GraduationCap } from "lucide-react";
+import { Check, GraduationCap, MessageCircle, Phone, Plus } from "lucide-react";
 import { z } from "zod";
 import { DocumentUpload } from "@/components/admission/document-controls";
 import { DocumentActions, DocumentThumb, PhotoPreview } from "@/components/documents/document-viewer";
@@ -11,7 +11,7 @@ import { Avatar } from "@/components/media/avatar";
 import { EditStudent } from "@/components/students/edit-student";
 import { getStudentPhotoUrls } from "@/components/students/student-photos";
 import { StatusBadge } from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
 import {
   Table,
@@ -184,6 +184,10 @@ export default async function StudentPage({
               <Phone aria-hidden="true" />
               Call
             </Button>
+            <Link href={`/enrolments/new?student=${s.id}`} className={buttonVariants({ variant: "outline" })}>
+              <Plus aria-hidden="true" />
+              New programme
+            </Link>
             <EditStudent
               canEditCnic={owner}
               student={{

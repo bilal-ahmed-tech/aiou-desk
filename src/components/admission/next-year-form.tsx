@@ -103,11 +103,11 @@ export function NextYearForm({
           }`}
         >
           <span>Semester</span>
-          <span className="text-right">
+          <span>
             Student fee (Rs)
             <RequiredMark />
           </span>
-          {owner ? <span className="text-right">AIOU fee (Rs)</span> : null}
+          {owner ? <span>AIOU fee (Rs)</span> : null}
         </div>
         {labels.map((label, index) => (
           <div

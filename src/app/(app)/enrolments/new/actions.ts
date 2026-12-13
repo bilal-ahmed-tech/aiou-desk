@@ -23,6 +23,8 @@ import { saveCertificate } from "@/lib/education-server";
 import { normalizeCnic } from "@/lib/identity";
 import { fail, ok, type ActionResult } from "@/lib/result";
 import { formatSession } from "@/lib/sessions";
+import type { StudentAdmissionSummary } from "@/lib/student-admissions";
+import { getStudentHistory } from "@/lib/student-history";
 import { createClient } from "@/lib/supabase/server";
 import type { Functions } from "@/lib/supabase/types";
 
@@ -48,6 +50,13 @@ export async function findStudentByCnic(cnic: string): Promise<ActionResult<Exis
     fatherName: data.father_name,
     phone: data.phone,
   });
+}
+
+/** The student's earlier admissions, so the form can show them and warn about a repeat. */
+export async function loadStudentHistory(studentId: string): Promise<ActionResult<StudentAdmissionSummary[]>> {
+  await requireActiveUser();
+  if (!z.uuid().safeParse(studentId).success) return ok([]);
+  return ok(await getStudentHistory(studentId));
 }
 
 /**
