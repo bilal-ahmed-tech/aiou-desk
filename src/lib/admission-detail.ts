@@ -58,6 +58,9 @@ export interface ObjectionLine {
   objectedOn: string;
   note: string;
   resolvedAt: string | null;
+  /** "fixed" or "not_fixed"; null while the objection is open. */
+  resolution: "fixed" | "not_fixed" | null;
+  resolutionNote: string | null;
 }
 
 export interface RefundLine {
@@ -130,7 +133,7 @@ export async function loadAdmissionDetail(id: string): Promise<AdmissionDetailRe
       .order("created_at", { ascending: false }),
     supabase
       .from("objections")
-      .select("id, objected_on, note, resolved_at")
+      .select("id, objected_on, note, resolved_at, resolution, resolution_note")
       .eq("admission_id", id)
       .order("objected_on", { ascending: false }),
     supabase
@@ -233,6 +236,8 @@ export async function loadAdmissionDetail(id: string): Promise<AdmissionDetailRe
         objectedOn: row.objected_on,
         note: row.note,
         resolvedAt: row.resolved_at,
+        resolution: row.resolution === "fixed" || row.resolution === "not_fixed" ? row.resolution : null,
+        resolutionNote: row.resolution_note,
       })),
       refunds: (refunds.data ?? []).map((row) => ({
         id: row.id,

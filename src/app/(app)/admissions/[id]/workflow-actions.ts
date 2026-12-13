@@ -71,7 +71,12 @@ export async function addObjection(input: unknown): Promise<ActionResult> {
   return ok(undefined);
 }
 
-const resolveSchema = z.object({ admissionId: z.uuid(), objectionId: z.uuid() });
+const resolveSchema = z.object({
+  admissionId: z.uuid(),
+  objectionId: z.uuid(),
+  resolution: z.enum(["fixed", "not_fixed"]),
+  note: z.string().trim().min(3, "Write a short note on how it ended.").max(500),
+});
 
 export async function resolveObjection(input: unknown): Promise<ActionResult> {
   await requireActiveUser();
@@ -80,6 +85,8 @@ export async function resolveObjection(input: unknown): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("resolve_objection", {
     p_objection_id: parsed.data.objectionId,
+    p_resolution: parsed.data.resolution,
+    p_note: parsed.data.note,
   });
   if (error) return fail(error);
   refresh(parsed.data.admissionId);
