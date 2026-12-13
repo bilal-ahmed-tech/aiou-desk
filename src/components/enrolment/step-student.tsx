@@ -1,3 +1,4 @@
+import { EducationEditor } from "@/components/education/education-editor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -219,6 +220,11 @@ export function StepStudent({
           onChange={(event) => onChange({ studentNotes: event.target.value })}
         />
       </Field>
+      <EducationEditor
+        entries={state.education}
+        errors={errors}
+        onChange={(education) => onChange({ education })}
+      />
     </div>
   );
 }

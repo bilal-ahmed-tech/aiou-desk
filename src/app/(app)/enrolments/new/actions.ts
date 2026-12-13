@@ -18,6 +18,8 @@ import {
   type ExistingStudent,
   type SuggestedFee,
 } from "@/lib/enrolment";
+import { checkEducation, EDUCATION_LEVELS, type EducationFields } from "@/lib/education";
+import { saveCertificate } from "@/lib/education-server";
 import { normalizeCnic } from "@/lib/identity";
 import { fail, ok, type ActionResult } from "@/lib/result";
 import { formatSession } from "@/lib/sessions";
@@ -187,6 +189,30 @@ function text(form: FormData, key: string): string {
   return typeof value === "string" ? value : "";
 }
 
+const educationItemSchema = z.object({
+  key: z.string().min(1).max(60),
+  level: z.enum(EDUCATION_LEVELS.map((l) => l.value) as [string, ...string[]]),
+  degreeName: z.string().max(200),
+  institute: z.string().max(400),
+  rollNo: z.string().max(200),
+  passingYear: z.string().max(10),
+  obtainedMarks: z.string().max(20),
+  totalMarks: z.string().max(20),
+  grade: z.string().max(200),
+});
+
+/** The degrees sent with the enrolment extras. A bad or missing list is treated as none. */
+function parseEducation(json: string): { key: string; fields: EducationFields }[] {
+  if (json === "") return [];
+  try {
+    const parsed = z.array(educationItemSchema).max(12).safeParse(JSON.parse(json));
+    if (!parsed.success) return [];
+    return parsed.data.map(({ key, ...fields }) => ({ key, fields: fields as EducationFields }));
+  } catch {
+    return [];
+  }
+}
+
 /** Reads and checks an uploaded file. Returns the bytes and mime, or a message. */
 async function readFile(
   form: FormData,
@@ -296,6 +322,32 @@ export async function saveEnrolmentExtras(formData: FormData): Promise<ActionRes
           p_original_name: photo.name,
         });
         if (error) warnings.push("The student photo was not saved. It can be added on the admission page.");
+      }
+    }
+  }
+
+  // Previous education ------------------------------------------------------
+  const degrees = parseEducation(text(formData, "education"));
+  for (const [index, degree] of degrees.entries()) {
+    const checked = checkEducation(degree.fields, new Date().getFullYear());
+    if (!checked.ok) {
+      warnings.push(`Degree ${index + 1} was not saved. Add it on the student page.`);
+      continue;
+    }
+    const { data: saved, error } = await supabase
+      .from("student_education")
+      .insert({ student_id: d.studentId, ...checked.row })
+      .select("id")
+      .single();
+    if (error) {
+      warnings.push(`Degree ${index + 1} was not saved. Add it on the student page.`);
+      continue;
+    }
+    const file = formData.get(`educationCert_${degree.key}`);
+    if (file instanceof File && file.size > 0) {
+      const problem = await saveCertificate(supabase, d.studentId, saved.id, checked.row, file);
+      if (problem !== null) {
+        warnings.push(`The certificate for degree ${index + 1} was not saved: ${problem}`);
       }
     }
   }

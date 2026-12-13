@@ -20,6 +20,7 @@ export const AUDIT_TABLES = [
   "ledger_categories",
   "documents",
   "student_credentials",
+  "student_education",
 ] as const;
 
 export type AuditTable = (typeof AUDIT_TABLES)[number];
@@ -119,6 +120,7 @@ const TABLE_LABELS: Record<string, string> = {
   ledger_categories: "Ledger categories",
   documents: "Documents",
   student_credentials: "Credentials",
+  student_education: "Education",
 };
 
 const FIELD_LABELS: Record<string, string> = {

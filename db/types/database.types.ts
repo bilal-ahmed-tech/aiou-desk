@@ -1041,6 +1041,73 @@ export type Database = {
           },
         ]
       }
+      student_education: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          degree_name: string | null
+          document_id: string | null
+          grade: string | null
+          id: string
+          institute: string
+          level: string
+          obtained_marks: number | null
+          passing_year: number
+          roll_no: string | null
+          student_id: string
+          total_marks: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          degree_name?: string | null
+          document_id?: string | null
+          grade?: string | null
+          id?: string
+          institute: string
+          level: string
+          obtained_marks?: number | null
+          passing_year: number
+          roll_no?: string | null
+          student_id: string
+          total_marks?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          degree_name?: string | null
+          document_id?: string | null
+          grade?: string | null
+          id?: string
+          institute?: string
+          level?: string
+          obtained_marks?: number | null
+          passing_year?: number
+          roll_no?: string | null
+          student_id?: string
+          total_marks?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_education_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_education_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       students: {
         Row: {
           address: string | null
