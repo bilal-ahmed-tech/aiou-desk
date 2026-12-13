@@ -27,8 +27,12 @@ const TAB_HREFS = new Set(TABS.map((tab) => tab.href));
  */
 export function BottomTabBar({ items }: { items: readonly Item[] }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  // The sheet belongs to the page it was opened on, so going to another page closes it.
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const open = openPath === pathname;
+  const setOpen = (next: boolean) => setOpenPath(next ? pathname : null);
   const sheetRef = useRef<HTMLDivElement>(null);
+  const moreButtonRef = useRef<HTMLButtonElement>(null);
 
   const allowed = new Set(items.map((item) => item.href));
   const tabs = TABS.filter((tab) => allowed.has(tab.href));
@@ -41,8 +45,26 @@ export function BottomTabBar({ items }: { items: readonly Item[] }) {
 
   useEffect(() => {
     if (!open) return;
+    const trigger = moreButtonRef.current;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpenPath(null);
+        return;
+      }
+      // Keep Tab inside the sheet, so focus never lands on the page behind it.
+      if (event.key !== "Tab") return;
+      const focusable = sheetRef.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
+      if (focusable === undefined || focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (first === undefined || last === undefined) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
     const previous = document.body.style.overflow;
@@ -51,6 +73,8 @@ export function BottomTabBar({ items }: { items: readonly Item[] }) {
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = previous;
+      // Put focus back on the button that opened the sheet.
+      trigger?.focus();
     };
   }, [open]);
 
@@ -93,6 +117,7 @@ export function BottomTabBar({ items }: { items: readonly Item[] }) {
           {more.length > 0 ? (
             <li className="flex-1">
               <button
+                ref={moreButtonRef}
                 type="button"
                 onClick={() => setOpen(true)}
                 aria-expanded={open}
@@ -131,7 +156,7 @@ export function BottomTabBar({ items }: { items: readonly Item[] }) {
             role="dialog"
             aria-modal="true"
             aria-label="More"
-            className="absolute inset-x-0 bottom-0 max-h-[80vh] animate-in overflow-y-auto rounded-t-2xl border-t border-border bg-card pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-dropdown slide-in-from-bottom-4 fade-in duration-200"
+            className="absolute inset-x-0 bottom-0 max-h-[80dvh] animate-in overflow-y-auto rounded-t-2xl border-t border-border bg-card pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-dropdown slide-in-from-bottom-4 fade-in duration-200"
           >
             <div className="flex items-center justify-between px-4 pt-4 pb-2">
               <h2 className="text-sm font-semibold">More</h2>

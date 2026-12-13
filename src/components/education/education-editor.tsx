@@ -82,7 +82,6 @@ export function EducationEditor({
                 label="Certificate or marksheet"
                 htmlFor={`education-${entry.key}-certificate`}
                 optional
-                hint="JPG, PNG, WebP or PDF, up to 5 MB."
               >
                 <FileDropzone
                   id={`education-${entry.key}-certificate`}

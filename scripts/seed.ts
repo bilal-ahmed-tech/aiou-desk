@@ -1,483 +1,244 @@
 /**
- * Seed script for AIOU Desk demo data
- * Run with: pnpm seed
+ * Demo data for AIOU Desk. Run with: pnpm seed -- --yes
  *
- * This script inserts comprehensive demo data:
- * - Students with all fields (name, CNIC, phone, address, district, tehsil, referral, etc.)
- * - Admissions (various programmes, statuses, sessions)
- * - Fee items (semester fees, AIOU fees)
- * - Payments (various methods, amounts, some voided)
- * - Objections (some resolved, some open)
- * - Refunds (cancelled admissions with money returned)
- * - Ledger entries (income, expenses)
- * - Ledger categories
- * - Settings update
+ * Every row is made through the same database functions the app uses (enrol_student,
+ * record_payment, add_year_fees, add_objection, resolve_objection, set_admission_status,
+ * record_refund, set_fee_due_date), so the demo data always follows the real rules: first
+ * year only, payments fill the oldest fee first, credit carries forward, and so on.
+ *
+ * It signs in as the OWNER with SEED_EMAIL and SEED_PASSWORD (put them in .env.local).
+ * It does not need the service role key. A student whose CNIC (starts with 99900) already
+ * exists is skipped, so running it twice adds nothing twice.
+ *
+ * The app never deletes records, so there is no clear script. To start again on a
+ * development project, reset the database (pnpm db:reset) or use a fresh project.
  */
-
-import "dotenv/config";
 import { createClient } from "@supabase/supabase-js";
-import { readFileSync } from "fs";
-import { resolve } from "path";
+import type { Database } from "../db/types/database.types";
+import { PROGRAMMES } from "../src/data/programmes";
 
-// Load .env.local explicitly
-const envPath = resolve(process.cwd(), ".env.local");
 try {
-  const envContent = readFileSync(envPath, "utf-8");
-  envContent.split("\n").forEach((line) => {
-    const [key, ...valueParts] = line.split("=");
-    const value = valueParts.join("=");
-    if (key && value && !key.startsWith("#")) {
-      process.env[key.trim()] = value.trim();
-    }
-  });
-} catch (e) {
-  console.log("No .env.local found, using existing environment variables");
+  process.loadEnvFile(".env.local");
+} catch {
+  // No .env.local: use the variables already in the environment.
 }
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+const email = process.env.SEED_EMAIL;
+const password = process.env.SEED_PASSWORD;
 
-if (!supabaseUrl || !supabaseKey) {
-  console.error("Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in .env.local");
-  console.error("The seed script requires SUPABASE_SERVICE_ROLE_KEY to bypass RLS.");
+if (!process.argv.includes("--yes")) {
+  console.error(`This adds demo students, payments and objections to ${url ?? "your project"}.`);
+  console.error("Run it only on a development project. Add --yes to go ahead.");
+  process.exit(1);
+}
+if (!url || !key || !email || !password) {
+  console.error("Set NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SEED_EMAIL and SEED_PASSWORD.");
   process.exit(1);
 }
 
-// Use service role key to bypass RLS entirely
-const supabase = createClient(supabaseUrl, supabaseKey, {
-  auth: {
-    autoRefreshToken: false,
-    persistSession: false,
-  },
-  db: {
-    schema: "public",
-  },
-});
+const supabase = createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
-// Constants
-const TODAY = new Date().toISOString().split("T")[0];
+type Method = Database["public"]["Enums"]["payment_method"];
 
-// Helper: generate UUID
-function uuid() {
-  return crypto.randomUUID();
+function iso(daysFromToday: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + daysFromToday);
+  return d.toISOString().slice(0, 10);
 }
 
-// Helper: Pakistan names and locations
-const PAKISTAN_NAMES = [
-  "Ahmed Khan", "Fatima Bibi", "Muhammad Ali", "Ayesha Siddiqui", "Imran Shah",
-  "Zainab Ahmed", "Hassan Raza", "Sana Malik", "Bilal Hussain", "Maryam Khan",
-  "Usman Ghani", "Khadija Ali", "Tariq Mehmood", "Saima Aziz", "Nasir Iqbal",
-  "Rukhsana Parveen", "Fahad Khan", "Sadaf Javed", "Abdul Rehman", "Nadia Kausar",
+function must<T>(result: { data: T; error: { message: string } | null }, what: string): NonNullable<T> {
+  if (result.error !== null) throw new Error(`${what}: ${result.error.message}`);
+  if (result.data === null || result.data === undefined) throw new Error(`${what}: no data`);
+  return result.data;
+}
+
+function programme(groupCode: string): { code: string; name: string } {
+  const found = PROGRAMMES.find((p) => p.groupCode === groupCode && !("retired" in p && p.retired));
+  if (found === undefined) throw new Error(`No programme in group ${groupCode}`);
+  return { code: found.code, name: found.fullName };
+}
+
+interface Scenario {
+  cnic: string;
+  name: string;
+  father: string;
+  phone: string;
+  group: string;
+  semesters: number;
+  session: string;
+  fees: number[];
+  aiou?: number[];
+  discount?: { type: "fixed" | "percent"; value: number };
+  referral?: string;
+  /** What happens after enrolment. */
+  run: (admissionId: string, studentId: string) => Promise<void>;
+}
+
+async function pay(admissionId: string, amount: number, method: Method, daysAgo: number, direct = false) {
+  must(
+    await supabase.rpc("record_payment", {
+      p_admission_id: admissionId,
+      p_amount: amount,
+      p_method: method,
+      p_paid_on: iso(-daysAgo),
+      p_paid_direct_to_aiou: direct,
+    }),
+    "payment",
+  );
+}
+
+type Degree = Omit<Database["public"]["Tables"]["student_education"]["Insert"], "student_id">;
+
+async function degrees(studentId: string, rows: Degree[]) {
+  const result = await supabase.from("student_education").insert(rows.map((r) => ({ ...r, student_id: studentId })));
+  if (result.error) throw new Error(`education: ${result.error.message}`);
+}
+
+const SCENARIOS: Scenario[] = [
+  {
+    cnic: "9990000000001", name: "Ayesha Khan", father: "Muhammad Khan", phone: "03001110001",
+    group: "matric", semesters: 2, session: "2026-autumn", fees: [7500, 7500], aiou: [3000, 3000],
+    run: async (a, s) => {
+      await pay(a, 7500, "cash", 40);
+      await pay(a, 7500, "easypaisa", 10);
+      must(await supabase.rpc("set_admission_status", { p_admission_id: a, p_status: "confirmed" }), "confirm");
+      await degrees(s, [
+        { level: "matric", degree_name: "Science", institute: "BISE Lahore", passing_year: 2024, obtained_marks: 850, total_marks: 1100, grade: "A" },
+      ]);
+    },
+  },
+  {
+    cnic: "9990000000002", name: "Bilal Ahmed", father: "Rashid Ahmed", phone: "03001110002",
+    group: "intermediate", semesters: 4, session: "2026-autumn", fees: [8000, 8000], aiou: [3500, 3500],
+    run: async (a, s) => {
+      await pay(a, 5000, "cash", 6);
+      const fee = must(
+        await supabase.from("fee_items").select("id").eq("admission_id", a).eq("semester_number", 1).single(),
+        "fee lookup",
+      );
+      must(await supabase.rpc("set_fee_due_date", { p_fee_item_id: fee.id, p_due_date: iso(14) }), "due date");
+      await degrees(s, [
+        { level: "matric", institute: "BISE Gujranwala", passing_year: 2022, obtained_marks: 780, total_marks: 1100 },
+      ]);
+    },
+  },
+  {
+    cnic: "9990000000003", name: "Sana Malik", father: "Tariq Malik", phone: "03001110003",
+    group: "bs-ba-bsc", semesters: 8, session: "2025-autumn", fees: [9000, 9000], aiou: [4000, 4000],
+    run: async (a, s) => {
+      await pay(a, 18000, "abl", 90);
+      await pay(a, 4000, "jazzcash", 20); // more than the fees: kept as credit
+      must(
+        await supabase.rpc("add_year_fees", { p_admission_id: a, p_student_fees: [9500, 9500], p_aiou_fees: [4200, 4200] }),
+        "next year",
+      );
+      await degrees(s, [
+        { level: "matric", institute: "BISE Lahore", passing_year: 2020, obtained_marks: 900, total_marks: 1100, grade: "A+" },
+        { level: "intermediate", degree_name: "FA", institute: "BISE Lahore", passing_year: 2022, obtained_marks: 760, total_marks: 1100, grade: "B" },
+      ]);
+    },
+  },
+  {
+    cnic: "9990000000004", name: "Usman Tariq", father: "Tariq Hussain", phone: "03001110004",
+    group: "intermediate", semesters: 4, session: "2025-autumn", fees: [7000, 7000],
+    run: async (a) => { await pay(a, 14000, "cash", 120); }, // next year's fees not entered yet
+  },
+  {
+    cnic: "9990000000005", name: "Hira Noor", father: "Noor Muhammad", phone: "03001110005",
+    group: "matric", semesters: 2, session: "2026-autumn", fees: [6500, 6500], referral: "Haji Sadiq",
+    run: async () => undefined, // nothing paid yet
+  },
+  {
+    cnic: "9990000000006", name: "Zain Abbas", father: "Abbas Ali", phone: "03001110006",
+    group: "matric", semesters: 2, session: "2026-autumn", fees: [7000, 7000],
+    run: async (a) => {
+      await pay(a, 3000, "easypaisa", 5);
+      must(await supabase.rpc("add_objection", { p_admission_id: a, p_note: "CNIC copy is not clear", p_objected_on: iso(-4) }), "objection");
+    },
+  },
+  {
+    cnic: "9990000000007", name: "Maryam Siddiqui", father: "Siddiq Ahmed", phone: "03001110007",
+    group: "intermediate", semesters: 2, session: "2026-autumn", fees: [7200, 7200],
+    run: async (a) => {
+      await pay(a, 7200, "cash", 30);
+      const first = must(await supabase.rpc("add_objection", { p_admission_id: a, p_note: "Photo too dark", p_objected_on: iso(-20) }), "objection 1");
+      const second = must(await supabase.rpc("add_objection", { p_admission_id: a, p_note: "Father CNIC missing", p_objected_on: iso(-18) }), "objection 2");
+      must(await supabase.rpc("resolve_objection", { p_objection_id: first.id, p_resolution: "fixed", p_note: "New photo sent and accepted" }), "close 1");
+      must(await supabase.rpc("resolve_objection", { p_objection_id: second.id, p_resolution: "not_fixed", p_note: "Father has passed away; AIOU accepted the guardian's CNIC" }), "close 2");
+    },
+  },
+  {
+    cnic: "9990000000008", name: "Fahad Iqbal", father: "Iqbal Hussain", phone: "03001110008",
+    group: "matric", semesters: 2, session: "2026-autumn", fees: [6800, 6800],
+    run: async (a) => {
+      await pay(a, 6000, "cash", 25);
+      must(
+        await supabase.rpc("set_admission_status", { p_admission_id: a, p_status: "cancelled", p_cancel_reason: "student_left", p_cancel_note: "Moved abroad" }),
+        "cancel",
+      );
+      must(await supabase.rpc("record_refund", { p_admission_id: a, p_amount: 2000, p_method: "cash", p_returned_on: iso(-15), p_note: "Part of the fee returned" }), "refund");
+    },
+  },
+  {
+    cnic: "9990000000009", name: "Nimra Aslam", father: "Aslam Javed", phone: "03001110009",
+    group: "intermediate", semesters: 2, session: "2026-autumn", fees: [7500, 7500], aiou: [3200, 3200],
+    discount: { type: "percent", value: 10 },
+    run: async (a) => { await pay(a, 6750, "one_link", 12, true); }, // paid straight to AIOU
+  },
 ];
-
-const DISTRICTS = [
-  "karachi-central", "karachi-east", "karachi-south", "karachi-west", "hyderabad",
-  "lahore", "faisalabad", "rawalpindi", "multan", "gujranwala", "peshawar",
-  "quetta", "islamabad", "sialkot", "sargodha",
-];
-
-const PROGRAMMES = [
-  { code: "BA", name: "Bachelor of Arts" },
-  { code: "BBA", name: "Bachelor of Business Administration" },
-  { code: "BSCS", name: "Bachelor of Computer Science" },
-  { code: "BEd", name: "Bachelor of Education" },
-  { code: "MA", name: "Master of Arts" },
-  { code: "MBA", name: "Master of Business Administration" },
-  { code: "MCS", name: "Master of Computer Science" },
-];
-
-const SESSIONS = ["2024-spring", "2024-autumn", "2025-spring", "2025-autumn"];
-
-const PAYMENT_METHODS = ["cash", "abl", "mcb", "jazzcash", "easypaisa", "upaisa"] as const;
-
-const ADMISSION_STATUSES = ["advance", "in_process", "objection", "confirmed", "cancelled"] as const;
 
 async function main() {
-  // Get the owner ID from profiles (must be run after you've logged in at least once)
-  const { data: profiles } = await supabase
-    .from("profiles")
-    .select("id")
-    .eq("role", "owner")
-    .eq("is_active", true)
-    .limit(1);
+  const signedIn = await supabase.auth.signInWithPassword({ email: email as string, password: password as string });
+  if (signedIn.error !== null) throw new Error(`Could not sign in: ${signedIn.error.message}`);
+  const profile = must(
+    await supabase.from("profiles").select("role").eq("id", signedIn.data.user.id).single(),
+    "profile",
+  );
+  if (profile.role !== "owner") throw new Error("Sign in as the owner. The seed adds AIOU fees, which only the owner may enter.");
 
-  const OWNER_ID = profiles?.[0]?.id;
-
-  if (!OWNER_ID) {
-    console.error("No active owner found in profiles. Please log in to the app first to create your profile.");
-    process.exit(1);
-  }
-
-  console.log(`Using owner ID: ${OWNER_ID}`);
-
-  // ============================================================================
-  // 1. Check if already seeded
-  // ============================================================================
-  const { count: studentCount } = await supabase
-    .from("students")
-    .select("*", { count: "exact", head: true });
-
-  if (studentCount && studentCount > 0) {
-    console.log(`Database already has ${studentCount} students. Skipping seed.`);
-    console.log("To re-seed, delete all data first (truncate tables manually).");
-    process.exit(0);
-  }
-
-  console.log("Starting seed...");
-
-  // ============================================================================
-  // 2. Ledger Categories
-  // ============================================================================
-  console.log("Creating ledger categories...");
-  const categories = [
-    { kind: "income", name: "Other work" },
-    { kind: "income", name: "Assignments" },
-    { kind: "income", name: "Printing" },
-    { kind: "income", name: "Tuition" },
-    { kind: "expense", name: "Office rent" },
-    { kind: "expense", name: "Utilities" },
-    { kind: "expense", name: "Transport" },
-    { kind: "expense", name: "Supplies" },
-    { kind: "expense", name: "Marketing" },
-  ];
-
-  for (const cat of categories) {
-    await supabase.from("ledger_categories").insert(cat);
-  }
-
-  // ============================================================================
-  // 3. Students (20 students with all fields)
-  // ============================================================================
-  console.log("Creating students...");
-  const students: any[] = [];
-
-  for (let i = 0; i < 20; i++) {
-    const name = PAKISTAN_NAMES[i % PAKISTAN_NAMES.length] ?? "Student Khan";
-    const [firstName = "Student", lastName = "Khan"] = name.split(" ");
-    const cnic = `${String(50000 + i).padStart(5, "0")}${String(10000000 + i * 1234).padStart(8, "0")}`;
-    const phone = `+92300${String(1000000 + i * 5678).slice(0, 7)}`;
-    const district = DISTRICTS[i % DISTRICTS.length] ?? "lahore";
-    const hasReferral = i < 10;
-
-    const student = {
-      id: uuid(),
-      full_name: name,
-      father_name: `${lastName} Khan`,
-      cnic,
-      phone,
-      whatsapp_mode: i % 3 === 0 ? "different" : "same_as_phone",
-      whatsapp_number: i % 3 === 0 ? `+92301${String(2000000 + i * 9012).slice(0, 7)}` : null,
-      email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}${i}@example.com`,
-      district_code: district,
-      tehsil: district === "karachi-central" ? "Gulshan" : district === "lahore" ? "Gulberg" : "Central",
-      address: `House ${i + 1}, Street ${i + 2}, ${district.toUpperCase()}`,
-      notes: i % 5 === 0 ? "Active student, punctual with payments" : null,
-      referral_name: hasReferral ? PAKISTAN_NAMES[(i + 5) % PAKISTAN_NAMES.length] : null,
-      referral_phone: hasReferral ? `+92302${String(3000000 + i * 3456).slice(0, 7)}` : null,
-      created_by: OWNER_ID,
-    };
-
-    students.push(student);
-  }
-
-  const { error: studentsError } = await supabase.from("students").insert(students);
-  if (studentsError) {
-    console.error("Failed to insert students:", studentsError);
-    process.exit(1);
-  }
-  console.log(`Created ${students.length} students`);
-
-  // ============================================================================
-  // 4. Admissions + Fee Items
-  // ============================================================================
-  console.log("Creating admissions and fee items...");
-  const admissions: any[] = [];
-  const feeItems: any[] = [];
-
-  for (let i = 0; i < students.length; i++) {
-    const student = students[i];
-    const programme = PROGRAMMES[i % PROGRAMMES.length];
-    const session = SESSIONS[i % SESSIONS.length];
-    if (programme === undefined || session === undefined) continue;
-    const status = ADMISSION_STATUSES[i % ADMISSION_STATUSES.length];
-    const semesterCount = 2 + (i % 3); // 2-4 semesters
-    const deliveryMode = i % 4 === 0 ? "face_to_face" : "odl";
-
-    const admission = {
-      id: uuid(),
-      student_id: student.id,
-      programme_code: programme.code,
-      programme_name: programme.name,
-      delivery_mode: deliveryMode,
-      campus_code: deliveryMode === "face_to_face" ? "main" : null,
-      start_session: session,
-      semester_count: semesterCount,
-      status,
-      discount_type: i % 10 === 0 ? "percent" : null,
-      discount_value: i % 10 === 0 ? 10 : 0,
-      aiou_student_id: `AIOU-${10000 + i}`,
-      needs_check: status === "confirmed" && i % 3 === 0,
-      checked_by: status === "confirmed" && i % 3 === 0 ? OWNER_ID : null,
-      checked_at: status === "confirmed" && i % 3 === 0 ? new Date().toISOString() : null,
-      submitted_on: new Date(Date.now() - i * 86400000 * 30).toISOString().split("T")[0],
-      confirmed_on: status === "confirmed" ? new Date(Date.now() - i * 86400000 * 15).toISOString().split("T")[0] : null,
-      cancel_reason: status === "cancelled" ? (i % 2 === 0 ? "student_left" : "changed_programme") : null,
-      cancel_note: status === "cancelled" ? "Requested by student" : null,
-      notes: i % 7 === 0 ? "Special case: part-time working student" : null,
-      created_by: OWNER_ID,
-    };
-
-    admissions.push(admission);
-
-    // Create fee items for each semester
-    for (let sem = 1; sem <= semesterCount; sem++) {
-      const studentFee = 35000 + (sem * 5000) + (i * 1000);
-      const aiouFee = 15000 + (sem * 2000);
-
-      const feeItem = {
-        id: uuid(),
-        admission_id: admission.id,
-        kind: "semester",
-        semester_number: sem,
-        session_code: `${session.split("-")[0]}-${sem % 2 === 0 ? "autumn" : "spring"}`,
-        description: `Semester ${sem}`,
-        student_fee: studentFee,
-      };
-
-      feeItems.push(feeItem);
-
-      // Also create semester_costs
-      await supabase.from("semester_costs").insert({
-        fee_item_id: feeItem.id,
-        aiou_fee: aiouFee,
-        aiou_fee_confirmed: status === "confirmed",
-        aiou_challan_no: `CHALLAN-${100000 + i * 100 + sem}`,
-        aiou_proof_path: i % 3 === 0 ? `proofs/challan-${i}-${sem}.jpg` : null,
-        aiou_paid_on: i % 2 === 0 ? new Date(Date.now() - i * 86400000 * 10).toISOString().split("T")[0] : null,
-      });
+  let made = 0;
+  for (const scenario of SCENARIOS) {
+    const existing = await supabase.from("students").select("id").eq("cnic", scenario.cnic).maybeSingle();
+    if (existing.data !== null) {
+      console.warn(`Skipped ${scenario.name}: already there.`);
+      continue;
     }
-
-    // Add extra fees for some students
-    if (i % 4 === 0) {
-      const extraFee = {
-        id: uuid(),
-        admission_id: admission.id,
-        kind: "extra",
-        semester_number: null,
-        session_code: session,
-        description: "Late fee",
-        student_fee: 2000,
-      };
-      feeItems.push(extraFee);
-    }
+    const prog = programme(scenario.group);
+    const admission = must(
+      await supabase.rpc("enrol_student", {
+        p_full_name: scenario.name,
+        p_father_name: scenario.father,
+        p_cnic: scenario.cnic,
+        p_phone: scenario.phone,
+        p_programme_code: prog.code,
+        p_programme_name: prog.name,
+        p_semester_count: scenario.semesters,
+        p_start_session: scenario.session,
+        p_student_fees: scenario.fees,
+        ...(scenario.aiou ? { p_aiou_fees: scenario.aiou } : {}),
+        ...(scenario.discount ? { p_discount_type: scenario.discount.type, p_discount_value: scenario.discount.value } : {}),
+        ...(scenario.referral ? { p_referral_name: scenario.referral } : {}),
+      }),
+      `enrol ${scenario.name}`,
+    );
+    await scenario.run(admission.id, admission.student_id);
+    made += 1;
+    console.warn(`Added ${scenario.name}`);
   }
 
-  const { error: admissionsError } = await supabase.from("admissions").insert(admissions);
-  if (admissionsError) {
-    console.error("Failed to insert admissions:", admissionsError);
-    process.exit(1);
+  const categories = must(await supabase.from("ledger_categories").select("id, kind, name").limit(20), "categories");
+  const income = categories.find((c) => c.kind === "income");
+  const expense = categories.find((c) => c.kind === "expense");
+  if (made > 0 && income && expense) {
+    must(await supabase.rpc("add_ledger_entry", { p_kind: "income", p_category_id: income.id, p_amount: 5000, p_entry_date: iso(-9), p_note: "Demo entry" }), "income");
+    must(await supabase.rpc("add_ledger_entry", { p_kind: "expense", p_category_id: expense.id, p_amount: 1800, p_entry_date: iso(-3), p_note: "Demo entry" }), "expense");
   }
-
-  const { error: feeItemsError } = await supabase.from("fee_items").insert(feeItems);
-  if (feeItemsError) {
-    console.error("Failed to insert fee items:", feeItemsError);
-    process.exit(1);
-  }
-  console.log(`Created ${admissions.length} admissions with ${feeItems.length} fee items`);
-
-  // ============================================================================
-  // 5. Payments
-  // ============================================================================
-  console.log("Creating payments...");
-  const payments: any[] = [];
-  const allocations: any[] = [];
-  let receiptSeq = 1;
-
-  for (let i = 0; i < admissions.length; i++) {
-    const admission = admissions[i];
-    const admissionFeeItems = feeItems.filter(f => f.admission_id === admission.id);
-
-    // Create 1-3 payments per admission
-    const paymentCount = 1 + (i % 3);
-
-    for (let p = 0; p < paymentCount; p++) {
-      const amount = 15000 + (p * 10000) + (i * 500);
-      const isVoided = i % 10 === 0 && p === 0;
-
-      const payment = {
-        id: uuid(),
-        receipt_seq: receiptSeq++,
-        admission_id: admission.id,
-        amount,
-        paid_on: new Date(Date.now() - (i * 86400000 * 30) - (p * 86400000 * 15)).toISOString().split("T")[0],
-        method: PAYMENT_METHODS[i % PAYMENT_METHODS.length],
-        note: p === 0 ? "First payment" : null,
-        proof_path: i % 2 === 0 ? `proofs/payment-${i}-${p}.jpg` : null,
-        paid_direct_to_aiou: i % 8 === 0,
-        status: isVoided ? "voided" : "posted",
-        void_reason: isVoided ? "Wrong amount entered" : null,
-        voided_by: isVoided ? OWNER_ID : null,
-        voided_at: isVoided ? new Date().toISOString() : null,
-        created_by: OWNER_ID,
-      };
-
-      payments.push(payment);
-
-      // Allocate to fee items (if not voided)
-      if (!isVoided && admissionFeeItems.length > 0) {
-        const feeItem = admissionFeeItems[p % admissionFeeItems.length];
-        allocations.push({
-          payment_id: payment.id,
-          fee_item_id: feeItem.id,
-          amount: Math.min(amount, feeItem.student_fee),
-        });
-      }
-    }
-  }
-
-  const { error: paymentsError } = await supabase.from("payments").insert(payments);
-  if (paymentsError) {
-    console.error("Failed to insert payments:", paymentsError);
-    process.exit(1);
-  }
-
-  const { error: allocationsError } = await supabase.from("payment_allocations").insert(allocations);
-  if (allocationsError) {
-    console.error("Failed to insert allocations:", allocationsError);
-    process.exit(1);
-  }
-  console.log(`Created ${payments.length} payments with ${allocations.length} allocations`);
-
-  // ============================================================================
-  // 6. Objections
-  // ============================================================================
-  console.log("Creating objections...");
-  const objections: any[] = [];
-
-  for (let i = 0; i < 5; i++) {
-    const admission = admissions.filter(a => a.status === "objection")[i] || admissions[i];
-
-    const objection = {
-      id: uuid(),
-      admission_id: admission.id,
-      objected_on: new Date(Date.now() - i * 86400000 * 5).toISOString().split("T")[0],
-      note: i % 2 === 0 ? "Short fee: documents missing" : "Certificate not verified",
-      previous_status: "in_process",
-      resolved_at: i % 2 === 0 ? new Date().toISOString() : null,
-      resolved_by: i % 2 === 0 ? OWNER_ID : null,
-      created_by: OWNER_ID,
-    };
-
-    objections.push(objection);
-  }
-
-  const { error: objectionsError } = await supabase.from("objections").insert(objections);
-  if (objectionsError) {
-    console.error("Failed to insert objections:", objectionsError);
-    process.exit(1);
-  }
-  console.log(`Created ${objections.length} objections`);
-
-  // ============================================================================
-  // 7. Refunds (for cancelled admissions)
-  // ============================================================================
-  console.log("Creating refunds...");
-  const refunds: any[] = [];
-
-  const cancelledAdmissions = admissions.filter(a => a.status === "cancelled");
-  for (let i = 0; i < Math.min(cancelledAdmissions.length, 3); i++) {
-    const admission = cancelledAdmissions[i];
-
-    const refund = {
-      id: uuid(),
-      admission_id: admission.id,
-      amount: 10000 + (i * 5000),
-      returned_on: new Date(Date.now() - i * 86400000 * 10).toISOString().split("T")[0],
-      method: PAYMENT_METHODS[i % PAYMENT_METHODS.length],
-      note: "Student left early, partial refund",
-      status: "posted",
-      created_by: OWNER_ID,
-    };
-
-    refunds.push(refund);
-  }
-
-  const { error: refundsError } = await supabase.from("refunds").insert(refunds);
-  if (refundsError) {
-    console.error("Failed to insert refunds:", refundsError);
-    process.exit(1);
-  }
-  console.log(`Created ${refunds.length} refunds`);
-
-  // ============================================================================
-  // 8. Ledger Entries
-  // ============================================================================
-  console.log("Creating ledger entries...");
-  const ledgerEntries: any[] = [];
-
-  const { data: categoriesData } = await supabase.from("ledger_categories").select("*");
-
-  if (categoriesData) {
-    for (let i = 0; i < 15; i++) {
-      const category = categoriesData[i % categoriesData.length];
-      const isIncome = category.kind === "income";
-
-      const entry = {
-        id: uuid(),
-        kind: category.kind,
-        category_id: category.id,
-        amount: 5000 + (i * 2000),
-        entry_date: new Date(Date.now() - i * 86400000 * 7).toISOString().split("T")[0],
-        note: isIncome ? "Payment received" : "Office expense",
-        status: i % 10 === 0 ? "voided" : "posted",
-        void_reason: i % 10 === 0 ? "Duplicate entry" : null,
-        voided_by: i % 10 === 0 ? OWNER_ID : null,
-        voided_at: i % 10 === 0 ? new Date().toISOString() : null,
-        created_by: OWNER_ID,
-      };
-
-      ledgerEntries.push(entry);
-    }
-  }
-
-  await supabase.from("ledger_entries").insert(ledgerEntries);
-  console.log(`Created ${ledgerEntries.length} ledger entries`);
-
-  // ============================================================================
-  // 9. Update Settings
-  // ============================================================================
-  console.log("Updating settings...");
-  await supabase
-    .from("settings")
-    .update({
-      business_name: "AIOU Education Center",
-      teacher_name: "Ahmed Khan",
-      teacher_phone: "+923001234567",
-      assistant_can_see_commission: false,
-      no_news_days: 21,
-    })
-    .eq("id", true);
-
-  // ============================================================================
-  // 10. Update receipt counter
-  // ============================================================================
-  console.log("Updating receipt counter...");
-  await supabase
-    .from("receipt_counter")
-    .update({ last_number: receiptSeq - 1 })
-    .eq("id", true);
-
-  console.log("\n✅ Seed completed successfully!");
-  console.log(`Summary:`);
-  console.log(`  - ${students.length} students`);
-  console.log(`  - ${admissions.length} admissions`);
-  console.log(`  - ${feeItems.length} fee items`);
-  console.log(`  - ${payments.length} payments`);
-  console.log(`  - ${objections.length} objections`);
-  console.log(`  - ${refunds.length} refunds`);
-  console.log(`  - ${ledgerEntries.length} ledger entries`);
-  console.log(`  - ${categories.length} ledger categories`);
-  console.log("\nYou can now log in and view the dashboard with demo data.");
+  console.warn(`Done. ${made} demo student(s) added.`);
 }
 
-main().catch(console.error);
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+});
