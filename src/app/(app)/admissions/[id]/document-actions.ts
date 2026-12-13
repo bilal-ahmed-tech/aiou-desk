@@ -79,19 +79,3 @@ export async function uploadDocument(formData: FormData): Promise<ActionResult> 
   revalidatePath(`/students/${d.studentId}`);
   return ok(undefined);
 }
-
-/** A link that opens a document for one minute. The file itself stays private. */
-export async function getDocumentUrl(documentId: unknown): Promise<ActionResult<{ url: string }>> {
-  await requireActiveUser();
-  const id = z.uuid().safeParse(documentId);
-  if (!id.success) return fail({ code: "P0001", message: "Document not found." });
-
-  const supabase = await createClient();
-  const doc = await supabase.from("documents").select("storage_path").eq("id", id.data).maybeSingle();
-  if (doc.error) return fail(doc.error);
-  if (doc.data === null) return fail({ code: "P0001", message: "Document not found." });
-
-  const signed = await supabase.storage.from("documents").createSignedUrl(doc.data.storage_path, 60);
-  if (signed.error) return fail(signed.error);
-  return ok({ url: signed.data.signedUrl });
-}

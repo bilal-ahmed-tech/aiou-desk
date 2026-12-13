@@ -1,16 +1,25 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Field, MONEY_INPUT, controlProps } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   digitsOnly,
+  EDUCATION_BOARDS,
+  EDUCATION_GRADES,
   EDUCATION_LEVELS,
+  educationYears,
   isEducationLevel,
   type EducationErrors,
   type EducationFields,
 } from "@/lib/education";
+
+const OTHER = "__other";
+const BOARD_ITEMS = [
+  ...EDUCATION_BOARDS.map((board) => ({ value: board as string, label: board as string })),
+  { value: OTHER, label: "Another board or university" },
+];
 
 const LEVEL_ITEMS = EDUCATION_LEVELS.map((level) => ({ value: level.value, label: level.label }));
 
@@ -35,6 +44,18 @@ export function EducationFieldset({
   certificate?: ReactNode;
 }) {
   const id = (name: string) => `${idPrefix}-${name}`;
+  const isListedBoard = (EDUCATION_BOARDS as readonly string[]).includes(value.institute);
+  // Typing a different board stays open even while the box is empty.
+  const [otherBoard, setOtherBoard] = useState(value.institute !== "" && !isListedBoard);
+  const boardChoice = otherBoard ? OTHER : isListedBoard ? value.institute : null;
+
+  const yearValues = educationYears(new Date().getFullYear());
+  if (value.passingYear !== "" && !yearValues.includes(value.passingYear)) yearValues.unshift(value.passingYear);
+  const yearItems = yearValues.map((year) => ({ value: year, label: year }));
+  const gradeValues: string[] = [...EDUCATION_GRADES];
+  if (value.grade !== "" && !gradeValues.includes(value.grade)) gradeValues.push(value.grade);
+  const gradeItems = gradeValues.map((grade) => ({ value: grade, label: grade }));
+
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <Field label="Kind of degree" htmlFor={id("level")} required error={errors.level}>
@@ -69,19 +90,52 @@ export function EducationFieldset({
       </Field>
       <Field
         label="Board or university"
-        htmlFor={id("institute")}
+        htmlFor={id(otherBoard ? "board" : "institute")}
         required
         error={errors.institute}
         className="sm:col-span-2"
       >
-        <Input
-          {...controlProps(id("institute"), errors.institute, true)}
-          autoComplete="off"
-          maxLength={120}
-          placeholder="For example: BISE Lahore"
-          value={value.institute}
-          onChange={(event) => onChange({ institute: event.target.value })}
-        />
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Select
+            items={BOARD_ITEMS}
+            value={boardChoice}
+            onValueChange={(next) => {
+              if (next === null) return;
+              if (next === OTHER) {
+                setOtherBoard(true);
+                onChange({ institute: "" });
+              } else {
+                setOtherBoard(false);
+                onChange({ institute: next });
+              }
+            }}
+          >
+            <SelectTrigger
+              {...controlProps(id(otherBoard ? "board" : "institute"), otherBoard ? undefined : errors.institute, true)}
+              className="w-full"
+            >
+              <SelectValue placeholder="Choose a board" />
+            </SelectTrigger>
+            <SelectContent>
+              {BOARD_ITEMS.map((board) => (
+                <SelectItem key={board.value} value={board.value}>
+                  {board.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {otherBoard ? (
+            <Input
+              {...controlProps(id("institute"), errors.institute, true)}
+              aria-label="Name of the board or university"
+              autoComplete="off"
+              maxLength={120}
+              placeholder="For example: University of the Punjab"
+              value={value.institute}
+              onChange={(event) => onChange({ institute: event.target.value })}
+            />
+          ) : null}
+        </div>
       </Field>
       <Field label="Roll number" htmlFor={id("rollNo")} optional error={errors.rollNo}>
         <Input
@@ -93,16 +147,24 @@ export function EducationFieldset({
         />
       </Field>
       <Field label="Year passed" htmlFor={id("passingYear")} required error={errors.passingYear}>
-        <Input
-          {...controlProps(id("passingYear"), errors.passingYear, true)}
-          inputMode="numeric"
-          autoComplete="off"
-          maxLength={4}
-          placeholder="2019"
-          className={MONEY_INPUT}
-          value={value.passingYear}
-          onChange={(event) => onChange({ passingYear: digitsOnly(event.target.value, 4) })}
-        />
+        <Select
+          items={yearItems}
+          value={value.passingYear === "" ? null : value.passingYear}
+          onValueChange={(next) => {
+            if (next !== null) onChange({ passingYear: next });
+          }}
+        >
+          <SelectTrigger {...controlProps(id("passingYear"), errors.passingYear, true)} className="w-full">
+            <SelectValue placeholder="Choose the year" />
+          </SelectTrigger>
+          <SelectContent>
+            {yearItems.map((year) => (
+              <SelectItem key={year.value} value={year.value}>
+                {year.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </Field>
       <Field label="Marks obtained" htmlFor={id("obtainedMarks")} optional error={errors.obtainedMarks}>
         <Input
@@ -127,14 +189,24 @@ export function EducationFieldset({
         />
       </Field>
       <Field label="Grade or division" htmlFor={id("grade")} optional error={errors.grade}>
-        <Input
-          {...controlProps(id("grade"), errors.grade)}
-          autoComplete="off"
-          maxLength={20}
-          placeholder="For example: A, or First division"
-          value={value.grade}
-          onChange={(event) => onChange({ grade: event.target.value })}
-        />
+        <Select
+          items={gradeItems}
+          value={value.grade === "" ? null : value.grade}
+          onValueChange={(next) => {
+            if (next !== null) onChange({ grade: next });
+          }}
+        >
+          <SelectTrigger {...controlProps(id("grade"), errors.grade)} className="w-full">
+            <SelectValue placeholder="Choose one" />
+          </SelectTrigger>
+          <SelectContent>
+            {gradeItems.map((grade) => (
+              <SelectItem key={grade.value} value={grade.value}>
+                {grade.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </Field>
       {certificate ? <div className="sm:col-span-2">{certificate}</div> : null}
     </div>

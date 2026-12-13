@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { getDocumentUrl, uploadDocument } from "@/app/(app)/admissions/[id]/document-actions";
+import { uploadDocument } from "@/app/(app)/admissions/[id]/document-actions";
 import { Field, controlProps } from "@/components/ui/field";
 import { FileDropzone } from "@/components/media/file-dropzone";
 import { Button } from "@/components/ui/button";
@@ -126,33 +126,5 @@ export function DocumentUpload({ admissionId, studentId }: { admissionId?: strin
         </form>
       </DialogContent>
     </Dialog>
-  );
-}
-
-export function OpenDocument({ documentId, label }: { documentId: string; label: string }) {
-  const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
-
-  function open() {
-    setError(null);
-    start(async () => {
-      const result = await getDocumentUrl(documentId);
-      if (result.ok) window.open(result.data.url, "_blank", "noopener,noreferrer");
-      else setError(result.error);
-    });
-  }
-
-  return (
-    <div className="flex shrink-0 flex-col items-end">
-      <Button variant="ghost" size="sm" disabled={pending} onClick={open}>
-        {pending ? "Opening…" : "Open"}
-        <span className="sr-only"> {label}</span>
-      </Button>
-      {error ? (
-        <p role="alert" className="text-xs text-danger-700 dark:text-danger-300">
-          {error}
-        </p>
-      ) : null}
-    </div>
   );
 }
