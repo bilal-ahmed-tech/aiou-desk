@@ -80,14 +80,14 @@ export function StepFees({
               }`}
             >
               <span>Semester</span>
-              <span className="text-right">
+              <span>
                 Student fee (Rs)
                 <span className="text-danger-600 dark:text-danger-400" aria-hidden="true">
                   {" "}
                   *
                 </span>
               </span>
-              {owner ? <span className="text-right">AIOU fee (Rs)</span> : null}
+              {owner ? <span>AIOU fee (Rs)</span> : null}
             </div>
 
             {Array.from({ length: count }, (_, index) => {

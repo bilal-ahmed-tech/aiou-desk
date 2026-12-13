@@ -281,3 +281,11 @@
   animation: landing-rise 420ms ease-out both;
   animation-delay: var(--d, 0ms);
 }
+
+/* Text always starts at the left edge of a box, so a column of boxes lines up. */
+@layer base {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+  textarea {
+    text-align: start;
+  }
+}

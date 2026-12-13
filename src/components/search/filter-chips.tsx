@@ -1,0 +1,61 @@
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+
+export interface ChipOption {
+  value: string;
+  label: string;
+}
+
+/**
+ * One row of choices drawn as links, so it works without scripts and keeps the other filters.
+ * Picking a choice goes back to the first page. The first option is the default and leaves
+ * the address clean.
+ */
+export function FilterChips({
+  label,
+  param,
+  options,
+  current,
+  basePath,
+  keep,
+}: {
+  label: string;
+  param: string;
+  options: readonly ChipOption[];
+  current: string;
+  basePath: string;
+  /** The other filters that are set now, to carry along. */
+  keep: Record<string, string>;
+}) {
+  const hrefFor = (value: string) => {
+    const params = new URLSearchParams();
+    for (const [key, val] of Object.entries(keep)) {
+      if (key !== param && key !== "page" && val !== "") params.set(key, val);
+    }
+    if (value !== options[0]?.value) params.set(param, value);
+    const text = params.toString();
+    return text === "" ? basePath : `${basePath}?${text}`;
+  };
+
+  return (
+    <nav aria-label={label} className="max-w-full overflow-x-auto">
+      <div className="flex w-max items-center gap-0.5 rounded-md bg-muted p-0.5 text-sm">
+        {options.map((option) => (
+          <Link
+            key={option.value}
+            href={hrefFor(option.value)}
+            aria-current={option.value === current ? "page" : undefined}
+            className={cn(
+              "rounded-sm px-3 py-1 font-medium whitespace-nowrap transition-colors",
+              option.value === current
+                ? "bg-card text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {option.label}
+          </Link>
+        ))}
+      </div>
+    </nav>
+  );
+}

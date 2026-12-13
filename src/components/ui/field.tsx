@@ -69,4 +69,4 @@ export function controlProps(id: string, error: string | undefined, required = f
 }
 
 /** Money and number boxes: right-aligned mono figures at the standard control height. */
-export const MONEY_INPUT = "text-right font-mono tabular-nums";
+export const MONEY_INPUT = "font-mono tabular-nums";

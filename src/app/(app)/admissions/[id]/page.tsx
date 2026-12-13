@@ -118,6 +118,12 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
           </div>
           <div className="flex flex-wrap items-center gap-2 border-t border-border bg-muted/40 px-4 py-2.5 sm:px-5 dark:bg-muted/20">
             <ChangeStatus admissionId={h.id} current={h.status} />
+            <Link
+              href={`/enrolments/new?student=${h.studentId}`}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              New programme
+            </Link>
             {h.status === "cancelled" ? null : (
               <AddObjection admissionId={h.id} today={todayInPakistan(new Date())} />
             )}

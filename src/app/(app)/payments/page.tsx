@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Paperclip, ReceiptText } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
+import { LiveSearch } from "@/components/search/live-search";
 import { PaymentFilterNav } from "@/components/payments/payment-filter-nav";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -73,24 +74,7 @@ export default async function PaymentsPage({
         <PaymentFilterNav current={filter} q={q} />
       </header>
 
-      <form action="/payments" method="get" role="search" className="flex max-w-lg gap-2">
-        {filter !== "posted" ? <input type="hidden" name="status" value={filter} /> : null}
-        <label htmlFor="payment-search" className="sr-only">
-          Search by student, receipt number or note
-        </label>
-        <input
-          id="payment-search"
-          name="q"
-          type="search"
-          defaultValue={q}
-          maxLength={60}
-          placeholder="Student, receipt no or note"
-          className="h-9 min-w-0 flex-1 rounded-md border border-input bg-card px-3 text-sm transition-[color,background-color,border-color,box-shadow] duration-150 ease-out outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-        />
-        <Button type="submit" variant="outline">
-          Search
-        </Button>
-      </form>
+      <LiveSearch label="Search payments" placeholder="Student, receipt no or note" initial={q} />
 
       {!result.ok ? (
         <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
