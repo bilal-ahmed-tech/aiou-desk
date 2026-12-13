@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DOCUMENT_TYPES, cleanFileName } from "@/lib/documents";
+import { DOCUMENT_TYPES, contentDisposition } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -28,13 +28,11 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
 
   const mime = doc.data.mime_type in DOCUMENT_TYPES ? doc.data.mime_type : "application/octet-stream";
   const download = new URL(request.url).searchParams.get("download") === "1";
-  const name = cleanFileName(doc.data.original_name ?? "") || "document";
-  const ascii = name.replace(/[^\x20-\x7e]/g, "_").replace(/["\\]/g, "_");
 
   return new Response(file.data.stream(), {
     headers: {
       "Content-Type": mime,
-      "Content-Disposition": `${download ? "attachment" : "inline"}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`,
+      "Content-Disposition": contentDisposition(doc.data.original_name, download),
       "Content-Length": String(file.data.size),
       "Cache-Control": "private, max-age=60",
       "X-Content-Type-Options": "nosniff",
