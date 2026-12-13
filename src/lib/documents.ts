@@ -38,3 +38,10 @@ export function cleanFileName(name: string): string {
 export function formatBytes(bytes: number): string {
   return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
+
+/** The header that makes a browser show a file in place (preview) or save it (download). */
+export function contentDisposition(rawName: string | null, download: boolean): string {
+  const name = cleanFileName(rawName ?? "") || "document";
+  const ascii = name.replace(/[^\x20-\x7e]/g, "_").replace(/["\\]/g, "_");
+  return `${download ? "attachment" : "inline"}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`;
+}
