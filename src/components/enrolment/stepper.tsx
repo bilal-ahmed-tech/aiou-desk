@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 export const STEPS = ["Student", "Programme", "Fees", "Review"] as const;
 

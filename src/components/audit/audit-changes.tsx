@@ -37,7 +37,7 @@ function ChangeLine({ line }: { line: string }) {
     return (
       <li>
         <span className={FIELD_CLASS}>{line.slice(0, colon)}:</span>{" "}
-        <span className="text-muted-foreground dark:text-neutral-400">{line.slice(colon + 2)}</span>
+        <span className="text-muted-foreground">{line.slice(colon + 2)}</span>
       </li>
     );
   }

@@ -1967,6 +1967,10 @@ export type Database = {
         }
         Returns: number
       }
+      ledger_totals: {
+        Args: { p_from?: string; p_to?: string }
+        Returns: { income: number; expense: number }[]
+      }
       dashboard_by_month: {
         Args: Record<PropertyKey, never>
         Returns: {

@@ -43,8 +43,6 @@ export interface LedgerOptions {
   kind: LedgerKind | "all";
 }
 
-const SUM_CHUNK = 1000;
-
 /** `monthKey` of null loads every month at once. */
 export async function loadLedger(monthKey: string | null, options: LedgerOptions): Promise<LedgerResult> {
   const supabase = await createClient();
@@ -79,20 +77,13 @@ export async function loadLedger(monthKey: string | null, options: LedgerOptions
   const entries = await entriesQuery;
   if (entries.error) return { ok: false, error: friendlyError(entries.error).message };
 
-  // Totals read in chunks, because one request returns at most a thousand rows.
-  let income = 0;
-  let expense = 0;
-  for (let start = 0; ; start += SUM_CHUNK) {
-    const chunk = await inRange(supabase.from("ledger_entries").select("kind, amount").eq("status", "posted"))
-      .order("id")
-      .range(start, start + SUM_CHUNK - 1);
-    if (chunk.error) return { ok: false, error: friendlyError(chunk.error).message };
-    for (const row of chunk.data) {
-      if (row.kind === "income") income += row.amount;
-      else expense += row.amount;
-    }
-    if (chunk.data.length < SUM_CHUNK) break;
-  }
+  // Totals come from one database query, however many entries there are.
+  const totals = await supabase.rpc("ledger_totals", {
+    ...(monthKey === null ? {} : { p_from: monthStart(monthKey), p_to: monthStart(shiftMonth(monthKey, 1)) }),
+  });
+  if (totals.error) return { ok: false, error: friendlyError(totals.error).message };
+  const income = Number(totals.data[0]?.income ?? 0);
+  const expense = Number(totals.data[0]?.expense ?? 0);
 
   return {
     ok: true,

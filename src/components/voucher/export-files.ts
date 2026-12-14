@@ -1,10 +1,10 @@
 "use client";
 
-import { toPng } from "html-to-image";
 import type { ReactElement } from "react";
 
 /** Saves a rendered print area as a PNG picture and downloads it. */
 export async function downloadNodeAsPng(node: HTMLElement, filename: string): Promise<void> {
+  const { toPng } = await import("html-to-image");
   const dataUrl = await toPng(node, { pixelRatio: 2, cacheBust: true });
   triggerDownload(dataUrl, filename.endsWith(".png") ? filename : `${filename}.png`);
 }

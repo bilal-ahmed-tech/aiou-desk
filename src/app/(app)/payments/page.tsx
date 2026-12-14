@@ -65,7 +65,7 @@ export default async function PaymentsPage({
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Payments</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">
             {result.ok
               ? `${result.total} ${result.total === 1 ? "payment" : "payments"}${FILTER_WORDS[filter] === "" ? "" : ` ${FILTER_WORDS[filter]}`}${q === "" ? "" : ` matching "${q}"`}.`
               : ""}
@@ -137,7 +137,7 @@ export default async function PaymentsPage({
                           Attached
                         </span>
                       ) : (
-                        <span className="text-neutral-400">—</span>
+                        <span className="text-muted-foreground">—</span>
                       )}
                     </TableCell>
                   </TableRow>

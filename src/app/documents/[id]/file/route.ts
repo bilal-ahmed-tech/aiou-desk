@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { getCurrentUser } from "@/lib/auth";
 import { DOCUMENT_TYPES, contentDisposition } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
 
@@ -11,9 +12,17 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   const { id } = await context.params;
   if (!z.uuid().safeParse(id).success) return text("Document not found.", 404);
 
+  let user;
+  try {
+    user = await getCurrentUser();
+  } catch {
+    return text("Your access could not be checked.", 500);
+  }
+  if (!user) return text("Sign in first.", 401);
+  // The same rule as every page: an active member of staff with a role.
+  if (user.role === null || !user.isActive) return text("You do not have access.", 403);
+
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getClaims();
-  if (!auth?.claims) return text("Sign in first.", 401);
 
   const doc = await supabase
     .from("documents")

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { isActivePath } from "@/lib/nav";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { NavCollapsedContext } from "@/components/app-shell/nav-link";
 import {
   Tooltip,
