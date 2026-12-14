@@ -19,11 +19,12 @@ const supabaseOrigin = (() => {
 
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob:${supabaseOrigin ? ` ${supabaseOrigin}` : ""}`,
   "font-src 'self'",
-  "connect-src 'self'",
+  // data: lets the PDF maker read its layout engine, which ships inside its own code.
+  "connect-src 'self' data:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

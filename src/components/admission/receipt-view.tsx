@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DuplicateBadge } from "@/components/voucher/duplicate-badge";
 import { downloadNodeAsPng, downloadPdfFile } from "@/components/voucher/export-files";
-import { ReceiptPdfDoc, issuedByText, type IssuedBy } from "@/components/voucher/pdf-docs";
+import { issuedByText, type IssuedBy } from "@/lib/issued-by";
 import { paymentMethodLabel } from "@/data/payment-methods";
 import type { AdmissionDetail, PaymentLine } from "@/lib/admission-detail";
 import { formatDate, formatRupees } from "@/lib/format";
@@ -68,19 +68,24 @@ export function ReceiptView({
     setExporting("pdf");
     try {
       await downloadPdfFile(
-        <ReceiptPdfDoc
-          receiptNo={payment.receiptNo}
-          paidOn={payment.paidOn}
-          method={payment.method}
-          amount={payment.amount}
-          remaining={showRemaining ? detail.money.balance : null}
-          studentName={detail.header.studentName}
-          programme={detail.header.programmeName}
-          paidTo={showPaidTo ? paidTo : null}
-          date={formatDate(today)}
-          duplicate={isDuplicate}
-          issuedBy={issuedBy}
-        />,
+        async () => {
+          const { ReceiptPdfDoc } = await import("@/components/voucher/pdf-docs");
+          return (
+          <ReceiptPdfDoc
+            receiptNo={payment.receiptNo}
+            paidOn={payment.paidOn}
+            method={payment.method}
+            amount={payment.amount}
+            remaining={showRemaining ? detail.money.balance : null}
+            studentName={detail.header.studentName}
+            programme={detail.header.programmeName}
+            paidTo={showPaidTo ? paidTo : null}
+            date={formatDate(today)}
+            duplicate={isDuplicate}
+            issuedBy={issuedBy}
+          />
+          );
+        },
         `${payment.receiptNo}.pdf`,
       );
     } catch {
