@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars -- a throwaway stand-in; unused placeholders are fine */
 // A local stand-in for Supabase with made-up data. It exists only so the app can be
 // opened, clicked through and screenshotted without a real database or real people.
 //

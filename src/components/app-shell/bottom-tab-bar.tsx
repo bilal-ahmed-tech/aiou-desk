@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Ellipsis, X } from "lucide-react";
 import { NAV_ICONS } from "@/components/app-shell/nav-link";
 import { NAV_GROUPS, isActivePath, type NavGroupId } from "@/lib/nav";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 type Item = { href: string; label: string; group: NavGroupId };
 
