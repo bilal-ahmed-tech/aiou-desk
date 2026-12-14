@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Paperclip, ReceiptText } from "lucide-react";
+import { Pagination } from "@/components/search/pagination";
 import { EmptyState } from "@/components/empty-state";
 import { LiveSearch } from "@/components/search/live-search";
 import { PaymentFilterNav } from "@/components/payments/payment-filter-nav";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -146,25 +146,14 @@ export default async function PaymentsPage({
             </Table>
           </div>
 
-          {pages > 1 ? (
-            <nav aria-label="Pages" className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">
-                Page {page} of {pages}
-              </span>
-              <div className="flex gap-2">
-                {page > 1 ? (
-                  <Button variant="outline" size="sm" render={<Link href={pageLink(q, page - 1, filter)} />} nativeButton={false}>
-                    Previous
-                  </Button>
-                ) : null}
-                {page < pages ? (
-                  <Button variant="outline" size="sm" render={<Link href={pageLink(q, page + 1, filter)} />} nativeButton={false}>
-                    Next
-                  </Button>
-                ) : null}
-              </div>
-            </nav>
-          ) : null}
+          <Pagination
+            page={page}
+            pages={pages}
+            total={result.total}
+            singular="payment"
+            plural="payments"
+            hrefFor={(target) => pageLink(q, target, filter)}
+          />
         </>
       )}
     </div>

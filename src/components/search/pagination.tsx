@@ -1,7 +1,12 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { pageWindow } from "@/lib/pagination";
+import { cn } from "@/lib/utils";
 
-/** "Page 2 of 5 · 93 admissions" with Previous and Next. Draws nothing when there is one page. */
+/**
+ * "Page 2 of 5 · 93 students" with Previous, page numbers and Next. The numbers need room, so a
+ * phone shows only Previous and Next. Draws nothing when there is one page.
+ */
 export function Pagination({
   page,
   pages,
@@ -19,11 +24,11 @@ export function Pagination({
 }) {
   if (pages <= 1) return null;
   return (
-    <nav aria-label="Pages" className="flex flex-wrap items-center justify-between gap-2 text-sm">
+    <nav aria-label="Pages" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
       <span className="text-muted-foreground">
         Page {page} of {pages} · {total} {total === 1 ? singular : plural}
       </span>
-      <div className="flex gap-2">
+      <div className="flex items-center gap-1.5">
         {page > 1 ? (
           <Button variant="outline" size="sm" render={<Link href={hrefFor(page - 1)} />} nativeButton={false}>
             Previous
@@ -33,6 +38,29 @@ export function Pagination({
             Previous
           </Button>
         )}
+        <ol className="hidden items-center gap-1 sm:flex">
+          {pageWindow(page, pages).map((entry, index) =>
+            entry === "gap" ? (
+              <li key={`gap-${index}`} aria-hidden="true" className="px-1 text-muted-foreground">
+                …
+              </li>
+            ) : (
+              <li key={entry}>
+                <Link
+                  href={hrefFor(entry)}
+                  aria-label={`Page ${entry}`}
+                  aria-current={entry === page ? "page" : undefined}
+                  className={cn(
+                    buttonVariants({ variant: entry === page ? "default" : "ghost", size: "sm" }),
+                    "min-w-8 tabular-nums",
+                  )}
+                >
+                  {entry}
+                </Link>
+              </li>
+            ),
+          )}
+        </ol>
         {page < pages ? (
           <Button variant="outline" size="sm" render={<Link href={hrefFor(page + 1)} />} nativeButton={false}>
             Next
