@@ -386,8 +386,8 @@ function writeReports(results, groups, ids, started) {
     "",
     "## Notes",
     "",
-    notes.length === 0 ? "None." : "| Page | Problem | Where | Detail | Widths |\n|---|---|---|---|---|",
-    ...notes.map((g) => `| ${g.page} | ${g.kind} | ${g.where.replace(/\|/g, "/")} | ${g.detail.replace(/\|/g, "/")} | ${ranges(g.widths)} |`),
+    notes.length === 0 ? "None." : "| Page | Theme | Problem | Where | Detail | Widths |\n|---|---|---|---|---|---|",
+    ...notes.map((g) => `| ${g.page} | ${g.theme} | ${g.kind} | ${g.where.replace(/\|/g, "/")} | ${g.detail.replace(/\|/g, "/")} | ${ranges(g.widths)} |`),
     "",
   ].join("\n");
   fs.writeFileSync(path.join(OUT, "report.md"), md);

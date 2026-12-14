@@ -17,7 +17,7 @@ export default function LoginPage() {
           <div className="w-full max-w-sm">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+              className="inline-flex min-h-8 items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
             >
               <ArrowLeft aria-hidden="true" className="size-3.5" />
               Back to home
