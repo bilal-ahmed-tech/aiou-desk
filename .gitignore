@@ -42,3 +42,11 @@ next-env.d.ts
 
 # Width sweep pictures and reports
 /sweep-output/
+
+# Test runs
+/test-results/
+/playwright-report/
+/coverage/
+
+# Supabase CLI scratch files
+/supabase/.temp/

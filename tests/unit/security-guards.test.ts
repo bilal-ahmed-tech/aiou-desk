@@ -48,8 +48,11 @@ describe("route handlers check who is calling", () => {
   });
 
   it("sign-in, a secret, or the owner role is checked in every route", () => {
+    // The health check is open on purpose and returns nothing but "ok".
+    const OPEN = ["src/app/api/health/route.ts"];
     const missing = routes.filter(
       (f) =>
+        !OPEN.some((o) => f.endsWith(o)) &&
         !/getClaims|getCurrentUser|CRON_SECRET|requireActiveUser/.test(readFileSync(f, "utf8")),
     );
     expect(missing).toEqual([]);

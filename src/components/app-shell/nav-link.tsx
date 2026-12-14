@@ -18,7 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { isActivePath } from "@/lib/nav";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 /**

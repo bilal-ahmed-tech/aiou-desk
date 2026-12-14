@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { FileText, FileUp, Loader2, Paperclip, X } from "lucide-react";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 export interface FileDropzoneProps {
   /** Called with the chosen file. The parent owns upload + errors. */

@@ -25,7 +25,7 @@ export function Pagination({
   if (pages <= 1) return null;
   return (
     <nav aria-label="Pages" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
-      <span className="text-muted-foreground">
+      <span className="text-muted-foreground" aria-live="polite">
         Page {page} of {pages} · {total} {total === 1 ? singular : plural}
       </span>
       <div className="flex items-center gap-1.5">
