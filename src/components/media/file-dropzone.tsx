@@ -170,8 +170,8 @@ export function FileDropzone({
           "flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed px-4 py-6 text-center transition-colors",
           "focus-visible:border-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none",
           dragging
-            ? "border-brand-500 bg-brand-50 dark:bg-brand-950/40"
-            : "border-neutral-300 bg-neutral-50/60 hover:border-brand-400 hover:bg-brand-50/40 dark:border-neutral-700 dark:bg-neutral-900/40 dark:hover:bg-neutral-800/60",
+            ? "border-brand-500 bg-accent"
+            : "border-input bg-muted/40 hover:border-brand-400 hover:bg-accent",
           (disabled || busy) && "pointer-events-none opacity-60",
         )}
       >
@@ -180,27 +180,28 @@ export function FileDropzone({
         ) : fileName ? (
           <Paperclip className="size-5 text-brand-600" aria-hidden="true" />
         ) : (
-          <FileUp className="size-5 text-neutral-500" aria-hidden="true" />
+          <FileUp className="size-5 text-muted-foreground" aria-hidden="true" />
         )}
         <p className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
           {busy ? "Uploading…" : fileName ?? label}
         </p>
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-muted-foreground">
           {hint ?? `Click, drop a file, or paste it with Ctrl+V. Up to ${formatBytes(maxBytes)}.`}
         </p>
-        <input
-          ref={inputRef}
-          type="file"
-          accept={accept}
-          className="sr-only"
-          tabIndex={-1}
-          disabled={disabled || busy}
-          onChange={(e) => {
-            take(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
       </div>
+      <input
+        ref={inputRef}
+        type="file"
+        accept={accept}
+        className="hidden"
+        aria-hidden="true"
+        tabIndex={-1}
+        disabled={disabled || busy}
+        onChange={(e) => {
+          take(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
 
       {fileName ? (
         <div className="flex items-center gap-3 rounded-md border border-neutral-200 bg-card p-2 text-sm dark:border-neutral-800">
@@ -208,15 +209,15 @@ export function FileDropzone({
             // eslint-disable-next-line @next/next/no-img-element -- a local preview of a file not uploaded yet
             <img src={previewUrl} alt={`Preview of ${fileName}`} className="size-14 shrink-0 rounded object-cover" />
           ) : shown?.type === "application/pdf" ? (
-            <span className="flex size-14 shrink-0 items-center justify-center rounded bg-neutral-100 text-neutral-500 dark:bg-neutral-800">
+            <span className="flex size-14 shrink-0 items-center justify-center rounded bg-neutral-100 text-muted-foreground dark:bg-neutral-800">
               <FileText className="size-6" aria-hidden="true" />
             </span>
           ) : (
-            <Paperclip className="size-3.5 shrink-0 text-neutral-500" aria-hidden="true" />
+            <Paperclip className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
           )}
           <span className="min-w-0 flex-1">
             <span className="block truncate">{fileName}</span>
-            {shown !== null ? <span className="block text-xs text-neutral-500">{formatBytes(shown.size)}</span> : null}
+            {shown !== null ? <span className="block text-xs text-muted-foreground">{formatBytes(shown.size)}</span> : null}
           </span>
           {onClear ? (
             <button
@@ -226,7 +227,7 @@ export function FileDropzone({
                 onClear();
               }}
               aria-label="Remove file"
-              className="rounded p-1.5 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-800 focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+              className="rounded p-1.5 text-muted-foreground transition-colors hover:bg-neutral-100 hover:text-neutral-800 focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
             >
               <X className="size-4" aria-hidden="true" />
             </button>

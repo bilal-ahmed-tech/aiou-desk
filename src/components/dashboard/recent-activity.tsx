@@ -22,7 +22,7 @@ export function RecentActivity({
         </h2>
         <Link
           href="/payments"
-          className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-primary underline-offset-2 transition-colors hover:underline focus-visible:underline"
+          className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-primary-text underline-offset-2 transition-colors hover:underline focus-visible:underline"
         >
           All payments
           <ArrowRight aria-hidden="true" className="size-3" />
@@ -66,7 +66,7 @@ function ActivityRow({ event }: { event: ActivityEvent }) {
         ? CircleCheck
         : MessageSquareWarning;
   const iconTone = isPayment
-    ? "bg-primary/10 text-primary"
+    ? "bg-primary/10 text-primary-text"
     : event.kind === "objection_resolved"
       ? "bg-success-50 text-success-700 dark:text-success-300"
       : "bg-warning-50 text-warning-800 dark:text-warning-300";
@@ -84,7 +84,7 @@ function ActivityRow({ event }: { event: ActivityEvent }) {
           {event.admissionId ? (
             <Link
               href={`/admissions/${event.admissionId}`}
-              className="cursor-pointer font-medium text-foreground underline-offset-2 transition-colors hover:text-primary hover:underline focus-visible:underline"
+              className="cursor-pointer font-medium text-foreground underline-offset-2 transition-colors hover:text-primary-text hover:underline focus-visible:underline"
             >
               {event.studentName || "Unknown student"}
               <span className="sr-only">, open admission</span>

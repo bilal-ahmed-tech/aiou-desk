@@ -53,7 +53,7 @@ const ATTENTION_META: Record<
     icon: CalendarClock,
     color: "text-warning-700 dark:text-warning-300",
   },
-  advance: { label: "Advance opening", icon: Rocket, color: "text-primary" },
+  advance: { label: "Advance opening", icon: Rocket, color: "text-primary-text" },
   aiou_fees: {
     label: "AIOU fees to confirm",
     icon: ReceiptText,
@@ -168,7 +168,7 @@ function AttentionGroup({ list }: { list: AttentionList }) {
               ·{" "}
               <Link
                 href={SEE_ALL[list.key] ?? "/admissions"}
-                className="font-medium text-primary underline-offset-2 hover:underline"
+                className="font-medium text-primary-text underline-offset-2 hover:underline"
               >
                 See all {list.total}
               </Link>
@@ -188,7 +188,7 @@ function AttentionRow({ item }: { item: AttentionItem }) {
           {item.href ? (
             <Link
               href={item.href}
-              className="cursor-pointer text-sm font-medium text-foreground underline-offset-2 transition-colors hover:text-primary hover:underline focus-visible:underline"
+              className="cursor-pointer text-sm font-medium text-foreground underline-offset-2 transition-colors hover:text-primary-text hover:underline focus-visible:underline"
             >
               {item.name}
               <span className="sr-only">, open admission</span>
@@ -203,7 +203,7 @@ function AttentionRow({ item }: { item: AttentionItem }) {
             <p className="mt-0.5 flex gap-3 text-xs">
               <a
                 href={`tel:${item.phone}`}
-                className="cursor-pointer text-primary underline-offset-2 transition-colors hover:underline focus-visible:underline"
+                className="cursor-pointer text-primary-text underline-offset-2 transition-colors hover:underline focus-visible:underline"
               >
                 Call<span className="sr-only"> {item.name}</span>
               </a>
@@ -211,7 +211,7 @@ function AttentionRow({ item }: { item: AttentionItem }) {
                 href={`https://wa.me/${item.phone.replace(/\D/g, "")}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="cursor-pointer text-primary underline-offset-2 transition-colors hover:underline focus-visible:underline"
+                className="cursor-pointer text-primary-text underline-offset-2 transition-colors hover:underline focus-visible:underline"
               >
                 WhatsApp<span className="sr-only"> {item.name} (opens WhatsApp)</span>
               </a>

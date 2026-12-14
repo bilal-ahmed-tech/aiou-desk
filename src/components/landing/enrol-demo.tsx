@@ -28,7 +28,7 @@ export function EnrolDemo() {
                   index < step
                     ? "border-primary bg-primary text-primary-foreground"
                     : index === step
-                      ? "border-primary text-primary"
+                      ? "border-primary text-primary-text"
                       : "border-border text-muted-foreground"
                 }`}
               >

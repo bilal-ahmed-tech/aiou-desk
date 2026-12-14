@@ -115,7 +115,7 @@ export function AppShell({
 
           <div className="md:flex md:items-start">
             {state === "hidden" ? null : (
-              <aside
+              <aside aria-label="Main menu"
                 className={cn(
                   "print:hidden hidden transition-[width] duration-200 ease-out",
                   "md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:self-start",

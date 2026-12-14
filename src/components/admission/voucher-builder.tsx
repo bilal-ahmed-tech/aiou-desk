@@ -107,7 +107,7 @@ export function VoucherBuilder({
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] print:block">
-      <aside className="h-fit space-y-4 rounded-xl border border-border bg-card p-4 print:hidden">
+      <aside aria-label="Print options" className="h-fit space-y-4 rounded-xl border border-border bg-card p-4 print:hidden">
         <div>
           <Link href={`/admissions/${detail.header.id}`} className="text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
             Back to the admission
@@ -163,7 +163,7 @@ export function VoucherBuilder({
       <article
         ref={articleRef}
         aria-label="Voucher preview"
-        className="mx-auto w-full max-w-[210mm] rounded-lg border border-neutral-200 bg-white p-4 text-neutral-900 sm:p-8 print:max-w-none print:rounded-none print:border-0 print:p-0"
+        className="mx-auto w-full max-w-[210mm] paper rounded-lg border border-neutral-200 bg-white p-4 text-neutral-900 sm:p-8 print:max-w-none print:rounded-none print:border-0 print:p-0"
       >
         <header className="flex flex-col items-center gap-2 border-b-2 border-neutral-900 pb-4 text-center">
           <AiouLogo height={56} />
@@ -180,7 +180,7 @@ export function VoucherBuilder({
             {voucher.fees.length === 0 ? (
               <p className="text-sm text-neutral-700">Nothing is pending.</p>
             ) : (
-              <div className="overflow-x-auto print:overflow-visible"><table className="w-full border-collapse text-sm">
+              <div tabIndex={0} className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring print:overflow-visible"><table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="text-left text-xs text-neutral-700">
                     <th className={CELL}>Fee</th>
@@ -213,7 +213,7 @@ export function VoucherBuilder({
             {voucher.payments.length === 0 ? (
               <p className="text-sm text-neutral-700">No payments yet.</p>
             ) : (
-              <div className="overflow-x-auto print:overflow-visible"><table className="min-w-[30rem] w-full border-collapse text-sm">
+              <div tabIndex={0} className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring print:overflow-visible"><table className="min-w-[30rem] w-full border-collapse text-sm">
                 <thead>
                   <tr className="text-left text-xs text-neutral-700">
                     <th className={CELL}>Receipt</th>

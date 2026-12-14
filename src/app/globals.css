@@ -87,6 +87,8 @@
   --popover-foreground: var(--color-neutral-900);
   --primary: var(--color-brand-500);
   --primary-foreground: #ffffff;
+  /* Brand colour for text and links: darker on light, lighter on dark, so it stays readable. */
+  --primary-text: var(--color-brand-600);
   --secondary: var(--color-neutral-100);
   --secondary-foreground: var(--color-neutral-900);
   --muted: var(--color-neutral-100);
@@ -112,6 +114,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-text: var(--primary-text);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -127,6 +130,36 @@
   --color-sidebar-border: var(--sidebar-border);
 }
 
+/* A printed sheet is always light, even in the dark theme: it re-declares the
+   light neutral and status tokens so text on white paper stays readable. */
+.paper {
+  color-scheme: light;
+  --color-neutral-50: #f8f9fb;
+  --color-neutral-100: #f0f2f5;
+  --color-neutral-200: #e2e6ed;
+  --color-neutral-300: #cdd3dc;
+  --color-neutral-400: #9aa3b0;
+  --color-neutral-500: #6b7585;
+  --color-neutral-600: #515c6e;
+  --color-neutral-700: #3d4759;
+  --color-neutral-800: #2b3345;
+  --color-neutral-900: #1a2033;
+  --color-neutral-950: #0d1120;
+  --color-success-50: #f0fdf4;
+  --color-success-300: #58cb8f;
+  --color-success-700: #15803d;
+  --color-success-800: #166534;
+  --color-warning-50: #fffbeb;
+  --color-warning-300: #fcd34d;
+  --color-warning-700: #b45309;
+  --color-warning-800: #92400e;
+  --color-danger-50: #fff1f2;
+  --color-danger-200: #fecdd3;
+  --color-danger-300: #ff8a82;
+  --color-danger-700: #be123c;
+  --color-danger-800: #9f1239;
+}
+
 /* ── Dark theme ───────────────────────────────────────────────────────────
    A designed dark palette, not an inversion of the light one:
    - Page sits deepest (#0b0d10); cards lift one step (#15171b); popovers and
@@ -138,6 +171,8 @@
      the readable text colours on dark. */
 .dark {
   color-scheme: dark;
+
+  --primary-text: var(--color-brand-300);
 
   --color-neutral-50: #0b0d10;
   --color-neutral-100: #1a1d21;
