@@ -18,7 +18,7 @@ async function SessionButton({ current }: { current: Current }) {
   let signedIn = false;
   try {
     const user = await getCurrentUser();
-    signedIn = user !== null && user.isActive;
+    signedIn = user !== null && user.isActive && !user.mustChangePassword;
   } catch {
     // A failed lookup must not break the public page. Treat the visitor as signed out.
   }

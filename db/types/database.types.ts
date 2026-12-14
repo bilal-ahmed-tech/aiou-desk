@@ -736,8 +736,10 @@ export type Database = {
           full_name: string
           id: string
           is_active: boolean
+          must_change_password: boolean
           phone: string | null
           role: Database["public"]["Enums"]["user_role"]
+          temp_password_expires_at: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -746,8 +748,10 @@ export type Database = {
           full_name?: string
           id: string
           is_active?: boolean
+          must_change_password?: boolean
           phone?: string | null
           role?: Database["public"]["Enums"]["user_role"]
+          temp_password_expires_at?: string | null
           updated_at?: string
         }
         Update: {
@@ -755,8 +759,10 @@ export type Database = {
           full_name?: string
           id?: string
           is_active?: boolean
+          must_change_password?: boolean
           phone?: string | null
           role?: Database["public"]["Enums"]["user_role"]
+          temp_password_expires_at?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -1958,6 +1964,30 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      clear_must_change_password: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      start_password_reset: {
+        Args: { p_hours?: number; p_user: string }
+        Returns: string
+      }
+      my_recovery_codes_left: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      replace_recovery_codes: {
+        Args: { p_codes: string[]; p_user: string }
+        Returns: number
+      }
+      consume_recovery_code: {
+        Args: { p_code: string; p_email: string }
+        Returns: { status: string; user_id: string }[]
+      }
+      revoke_user_sessions: {
+        Args: { p_user: string }
+        Returns: undefined
       }
       add_year_fees: {
         Args: {

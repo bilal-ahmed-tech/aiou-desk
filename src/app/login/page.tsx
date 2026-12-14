@@ -29,8 +29,14 @@ export default function LoginPage() {
             <Suspense>
               <LoginForm />
             </Suspense>
-            <p className="mt-8 text-sm text-muted-foreground">
-              Having trouble? Ask the owner to reset your password.
+            <p className="mt-8 text-sm leading-relaxed text-muted-foreground">
+              Assistant who forgot the password? Ask the owner to reset it for you.{" "}
+              <Link
+                href="/forgot-password"
+                className="inline-flex min-h-8 items-center text-foreground underline underline-offset-4"
+              >
+                Owner: use a recovery code
+              </Link>
             </p>
           </div>
         </div>

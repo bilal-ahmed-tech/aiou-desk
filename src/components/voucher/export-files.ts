@@ -10,6 +10,25 @@ export async function downloadNodeAsPng(node: HTMLElement, filename: string): Pr
 }
 
 /**
+ * Puts a rendered print area on the clipboard as a picture, ready to paste into WhatsApp or a chat.
+ * Throws when the browser cannot copy pictures, so the caller can point to "Save as image" instead.
+ */
+export async function copyNodeAsImage(node: HTMLElement): Promise<void> {
+  // Older browsers, and pages not served over HTTPS, have no picture clipboard.
+  const clipboard = (navigator as { clipboard?: Clipboard }).clipboard;
+  if (typeof ClipboardItem === "undefined" || clipboard === undefined) {
+    throw new Error("clipboard-images-unsupported");
+  }
+  const { toBlob } = await import("html-to-image");
+  // The blob is handed over as a promise so Safari keeps the click's permission while the picture renders.
+  const blob = toBlob(node, { pixelRatio: 2, cacheBust: true }).then((b) => {
+    if (b === null) throw new Error("no-image");
+    return b;
+  });
+  await clipboard.write([new ClipboardItem({ "image/png": blob })]);
+}
+
+/**
  * Builds a PDF in the browser and downloads it. The PDF library and the
  * document layout load only now, so pages that merely show a voucher stay light.
  */

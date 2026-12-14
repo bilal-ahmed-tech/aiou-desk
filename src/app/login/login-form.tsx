@@ -39,7 +39,9 @@ function LoginFields() {
 }
 
 export function LoginForm() {
-  const error = useSearchParams().get("error");
+  const params = useSearchParams();
+  const error = params.get("error");
+  const notice = params.get("notice");
 
   return (
     <form action={signIn} className="space-y-4">
@@ -50,6 +52,12 @@ export function LoginForm() {
         >
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>{error}</span>
+        </p>
+      ) : null}
+
+      {notice ? (
+        <p role="status" className="rounded-md border border-border bg-muted/50 px-3 py-2 text-sm">
+          {notice}
         </p>
       ) : null}
 
