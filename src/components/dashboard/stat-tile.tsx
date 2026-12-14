@@ -45,8 +45,8 @@ export function StatTile({
     <div
       className={
         large
-          ? "flex h-full flex-col rounded-xl border border-primary/30 bg-primary/5 p-5 shadow-card"
-          : "flex h-full flex-col rounded-xl border border-border bg-card p-4 shadow-card"
+          ? "@container flex h-full min-w-0 flex-col rounded-xl border border-primary/30 bg-primary/5 p-5 shadow-card"
+          : "@container flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-4 shadow-card"
       }
     >
       <div className="flex items-center justify-between gap-2">
@@ -55,7 +55,7 @@ export function StatTile({
       </div>
       <p
         className={`mt-1 font-mono font-semibold whitespace-nowrap tabular-nums ${
-          large ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"
+          large ? "text-[clamp(1.125rem,12cqw,1.875rem)]" : "text-[clamp(0.9375rem,12cqw,1.5rem)]"
         } ${valueTone}`}
       >
         {value}

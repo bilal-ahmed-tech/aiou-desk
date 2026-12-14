@@ -188,8 +188,8 @@ export function StatementView({
               <tbody>
                 {statement.payments.map((p) => (
                   <tr key={p.receiptNo}>
-                    <td className={`${CELL} font-mono`}>{p.receiptNo}</td>
-                    <td className={CELL}>{formatDate(p.paidOn)}</td>
+                    <td className={`${CELL} font-mono whitespace-nowrap`}>{p.receiptNo}</td>
+                    <td className={`${CELL} whitespace-nowrap`}>{formatDate(p.paidOn)}</td>
                     <td className={CELL}>
                       {paymentMethodLabel(p.method)}
                       {p.hasProof ? <span className="block text-xs text-neutral-700">Proof attached</span> : null}
