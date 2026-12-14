@@ -5,6 +5,7 @@ import { Avatar } from "@/components/media/avatar";
 import { LiveSearch } from "@/components/search/live-search";
 import { getStudentPhotoUrls } from "@/components/students/student-photos";
 import { Button } from "@/components/ui/button";
+import { Pagination } from "@/components/search/pagination";
 import { EmptyState } from "@/components/empty-state";
 import {
   Table,
@@ -182,47 +183,14 @@ export default async function StudentsPage({
             </Table>
           </div>
 
-          {pages > 1 ? (
-            <nav
-              aria-label="Pages"
-              className="flex flex-wrap items-center justify-between gap-2 text-sm"
-            >
-              <span className="text-muted-foreground">
-                Page {page} of {pages} · {result.total}{" "}
-                {result.total === 1 ? "student" : "students"}
-              </span>
-              <div className="flex gap-2">
-                {page > 1 ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    render={<Link href={pageLink(q, page - 1)} />}
-                    nativeButton={false}
-                  >
-                    Previous
-                  </Button>
-                ) : (
-                  <Button variant="outline" size="sm" disabled>
-                    Previous
-                  </Button>
-                )}
-                {page < pages ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    render={<Link href={pageLink(q, page + 1)} />}
-                    nativeButton={false}
-                  >
-                    Next
-                  </Button>
-                ) : (
-                  <Button variant="outline" size="sm" disabled>
-                    Next
-                  </Button>
-                )}
-              </div>
-            </nav>
-          ) : null}
+          <Pagination
+            page={page}
+            pages={pages}
+            total={result.total}
+            singular="student"
+            plural="students"
+            hrefFor={(target) => pageLink(q, target)}
+          />
         </>
       )}
     </div>

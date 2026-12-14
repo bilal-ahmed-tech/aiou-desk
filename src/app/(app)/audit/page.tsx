@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { History } from "lucide-react";
 import { AuditChanges } from "@/components/audit/audit-changes";
+import { Pagination } from "@/components/search/pagination";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import {
@@ -141,25 +141,14 @@ export default async function AuditPage({
             </Table>
           </div>
 
-          {pages > 1 ? (
-            <nav aria-label="Pages" className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">
-                Page {page} of {pages}
-              </span>
-              <div className="flex gap-2">
-                {page > 1 ? (
-                  <Button variant="outline" size="sm" render={<Link href={pageLink(table, order, page - 1)} />} nativeButton={false}>
-                    Previous
-                  </Button>
-                ) : null}
-                {page < pages ? (
-                  <Button variant="outline" size="sm" render={<Link href={pageLink(table, order, page + 1)} />} nativeButton={false}>
-                    Next
-                  </Button>
-                ) : null}
-              </div>
-            </nav>
-          ) : null}
+          <Pagination
+            page={page}
+            pages={pages}
+            total={result.total}
+            singular="change"
+            plural="changes"
+            hrefFor={(target) => pageLink(table, order, target)}
+          />
         </>
       )}
     </div>
