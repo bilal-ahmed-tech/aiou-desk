@@ -163,7 +163,7 @@ async function AdmissionsContent({ searchParams }: { searchParams: Promise<Param
                     <TableCell className="pl-4">
                       <Link
                         href={`/admissions/${row.admissionId}`}
-                        className="block truncate font-medium underline-offset-2 hover:underline focus-visible:underline"
+                        className="-my-2 block truncate py-2 font-medium underline-offset-2 hover:underline focus-visible:underline"
                       >
                         {row.studentName}
                       </Link>
