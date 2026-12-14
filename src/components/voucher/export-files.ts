@@ -1,6 +1,5 @@
 "use client";
 
-import { pdf } from "@react-pdf/renderer";
 import { toPng } from "html-to-image";
 import type { ReactElement } from "react";
 
@@ -10,8 +9,12 @@ export async function downloadNodeAsPng(node: HTMLElement, filename: string): Pr
   triggerDownload(dataUrl, filename.endsWith(".png") ? filename : `${filename}.png`);
 }
 
-/** Builds a PDF in the browser and downloads it. */
-export async function downloadPdfFile(doc: ReactElement, filename: string): Promise<void> {
+/**
+ * Builds a PDF in the browser and downloads it. The PDF library and the
+ * document layout load only now, so pages that merely show a voucher stay light.
+ */
+export async function downloadPdfFile(makeDoc: () => Promise<ReactElement>, filename: string): Promise<void> {
+  const [{ pdf }, doc] = await Promise.all([import("@react-pdf/renderer"), makeDoc()]);
   const instance = pdf();
   instance.updateContainer(doc);
   const blob = await instance.toBlob();

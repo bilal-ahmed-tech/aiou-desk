@@ -8,7 +8,7 @@ import { AiouLogo } from "@/components/brand/aiou-logo";
 import { Button } from "@/components/ui/button";
 import { DuplicateBadge } from "@/components/voucher/duplicate-badge";
 import { downloadNodeAsPng, downloadPdfFile } from "@/components/voucher/export-files";
-import { StatementPdfDoc, issuedByText, type IssuedBy } from "@/components/voucher/pdf-docs";
+import { issuedByText, type IssuedBy } from "@/lib/issued-by";
 import { paymentMethodLabel } from "@/data/payment-methods";
 import type { AdmissionDetail } from "@/lib/admission-detail";
 import { formatDate, formatRupees } from "@/lib/format";
@@ -70,7 +70,10 @@ export function StatementView({
     setExporting("pdf");
     try {
       await downloadPdfFile(
-        <StatementPdfDoc statement={statement} date={formatDate(today)} duplicate={isDuplicate} issuedBy={issuedBy} />,
+        async () => {
+          const { StatementPdfDoc } = await import("@/components/voucher/pdf-docs");
+          return <StatementPdfDoc statement={statement} date={formatDate(today)} duplicate={isDuplicate} issuedBy={issuedBy} />;
+        },
         `${fileBase}.pdf`,
       );
     } catch {
