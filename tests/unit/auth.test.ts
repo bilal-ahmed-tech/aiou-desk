@@ -49,7 +49,7 @@ describe("who is signed in", () => {
     state.claims = { sub: "u1", email: "a@b.c" };
     state.profile = { full_name: "Naeem", role: "owner", is_active: true };
     const { getCurrentUser } = await load();
-    expect(await getCurrentUser()).toEqual({ id: "u1", email: "a@b.c", fullName: "Naeem", role: "owner", isActive: true });
+    expect(await getCurrentUser()).toEqual({ id: "u1", email: "a@b.c", fullName: "Naeem", role: "owner", isActive: true, mustChangePassword: false });
   });
 
   it("treats a person with no profile as having no role and no access", async () => {

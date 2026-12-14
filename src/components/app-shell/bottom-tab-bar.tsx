@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Ellipsis, X } from "lucide-react";
+import { Ellipsis, KeyRound, X } from "lucide-react";
 import { NAV_ICONS } from "@/components/app-shell/nav-link";
 import { NAV_GROUPS, isActivePath, type NavGroupId } from "@/lib/nav";
 import { cn } from "@/lib/utils";
@@ -200,6 +200,19 @@ export function BottomTabBar({ items }: { items: readonly Item[] }) {
                 </ul>
               </section>
             ))}
+            <section aria-label="Account" className="px-4 pb-2">
+              <h3 className="pt-2 pb-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                Account
+              </h3>
+              <Link
+                href="/change-password"
+                onClick={() => setOpen(false)}
+                className="flex min-h-14 items-center gap-3 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:bg-accent"
+              >
+                <KeyRound className="size-5 shrink-0" aria-hidden="true" />
+                <span className="leading-tight">Change password</span>
+              </Link>
+            </section>
           </div>
         </div>
       ) : null}

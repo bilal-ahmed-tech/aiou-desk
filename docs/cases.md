@@ -35,14 +35,14 @@ JPG, PNG, WebP or PDF up to 5 MB, checked by content. Files are private and open
 
 ## Backup, import and printing
 - Each table downloads as CSV or JSON.
-- The owner picks a Google Sheet and how often to copy into it (off, hourly, daily, weekly). "Copy now" works at any time. A scheduler calls /backup/cron hourly and the app copies only when one is due.
+- The owner picks a Google Sheet and how often to copy into it (off, hourly, daily, weekly). "Sync now" saves the link on screen and copies at once, at any time. A scheduler calls /backup/cron hourly and the app copies only when one is due.
 - Owner downloads students, admissions, fees, payments, refunds and income/expenses as CSV (Excel and Google Sheets open them). Voided rows are included and marked.
 - Owner imports students from a CSV. Bad lines are listed and skipped, an existing CNIC is skipped and never changed, at most 500 per file.
 - A voucher or receipt printed a second time shows "Duplicate copy". Receipts are kept per payment with a print count.
 - Each posted payment links to its own receipt page.
 
 ## Not covered yet
-- The Google setup (service account key, service role key, cron secret) is yours to add. Until then Copy now and the schedule show a plain message.
+- The Google setup (service account key, service role key, cron secret) is yours to add. Until then Sync now and the schedule show a plain message.
 - Creating users from the Team page (done in Supabase Authentication).
 - `pnpm test:e2e` signed-in journey (needs `E2E_OWNER_EMAIL` and `E2E_OWNER_PASSWORD`).
 
@@ -56,3 +56,10 @@ JPG, PNG, WebP or PDF up to 5 MB, checked by content. Files are private and open
 - The dashboard "Balances due" line shows how much is overdue and since when, and late balances are listed first, longest late first.
 - The voucher, statement and PDF print "Pay the rest by <date>" under a fee while something is left on it.
 - Wording on payments: "installment N" is only printed for a semester paid in parts. A semester cleared by one payment prints without it.
+
+## Passwords
+- The owner resets an assistant's password from the Team page. The app shows a temporary password once. It works for 24 hours, all of that person's sessions end, and they must choose their own password at sign-in before doing anything else.
+- Anyone signed in can change their own password from the menu. Their other sessions end.
+- The owner can make 8 single-use recovery codes in Settings (the current password is asked first). `/forgot-password` takes the owner email, one code and a new password. Five wrong tries lock that email for 15 minutes. Making a new set cancels the old one.
+- Last resort: set a new password for any user in the Supabase dashboard, under Authentication, then Users.
+- Needs `SUPABASE_SERVICE_ROLE_KEY` on the server. Without it the reset and recovery pages say so plainly.

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireActiveUser } from "@/lib/auth";
+import { generateTempPassword, TEMP_PASSWORD_HOURS } from "@/lib/password";
 import { fail, ok, type ActionResult } from "@/lib/result";
 import { createAuthAdminClient } from "@/lib/supabase/auth-admin";
 import { createClient } from "@/lib/supabase/server";
@@ -82,4 +83,40 @@ export async function setMemberActive(input: unknown): Promise<ActionResult> {
 
   revalidatePath("/team");
   return ok(undefined);
+}
+
+/**
+ * Owner only. Resets an assistant's password. The database function checks that the caller is the
+ * owner and the target is an assistant, flags the account so they must pick their own password, and
+ * ends their sessions. Then the temporary password is set through the Auth admin API. It is returned
+ * once for the owner to pass on and is never stored.
+ */
+export async function resetMemberPassword(
+  input: unknown,
+): Promise<ActionResult<{ password: string; expiresAt: string }>> {
+  const user = await requireActiveUser();
+  if (user.role !== "owner") return fail({ code: "42501", message: "Only the owner can reset a password." });
+  const parsed = z.object({ userId: z.uuid() }).safeParse(input);
+  if (!parsed.success) return fail({ code: "P0001", message: "Check the request." });
+
+  const admin = createAuthAdminClient();
+  if (admin === null) {
+    return fail({ code: "P0001", message: "Password reset is not set up on this server yet." });
+  }
+
+  const supabase = await createClient();
+  const { data: expiresAt, error } = await supabase.rpc("start_password_reset", {
+    p_user: parsed.data.userId,
+    p_hours: TEMP_PASSWORD_HOURS,
+  });
+  if (error) return fail(error);
+
+  const password = generateTempPassword();
+  const { error: setError } = await admin.auth.admin.updateUserById(parsed.data.userId, { password });
+  if (setError) {
+    return fail({ code: "P0001", message: "The password could not be set. Please try again." });
+  }
+
+  revalidatePath("/team");
+  return ok({ password, expiresAt });
 }

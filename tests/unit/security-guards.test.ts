@@ -25,13 +25,14 @@ describe("server actions check who is calling", () => {
   it("calls a guard in every exported action, except the sign-in pages", () => {
     const missing: string[] = [];
     for (const file of actionFiles) {
-      if (file.includes(`${join("app", "login")}`)) continue;
+      // The sign-in and recovery pages are public by design. Recovery is guarded by single-use codes and a lockout.
+      if (file.includes(`${join("app", "login")}`) || file.includes(`${join("app", "forgot-password")}`)) continue;
       const parts = readFileSync(file, "utf8")
         .split(/\n(?=export async function )/)
         .slice(1);
       for (const part of parts) {
         const name = /export async function (\w+)/.exec(part)?.[1] ?? "?";
-        if (!/require(ActiveUser|Owner)|getClaims|getCurrentUser/.test(part.slice(0, 1200))) {
+        if (!/require(Active)?User|requireOwner|getClaims|getCurrentUser/.test(part.slice(0, 1200))) {
           missing.push(`${file}: ${name}`);
         }
       }

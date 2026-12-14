@@ -77,7 +77,7 @@ export default async function BackupPage() {
       </section>
 
       <section aria-labelledby="sheet-h" className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgb(15_23_42/0.05)] sm:p-5 dark:shadow-[0_1px_2px_rgb(0_0_0/0.4)]">
-        <h2 id="sheet-h" className="text-sm font-semibold tracking-tight">Copy to Google Sheets</h2>
+        <h2 id="sheet-h" className="text-sm font-semibold tracking-tight">Sync to Google Sheets</h2>
         {account === null ? (
           <p className="rounded-md border border-border p-3 text-sm text-neutral-700">
             Google is not set up yet. Add the service account key to the app settings first (see the steps below).
@@ -103,7 +103,7 @@ export default async function BackupPage() {
             <li>Create a JSON key for it. Put the whole JSON in the app setting GOOGLE_SERVICE_ACCOUNT_JSON.</li>
             <li>Put your Supabase service role key in SUPABASE_SERVICE_ROLE_KEY, and any long random text in CRON_SECRET.</li>
             <li>Set a scheduler to call /backup/cron every hour with the header Authorization: Bearer plus the secret. The file vercel.json does this on Vercel.</li>
-            <li>Choose the frequency here. The scheduler only copies when one is due. Copy now works without the scheduler.</li>
+            <li>Choose the frequency here. The scheduler only copies when one is due. Sync now works without the scheduler.</li>
           </ol>
         </details>
       </section>
