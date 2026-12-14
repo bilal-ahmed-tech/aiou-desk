@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Field, controlProps } from "@/components/enrolment/field";
+import { Field, controlProps } from "@/components/ui/field";
 import { PROVINCES, districtsInProvince, getDistrict } from "@/data/districts";
 import { tehsilsForDistrict } from "@/data/tehsils";
 import type { Errors } from "@/lib/enrolment";
@@ -55,7 +55,7 @@ export function LocationFields({
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <Field label="Province" htmlFor={`${prefix}provinceCode`} error={errors.provinceCode}>
+      <Field label="Province" htmlFor={`${prefix}provinceCode`} error={errors.provinceCode} required>
         <Select
           items={provinceItems}
           value={value.provinceCode === "" ? null : value.provinceCode}
@@ -83,7 +83,7 @@ export function LocationFields({
         </Select>
       </Field>
 
-      <Field label="District" htmlFor={`${prefix}districtCode`} error={errors.districtCode}>
+      <Field label="District" htmlFor={`${prefix}districtCode`} error={errors.districtCode} required>
         <Select
           items={districtItems}
           value={value.districtCode === "" ? null : value.districtCode}
@@ -120,6 +120,7 @@ export function LocationFields({
               ? undefined
               : `Tehsils of ${district.name}. Pick the closest one.`
           }
+          required
         >
           <Select
             items={tehsilItems}
@@ -152,6 +153,7 @@ export function LocationFields({
               ? undefined
               : "No tehsil list for this district — type the tehsil or town."
           }
+          required
         >
           <Input
             {...controlProps(`${prefix}tehsil`, errors.tehsil, true)}

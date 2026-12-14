@@ -17,7 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { StatusBadge } from "@/components/status-badge";
-import { Field, MONEY_INPUT, controlProps } from "@/components/enrolment/field";
+import { Field, MONEY_INPUT, controlProps } from "@/components/ui/field";
 import { ADMISSION_STATUSES, WHATSAPP_MODES, labelOf, type UserRole } from "@/data/labels";
 import { getCampus } from "@/data/campuses";
 import { getDistrict, getProvince } from "@/data/districts";

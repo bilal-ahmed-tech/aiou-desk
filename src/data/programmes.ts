@@ -1266,17 +1266,9 @@ export function programmesInGroup(groupCode: string): Programme[] {
   return PROGRAMMES.filter((programme) => programme.groupCode === groupCode);
 }
 
-export function groupsForLevel(level: ProgrammeLevel): ProgrammeGroup[] {
-  return PROGRAMME_GROUPS.filter((group) => group.level === level);
-}
-
 /** The campuses the advertisement lists for a programme, or null when it does not say. */
 export function listedCampuses(programme: Programme): readonly CampusCode[] | null {
   return programme.campuses ?? null;
-}
-
-export function isFaceToFace(programme: Programme): boolean {
-  return getProgrammeGroup(programme.groupCode)?.mode === "face_to_face";
 }
 
 /**

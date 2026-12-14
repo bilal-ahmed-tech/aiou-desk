@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Field, controlProps } from "@/components/enrolment/field";
+import { Field, controlProps } from "@/components/ui/field";
 import { LocationFields } from "@/components/enrolment/location-fields";
 import { ADMISSION_STATUSES, WHATSAPP_MODES, labelOf } from "@/data/labels";
 import type { Errors, ExistingStudent, FormState } from "@/lib/enrolment";
@@ -119,7 +119,7 @@ export function StepStudent({
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Full name" htmlFor="fullName" error={errors.fullName}>
+        <Field label="Full name" htmlFor="fullName" error={errors.fullName} required>
           <Input
             {...controlProps("fullName", errors.fullName, true)}
             autoComplete="off"
@@ -127,7 +127,7 @@ export function StepStudent({
             onChange={(event) => onChange({ fullName: event.target.value })}
           />
         </Field>
-        <Field label="Father's name" htmlFor="fatherName" error={errors.fatherName}>
+        <Field label="Father's name" htmlFor="fatherName" error={errors.fatherName} required>
           <Input
             {...controlProps("fatherName", errors.fatherName, true)}
             autoComplete="off"
@@ -140,6 +140,7 @@ export function StepStudent({
           htmlFor="cnic"
           hint="13 digits. Dashes are added for you."
           error={errors.cnic}
+          required
         >
           <Input
             {...controlProps("cnic", errors.cnic, true)}
@@ -152,7 +153,7 @@ export function StepStudent({
             onChange={(event) => onChange({ cnic: limitCnic(event.target.value) })}
           />
         </Field>
-        <Field label="Phone" htmlFor="phone" error={errors.phone}>
+        <Field label="Phone" htmlFor="phone" error={errors.phone} required>
           <Input
             {...controlProps("phone", errors.phone, true)}
             type="tel"
@@ -164,7 +165,7 @@ export function StepStudent({
             onChange={(event) => onChange({ phone: limitPhone(event.target.value) })}
           />
         </Field>
-        <Field label="WhatsApp" htmlFor="whatsappMode">
+        <Field label="WhatsApp" htmlFor="whatsappMode" required>
           <Select
             items={WHATSAPP_MODES}
             value={state.whatsappMode}
@@ -186,7 +187,7 @@ export function StepStudent({
           </Select>
         </Field>
         {state.whatsappMode === "different" ? (
-          <Field label="WhatsApp number" htmlFor="whatsappNumber" error={errors.whatsappNumber}>
+          <Field label="WhatsApp number" htmlFor="whatsappNumber" error={errors.whatsappNumber} required>
             <Input
               {...controlProps("whatsappNumber", errors.whatsappNumber, true)}
               type="tel"
@@ -240,7 +241,7 @@ export function StepStudent({
         onChange={onChange}
       />
 
-      <Field label="Address" htmlFor="address" error={errors.address}>
+      <Field label="Address" htmlFor="address" error={errors.address} required>
         <Textarea
           {...controlProps("address", errors.address, true)}
           rows={2}

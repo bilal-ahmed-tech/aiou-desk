@@ -83,8 +83,3 @@ export function listSessions(
   const start = sessionRank(current.code) - back;
   return Array.from({ length: back + ahead + 1 }, (_, index) => sessionFromRank(start + index));
 }
-
-/** True once a semester's session has arrived. Matches the "due" rule in the database. */
-export function isSessionDue(sessionCode: string, now: Date = new Date()): boolean {
-  return sessionRank(sessionCode) <= sessionRank(currentSession(now).code);
-}

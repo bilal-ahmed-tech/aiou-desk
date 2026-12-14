@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { MONEY_INPUT, controlProps } from "@/components/enrolment/field";
+import { MONEY_INPUT, controlProps } from "@/components/ui/field";
 import type { UserRole } from "@/data/labels";
 import { formatRupees } from "@/lib/format";
 import type { EnrolmentPreview } from "@/lib/money";
