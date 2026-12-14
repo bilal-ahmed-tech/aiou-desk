@@ -19,6 +19,17 @@ export const MONEY_FILTERS = [
   { value: "credit", label: "Has credit" },
 ] as const;
 
+export const CHECK_FILTERS = [
+  { value: "any", label: "Any" },
+  { value: "check", label: "Needs a check" },
+] as const;
+
+export type CheckFilter = (typeof CHECK_FILTERS)[number]["value"];
+
+export function checkFilter(value: string | undefined): CheckFilter {
+  return CHECK_FILTERS.find((f) => f.value === value)?.value ?? "any";
+}
+
 export type MoneyFilter = (typeof MONEY_FILTERS)[number]["value"];
 /** "open" means every status except cancelled, which is the everyday work list. */
 export type StatusFilter = "open" | "all" | AdmissionStatus;
@@ -55,6 +66,7 @@ export async function searchAdmissions(
   query: string,
   status: StatusFilter,
   money: MoneyFilter,
+  check: CheckFilter,
   page: number,
 ): Promise<AdmissionsResult> {
   const supabase = await createClient();
@@ -76,6 +88,8 @@ export async function searchAdmissions(
   if (money === "owes") request = request.gt("balance_due", 0);
   else if (money === "paid") request = request.lte("balance_due", 0).gt("total_due", 0);
   else if (money === "credit") request = request.gt("credit", 0);
+
+  if (check === "check") request = request.eq("needs_check", true);
 
   if (q !== "") {
     const digits = q.replace(/\D/g, "");

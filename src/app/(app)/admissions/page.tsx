@@ -23,6 +23,8 @@ import {
   ADMISSION_STATUS_FILTERS,
   MONEY_FILTERS,
   moneyFilter,
+  checkFilter,
+  CHECK_FILTERS,
   searchAdmissions,
   statusFilter,
 } from "@/lib/admissions-list";
@@ -34,7 +36,7 @@ export const metadata: Metadata = { title: "Admissions" };
 
 const HEAD = "text-xs font-medium tracking-wide text-muted-foreground uppercase";
 
-type Params = { q?: string | string[]; status?: string | string[]; money?: string | string[]; page?: string | string[] };
+type Params = { q?: string | string[]; status?: string | string[]; money?: string | string[]; flag?: string | string[]; page?: string | string[] };
 
 function first(value: string | string[] | undefined): string {
   return typeof value === "string" ? value : "";
@@ -54,16 +56,18 @@ async function AdmissionsContent({ searchParams }: { searchParams: Promise<Param
   const q = cleanSearch(first(params.q));
   const status = statusFilter(first(params.status));
   const money = moneyFilter(first(params.money));
+  const check = checkFilter(first(params.flag));
   const asked = Number(first(params.page) || "1");
   const page = Number.isInteger(asked) && asked >= 1 && asked <= 10_000 ? asked : 1;
 
-  const result = await searchAdmissions(q, status, money, page);
+  const result = await searchAdmissions(q, status, money, check, page);
   const pages = result.ok ? Math.max(1, Math.ceil(result.total / ADMISSIONS_PER_PAGE)) : 1;
 
   const keep = {
     q,
     status: status === "open" ? "" : status,
     money: money === "any" ? "" : money,
+    flag: check === "any" ? "" : check,
   };
   const pageLink = (target: number) => {
     const next = new URLSearchParams();
@@ -72,7 +76,7 @@ async function AdmissionsContent({ searchParams }: { searchParams: Promise<Param
     const text = next.toString();
     return text === "" ? "/admissions" : `/admissions?${text}`;
   };
-  const filtered = q !== "" || status !== "open" || money !== "any";
+  const filtered = q !== "" || status !== "open" || money !== "any" || check !== "any";
 
   return (
     <div className="space-y-6">
@@ -104,6 +108,14 @@ async function AdmissionsContent({ searchParams }: { searchParams: Promise<Param
             param="money"
             options={MONEY_FILTERS}
             current={money}
+            basePath="/admissions"
+            keep={keep}
+          />
+          <FilterChips
+            label="Checks"
+            param="flag"
+            options={CHECK_FILTERS}
+            current={check}
             basePath="/admissions"
             keep={keep}
           />
