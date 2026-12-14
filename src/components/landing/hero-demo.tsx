@@ -13,7 +13,7 @@ const ATTENTION = [
 function Tile({ label, children, strong }: { label: string; children: React.ReactNode; strong?: boolean }) {
   return (
     <div className="min-w-0 rounded-md border border-border bg-muted px-2 py-2 sm:px-3 sm:py-2.5">
-      <p className="truncate text-[10px] text-muted-foreground sm:text-xs">{label}</p>
+      <p className="truncate text-[11px] text-muted-foreground sm:text-xs">{label}</p>
       <p
         className={`mt-0.5 whitespace-nowrap tabular-nums ${
           strong

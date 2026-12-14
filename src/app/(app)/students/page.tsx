@@ -141,12 +141,12 @@ export default async function StudentsPage({
                           <Avatar
                             name={s.fullName}
                             src={photos.get(s.id)}
-                            className="size-8 text-[0.65rem]"
+                            className="size-8 text-[0.6875rem]"
                           />
                           <div className="min-w-0">
                             <Link
                               href={`/students/${s.id}`}
-                              className="block truncate font-medium underline-offset-2 hover:underline focus-visible:underline"
+                              className="-my-2 block truncate py-2 font-medium underline-offset-2 hover:underline focus-visible:underline"
                             >
                               {s.fullName}
                             </Link>
