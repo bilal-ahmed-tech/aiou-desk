@@ -1,7 +1,8 @@
 "use client";
 
 import { useContext } from "react";
-import { LogOut } from "lucide-react";
+import Link from "next/link";
+import { KeyRound, LogOut } from "lucide-react";
 import { handleLogout } from "@/app/login/logout-client";
 import { NavCollapsedContext } from "@/components/app-shell/nav-link";
 import { Avatar } from "@/components/media/avatar";
@@ -30,6 +31,22 @@ export function SidebarUserMenu({ name, email, role }: SidebarUserMenuProps) {
     return (
       <div className="flex flex-col items-center gap-1 py-1">
         <Avatar name={name} className="size-9" />
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Link
+                href="/change-password"
+                aria-label="Change password"
+                className="flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 ease-out hover:bg-accent hover:text-foreground"
+              />
+            }
+          >
+            <KeyRound className="size-4" aria-hidden="true" />
+          </TooltipTrigger>
+          <TooltipContent side="right" sideOffset={8}>
+            Change password
+          </TooltipContent>
+        </Tooltip>
         <form action={handleLogout}>
           <Tooltip>
             <TooltipTrigger
@@ -64,7 +81,14 @@ export function SidebarUserMenu({ name, email, role }: SidebarUserMenuProps) {
           <p className="text-xs text-muted-foreground">{roleLabel}</p>
         </div>
       </div>
-      <form action={handleLogout} className="mt-1">
+      <Link
+        href="/change-password"
+        className="mt-1 flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-accent hover:text-foreground"
+      >
+        <KeyRound className="size-4" aria-hidden="true" />
+        Change password
+      </Link>
+      <form action={handleLogout}>
         <button
           type="submit"
           className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-accent hover:text-foreground"

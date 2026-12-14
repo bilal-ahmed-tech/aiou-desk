@@ -8,7 +8,7 @@ import { AiouLogo } from "@/components/brand/aiou-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DuplicateBadge } from "@/components/voucher/duplicate-badge";
-import { downloadNodeAsPng, downloadPdfFile } from "@/components/voucher/export-files";
+import { copyNodeAsImage, downloadNodeAsPng, downloadPdfFile } from "@/components/voucher/export-files";
 import { issuedByText, type IssuedBy } from "@/lib/issued-by";
 import { paymentMethodLabel } from "@/data/payment-methods";
 import type { AdmissionDetail } from "@/lib/admission-detail";
@@ -17,15 +17,19 @@ import { DEFAULT_OPTIONS, buildVoucher, isDuplicateCopy, splitLabel, type Vouche
 
 type BoolKey = Exclude<keyof VoucherOptions, "paidToName">;
 
-const CHOICES: readonly { key: BoolKey; label: string; hint?: string }[] = [
-  { key: "student", label: "Student name" },
-  { key: "programme", label: "Programme" },
-  { key: "fees", label: "All fees", hint: "Each fee with what was paid and what is left." },
-  { key: "pendingOnly", label: "Pending fees only", hint: "Used when All fees is off." },
-  { key: "payments", label: "Payments received", hint: "Date, method, receipt and which semester each installment paid. Cancelled ones never print." },
-  { key: "totals", label: "Totals and remaining fee" },
-  { key: "date", label: "Print date" },
-  { key: "paidTo", label: "Paid to line", hint: "A line at the bottom with a name." },
+/**
+ * Only the choices that change what the student or the office needs to see. The student, programme,
+ * totals and date always print, because a voucher without them is not a voucher.
+ */
+const CHOICES: readonly { key: BoolKey; label: string; hint: string }[] = [
+  { key: "payments", label: "Show the payments received", hint: "Date, method, receipt and the semester each payment went to." },
+  { key: "paidTo", label: "Add a Paid to line", hint: "A line at the bottom with a name." },
+];
+
+type FeeView = "all" | "pending";
+const FEE_VIEWS: readonly { value: FeeView; label: string; hint: string }[] = [
+  { value: "all", label: "Every fee", hint: "Each fee with what was paid and what is left." },
+  { value: "pending", label: "Only what is still unpaid", hint: "Leaves out fees that are fully paid." },
 ];
 
 const OFFICE_CHOICE = { key: "officeCopy", label: "Office copy", hint: "Also shows the AIOU fee and your commission. Not for the student." } as const;
@@ -49,7 +53,8 @@ export function VoucherBuilder({
 }) {
   const [options, setOptions] = useState<VoucherOptions>({ ...DEFAULT_OPTIONS, paidToName: initialPaidTo });
   const [printedNow, setPrintedNow] = useState({ student: 0, office: 0 });
-  const [exporting, setExporting] = useState<"image" | "pdf" | null>(null);
+  const [exporting, setExporting] = useState<"image" | "copy" | "pdf" | null>(null);
+  const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const articleRef = useRef<HTMLElement | null>(null);
@@ -58,6 +63,8 @@ export function VoucherBuilder({
   const isDuplicate = isDuplicateCopy(printedBefore[copy], printedNow[copy]);
   const fileBase = options.officeCopy ? "fee-voucher-office" : "fee-voucher";
 
+  const feeView: FeeView = options.fees ? "all" : "pending";
+  const setFeeView = (view: FeeView) => setOptions((o) => ({ ...o, fees: view === "all", pendingOnly: view === "pending" }));
   const toggle = (key: BoolKey) => setOptions((o) => ({ ...o, [key]: !o[key] }));
 
   function print() {
@@ -90,6 +97,23 @@ export function VoucherBuilder({
     }
   }
 
+  async function copyImage() {
+    const node = articleRef.current;
+    if (!node) return;
+    setError(null);
+    setCopied(false);
+    setExporting("copy");
+    try {
+      await copyNodeAsImage(node);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 3000);
+    } catch {
+      setError("This browser could not copy the picture. Use Save as image instead.");
+    } finally {
+      setExporting(null);
+    }
+  }
+
   async function savePdf() {
     setError(null);
     setExporting("pdf");
@@ -116,10 +140,28 @@ export function VoucherBuilder({
             Back to the admission
           </Link>
           <h1 className="mt-2 text-xl font-semibold tracking-tight">Fee voucher</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Tick what should print.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Choose what the voucher shows.</p>
         </div>
         <fieldset className="space-y-2.5">
-          <legend className="sr-only">What to print</legend>
+          <legend className="text-sm font-medium">Fees to show</legend>
+          {FEE_VIEWS.map((view) => (
+            <label key={view.value} className="flex items-start gap-2 text-sm">
+              <input
+                type="radio"
+                name="fee-view"
+                className="mt-0.5 size-4 accent-[var(--color-brand-600)]"
+                checked={feeView === view.value}
+                onChange={() => setFeeView(view.value)}
+              />
+              <span>
+                {view.label}
+                <span className="block text-xs text-muted-foreground">{view.hint}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        <fieldset className="space-y-2.5">
+          <legend className="sr-only">Extras</legend>
           {(detail.money.aiouTotal === null ? CHOICES : [...CHOICES, OFFICE_CHOICE]).map((choice) => (
             <label key={choice.key} className="flex items-start gap-2 text-sm">
               <input
@@ -152,6 +194,12 @@ export function VoucherBuilder({
           <Button onClick={print} disabled={pending} className="w-full">
             {pending ? "Preparing…" : isDuplicate ? "Print another copy" : "Print voucher"}
           </Button>
+          <Button variant="outline" onClick={copyImage} disabled={exporting !== null || pending} className="w-full">
+            {exporting === "copy" ? "Copying…" : copied ? "Picture copied" : "Copy as picture"}
+          </Button>
+          <p role="status" className="sr-only">
+            {copied ? "The voucher picture is copied. Paste it into a chat." : ""}
+          </p>
           <div className="grid grid-cols-2 gap-2">
             <Button variant="outline" onClick={saveImage} disabled={exporting !== null || pending}>
               {exporting === "image" ? "Making…" : "Save as image"}

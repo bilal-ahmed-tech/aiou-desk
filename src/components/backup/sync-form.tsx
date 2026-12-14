@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { CheckCircle2, Loader2, RefreshCw, XCircle } from "lucide-react";
 import { saveSyncSettings, syncNow } from "@/app/(app)/backup/sync-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +29,7 @@ export function SyncForm({
   const [frequency, setFrequency] = useState<Frequency>(initialFrequency);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
+  const [syncing, setSyncing] = useState(false);
 
   function save(event: React.SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -39,11 +40,22 @@ export function SyncForm({
     });
   }
 
+  /** Saves the link and frequency you see on screen, then copies straight away, so nothing is synced from an old link. */
   function now() {
     setMessage(null);
+    setSyncing(true);
     start(async () => {
-      const result = await syncNow();
-      setMessage(result.ok ? { ok: true, text: result.data } : { ok: false, text: result.error });
+      try {
+        const saved = await saveSyncSettings({ sheet, frequency });
+        if (!saved.ok) {
+          setMessage({ ok: false, text: saved.error });
+          return;
+        }
+        const result = await syncNow();
+        setMessage(result.ok ? { ok: true, text: result.data } : { ok: false, text: result.error });
+      } finally {
+        setSyncing(false);
+      }
     });
   }
 
@@ -62,7 +74,7 @@ export function SyncForm({
       </div>
       <div className="space-y-1.5">
         <label htmlFor="frequency" className="text-sm font-medium">
-          How often to copy
+          How often to sync automatically
         </label>
         <select
           id="frequency"
@@ -78,13 +90,17 @@ export function SyncForm({
         </select>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={pending}>
-          {pending ? "Working…" : "Save"}
+        <Button type="button" onClick={now} disabled={pending} aria-busy={syncing}>
+          {syncing ? <Loader2 className="animate-spin" aria-hidden="true" /> : <RefreshCw aria-hidden="true" />}
+          {syncing ? "Syncing…" : "Sync now"}
         </Button>
-        <Button type="button" variant="outline" onClick={now} disabled={pending}>
-          Copy now
+        <Button type="submit" variant="outline" disabled={pending}>
+          {pending && !syncing ? "Saving…" : "Save settings"}
         </Button>
       </div>
+      <p className="text-xs text-muted-foreground">
+        Sync now saves the link above and copies every table to the sheet straight away.
+      </p>
       {message ? (
         <p
           role={message.ok ? "status" : "alert"}
@@ -119,7 +135,7 @@ export function SyncForm({
             />
           ) : null}
           <span>
-            Last copy{lastSyncedLabel ? ` (${lastSyncedLabel})` : ""}: {lastStatus}
+            Last sync{lastSyncedLabel ? ` (${lastSyncedLabel})` : ""}: {lastStatus}
           </span>
         </p>
       ) : null}

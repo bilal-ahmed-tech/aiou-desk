@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Users } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { AddMember } from "@/components/team/add-member";
+import { ResetPassword } from "@/components/team/reset-password";
 import { MemberToggle } from "@/components/team/member-toggle";
 import { Badge } from "@/components/ui/badge";
 import { requireActiveUser } from "@/lib/auth";
@@ -74,7 +75,10 @@ export default async function TeamPage() {
                 </div>
               </div>
               {member.role === "assistant" ? (
-                <MemberToggle userId={member.id} name={member.full_name || "this person"} active={member.is_active} />
+                <div className="flex flex-wrap items-start justify-end gap-2">
+                  <ResetPassword userId={member.id} name={member.full_name || "this person"} />
+                  <MemberToggle userId={member.id} name={member.full_name || "this person"} active={member.is_active} />
+                </div>
               ) : null}
             </li>
           ))}
