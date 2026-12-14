@@ -93,7 +93,7 @@ export default function HomePage() {
               </Link>
               <Link
                 href="/#features"
-                className="text-sm font-medium text-foreground underline underline-offset-4 hover:text-primary"
+                className="text-sm font-medium text-foreground underline underline-offset-4 hover:text-primary-text"
               >
                 See what it does
               </Link>
