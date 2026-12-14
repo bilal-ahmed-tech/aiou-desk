@@ -116,9 +116,9 @@ export default async function PaymentsPage({
                     <TableCell>
                       <Link
                         href={`/admissions/${p.admissionId}`}
-                        className="font-medium text-foreground underline-offset-2 hover:text-brand-700 hover:underline focus-visible:underline"
+                        className="font-medium text-foreground underline-offset-2 hover:text-primary-text hover:underline focus-visible:underline"
                       >
-                        {p.studentName}
+                        {p.studentName.trim() === "" ? "Unknown student" : p.studentName}
                       </Link>
                     </TableCell>
                     <TableCell className="hidden xl:table-cell">{p.programmeName}</TableCell>

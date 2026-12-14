@@ -27,7 +27,7 @@ export function Stepper({ current }: { current: number }) {
                     "flex size-7 items-center justify-center rounded-full text-xs font-semibold transition-colors",
                     done && "bg-primary text-primary-foreground",
                     active &&
-                      "border-2 border-primary bg-background text-primary ring-4 ring-primary/15",
+                      "border-2 border-primary bg-background text-primary-text ring-4 ring-primary/15",
                     !done && !active && "border border-border bg-card text-muted-foreground",
                   )}
                 >

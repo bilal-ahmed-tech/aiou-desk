@@ -15,7 +15,7 @@ const DELTA_TONE: Record<Tone, string> = {
 };
 
 /** The one figure that leads the page gets the brand colour. */
-const LARGE_VALUE_TONE = "text-primary";
+const LARGE_VALUE_TONE = "text-primary-text";
 
 /**
  * One dashboard figure. `large` is for the single number that leads the page.

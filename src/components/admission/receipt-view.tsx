@@ -92,7 +92,7 @@ export function ReceiptView({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] print:block">
-      <aside className="h-fit space-y-4 rounded-xl border border-border bg-card p-4 print:hidden">
+      <aside aria-label="Print options" className="h-fit space-y-4 rounded-xl border border-border bg-card p-4 print:hidden">
         <div>
           <Link href={`/admissions/${detail.header.id}`} className="text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
             Back to the admission
@@ -135,7 +135,7 @@ export function ReceiptView({
       <article
         ref={articleRef}
         aria-label="Receipt preview"
-        className="mx-auto w-full max-w-[148mm] rounded-lg border border-neutral-200 bg-white p-8 text-neutral-900 print:max-w-none print:rounded-none print:border-0 print:p-0"
+        className="mx-auto w-full max-w-[148mm] paper rounded-lg border border-neutral-200 bg-white p-8 text-neutral-900 print:max-w-none print:rounded-none print:border-0 print:p-0"
       >
         <header className="flex flex-col items-center gap-2 border-b-2 border-neutral-900 pb-4 text-center">
           <AiouLogo height={56} />

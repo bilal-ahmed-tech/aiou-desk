@@ -54,9 +54,9 @@ type TabKey = (typeof TABS)[number]["key"];
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="rounded-xl border border-border bg-card">
-      <h3 className="border-b border-border px-4 py-2.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+      <h2 className="border-b border-border px-4 py-2.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
         {title}
-      </h3>
+      </h2>
       <dl className="divide-y divide-border px-4">{children}</dl>
     </section>
   );
