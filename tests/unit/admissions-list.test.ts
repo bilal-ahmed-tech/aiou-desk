@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moneyFilter, statusFilter, ADMISSION_STATUS_FILTERS } from "@/lib/admissions-list";
+import { checkFilter, moneyFilter, statusFilter, ADMISSION_STATUS_FILTERS } from "@/lib/admissions-list";
 import { activeInProgramme, type StudentAdmissionSummary } from "@/lib/student-admissions";
 
 describe("admission list filters", () => {
@@ -9,6 +9,8 @@ describe("admission list filters", () => {
     expect(statusFilter("<script>")).toBe("open");
     expect(moneyFilter(undefined)).toBe("any");
     expect(moneyFilter("1=1")).toBe("any");
+    expect(checkFilter("1=1")).toBe("any");
+    expect(checkFilter("check")).toBe("check");
   });
 
   it("accepts every listed choice", () => {

@@ -22,6 +22,7 @@ const SEE_ALL: Partial<Record<AttentionList["key"], string>> = {
   objections: "/admissions?status=objection",
   balances: "/admissions?money=owes",
   advance: "/admissions?status=advance",
+  unchecked: "/admissions?flag=check",
   no_news: "/admissions?status=in_process",
 };
 
