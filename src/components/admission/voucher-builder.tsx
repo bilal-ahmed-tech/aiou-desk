@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DuplicateBadge } from "@/components/voucher/duplicate-badge";
 import { downloadNodeAsPng, downloadPdfFile } from "@/components/voucher/export-files";
-import { VoucherPdfDoc, issuedByText, type IssuedBy } from "@/components/voucher/pdf-docs";
+import { issuedByText, type IssuedBy } from "@/lib/issued-by";
 import { paymentMethodLabel } from "@/data/payment-methods";
 import type { AdmissionDetail } from "@/lib/admission-detail";
 import { formatDate, formatRupees } from "@/lib/format";
@@ -95,7 +95,10 @@ export function VoucherBuilder({
     setExporting("pdf");
     try {
       await downloadPdfFile(
-        <VoucherPdfDoc voucher={voucher} date={formatDate(today)} duplicate={isDuplicate} issuedBy={issuedBy} />,
+        async () => {
+          const { VoucherPdfDoc } = await import("@/components/voucher/pdf-docs");
+          return <VoucherPdfDoc voucher={voucher} date={formatDate(today)} duplicate={isDuplicate} issuedBy={issuedBy} />;
+        },
         `${fileBase}.pdf`,
       );
     } catch {

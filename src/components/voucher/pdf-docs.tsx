@@ -8,6 +8,7 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { paymentMethodLabel } from "@/data/payment-methods";
 import { formatDate } from "@/lib/format";
+import { issuedByText, type IssuedBy } from "@/lib/issued-by";
 import {
   splitLabel,
   type Statement,
@@ -213,17 +214,6 @@ function Shell({
       <Text style={s.footer}>Issued by {issuedBy}</Text>
     </Page>
   );
-}
-
-export interface IssuedBy {
-  teacherName: string;
-  teacherPhone: string;
-}
-
-export function issuedByText({ teacherName, teacherPhone }: IssuedBy): string {
-  const name = teacherName.trim() || "the teacher";
-  const phone = teacherPhone.trim();
-  return phone ? `${name}, ${phone}` : name;
 }
 
 export function ReceiptPdfDoc({
