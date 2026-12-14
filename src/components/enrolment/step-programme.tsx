@@ -8,7 +8,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { Field, MONEY_INPUT, controlProps } from "@/components/enrolment/field";
+import { Field, MONEY_INPUT, controlProps } from "@/components/ui/field";
 import { ADMISSION_STATUSES } from "@/data/labels";
 import {
   PROGRAMME_GROUPS,
@@ -59,7 +59,7 @@ export function StepProgramme({
       <h2 className="text-base font-semibold">Programme</h2>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Programme group" htmlFor="groupCode" className="sm:col-span-2">
+        <Field label="Programme group" htmlFor="groupCode" className="sm:col-span-2" required>
           <Select
             items={GROUP_ITEMS}
             value={state.groupCode === "" ? null : state.groupCode}
@@ -92,6 +92,7 @@ export function StepProgramme({
           htmlFor="programmeCode"
           error={errors.programmeCode}
           className="sm:col-span-2"
+          required
         >
           <Select
             items={programmeItems}
@@ -128,6 +129,7 @@ export function StepProgramme({
               campuses.length === 1 ? undefined : "Only campuses that offer this programme are listed."
             }
             className="sm:col-span-2"
+            required
           >
             <Select
               items={campusItems}
@@ -148,7 +150,7 @@ export function StepProgramme({
           </Field>
         ) : null}
 
-        <Field label="Starting session" htmlFor="startSession" error={errors.startSession}>
+        <Field label="Starting session" htmlFor="startSession" error={errors.startSession} required>
           <Select
             items={sessionItems}
             value={state.startSession}
@@ -181,6 +183,7 @@ export function StepProgramme({
                 ? "AIOU's advertisement does not print the length of this programme. Enter it."
                 : `The advertisement gives ${printedSemesters}. Change it if the student takes fewer or more.`
           }
+          required
         >
           <Input
             {...controlProps("semesterCount", errors.semesterCount, true)}
@@ -197,6 +200,7 @@ export function StepProgramme({
           htmlFor="status"
           hint={status?.help}
           className="sm:col-span-2"
+          required
         >
           <Select
             items={NEW_STATUSES}

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { LoaderCircle } from "lucide-react";
 import { updateStudent } from "@/app/(app)/students/[id]/actions";
-import { Field, controlProps } from "@/components/enrolment/field";
+import { Field, controlProps } from "@/components/ui/field";
 import { LocationFields } from "@/components/enrolment/location-fields";
 import { Button } from "@/components/ui/button";
 import {
@@ -103,7 +103,7 @@ export function EditStudent({ student, canEditCnic }: { student: EditableStudent
               Names
             </legend>
             {canEditCnic ? (
-              <Field label="CNIC or B-Form" htmlFor="s-cnic" hint="13 digits. Dashes are added for you.">
+              <Field label="CNIC or B-Form" htmlFor="s-cnic" hint="13 digits. Dashes are added for you." required>
                 <Input
                   id="s-cnic"
                   inputMode="numeric"
@@ -116,10 +116,10 @@ export function EditStudent({ student, canEditCnic }: { student: EditableStudent
               </Field>
             ) : null}
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Full name" htmlFor="s-name">
+              <Field label="Full name" htmlFor="s-name" required>
                 <Input id="s-name" maxLength={120} value={form.fullName} onChange={(e) => set("fullName", e.target.value)} />
               </Field>
-              <Field label="Father's name" htmlFor="s-father">
+              <Field label="Father's name" htmlFor="s-father" required>
                 <Input id="s-father" maxLength={120} value={form.fatherName} onChange={(e) => set("fatherName", e.target.value)} />
               </Field>
             </div>
@@ -130,10 +130,10 @@ export function EditStudent({ student, canEditCnic }: { student: EditableStudent
               Contact
             </legend>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Phone" htmlFor="s-phone">
+              <Field label="Phone" htmlFor="s-phone" required>
                 <Input id="s-phone" inputMode="tel" maxLength={16} className="font-mono tabular-nums" value={form.phone} onChange={(e) => set("phone", limitPhone(e.target.value))} />
               </Field>
-              <Field label="WhatsApp" htmlFor="s-wa-mode">
+              <Field label="WhatsApp" htmlFor="s-wa-mode" required>
                 <Select items={MODE_ITEMS} value={form.whatsappMode} onValueChange={(v) => { if (v === "same_as_phone" || v === "different" || v === "none") set("whatsappMode", v); }}>
                   <SelectTrigger id="s-wa-mode" className="w-full">
                     <SelectValue />
@@ -149,7 +149,7 @@ export function EditStudent({ student, canEditCnic }: { student: EditableStudent
               </Field>
             </div>
             {form.whatsappMode === "different" ? (
-              <Field label="WhatsApp number" htmlFor="s-wa">
+              <Field label="WhatsApp number" htmlFor="s-wa" required>
                 <Input id="s-wa" inputMode="tel" maxLength={16} className="font-mono tabular-nums" value={form.whatsappNumber} onChange={(e) => set("whatsappNumber", limitPhone(e.target.value))} />
               </Field>
             ) : null}
@@ -179,7 +179,7 @@ export function EditStudent({ student, canEditCnic }: { student: EditableStudent
                 }))
               }
             />
-            <Field label="Address" htmlFor="s-address">
+            <Field label="Address" htmlFor="s-address" required>
               <Textarea
                 {...controlProps("s-address", undefined, true)}
                 rows={2}
