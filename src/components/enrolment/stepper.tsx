@@ -36,7 +36,7 @@ export function Stepper({ current }: { current: number }) {
                 </span>
                 <span
                   className={cn(
-                    "text-sm whitespace-nowrap max-md:sr-only",
+                    "text-sm whitespace-nowrap max-lg:sr-only",
                     active
                       ? "font-semibold text-foreground"
                       : done

@@ -93,7 +93,7 @@ export function MoneyTiles({ detail, owner = false }: { detail: AdmissionDetail;
   const showAiou = owner && m.aiouTotal !== null;
   return (
     <div
-      className={`grid grid-cols-2 gap-3 ${
+      className={`grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 ${
         showAiou ? "lg:grid-cols-3 2xl:grid-cols-5" : "lg:grid-cols-4"
       }`}
     >

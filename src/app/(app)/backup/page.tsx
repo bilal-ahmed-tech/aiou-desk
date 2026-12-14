@@ -98,7 +98,7 @@ export default async function BackupPage() {
         />
         <details className="rounded-md border border-border p-3 text-sm">
           <summary className="cursor-pointer font-medium">One-time setup steps</summary>
-          <ol className="mt-2 list-decimal space-y-1 pl-5 text-neutral-700">
+          <ol className="mt-2 list-decimal [overflow-wrap:anywhere] space-y-1 pl-5 text-neutral-700">
             <li>In Google Cloud, create a service account and turn on the Google Sheets API.</li>
             <li>Create a JSON key for it. Put the whole JSON in the app setting GOOGLE_SERVICE_ACCOUNT_JSON.</li>
             <li>Put your Supabase service role key in SUPABASE_SERVICE_ROLE_KEY, and any long random text in CRON_SECRET.</li>
