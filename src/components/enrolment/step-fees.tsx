@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FeePreview } from "@/components/enrolment/fee-preview";
-import { MONEY_INPUT, controlProps } from "@/components/enrolment/field";
+import { MONEY_INPUT, controlProps } from "@/components/ui/field";
 import type { UserRole } from "@/data/labels";
 import { getProgramme } from "@/data/programmes";
 import {
