@@ -146,6 +146,12 @@ function jwt() { const h = b64({ alg: "HS256", typ: "JWT" }); const now = Math.f
 const user = () => ({ id: ME, aud: "authenticated", role: "authenticated", email: ROLE === "owner" ? "owner@example.com" : "assistant@example.com", app_metadata: {}, user_metadata: {}, created_at: ts(90), is_anonymous: false });
 const session = () => ({ access_token: jwt(), token_type: "bearer", expires_in: 86400 * 30, expires_at: Math.floor(Date.now() / 1000) + 86400 * 30, refresh_token: "mock-refresh", user: user() });
 
+// Enrolment drafts can be written, so the draft flow can be clicked through for real.
+// It mirrors the table's rules: no secrets, at most 20 live drafts, version goes up on every change,
+// and a change that quotes an old version matches nothing. Test switches live under /__control.
+DB.enrolment_drafts = [];
+const control = { fail: false };
+
 function match(row, key, expr) {
   const [op, ...rest] = expr.split("."); const val = rest.join("."); const cell = row[key];
   if (op === "eq") return String(cell) === val; if (op === "neq") return String(cell) !== val;
@@ -159,6 +165,36 @@ http.createServer((req, res) => {
   const url = new URL(req.url, "http://x"); const path = url.pathname;
   const send = (code, body, headers = {}) => { res.writeHead(code, { "content-type": "application/json", ...headers }); res.end(body === undefined ? "" : JSON.stringify(body)); };
   let buf = ""; req.on("data", (c) => (buf += c)); req.on("end", () => {
+    if (path.startsWith("/__control/")) {
+      const [, , what, arg] = path.split("/");
+      if (what === "fail") { control.fail = arg === "on"; return send(200, control); }
+      if (what === "bump") { const d = DB.enrolment_drafts.find((x) => x.id === arg); if (d) { d.version += 1; d.updated_at = new Date().toISOString(); d.title = d.title + " (other tab)"; } return send(200, d ?? null); }
+      if (what === "drafts") return send(200, DB.enrolment_drafts);
+      if (what === "fill") { const n = Number(arg) || 0; for (let i = 0; i < n; i++) DB.enrolment_drafts.push({ id: crypto.randomUUID(), owner_id: ME, student_id: null, title: "Filler " + i, step: 0, data: { fullName: "Filler " + i }, version: 1, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), expires_at: new Date(Date.now() + 30 * 864e5).toISOString() }); return send(200, { count: DB.enrolment_drafts.length }); }
+      if (what === "reset") { DB.enrolment_drafts.length = 0; control.fail = false; return send(200, {}); }
+      return send(404, {});
+    }
+    if (path === "/rest/v1/enrolment_drafts" && ["POST", "PATCH", "DELETE"].includes(req.method)) {
+      if (control.fail) return send(503, { message: "Service unavailable" });
+      const nowIso = new Date().toISOString();
+      const asObject = (req.headers["accept"] || "").includes("vnd.pgrst.object");
+      const filtered = () => { let rows = DB.enrolment_drafts; for (const [k, v] of url.searchParams) { if (["select", "columns"].includes(k)) continue; rows = rows.filter((r) => match(r, k, v)); } return rows; };
+      const reply = (rows, code) => (asObject ? (rows[0] ? send(code, rows[0]) : send(406, { code: "PGRST116", message: "no rows", details: "", hint: "" })) : send(code, rows));
+      let body = {}; try { body = JSON.parse(buf || "{}"); } catch {}
+      if (req.method === "POST") {
+        const data = body.data ?? {};
+        if (["lmsPassword", "cmsPassword", "firstPaymentProof", "studentPhoto"].some((k) => k in data)) return send(400, { code: "23514", message: 'new row for relation "enrolment_drafts" violates check constraint "enrolment_drafts_no_secrets"', details: null, hint: null });
+        if (DB.enrolment_drafts.filter((d) => d.expires_at > nowIso).length >= 20) return send(400, { code: "P0001", message: "You already have 20 drafts. Delete one first.", details: null, hint: null });
+        const row = { id: crypto.randomUUID(), owner_id: ME, student_id: body.student_id ?? null, title: body.title ?? "", step: body.step ?? 0, data, version: 1, created_at: nowIso, updated_at: nowIso, expires_at: new Date(Date.now() + 30 * 864e5).toISOString() };
+        DB.enrolment_drafts.push(row); return reply([row], 201);
+      }
+      if (req.method === "PATCH") {
+        const rows = filtered();
+        for (const r of rows) { Object.assign(r, body, { version: r.version + 1, updated_at: nowIso, expires_at: new Date(Date.now() + 30 * 864e5).toISOString() }); }
+        return reply(rows, 200);
+      }
+      const gone = filtered(); DB.enrolment_drafts = DB.enrolment_drafts.filter((r) => !gone.includes(r)); return send(204);
+    }
     if (path === "/auth/v1/token") return send(200, session());
     if (path === "/auth/v1/user") return send(200, user());
     if (path === "/auth/v1/logout") return send(204);

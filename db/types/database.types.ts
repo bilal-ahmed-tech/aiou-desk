@@ -230,6 +230,54 @@ export type Database = {
           },
         ]
       }
+      enrolment_drafts: {
+        Row: {
+          created_at: string
+          data: Json
+          expires_at: string
+          id: string
+          owner_id: string
+          step: number
+          student_id: string | null
+          title: string
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          data: Json
+          expires_at?: string
+          id?: string
+          owner_id?: string
+          step?: number
+          student_id?: string | null
+          title?: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          created_at?: string
+          data?: Json
+          expires_at?: string
+          id?: string
+          owner_id?: string
+          step?: number
+          student_id?: string | null
+          title?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "enrolment_drafts_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fee_items: {
         Row: {
           admission_id: string

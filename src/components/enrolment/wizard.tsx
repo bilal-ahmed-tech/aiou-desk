@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CircleCheck, LoaderCircle, Printer } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { DraftStatusBar } from "@/components/enrolment/draft-status";
+import { useEnrolmentDraft } from "@/components/enrolment/use-enrolment-draft";
 import { StepFees } from "@/components/enrolment/step-fees";
 import { StepProgramme } from "@/components/enrolment/step-programme";
 import { StepReview } from "@/components/enrolment/step-review";
@@ -17,7 +19,6 @@ import {
   filledEducation,
   hasExtras,
   initialState,
-  reviveDraft,
   firstYearCount,
   parseSemesterCount,
   suggestionFor,
@@ -34,7 +35,7 @@ import {
 } from "@/lib/enrolment";
 import { sessionRank, type Session } from "@/lib/sessions";
 import { activeInProgramme, type StudentAdmissionSummary } from "@/lib/student-admissions";
-import { useFormPersistence } from "@/lib/use-form-persistence";
+import { fromDraftData, type LoadedDraft } from "@/lib/drafts";
 import {
   enrolStudent,
   findStudentByCnic,
@@ -85,6 +86,7 @@ export function EnrolmentWizard({
   today,
   preselected = null,
   initialHistory = [],
+  draft = null,
 }: {
   role: UserRole;
   sessions: readonly Session[];
@@ -94,17 +96,20 @@ export function EnrolmentWizard({
   /** A saved student chosen before the form opened (a new programme for them). */
   preselected?: ExistingStudent | null;
   initialHistory?: readonly StudentAdmissionSummary[];
+  /** A saved draft to continue. The form starts from it, on the step it was left on. */
+  draft?: LoadedDraft | null;
 }) {
-  // A new programme for a saved student keeps its own draft, apart from the usual one.
-  const [state, setState, clearState] = useFormPersistence<FormState>(
-    preselected ? `enrolment-draft-student-${preselected.id}` : "enrolment-draft",
-    preselected
-      ? { ...initialState(currentSession, today), studentKind: "existing", existing: preselected }
-      : initialState(currentSession, today),
-    reviveDraft,
+  // The untouched form. A new programme for a saved student starts with that student chosen.
+  const blank = useMemo<FormState>(
+    () =>
+      preselected
+        ? { ...initialState(currentSession, today), studentKind: "existing", existing: preselected }
+        : initialState(currentSession, today),
+    [preselected, currentSession, today],
   );
+  const [state, setState] = useState<FormState>(() => (draft ? fromDraftData(draft.data, blank) : blank));
   const [history, setHistory] = useState<readonly StudentAdmissionSummary[]>(initialHistory);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(() => (draft ? Math.min(Math.max(draft.step, 0), 3) : 0));
   const [errors, setErrors] = useState<Errors>({});
   const [duplicate, setDuplicate] = useState<ExistingStudent | null>(null);
   const [suggestions, setSuggestions] = useState<Suggestions | null>(null);
@@ -113,6 +118,32 @@ export function EnrolmentWizard({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
+  const restore = useCallback((next: FormState, nextStep: number) => {
+    setState(next);
+    setStep(Math.min(Math.max(nextStep, 0), 3));
+  }, []);
+  const drafts = useEnrolmentDraft({
+    state,
+    step,
+    blank,
+    initial: draft ? { id: draft.id, version: draft.version } : null,
+    restore,
+  });
+
+  // Continuing a draft on the fees or review step needs the fee suggestions the earlier step would have fetched.
+  const resumedProgramme = draft && draft.step >= 2 ? state.programmeCode : "";
+  useEffect(() => {
+    if (resumedProgramme === "") return;
+    let cancelled = false;
+    void getFeeSuggestions(resumedProgramme).then((result) => {
+      if (cancelled) return;
+      setSuggestions({ programmeCode: resumedProgramme, rows: result.ok ? result.data : [], failed: !result.ok });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [resumedProgramme]);
+
   function update(patch: Partial<FormState>) {
     setState((current) => ({ ...current, ...patch }));
     setErrors({});
@@ -120,12 +151,8 @@ export function EnrolmentWizard({
   }
 
   function reset() {
-    clearState();
-    setState(
-      preselected
-        ? { ...initialState(currentSession, today), studentKind: "existing", existing: preselected }
-        : initialState(currentSession, today),
-    );
+    drafts.restart();
+    setState(blank);
     setStep(0);
     setErrors({});
     setDuplicate(null);
@@ -230,8 +257,8 @@ export function EnrolmentWizard({
         return;
       }
       setSaved(result.data);
-      // Clear localStorage draft after successful save
-      clearState();
+      // The enrolment is real now, so the draft is deleted from the server.
+      void drafts.finish();
       // The enrolment is saved. Extras are tried one by one; failures warn, never undo.
       if (hasExtras(state)) {
         const extras = await saveEnrolmentExtras(extrasFormData(result.data, state));
@@ -309,6 +336,22 @@ export function EnrolmentWizard({
 
   return (
     <div className="space-y-5">
+      <DraftStatusBar
+        status={drafts.status}
+        hasDraft={drafts.draftId !== null}
+        onLoadNewer={drafts.loadNewer}
+        onKeepMine={drafts.keepMine}
+        onDelete={async () => {
+          await drafts.discard();
+          setHistory(preselected ? initialHistory : []);
+          setState(blank);
+          setStep(0);
+          setErrors({});
+          setDuplicate(null);
+          setSuggestions(null);
+          setSubmitError(null);
+        }}
+      />
       <Stepper current={step} />
 
       <div
