@@ -107,7 +107,8 @@ export async function searchAdmissions(
   else if (money === "paid") request = request.lte("balance_due", 0).gt("total_due", 0);
   else if (money === "credit") request = request.gt("credit", 0);
 
-  if (check === "check") request = request.eq("needs_check", true);
+  // Same rule as the dashboard list: flagged, and not yet checked by the owner.
+  if (check === "check") request = request.eq("needs_check", true).is("checked_at", null);
 
   if (list === "next_year") request = request.eq("next_year_due", true);
   else if (list === "no_news") request = request.eq("no_news", true);

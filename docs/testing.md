@@ -48,3 +48,12 @@ checking that a search returns the right students.
 - `db/tests/drafts.sql` checks privacy, secrets, size, the 20-draft limit and versions in the database. It rolls itself back.
 - `pnpm drafts-e2e` clicks through autosave, refresh, offline retry, two-tab conflict, the list and delete in a real browser. Start the stand-in (`node scripts/stand-in/server.mjs`) and the app built against it first, as described at the top of `scripts/stand-in/server.mjs`. Set `SWEEP_CHROMIUM` if Playwright's browser is not the one installed.
 - `tests/unit/drafts.test.ts`, `draft-saver.test.ts` and `draft-actions.test.ts` cover cleaning of saved data, the retry and conflict rules, and the server action.
+
+## Full business-flow database test
+
+`db/tests/full_flow.sql` checks discounts, pay-by dates, cancelling a payment, objections,
+needs-a-check, refunds after cancelling, reopening, moving a payment, editing a fee, the dashboard
+flags, and who may do what (owner and assistant). Paste it into the Supabase SQL editor after
+putting in the owner's and an assistant's user ids. It always ends with a deliberate error
+("ROLLBACK RESULT: all N checks passed"), so nothing is kept. Last run on the live project: 35 of
+35 passed. It found and fixed three gaps in the needs-a-check flow (migration 0027).
