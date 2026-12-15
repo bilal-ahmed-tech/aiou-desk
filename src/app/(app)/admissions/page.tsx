@@ -25,6 +25,8 @@ import {
   moneyFilter,
   checkFilter,
   CHECK_FILTERS,
+  LIST_FILTERS,
+  listFilter,
   searchAdmissions,
   statusFilter,
 } from "@/lib/admissions-list";
@@ -36,7 +38,7 @@ export const metadata: Metadata = { title: "Admissions" };
 
 const HEAD = "text-xs font-medium tracking-wide text-muted-foreground uppercase";
 
-type Params = { q?: string | string[]; status?: string | string[]; money?: string | string[]; flag?: string | string[]; page?: string | string[] };
+type Params = { q?: string | string[]; status?: string | string[]; money?: string | string[]; flag?: string | string[]; list?: string | string[]; page?: string | string[] };
 
 function first(value: string | string[] | undefined): string {
   return typeof value === "string" ? value : "";
@@ -52,15 +54,16 @@ export default function AdmissionsPage(props: { searchParams: Promise<Params> })
 }
 
 async function AdmissionsContent({ searchParams }: { searchParams: Promise<Params> }) {
-  const [, params] = await Promise.all([requireActiveUser(), searchParams]);
+  const [user, params] = await Promise.all([requireActiveUser(), searchParams]);
   const q = cleanSearch(first(params.q));
   const status = statusFilter(first(params.status));
   const money = moneyFilter(first(params.money));
   const check = checkFilter(first(params.flag));
+  const list = listFilter(first(params.list));
   const asked = Number(first(params.page) || "1");
   const page = Number.isInteger(asked) && asked >= 1 && asked <= 10_000 ? asked : 1;
 
-  const result = await searchAdmissions(q, status, money, check, page);
+  const result = await searchAdmissions(q, status, money, check, list, page);
   const pages = result.ok ? Math.max(1, Math.ceil(result.total / ADMISSIONS_PER_PAGE)) : 1;
 
   const keep = {
@@ -68,7 +71,13 @@ async function AdmissionsContent({ searchParams }: { searchParams: Promise<Param
     status: status === "open" ? "" : status,
     money: money === "any" ? "" : money,
     flag: check === "any" ? "" : check,
+    list: list === "any" ? "" : list,
   };
+  // The AIOU fee list is for people who may see commission; anyone else never sees the choice,
+  // unless they arrived on it from the dashboard.
+  const listOptions = LIST_FILTERS.filter(
+    (f) => f.value !== "aiou_fees" || user.role === "owner" || list === "aiou_fees",
+  );
   const pageLink = (target: number) => {
     const next = new URLSearchParams();
     for (const [key, value] of Object.entries(keep)) if (value !== "") next.set(key, value);
@@ -76,7 +85,7 @@ async function AdmissionsContent({ searchParams }: { searchParams: Promise<Param
     const text = next.toString();
     return text === "" ? "/admissions" : `/admissions?${text}`;
   };
-  const filtered = q !== "" || status !== "open" || money !== "any" || check !== "any";
+  const filtered = q !== "" || status !== "open" || money !== "any" || check !== "any" || list !== "any";
 
   return (
     <div className="space-y-6">
@@ -116,6 +125,14 @@ async function AdmissionsContent({ searchParams }: { searchParams: Promise<Param
             param="flag"
             options={CHECK_FILTERS}
             current={check}
+            basePath="/admissions"
+            keep={keep}
+          />
+          <FilterChips
+            label="Dashboard list"
+            param="list"
+            options={listOptions}
+            current={list}
             basePath="/admissions"
             keep={keep}
           />
