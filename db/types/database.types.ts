@@ -1368,6 +1368,7 @@ export type Database = {
       admission_list: {
         Row: {
           admission_id: string | null
+          aiou_unconfirmed: boolean | null
           balance_due: number | null
           campus_code: string | null
           checked_at: string | null
@@ -1377,6 +1378,8 @@ export type Database = {
           delivery_mode: Database["public"]["Enums"]["delivery_mode"] | null
           father_name: string | null
           needs_check: boolean | null
+          next_year_due: boolean | null
+          no_news: boolean | null
           paid_total: number | null
           phone: string | null
           programme_code: string | null

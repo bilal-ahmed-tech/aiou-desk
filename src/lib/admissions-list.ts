@@ -24,6 +24,23 @@ export const CHECK_FILTERS = [
   { value: "check", label: "Needs a check" },
 ] as const;
 
+/**
+ * The dashboard's own lists, so "See all" opens exactly the admissions that were counted.
+ * "AIOU fees" is only ever filled for someone who may see commission.
+ */
+export const LIST_FILTERS = [
+  { value: "any", label: "Any" },
+  { value: "next_year", label: "Next year's fee" },
+  { value: "no_news", label: "No news from AIOU" },
+  { value: "aiou_fees", label: "AIOU fee to confirm" },
+] as const;
+
+export type ListFilter = (typeof LIST_FILTERS)[number]["value"];
+
+export function listFilter(value: string | undefined): ListFilter {
+  return LIST_FILTERS.find((f) => f.value === value)?.value ?? "any";
+}
+
 export type CheckFilter = (typeof CHECK_FILTERS)[number]["value"];
 
 export function checkFilter(value: string | undefined): CheckFilter {
@@ -67,6 +84,7 @@ export async function searchAdmissions(
   status: StatusFilter,
   money: MoneyFilter,
   check: CheckFilter,
+  list: ListFilter,
   page: number,
 ): Promise<AdmissionsResult> {
   const supabase = await createClient();
@@ -90,6 +108,10 @@ export async function searchAdmissions(
   else if (money === "credit") request = request.gt("credit", 0);
 
   if (check === "check") request = request.eq("needs_check", true);
+
+  if (list === "next_year") request = request.eq("next_year_due", true);
+  else if (list === "no_news") request = request.eq("no_news", true);
+  else if (list === "aiou_fees") request = request.eq("aiou_unconfirmed", true);
 
   if (q !== "") {
     const digits = q.replace(/\D/g, "");
