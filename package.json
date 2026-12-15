@@ -28,7 +28,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "sweep": "node scripts/width-sweep.mjs",
-    "stand-in": "node scripts/stand-in/server.mjs"
+    "stand-in": "node scripts/stand-in/server.mjs",
+    "drafts-e2e": "node scripts/drafts-e2e.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

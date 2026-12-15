@@ -63,3 +63,15 @@ JPG, PNG, WebP or PDF up to 5 MB, checked by content. Files are private and open
 - The owner can make 8 single-use recovery codes in Settings (the current password is asked first). `/forgot-password` takes the owner email, one code and a new password. Five wrong tries lock that email for 15 minutes. Making a new set cancels the old one.
 - Last resort: set a new password for any user in the Supabase dashboard, under Authentication, then Users.
 - Needs `SUPABASE_SERVICE_ROLE_KEY` on the server. Without it the reset and recovery pages say so plainly.
+
+## Enrolment drafts
+- An unfinished enrolment is saved on the server a moment after the person stops typing, under their own name. Nobody else can see it, not even the owner. It is kept 30 days after the last change, and a person can keep up to 20.
+- Passwords, the student photo and attached files are never saved in a draft. The app removes them before sending, the server removes them again, and the database refuses them. After continuing a draft they are typed or attached again.
+- An untouched form makes no draft.
+- Several drafts can exist at once. "Your drafts" lists them, each with Continue and Delete (with a confirm). "Start another enrolment" opens a blank form and leaves the other draft alone.
+- Refreshing, closing the tab or leaving the page keeps the draft. Hiding the tab saves it at once. Closing the page with changes that are not saved yet shows the browser's warning.
+- If the connection drops, the typing stays on screen with a clear message, and the save is retried after 3 seconds, 10 seconds, then every 30.
+- If the same draft is changed in another tab or device, saving pauses and the person chooses: load the newer copy, or keep what is on screen as a new draft. Nothing is overwritten.
+- If a draft is deleted elsewhere while it is open, the next save makes it again, so typing is never lost.
+- Too many drafts or too large a draft shows a message, and the form keeps working.
+- A finished enrolment deletes its draft. Old versions of the app kept drafts, passwords included, in the browser: those are wiped when the sign-in page or the enrolment form opens.

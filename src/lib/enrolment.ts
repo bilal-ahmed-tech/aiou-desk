@@ -228,23 +228,6 @@ export function validateEducation(state: FormState, thisYear: number = new Date(
   return errors;
 }
 
-/**
- * A saved draft can hold files that did not survive being stored as text. Drops
- * those, and fills in anything an older draft did not have.
- */
-export function reviveDraft(saved: FormState): FormState {
-  const file = (value: unknown): File | null => (value instanceof File ? value : null);
-  return {
-    ...saved,
-    firstPaymentProof: file(saved.firstPaymentProof),
-    studentPhoto: file(saved.studentPhoto),
-    education: (Array.isArray(saved.education) ? saved.education : []).map((entry) => ({
-      ...entry,
-      certificate: file(entry.certificate),
-    })),
-  };
-}
-
 export function validateProgramme(state: FormState): Errors {
   const errors: Errors = {};
   const programme = getProgramme(state.programmeCode);

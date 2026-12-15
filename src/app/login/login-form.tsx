@@ -1,11 +1,13 @@
 "use client";
 
+import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import { Loader2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { purgeLegacyDrafts } from "@/lib/clear-drafts";
 import { signIn } from "./actions";
 
 /** The fields and the button, disabled together while the sign-in runs. */
@@ -42,6 +44,9 @@ export function LoginForm() {
   const params = useSearchParams();
   const error = params.get("error");
   const notice = params.get("notice");
+
+  // Remove anything an older version of the app left in this browser.
+  useEffect(purgeLegacyDrafts, []);
 
   return (
     <form action={signIn} className="space-y-4">
