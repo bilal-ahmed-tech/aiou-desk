@@ -218,6 +218,8 @@ function buildPages(ids) {
   const pages = [
     { name: "landing", url: "/", auth: false },
     { name: "login", url: "/login", auth: false },
+    { name: "forgot-password", url: "/forgot-password", auth: false },
+    { name: "login-notice", url: "/login?notice=Your+password+was+reset.+Sign+in+with+the+new+one.", auth: false },
     { name: "dashboard", url: "/dashboard" },
     { name: "dashboard-month", url: `/dashboard?month=${month}` },
     { name: "admissions", url: "/admissions" },
@@ -237,7 +239,10 @@ function buildPages(ids) {
     { name: "audit", url: "/audit" },
     { name: "audit-page2", url: "/audit?page=2" },
     { name: "enrolment-new", url: "/enrolments/new" },
+    { name: "enrolment-drafts", url: "/enrolments/drafts" },
+    { name: "change-password", url: "/change-password" },
   ];
+  if (ids.draft) pages.push({ name: "enrolment-draft-open", url: `/enrolments/new?draft=${ids.draft}` });
   if (S) {
     for (const tab of ["information", "documents", "education", "admissions"]) pages.push({ name: `student-${tab}`, url: `/students/${S}?tab=${tab}` });
     pages.push({ name: "enrolment-new-programme", url: `/enrolments/new?student=${S}` });
@@ -284,7 +289,18 @@ async function discover(browser, state) {
     student: process.env.SWEEP_STUDENT_ID ?? (await firstHref("/students", new RegExp(`^/students/(${uuid})`))),
     admission: process.env.SWEEP_ADMISSION_ID ?? (await firstHref("/admissions", new RegExp(`^/admissions/(${uuid})$`))),
     payment: null,
+    draft: null,
   };
+  // The stand-in can make a few drafts on request, so the draft pages have something to show.
+  try {
+    const mock = process.env.MOCK_URL ?? "http://127.0.0.1:54321";
+    await fetch(`${mock}/__control/reset`);
+    await fetch(`${mock}/__control/fill/3`);
+    const drafts = await (await fetch(`${mock}/__control/drafts`)).json();
+    ids.draft = drafts[0]?.id ?? null;
+  } catch {
+    // A real backend has no such switch. The draft pages are then checked only when a draft exists.
+  }
   if (ids.admission) ids.payment = await firstHref(`/admissions/${ids.admission}`, new RegExp(`/receipt/(${uuid})`));
   await ctx.close();
   return ids;

@@ -23,7 +23,9 @@ const SEE_ALL: Partial<Record<AttentionList["key"], string>> = {
   balances: "/admissions?money=owes",
   advance: "/admissions?status=advance",
   unchecked: "/admissions?flag=check",
-  no_news: "/admissions?status=in_process",
+  no_news: "/admissions?list=no_news",
+  next_year: "/admissions?list=next_year",
+  aiou_fees: "/admissions?list=aiou_fees",
 };
 
 /**
