@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Cheap repository checks that CI runs and you can run yourself: bash scripts/ci-hygiene.sh
+set -euo pipefail
+cd "$(dirname "$0")/.."
+bad=0
+fail() { echo "FAIL: $1"; bad=1; }
+
+# 1. One Node version everywhere: .nvmrc and package.json "engines" must agree on the major.
+nvm_major=$(tr -d 'v \n' < .nvmrc | cut -d. -f1)
+eng_major=$(node -p "require('./package.json').engines.node.split('.')[0].replace(/[^0-9]/g,'')")
+[ "$nvm_major" = "$eng_major" ] || fail ".nvmrc says Node $nvm_major but package.json engines says $eng_major"
+if [ "$(node -p "process.versions.node.split('.')[0]")" != "$nvm_major" ]; then
+  fail "running Node $(node -v), project uses $nvm_major"
+fi
+
+# 2. Migrations are numbered 0001, 0002, ... with no gap and no duplicate.
+prev=0
+for f in $(ls db/migrations/*.sql | sort); do
+  n=$((10#$(basename "$f" | cut -c1-4)))
+  [ "$n" -eq $((prev + 1)) ] || fail "migration numbering jumps from $prev to $n at $f"
+  prev=$n
+done
+
+# 3. No secrets or local env files are committed.
+if git ls-files | grep -E '(^|/)\.env($|\.(local|production|development))' | grep -v '\.env\.example$' | grep -q .; then
+  fail "an env file with real values is tracked by git"
+fi
+if git grep -nE 'eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}|sb_secret_[A-Za-z0-9]{10,}|-----BEGIN (RSA |EC )?PRIVATE KEY-----' -- . ':!pnpm-lock.yaml' ':!scripts/stand-in' ':!e2e' ':!tests' | grep -q .; then
+  git grep -nE 'eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}|sb_secret_[A-Za-z0-9]{10,}|-----BEGIN (RSA |EC )?PRIVATE KEY-----' -- . ':!pnpm-lock.yaml' ':!scripts/stand-in' ':!e2e' ':!tests' | cut -c1-80
+  fail "something that looks like a key or token is committed"
+fi
+
+# 4. Every migration file is recorded the same way (the migrate script depends on it).
+for f in db/migrations/*.sql; do
+  v=$(basename "$f" .sql)
+  grep -q "app_migrations" "$f" && grep -q "$v" "$f" || fail "$f does not record itself in app_migrations"
+done
+
+[ "$bad" -eq 0 ] && echo "Repository checks passed."
+exit "$bad"
