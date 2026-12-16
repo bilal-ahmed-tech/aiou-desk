@@ -195,7 +195,13 @@ http.createServer((req, res) => {
       }
       const gone = filtered(); DB.enrolment_drafts = DB.enrolment_drafts.filter((r) => !gone.includes(r)); return send(204);
     }
-    if (path === "/auth/v1/token") return send(200, session());
+    if (path === "/auth/v1/token") {
+      // Like the real service, refuse an email that is not one of the two accounts it knows.
+      let login = {}; try { login = JSON.parse(buf || "{}"); } catch {}
+      const known = ["owner@example.com", "assistant@example.com"];
+      if (login.email && !known.includes(String(login.email).toLowerCase())) return send(400, { code: 400, error_code: "invalid_credentials", msg: "Invalid login credentials" });
+      return send(200, session());
+    }
     if (path === "/auth/v1/user") return send(200, user());
     if (path === "/auth/v1/logout") return send(204);
     if (req.method === "POST" && path.startsWith("/storage/v1/object/sign/")) {
@@ -210,7 +216,14 @@ http.createServer((req, res) => {
       res.writeHead(200, { "content-type": isPdf ? "application/pdf" : "image/png" }); return res.end(isPdf ? pdf : png);
     }
     if (path.startsWith("/auth/v1/")) return send(200, {});
-    if (path.startsWith("/rest/v1/rpc/")) { const fn = path.split("/").pop(); if (fn === "dashboard_by_month") return send(200, months); if (fn === "suggest_fees") return send(200, []); return send(200, null); }
+    if (path.startsWith("/rest/v1/rpc/")) { const fn = path.split("/").pop(); if (fn === "dashboard_by_month") return send(200, months); if (fn === "suggest_fees") return send(200, []);
+      if (fn === "ledger_totals") {
+        // Same rule as the database function: posted entries only, optional date range.
+        let a = {}; try { a = JSON.parse(buf || "{}"); } catch {}
+        const rows = DB.ledger_entries.filter((e) => e.status === "posted" && (!a.p_from || e.entry_date >= a.p_from) && (!a.p_to || e.entry_date < a.p_to));
+        const sum = (kind) => rows.filter((e) => e.kind === kind).reduce((t, e) => t + e.amount, 0);
+        return send(200, [{ income: sum("income"), expense: sum("expense") }]);
+      } return send(404, { code: "PGRST202", message: `The stand-in has no function called ${fn}. Add it to scripts/stand-in/server.mjs.` }); }
     if (path.startsWith("/rest/v1/")) {
       const name = path.split("/").pop(); let rows = DB[name];
       if (!rows) { console.log("mock: unknown table", name); rows = []; }
