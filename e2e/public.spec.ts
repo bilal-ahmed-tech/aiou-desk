@@ -25,8 +25,9 @@ test.describe("signed-out visitor", () => {
     const response = await request.get("/login");
     const headers = response.headers();
     expect(headers["x-content-type-options"]).toBe("nosniff");
-    expect(headers["x-frame-options"]).toBe("DENY");
-    expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+    // Same-origin only: the document preview shows files inside the app's own pages, no other site may frame it.
+    expect(headers["x-frame-options"]).toBe("SAMEORIGIN");
+    expect(headers["content-security-policy"]).toContain("frame-ancestors 'self'");
     expect(headers["x-powered-by"]).toBeUndefined();
   });
 
