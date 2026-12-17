@@ -168,7 +168,8 @@ export function FeesTable({
         </>
       }
     >
-      <ul className="divide-y divide-border sm:hidden">
+      <div className="@container">
+      <ul className="divide-y divide-border @2xl:hidden">
         {detail.fees.map((fee) => (
           <li key={fee.id} className="px-4 py-3 text-sm">
             <div className="flex items-baseline justify-between gap-3">
@@ -205,7 +206,7 @@ export function FeesTable({
           </li>
         ))}
       </ul>
-      <div className="hidden sm:block">
+      <div className="hidden @2xl:block">
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
@@ -258,6 +259,7 @@ export function FeesTable({
           ))}
         </TableBody>
       </Table>
+      </div>
       </div>
     </SectionShell>
   );
@@ -337,8 +339,8 @@ export function PaymentsTable({
           )}
         </div>
       ) : (
-        <>
-        <ul className="divide-y divide-border sm:hidden">
+        <div className="@container">
+        <ul className="divide-y divide-border @2xl:hidden">
           {detail.payments.map((p) => (
             <li key={p.id} className="px-4 py-3 text-sm">
               <div className="flex items-baseline justify-between gap-3">
@@ -399,7 +401,7 @@ export function PaymentsTable({
             </li>
           ))}
         </ul>
-        <div className="hidden sm:block">
+        <div className="hidden @2xl:block">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
@@ -493,7 +495,7 @@ export function PaymentsTable({
           </TableBody>
         </Table>
         </div>
-        </>
+        </div>
       )}
     </SectionShell>
   );

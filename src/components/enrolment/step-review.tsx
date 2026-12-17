@@ -1,3 +1,4 @@
+import { PhoneList, PhoneRow } from "@/components/phone-rows";
 import { FileDropzone } from "@/components/media/file-dropzone";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -160,6 +161,30 @@ export function StepReview({
       </div>
 
       <div className="rounded-lg border border-border bg-card">
+        <PhoneList label="Fees for each semester" until="lg">
+          {preview.semesters.map((semester, index) => (
+            <PhoneRow
+              key={index}
+              title={
+                <>
+                  Semester {index + 1}
+                  <span className="ml-2 text-xs font-normal text-muted-foreground">{labels[index]}</span>
+                </>
+              }
+              end={<span className="font-medium">{formatRupees(semester.studentFee - semester.discount)}</span>}
+              meta={
+                <>
+                  Fee {formatRupees(semester.studentFee)}
+                  {semester.discount > 0 ? ` · Discount −${formatRupees(semester.discount)}` : ""}
+                  {owner
+                    ? ` · AIOU fee ${semester.aiouFee === null ? "not known" : formatRupees(semester.aiouFee)} · Commission ${semester.commission === null ? "not known" : formatRupees(semester.commission)}`
+                    : ""}
+                </>
+              }
+            />
+          ))}
+        </PhoneList>
+        <div className="hidden lg:block">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
@@ -205,6 +230,7 @@ export function StepReview({
             ))}
           </TableBody>
         </Table>
+        </div>
         <div className="flex flex-wrap items-baseline justify-between gap-3 border-t border-border px-4 py-3">
           <span className="font-semibold">Student will pay</span>
           <span className="font-mono text-lg font-semibold tabular-nums">
