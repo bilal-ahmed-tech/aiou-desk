@@ -13,10 +13,10 @@ export function PhoneList({
   label: string;
   children: ReactNode;
   /** The width where the table takes over. Pages beside the sidebar use "lg": from 768px the sidebar takes 240px, which leaves a tablet only about 500px. */
-  until?: "sm" | "md" | "lg" | "xl";
+  until?: "sm" | "md" | "lg" | "xl" | "2xl";
 }) {
   return (
-    <ul aria-label={label} className={`divide-y divide-border ${{ sm: "sm:hidden", md: "md:hidden", lg: "lg:hidden", xl: "xl:hidden" }[until]}`}>
+    <ul aria-label={label} className={`divide-y divide-border ${{ sm: "sm:hidden", md: "md:hidden", lg: "lg:hidden", xl: "xl:hidden", "2xl": "2xl:hidden" }[until]}`}>
       {children}
     </ul>
   );

@@ -158,7 +158,7 @@ export default async function ReportsPage({
               </EmptyState>
             ) : (
               <div className="rounded-lg border border-border bg-card">
-                <PhoneList label="Commission by admission" until="xl">
+                <PhoneList label="Commission by admission" until="2xl">
                   {result.data.commissionLines.map((c) => (
                     <PhoneRow
                       key={c.admissionId}
@@ -176,7 +176,7 @@ export default async function ReportsPage({
                     />
                   ))}
                 </PhoneList>
-                <div className="hidden xl:block">
+                <div className="hidden 2xl:block">
                 <Table>
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">

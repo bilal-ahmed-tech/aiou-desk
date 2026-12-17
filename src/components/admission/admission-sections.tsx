@@ -92,11 +92,7 @@ export function MoneyTiles({ detail, owner = false }: { detail: AdmissionDetail;
   const m = detail.money;
   const showAiou = owner && m.aiouTotal !== null;
   return (
-    <div
-      className={`grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 ${
-        showAiou ? "lg:grid-cols-3 2xl:grid-cols-5" : "lg:grid-cols-4"
-      }`}
-    >
+    <div className="flex flex-wrap gap-3 *:min-w-[9.5rem] *:flex-1 *:basis-[9.5rem] *:first:basis-[14rem]">
       <StatTile
         label="Balance due"
         value={formatRupees(m.balance)}
