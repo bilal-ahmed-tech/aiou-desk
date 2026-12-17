@@ -103,9 +103,40 @@ async function DashboardContent({ searchParams }: DashboardProps) {
 
       {isNewAccount ? <EmptyDashboard /> : null}
 
-      {/* Work first, then money, then history. One column on a phone, two from xl. */}
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <div className={`min-w-0 ${ENTRANCE} delay-75`}>
+      {/* Money is one row of four figures across the top; the work and the history sit side by side under it. */}
+      <section aria-labelledby="money-heading" className={`space-y-3 ${ENTRANCE} delay-75`}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="money-heading" className="text-sm font-semibold text-foreground">
+            Money{" "}
+            <span className="font-normal text-muted-foreground">
+              · {monthLabel ?? "all months"}
+            </span>
+          </h2>
+          <div className="flex items-center gap-3">
+            {user.role === "owner" ? (
+              <Link
+                href="/reports"
+                className="text-xs font-medium text-primary-text underline-offset-2 hover:underline"
+              >
+                Month by month
+              </Link>
+            ) : null}
+            <MonthSelect monthKey={monthKey} currentKey={currentKey} />
+          </div>
+        </div>
+        {dashboard.ok ? (
+          <SummaryStrip
+            summary={shown}
+            period={monthLabel === null ? "overall" : "month"}
+            previous={previous}
+          />
+        ) : (
+          <ErrorNote>{dashboard.error}</ErrorNote>
+        )}
+      </section>
+
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div className={`min-w-0 ${ENTRANCE} delay-100`}>
           {dashboard.ok ? (
             <AttentionPanel lists={dashboard.data.lists} />
           ) : (
@@ -113,40 +144,7 @@ async function DashboardContent({ searchParams }: DashboardProps) {
           )}
         </div>
 
-        <div className="min-w-0 space-y-5 xl:row-span-2">
-          <section aria-labelledby="money-heading" className={`space-y-3 ${ENTRANCE} delay-100`}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id="money-heading" className="text-sm font-semibold text-foreground">
-                Money{" "}
-                <span className="font-normal text-muted-foreground">
-                  · {monthLabel ?? "all months"}
-                </span>
-              </h2>
-              <div className="flex items-center gap-3">
-                {user.role === "owner" ? (
-                  <Link
-                    href="/reports"
-                    className="text-xs font-medium text-primary-text underline-offset-2 hover:underline"
-                  >
-                    Month by month
-                  </Link>
-                ) : null}
-                <MonthSelect monthKey={monthKey} currentKey={currentKey} />
-              </div>
-            </div>
-            {dashboard.ok ? (
-              <SummaryStrip
-                summary={shown}
-                period={monthLabel === null ? "overall" : "month"}
-                previous={previous}
-              />
-            ) : (
-              <ErrorNote>{dashboard.error}</ErrorNote>
-            )}
-          </section>
-        </div>
-
-        <div className={`min-w-0 ${ENTRANCE} delay-150`}>
+        <div className={`min-w-0 xl:sticky xl:top-4 ${ENTRANCE} delay-150`}>
           <RecentActivity result={activity} />
         </div>
       </div>
