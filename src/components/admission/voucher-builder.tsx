@@ -264,7 +264,30 @@ export function VoucherBuilder({
             {voucher.payments.length === 0 ? (
               <p className="text-sm text-neutral-700">No payments yet.</p>
             ) : (
-              <div tabIndex={0} className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring print:overflow-visible"><table className="min-w-[30rem] w-full border-collapse text-sm">
+              <>
+              <ul className="divide-y divide-neutral-300 border-y border-neutral-300 sm:hidden print:hidden">
+                {voucher.payments.map((p) => (
+                  <li key={p.receiptNo} className="py-2 text-sm">
+                    <p className="flex items-baseline justify-between gap-3">
+                      <span className="font-mono">{p.receiptNo}</span>
+                      <span className="font-mono font-medium tabular-nums">{formatRupees(p.amount)}</span>
+                    </p>
+                    <p className="text-xs text-neutral-700">
+                      {formatDate(p.paidOn)} · {paymentMethodLabel(p.method)}
+                      {p.hasProof ? " · Proof attached" : ""}
+                    </p>
+                    {p.splits.map((part) => (
+                      <p key={part.fee} className="mt-0.5 text-xs">
+                        {splitLabel(part)}: {formatRupees(part.amount)}
+                        {part.leftForFee > 0 ? <span className="text-neutral-700"> ({formatRupees(part.leftForFee)} left)</span> : null}
+                      </p>
+                    ))}
+                    {p.credit > 0 ? <p className="mt-0.5 text-xs text-neutral-700">Credit kept: {formatRupees(p.credit)}</p> : null}
+                    <p className="mt-0.5 text-xs text-neutral-700">Balance after: {formatRupees(p.balanceAfter)}</p>
+                  </li>
+                ))}
+              </ul>
+              <div tabIndex={0} className="hidden overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring sm:block print:block print:overflow-visible"><table className="min-w-[30rem] w-full border-collapse text-sm">
                 <thead>
                   <tr className="text-left text-xs text-neutral-700">
                     <th className={CELL}>Receipt</th>
@@ -299,6 +322,7 @@ export function VoucherBuilder({
                   ))}
                 </tbody>
               </table></div>
+              </>
             )}
           </section>
         ) : null}
