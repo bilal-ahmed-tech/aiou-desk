@@ -42,9 +42,9 @@ export function FilterChips({
   };
 
   return (
-    <nav aria-label={label} className="max-w-full overflow-x-auto">
+    <nav aria-label={label} className="max-w-full">
       {showLabel ? <p className="mb-1 text-xs font-medium text-muted-foreground">{label}</p> : null}
-      <div className="flex w-max items-center gap-0.5 rounded-md bg-muted p-0.5 text-sm">
+      <div className="flex w-fit max-w-full flex-wrap items-center gap-0.5 rounded-md bg-muted p-0.5 text-sm">
         {options.map((option) => (
           <Link
             key={option.value}

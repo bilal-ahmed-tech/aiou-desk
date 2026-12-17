@@ -131,7 +131,7 @@ export function StatementView({
       <article
         ref={articleRef}
         aria-label="Statement preview"
-        className="mx-auto w-full max-w-[210mm] paper rounded-lg border border-neutral-200 bg-white p-8 text-neutral-900 print:max-w-none print:rounded-none print:border-0 print:p-0"
+        className="@container mx-auto w-full max-w-[210mm] paper rounded-lg border border-neutral-200 bg-white p-4 text-neutral-900 sm:p-8 print:max-w-none print:rounded-none print:border-0 print:p-0"
       >
         <header className="flex flex-col items-center gap-2 border-b-2 border-neutral-900 pb-4 text-center">
           <AiouLogo height={56} />
@@ -144,7 +144,21 @@ export function StatementView({
 
         <section className="mt-5">
           <h3 className="mb-1 text-sm font-semibold">Fees</h3>
-          <div tabIndex={0} className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring print:overflow-visible"><table className="w-full border-collapse text-sm">
+          <ul aria-label="Fees" className="divide-y divide-neutral-300 border-y border-neutral-300 @lg:hidden print:hidden">
+                {statement.fees.map((line) => (
+                  <li key={line.description} className="py-2 text-sm">
+                    <p className="flex items-baseline justify-between gap-3">
+                      <span className="font-medium">{line.description}</span>
+                      <span className="font-mono font-medium tabular-nums">{formatRupees(line.remaining)} <span className="font-sans text-xs font-normal text-neutral-700">left</span></span>
+                    </p>
+                    <p className="text-xs text-neutral-700">
+                      Fee {formatRupees(line.fee - line.discount)} · Paid {formatRupees(line.paid)}
+                    </p>
+                    {line.dueDate !== null ? <p className="text-xs text-neutral-700">Pay the rest by {formatDate(line.dueDate)}</p> : null}
+                  </li>
+                ))}
+              </ul>
+              <div tabIndex={0} className="hidden overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring @lg:block print:block print:overflow-visible"><table className="w-full border-collapse text-sm">
             <thead>
               <tr className="text-left text-xs text-neutral-700">
                 <th className={CELL}>Fee</th>
@@ -175,7 +189,7 @@ export function StatementView({
             <p className="text-sm text-neutral-700">No payments yet.</p>
           ) : (
             <>
-            <ul className="divide-y divide-neutral-300 border-y border-neutral-300 sm:hidden print:hidden">
+            <ul className="divide-y divide-neutral-300 border-y border-neutral-300 @xl:hidden print:hidden">
               {statement.payments.map((p) => (
                 <li key={p.receiptNo} className="py-2 text-sm">
                   <p className="flex items-baseline justify-between gap-3">
@@ -197,7 +211,7 @@ export function StatementView({
                 </li>
               ))}
             </ul>
-            <div tabIndex={0} className="hidden overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring sm:block print:block print:overflow-visible"><table className="min-w-[30rem] w-full border-collapse text-sm">
+            <div tabIndex={0} className="hidden overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring @xl:block print:block print:overflow-visible"><table className="min-w-[30rem] w-full border-collapse text-sm">
               <thead>
                 <tr className="text-left text-xs text-neutral-700">
                   <th className={CELL}>Receipt</th>
