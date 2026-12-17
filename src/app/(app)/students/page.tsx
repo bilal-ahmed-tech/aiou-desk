@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PhoneList, PhoneRow } from "@/components/phone-rows";
 import Link from "next/link";
 import { Users } from "lucide-react";
 import { Avatar } from "@/components/media/avatar";
@@ -121,6 +122,40 @@ export default async function StudentsPage({
       ) : (
         <>
           <div className="overflow-hidden rounded-lg border border-border bg-card">
+            <PhoneList label="Students" until="xl">
+              {result.rows.map((s) => {
+                const admission = admissions.get(s.id);
+                const owes = (admission?.balanceDue ?? 0) > 0;
+                return (
+                  <PhoneRow
+                    key={s.id}
+                    title={
+                      <div className="flex items-center gap-3">
+                        <Avatar name={s.fullName} src={photos.get(s.id)} className="size-8 text-[0.6875rem]" />
+                        <div className="min-w-0">
+                          <Link
+                            href={`/students/${s.id}`}
+                            className="-my-2 block truncate py-2 underline-offset-2 hover:underline focus-visible:underline"
+                          >
+                            {s.fullName}
+                          </Link>
+                          <p className="truncate text-xs font-normal text-muted-foreground">
+                            Son/daughter of {s.fatherName}
+                          </p>
+                        </div>
+                      </div>
+                    }
+                    end={
+                      <span className={owes ? "font-medium text-danger-700 dark:text-danger-300" : "text-muted-foreground"}>
+                        {admission ? formatRupees(admission.balanceDue) : "—"}
+                      </span>
+                    }
+                    meta={`${admission?.programmeName ?? "No admission yet"} · ${formatPhone(s.phone)}`}
+                  />
+                );
+              })}
+            </PhoneList>
+            <div className="hidden xl:block">
             <Table className="min-w-[44rem]">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
@@ -181,6 +216,7 @@ export default async function StudentsPage({
                 })}
               </TableBody>
             </Table>
+            </div>
           </div>
 
           <Pagination

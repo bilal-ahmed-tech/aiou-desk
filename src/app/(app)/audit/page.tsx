@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PhoneList, PhoneRow } from "@/components/phone-rows";
 import { redirect } from "next/navigation";
 import { History } from "lucide-react";
 import { AuditChanges } from "@/components/audit/audit-changes";
@@ -114,6 +115,21 @@ export default async function AuditPage({
       ) : (
         <>
           <div className="rounded-lg border border-border bg-card">
+            <PhoneList label="Changes" until="lg">
+              {result.rows.map((row) => (
+                <PhoneRow
+                  key={row.id}
+                  title={auditTableLabel(row.tableName)}
+                  meta={`${formatDateTime(row.occurredAt)} · ${row.actorName || "—"}`}
+                >
+                  <div className="mt-1.5 text-sm">
+                    <AuditChanges entry={row} />
+                    <span className="mt-0.5 block truncate font-mono text-[11px] text-neutral-500">{row.recordId}</span>
+                  </div>
+                </PhoneRow>
+              ))}
+            </PhoneList>
+            <div className="hidden lg:block">
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
@@ -139,6 +155,7 @@ export default async function AuditPage({
                 ))}
               </TableBody>
             </Table>
+            </div>
           </div>
 
           <Pagination

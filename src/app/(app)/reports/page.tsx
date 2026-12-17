@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PhoneList, PhoneRow } from "@/components/phone-rows";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronLeft, ChevronRight, FileDown, FileSpreadsheet } from "lucide-react";
@@ -91,6 +92,22 @@ export default async function ReportsPage({
           <section aria-labelledby="months-heading" className="space-y-3">
             <h2 id="months-heading" className="text-sm font-semibold">Month by month</h2>
             <div className="rounded-lg border border-border bg-card">
+              <PhoneList label="Month by month" until="lg">
+                {result.data.months.map((m) => (
+                  <PhoneRow
+                    key={m.month}
+                    title={formatMonth(m.month.slice(0, 7))}
+                    end={<span className="font-medium">Net {formatRupees(m.net)}</span>}
+                    meta={`Commission ${formatRupees(m.commission)} · Collected ${formatRupees(m.collected)} · Other income ${formatRupees(m.otherIncome)} · Expenses ${formatRupees(m.expenses)}`}
+                  />
+                ))}
+                <PhoneRow
+                  title={<span className="font-semibold">Year</span>}
+                  end={<span className="font-semibold">Net {formatRupees(result.data.totals.net)}</span>}
+                  meta={`Commission ${formatRupees(result.data.totals.commission)} · Collected ${formatRupees(result.data.totals.collected)} · Other income ${formatRupees(result.data.totals.otherIncome)} · Expenses ${formatRupees(result.data.totals.expenses)}`}
+                />
+              </PhoneList>
+              <div className="hidden lg:block">
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
@@ -125,6 +142,7 @@ export default async function ReportsPage({
                   </TableRow>
                 </TableFooter>
               </Table>
+              </div>
             </div>
           </section>
 
@@ -140,6 +158,25 @@ export default async function ReportsPage({
               </EmptyState>
             ) : (
               <div className="rounded-lg border border-border bg-card">
+                <PhoneList label="Commission by admission" until="xl">
+                  {result.data.commissionLines.map((c) => (
+                    <PhoneRow
+                      key={c.admissionId}
+                      title={
+                        <Link href={`/admissions/${c.admissionId}`} className="underline-offset-2 hover:underline">
+                          {c.studentName}
+                        </Link>
+                      }
+                      end={
+                        <span className="font-medium">
+                          {c.commission === null ? "AIOU fee missing" : formatRupees(c.commission)}
+                        </span>
+                      }
+                      meta={`${formatDate(c.confirmedOn)} · ${c.programme} · Student fees ${formatRupees(c.studentFees)} · AIOU fees ${formatRupees(c.aiouFees)}`}
+                    />
+                  ))}
+                </PhoneList>
+                <div className="hidden xl:block">
                 <Table>
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">
@@ -163,7 +200,9 @@ export default async function ReportsPage({
                             {c.studentName}
                           </Link>
                         </TableCell>
-                        <TableCell>{c.programme}</TableCell>
+                        <TableCell className="max-w-64 truncate" title={c.programme}>
+                          {c.programme}
+                        </TableCell>
                         <TableCell className={NUM}>{formatRupees(c.studentFees)}</TableCell>
                         <TableCell className={NUM}>{formatRupees(c.aiouFees)}</TableCell>
                         <TableCell className={`${NUM} pr-4 font-medium`}>
@@ -173,6 +212,7 @@ export default async function ReportsPage({
                     ))}
                   </TableBody>
                 </Table>
+                </div>
               </div>
             )}
           </section>

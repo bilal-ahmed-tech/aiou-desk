@@ -18,8 +18,12 @@ export function FilterChips({
   current,
   basePath,
   keep,
+  showLabel = false,
 }: {
+  /** Also shown above the chips when showLabel is on. */
   label: string;
+  /** Show the label above the chips, for a page with several groups side by side. */
+  showLabel?: boolean;
   param: string;
   options: readonly ChipOption[];
   current: string;
@@ -39,6 +43,7 @@ export function FilterChips({
 
   return (
     <nav aria-label={label} className="max-w-full overflow-x-auto">
+      {showLabel ? <p className="mb-1 text-xs font-medium text-muted-foreground">{label}</p> : null}
       <div className="flex w-max items-center gap-0.5 rounded-md bg-muted p-0.5 text-sm">
         {options.map((option) => (
           <Link
