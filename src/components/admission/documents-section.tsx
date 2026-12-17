@@ -35,7 +35,13 @@ export async function DocumentsSection({
           className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs"
         >
           {DOCUMENT_CATEGORIES.filter((c) => c.value !== "other").map((c) => {
-            const have = data.some((d) => d.category === c.value);
+            // A degree's certificate added under Previous education is saved as "Other: Certificate: ...",
+            // so it counts here too. Otherwise the list says a certificate is missing when it is on file.
+            const have = data.some(
+              (d) =>
+                d.category === c.value ||
+                (c.value === "certificate" && d.category === "other" && (d.other_name ?? "").startsWith("Certificate: ")),
+            );
             return (
               <li
                 key={c.value}

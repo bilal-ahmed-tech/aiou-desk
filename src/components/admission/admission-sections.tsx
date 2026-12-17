@@ -168,11 +168,49 @@ export function FeesTable({
         </>
       }
     >
+      <ul className="divide-y divide-border sm:hidden">
+        {detail.fees.map((fee) => (
+          <li key={fee.id} className="px-4 py-3 text-sm">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="min-w-0 font-medium text-foreground">
+                {fee.description}
+                {fee.sessionCode ? (
+                  <span className="ml-2 text-xs font-normal text-muted-foreground">{formatSession(fee.sessionCode)}</span>
+                ) : null}
+                {fee.isDue ? null : (
+                  <span className="ml-2 text-xs font-normal text-muted-foreground">not due yet</span>
+                )}
+              </p>
+              <p className="shrink-0 text-right font-mono font-medium tabular-nums">
+                {formatRupees(fee.remaining)}
+                <span className="ml-1 font-sans text-xs font-normal text-muted-foreground">left</span>
+              </p>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+              Fee {formatRupees(fee.studentFee)}
+              {fee.discount > 0 ? ` · Discount −${formatRupees(fee.discount)}` : ""}
+              {` · Paid ${formatRupees(fee.paid)}`}
+            </p>
+            <FeeDueLine fee={fee} admissionId={detail.header.id} today={today} canSet={canSetDueDate} />
+            {canEdit ? (
+              <div className="mt-1">
+                <EditFee
+                  admissionId={detail.header.id}
+                  feeItemId={fee.id}
+                  label={fee.description}
+                  current={fee.studentFee}
+                />
+              </div>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      <div className="hidden sm:block">
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className={`${HEAD} pl-4`}>Fee</TableHead>
-            <TableHead className={HEAD_RIGHT}>Fee</TableHead>
+            <TableHead className={HEAD_RIGHT}>Amount</TableHead>
             {showDiscount ? <TableHead className={HEAD_RIGHT}>Discount</TableHead> : null}
             <TableHead className={HEAD_RIGHT}>Paid</TableHead>
             <TableHead className={`${HEAD_RIGHT} ${canEdit ? "" : "pr-4"}`}>Remaining</TableHead>
@@ -220,6 +258,7 @@ export function FeesTable({
           ))}
         </TableBody>
       </Table>
+      </div>
     </SectionShell>
   );
 }
@@ -298,6 +337,69 @@ export function PaymentsTable({
           )}
         </div>
       ) : (
+        <>
+        <ul className="divide-y divide-border sm:hidden">
+          {detail.payments.map((p) => (
+            <li key={p.id} className="px-4 py-3 text-sm">
+              <div className="flex items-baseline justify-between gap-3">
+                <p className="min-w-0 font-mono tabular-nums">
+                  {p.status === "posted" ? (
+                    <Link
+                      href={`/admissions/${detail.header.id}/receipt/${p.id}`}
+                      className="font-medium text-foreground underline-offset-2 hover:underline"
+                      aria-label={`Print receipt ${p.receiptNo}`}
+                    >
+                      {p.receiptNo}
+                    </Link>
+                  ) : (
+                    <span className="text-muted-foreground line-through">{p.receiptNo}</span>
+                  )}
+                  {p.status === "voided" ? (
+                    <Badge variant="destructive" className="ml-2">
+                      Cancelled
+                    </Badge>
+                  ) : null}
+                </p>
+                <p
+                  className={`shrink-0 text-right font-mono tabular-nums ${
+                    p.status === "voided" ? "text-muted-foreground line-through" : "font-medium text-foreground"
+                  }`}
+                >
+                  {formatRupees(p.amount)}
+                </p>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {formatDate(p.paidOn)} · {paymentMethodLabel(p.method)}
+                {p.paidDirectToAiou ? " · paid to AIOU" : ""}
+              </p>
+              {p.status === "voided" && p.voidReason ? (
+                <p className="mt-0.5 text-xs text-muted-foreground">{p.voidReason}</p>
+              ) : null}
+              {p.status === "posted" ? (
+                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <PaymentProof
+                    admissionId={detail.header.id}
+                    paymentId={p.id}
+                    hasProof={p.hasProof}
+                    receiptNo={p.receiptNo}
+                  />
+                  {canMove ? (
+                    <MovePayment
+                      admissionId={detail.header.id}
+                      studentId={detail.header.studentId}
+                      paymentId={p.id}
+                      receiptNo={p.receiptNo}
+                    />
+                  ) : null}
+                  {canVoid ? (
+                    <VoidPayment admissionId={detail.header.id} paymentId={p.id} receiptNo={p.receiptNo} />
+                  ) : null}
+                </div>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+        <div className="hidden sm:block">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
@@ -390,6 +492,8 @@ export function PaymentsTable({
             ))}
           </TableBody>
         </Table>
+        </div>
+        </>
       )}
     </SectionShell>
   );
