@@ -32,12 +32,15 @@ export function RecoveryCodes({ left }: { left: number }) {
   const text = codes?.join("\n") ?? "";
 
   return (
-    <section aria-labelledby="recovery-title" className="space-y-3">
+    <section
+      aria-labelledby="recovery-title"
+      className="max-w-xl space-y-4 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgb(15_23_42/0.05)] sm:p-5 dark:shadow-[0_1px_2px_rgb(0_0_0/0.4)]"
+    >
       <div>
-        <h2 id="recovery-title" className="text-base font-semibold">
+        <h2 id="recovery-title" className="text-sm font-semibold">
           Recovery codes
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-0.5 text-xs text-muted-foreground">
           If you forget your password, one of these codes lets you choose a new one without email. Print them and keep
           them somewhere safe. Making a new set cancels the old one.
         </p>
@@ -69,7 +72,7 @@ export function RecoveryCodes({ left }: { left: number }) {
         </div>
       ) : (
         <form onSubmit={make} className="flex flex-wrap items-end gap-3">
-          <div className="min-w-56 flex-1 space-y-1.5">
+          <div className="min-w-[min(14rem,100%)] flex-1 space-y-1.5">
             <Label htmlFor="recovery-password">Your current password</Label>
             <Input
               id="recovery-password"

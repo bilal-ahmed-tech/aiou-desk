@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Paperclip, ReceiptText } from "lucide-react";
+import { PhoneList, PhoneRow } from "@/components/phone-rows";
 import { Pagination } from "@/components/search/pagination";
 import { EmptyState } from "@/components/empty-state";
 import { LiveSearch } from "@/components/search/live-search";
@@ -92,6 +93,35 @@ export default async function PaymentsPage({
       ) : (
         <>
           <div className="rounded-lg border border-border bg-card">
+            <PhoneList label="Payments" until="lg">
+              {result.rows.map((p) => (
+                <PhoneRow
+                  key={p.paymentId}
+                  title={
+                    <Link
+                      href={`/admissions/${p.admissionId}`}
+                      className="underline-offset-2 hover:underline focus-visible:underline"
+                    >
+                      {p.studentName.trim() === "" ? "Unknown student" : p.studentName}
+                    </Link>
+                  }
+                  end={
+                    <span className={p.status === "voided" ? "text-muted-foreground line-through" : "font-medium"}>
+                      {formatRupees(p.amount)}
+                    </span>
+                  }
+                  meta={
+                    <>
+                      <span className="font-mono">{p.receiptNo}</span> · {formatDate(p.paidOn)} · {paymentMethodLabel(p.method)}
+                      {p.paidDirectToAiou ? " · paid to AIOU" : ""}
+                      {p.status === "voided" ? " · Cancelled" : ""}
+                      {p.hasProof ? " · Proof attached" : ""}
+                    </>
+                  }
+                />
+              ))}
+            </PhoneList>
+            <div className="hidden lg:block">
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
@@ -121,7 +151,9 @@ export default async function PaymentsPage({
                         {p.studentName.trim() === "" ? "Unknown student" : p.studentName}
                       </Link>
                     </TableCell>
-                    <TableCell className="hidden xl:table-cell">{p.programmeName}</TableCell>
+                    <TableCell className="hidden max-w-56 truncate xl:table-cell" title={p.programmeName}>
+                      {p.programmeName}
+                    </TableCell>
                     <TableCell>
                       {paymentMethodLabel(p.method)}
                       {p.paidDirectToAiou ? <span className="ml-2 text-xs text-muted-foreground">paid to AIOU</span> : null}
@@ -144,6 +176,7 @@ export default async function PaymentsPage({
                 ))}
               </TableBody>
             </Table>
+            </div>
           </div>
 
           <Pagination

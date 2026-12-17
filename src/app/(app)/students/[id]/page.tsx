@@ -1,4 +1,5 @@
 import { EducationSection } from "@/components/education/education-section";
+import { PhoneList, PhoneRow } from "@/components/phone-rows";
 import { isEducationLevel } from "@/lib/education";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -213,7 +214,7 @@ export default async function StudentPage({
         </div>
 
         {/* Sections of this one student. Plain links, so the address says which one is open. */}
-        <nav aria-label="Student sections" className="-mb-4 mt-5 flex gap-1 overflow-x-auto sm:-mb-6">
+        <nav aria-label="Student sections" className="-mb-4 mt-5 grid grid-cols-4 overflow-x-auto sm:-mb-6 sm:flex sm:gap-1">
           {TABS.map((t) => {
             const active = t.key === tab;
             return (
@@ -221,7 +222,7 @@ export default async function StudentPage({
                 key={t.key}
                 href={t.key === "information" ? `/students/${id}` : `/students/${id}?tab=${t.key}`}
                 aria-current={active ? "page" : undefined}
-                className={`-mb-px shrink-0 border-b-2 px-3 py-3 text-sm font-medium transition-colors duration-150 ease-out ${
+                className={`-mb-px shrink-0 border-b-2 px-1 py-3 text-center text-[13px] font-medium transition-colors duration-150 ease-out sm:px-3 sm:text-sm ${
                   active
                     ? "border-primary text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground"
@@ -229,12 +230,12 @@ export default async function StudentPage({
               >
                 {t.label}
                 {t.key === "education" && education.data !== null && education.data.length > 0 ? (
-                  <span className="ml-1.5 text-xs tabular-nums text-muted-foreground">
+                  <span className="ml-1.5 hidden text-xs tabular-nums text-muted-foreground sm:inline">
                     {education.data.length}
                   </span>
                 ) : null}
                 {t.key === "admissions" && admissions.data.length > 0 ? (
-                  <span className="ml-1.5 text-xs tabular-nums text-muted-foreground">
+                  <span className="ml-1.5 hidden text-xs tabular-nums text-muted-foreground sm:inline">
                     {admissions.data.length}
                   </span>
                 ) : null}
@@ -316,6 +317,30 @@ export default async function StudentPage({
           </EmptyState>
         ) : (
           <div className="overflow-hidden rounded-xl border border-border bg-card">
+            <PhoneList label="Admissions" until="lg">
+              {admissions.data.map((a, index) => (
+                <PhoneRow
+                  key={a.admission_id ?? index}
+                  title={
+                    <Link
+                      href={`/admissions/${a.admission_id ?? ""}`}
+                      className="underline-offset-2 hover:underline focus-visible:underline"
+                    >
+                      {a.programme_name}
+                    </Link>
+                  }
+                  end={<span className="font-medium">{formatRupees(Number(a.balance_due ?? 0))}</span>}
+                  meta={`${a.start_session ? formatSession(a.start_session) : ""} · Total due ${formatRupees(Number(a.total_due ?? 0))}`}
+                >
+                  {a.status ? (
+                    <div className="mt-1.5">
+                      <StatusBadge status={a.status} />
+                    </div>
+                  ) : null}
+                </PhoneRow>
+              ))}
+            </PhoneList>
+            <div className="hidden lg:block">
             <Table className="min-w-[28rem]">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
@@ -350,6 +375,7 @@ export default async function StudentPage({
                 ))}
               </TableBody>
             </Table>
+            </div>
           </div>
         )
       ) : null}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PhoneList, PhoneRow } from "@/components/phone-rows";
 import { Wallet } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { AddEntry, VoidEntry } from "@/components/ledger/ledger-controls";
@@ -159,6 +160,53 @@ export default async function LedgerPage({
           ) : (
             <>
               <div className="rounded-lg border border-border bg-card">
+                <PhoneList label="Income and expenses" until="lg">
+                  {shownEntries.map((entry) => {
+                    const voided = entry.status === "voided";
+                    return (
+                      <PhoneRow
+                        key={entry.id}
+                        title={
+                          <>
+                            {entry.categoryName}
+                            <span className="ml-2 text-xs font-normal text-muted-foreground">
+                              {entry.kind === "income" ? "income" : "expense"}
+                            </span>
+                            {voided ? (
+                              <span className="ml-2 rounded-sm bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                                Cancelled
+                              </span>
+                            ) : null}
+                          </>
+                        }
+                        end={
+                          <span className={voided ? "text-muted-foreground line-through" : "font-medium"}>
+                            {entry.kind === "expense" ? "−" : ""}
+                            {formatRupees(entry.amount)}
+                          </span>
+                        }
+                        meta={
+                          <>
+                            {formatDate(entry.entryDate)}
+                            {(voided ? `Cancelled: ${entry.voidReason ?? ""}` : (entry.note ?? "")) === ""
+                              ? ""
+                              : ` · ${voided ? `Cancelled: ${entry.voidReason ?? ""}` : (entry.note ?? "")}`}
+                          </>
+                        }
+                      >
+                        {user.role === "owner" && !voided ? (
+                          <div className="mt-1">
+                            <VoidEntry
+                              entryId={entry.id}
+                              label={`${entry.categoryName} ${formatRupees(entry.amount)}`}
+                            />
+                          </div>
+                        ) : null}
+                      </PhoneRow>
+                    );
+                  })}
+                </PhoneList>
+                <div className="hidden lg:block">
                 <Table>
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">
@@ -194,7 +242,7 @@ export default async function LedgerPage({
                             ) : null}
                           </TableCell>
                           <TableCell className="max-w-64 truncate text-neutral-700">
-                            {voided ? `Voided: ${entry.voidReason ?? ""}` : (entry.note ?? "")}
+                            {voided ? `Cancelled: ${entry.voidReason ?? ""}` : (entry.note ?? "")}
                           </TableCell>
                           <TableCell
                             className={`text-right font-mono tabular-nums ${voided ? "text-muted-foreground line-through" : "font-medium"}`}
@@ -217,6 +265,7 @@ export default async function LedgerPage({
                     })}
                   </TableBody>
                 </Table>
+                </div>
               </div>
               <Pagination
                 page={page}

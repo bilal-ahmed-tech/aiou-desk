@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PhoneList, PhoneRow } from "@/components/phone-rows";
 import Link from "next/link";
 import { ClipboardList } from "lucide-react";
 import { Suspense } from "react";
@@ -103,9 +104,10 @@ async function AdmissionsContent({ searchParams }: { searchParams: Promise<Param
 
       <div className="space-y-3">
         <LiveSearch label="Search admissions" placeholder="Name, CNIC, phone or programme" initial={q} />
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
           <FilterChips
-            label="Admission status"
+            label="Status"
+            showLabel
             param="status"
             options={ADMISSION_STATUS_FILTERS}
             current={status}
@@ -114,6 +116,7 @@ async function AdmissionsContent({ searchParams }: { searchParams: Promise<Param
           />
           <FilterChips
             label="Money"
+            showLabel
             param="money"
             options={MONEY_FILTERS}
             current={money}
@@ -122,6 +125,7 @@ async function AdmissionsContent({ searchParams }: { searchParams: Promise<Param
           />
           <FilterChips
             label="Checks"
+            showLabel
             param="flag"
             options={CHECK_FILTERS}
             current={check}
@@ -130,6 +134,7 @@ async function AdmissionsContent({ searchParams }: { searchParams: Promise<Param
           />
           <FilterChips
             label="Dashboard list"
+            showLabel
             param="list"
             options={listOptions}
             current={list}
@@ -164,6 +169,44 @@ async function AdmissionsContent({ searchParams }: { searchParams: Promise<Param
       ) : (
         <>
           <div className="overflow-hidden rounded-lg border border-border bg-card">
+            <PhoneList label="Admissions" until="xl">
+              {result.rows.map((row) => (
+                <PhoneRow
+                  key={row.admissionId}
+                  title={
+                    <Link
+                      href={`/admissions/${row.admissionId}`}
+                      className="-my-2 block truncate py-2 underline-offset-2 hover:underline focus-visible:underline"
+                    >
+                      {row.studentName}
+                    </Link>
+                  }
+                  end={
+                    <span
+                      className={
+                        row.balanceDue > 0 ? "font-medium text-danger-700 dark:text-danger-300" : "text-muted-foreground"
+                      }
+                    >
+                      {row.balanceDue > 0
+                        ? formatRupees(row.balanceDue)
+                        : row.credit > 0
+                          ? `Credit ${formatRupees(row.credit)}`
+                          : "Paid in full"}
+                    </span>
+                  }
+                  meta={`${row.programmeName} · ${formatSession(row.startSession)}`}
+                >
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <StatusBadge status={row.status} />
+                    {row.needsCheck ? (
+                      <span className="text-xs text-warning-700 dark:text-warning-300">Needs a check</span>
+                    ) : null}
+                    <span className="text-xs text-muted-foreground">Paid {formatRupees(row.paidTotal)}</span>
+                  </div>
+                </PhoneRow>
+              ))}
+            </PhoneList>
+            <div className="hidden xl:block">
             <Table className="min-w-[46rem]">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
@@ -212,6 +255,7 @@ async function AdmissionsContent({ searchParams }: { searchParams: Promise<Param
                 ))}
               </TableBody>
             </Table>
+            </div>
           </div>
 
           <Pagination
