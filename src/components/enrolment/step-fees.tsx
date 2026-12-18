@@ -75,8 +75,10 @@ export function StepFees({
 
           <div className="space-y-2">
             <div
-              className={`grid items-end gap-3 text-xs font-medium text-muted-foreground ${
-                owner ? "grid-cols-[6rem_1fr_1fr]" : "grid-cols-[6rem_1fr]"
+              className={`grid items-end gap-2 text-xs sm:gap-3 font-medium text-muted-foreground ${
+                owner
+                    ? "grid-cols-[5rem_minmax(0,1fr)_minmax(0,1fr)] sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)]"
+                    : "grid-cols-[5rem_minmax(0,1fr)] sm:grid-cols-[6rem_minmax(0,1fr)]"
               }`}
             >
               <span>Semester</span>
@@ -100,8 +102,10 @@ export function StepFees({
               return (
                 <div
                   key={index}
-                  className={`grid items-start gap-3 ${
-                    owner ? "grid-cols-[6rem_1fr_1fr]" : "grid-cols-[6rem_1fr]"
+                  className={`grid items-start gap-2 sm:gap-3 ${
+                    owner
+                    ? "grid-cols-[5rem_minmax(0,1fr)_minmax(0,1fr)] sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)]"
+                    : "grid-cols-[5rem_minmax(0,1fr)] sm:grid-cols-[6rem_minmax(0,1fr)]"
                   }`}
                 >
                   <div className="pt-2.5">
@@ -150,11 +154,11 @@ export function StepFees({
 
           {count > 1 ? (
             <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" size="sm" onClick={() => fillFromFirst("studentFees")}>
+              <Button type="button" variant="outline" size="sm" className="h-auto min-h-7 max-w-full whitespace-normal py-1 text-left" onClick={() => fillFromFirst("studentFees")}>
                 Use semester 1 student fee for both
               </Button>
               {owner ? (
-                <Button type="button" variant="outline" size="sm" onClick={() => fillFromFirst("aiouFees")}>
+                <Button type="button" variant="outline" size="sm" className="h-auto min-h-7 max-w-full whitespace-normal py-1 text-left" onClick={() => fillFromFirst("aiouFees")}>
                   Use semester 1 AIOU fee for both
                 </Button>
               ) : null}
