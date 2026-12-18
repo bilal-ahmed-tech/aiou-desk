@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { AiouLogo } from "@/components/brand/aiou-logo";
+import { DeskLogo } from "@/components/brand/desk-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/auth";
@@ -49,9 +49,8 @@ export function PublicHeader({ current }: { current: Current }) {
       </a>
       <header className="sticky top-0 z-40 border-b border-border bg-background">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
-          <Link href="/" className="flex min-w-0 items-center gap-2.5" aria-label="AIOU Desk, home">
-            <AiouLogo height={26} className="shrink-0" />
-            <span className="hidden text-[15px] font-semibold tracking-tight min-[360px]:inline">AIOU Desk</span>
+          <Link href="/" className="flex min-h-9 min-w-0 items-center gap-2.5" aria-label="AIOU Desk, home">
+            <DeskLogo size={22} nameClassName="hidden min-[360px]:inline" />
           </Link>
           <nav aria-label="Page" className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
             {LINKS.map((link) => (

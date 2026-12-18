@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { logout } from "@/app/login/actions";
-import { AiouLogo } from "@/components/brand/aiou-logo";
+import { DeskLogo } from "@/components/brand/desk-logo";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
 import { ChangeForm } from "./change-form";
@@ -38,10 +38,7 @@ export default function ChangePasswordPage() {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-10 text-foreground">
       <div className="w-full max-w-sm rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
-        <div className="flex items-center gap-2.5">
-          <AiouLogo height={28} />
-          <span className="text-[15px] font-semibold tracking-tight">AIOU Desk</span>
-        </div>
+        <DeskLogo size={24} />
         <Suspense>
           <Gate />
         </Suspense>
