@@ -81,17 +81,19 @@ export async function DocumentsSection({
             return (
               <li
                 key={doc.id}
-                className="flex items-center gap-3 py-2.5 text-sm first:pt-0 last:pb-0"
+                className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 text-sm first:pt-0 last:pb-0"
               >
                 <DocumentThumb documentId={doc.id} mime={doc.mime_type} label={label} />
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 basis-40">
                   <p className="font-medium text-foreground">{label}</p>
                   <p className="truncate text-xs text-muted-foreground">
                     {doc.original_name ?? "File"}, {formatBytes(doc.size_bytes)}, added{" "}
                     {formatDate(doc.created_at)}
                   </p>
                 </div>
-                <DocumentActions documentId={doc.id} mime={doc.mime_type} label={label} />
+                <div className="ml-auto">
+                  <DocumentActions documentId={doc.id} mime={doc.mime_type} label={label} />
+                </div>
               </li>
             );
           })}

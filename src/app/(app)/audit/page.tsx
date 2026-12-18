@@ -31,7 +31,7 @@ export const metadata: Metadata = { title: "Change history" };
 
 const HEAD = "text-xs font-medium tracking-wide text-muted-foreground uppercase";
 const SELECT_CLASS =
-  "h-9 w-auto min-w-40 max-w-64 cursor-pointer rounded-md border border-input bg-card px-3 text-sm transition-[color,background-color,border-color,box-shadow] duration-150 ease-out outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  "h-9 w-full min-w-0 max-w-64 cursor-pointer sm:w-auto sm:min-w-40 rounded-md border border-input bg-card px-3 text-sm transition-[color,background-color,border-color,box-shadow] duration-150 ease-out outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 function pageLink(table: AuditTable | "", order: AuditOrder, page: number): string {
   const params = new URLSearchParams();
@@ -71,7 +71,7 @@ export default async function AuditPage({
         </p>
       </header>
 
-      <form action="/audit" method="get" className="flex flex-wrap items-end gap-3">
+      <form action="/audit" method="get" className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
         <div className="space-y-1.5">
           <label htmlFor="audit-table" className="block text-sm font-medium">
             Table
@@ -94,7 +94,7 @@ export default async function AuditPage({
             <option value="oldest">Oldest first</option>
           </select>
         </div>
-        <Button type="submit" variant="outline">
+        <Button type="submit" variant="outline" className="col-span-2 sm:col-span-1">
           Show
         </Button>
       </form>

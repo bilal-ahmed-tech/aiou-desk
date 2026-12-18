@@ -214,7 +214,7 @@ export default async function StudentPage({
         </div>
 
         {/* Sections of this one student. Plain links, so the address says which one is open. */}
-        <nav aria-label="Student sections" className="-mb-4 mt-5 grid grid-cols-4 overflow-x-auto sm:-mb-6 sm:flex sm:gap-1">
+        <nav aria-label="Student sections" className="-mb-4 mt-5 grid grid-cols-2 min-[400px]:grid-cols-4 sm:-mb-6 sm:flex sm:gap-1 sm:overflow-x-auto">
           {TABS.map((t) => {
             const active = t.key === tab;
             return (
@@ -222,7 +222,7 @@ export default async function StudentPage({
                 key={t.key}
                 href={t.key === "information" ? `/students/${id}` : `/students/${id}?tab=${t.key}`}
                 aria-current={active ? "page" : undefined}
-                className={`-mb-px shrink-0 border-b-2 px-1 py-3 text-center text-[13px] font-medium transition-colors duration-150 ease-out sm:px-3 sm:text-sm ${
+                className={`-mb-px shrink-0 border-b-2 px-1 py-3 text-center text-[13px] font-medium transition-colors duration-150 ease-out sm:px-3 sm:text-sm md:px-1.5 lg:px-3 ${
                   active
                     ? "border-primary text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground"
@@ -447,15 +447,17 @@ export default async function StudentPage({
                     ? (doc.other_name ?? "Other")
                     : (DOCUMENT_CATEGORIES.find((c) => c.value === doc.category)?.label ?? doc.category);
                 return (
-                  <li key={doc.id} className="flex items-center gap-3 px-4 py-3 text-sm">
+                  <li key={doc.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 text-sm">
                     <DocumentThumb documentId={doc.id} mime={doc.mime_type} label={label} />
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 basis-40">
                       <p className="font-medium text-foreground">{label}</p>
                       <p className="truncate text-xs text-muted-foreground">
                         {doc.original_name ?? "File"}, {formatBytes(doc.size_bytes)}, added {formatDate(doc.created_at)}
                       </p>
                     </div>
-                    <DocumentActions documentId={doc.id} mime={doc.mime_type} label={label} />
+                    <div className="ml-auto">
+                      <DocumentActions documentId={doc.id} mime={doc.mime_type} label={label} />
+                    </div>
                   </li>
                 );
               })}
