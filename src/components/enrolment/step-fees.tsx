@@ -81,10 +81,13 @@ export function StepFees({
             >
               <span>Semester</span>
               <span>
-                Student fee (Rs)
-                <span className="text-danger-600 dark:text-danger-400" aria-hidden="true">
-                  {" "}
-                  *
+                Student fee{" "}
+                <span className="whitespace-nowrap">
+                  (Rs)
+                  <span className="text-danger-600 dark:text-danger-400" aria-hidden="true">
+                    {" "}
+                    *
+                  </span>
                 </span>
               </span>
               {owner ? <span>AIOU fee (Rs)</span> : null}

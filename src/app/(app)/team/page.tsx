@@ -75,7 +75,7 @@ export default async function TeamPage() {
                 </div>
               </div>
               {member.role === "assistant" ? (
-                <div className="flex flex-wrap items-start justify-end gap-2">
+                <div className="flex flex-wrap items-start gap-2 sm:justify-end">
                   <ResetPassword userId={member.id} name={member.full_name || "this person"} />
                   <MemberToggle userId={member.id} name={member.full_name || "this person"} active={member.is_active} />
                 </div>
