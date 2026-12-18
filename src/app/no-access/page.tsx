@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CircleSlash } from "lucide-react";
 import { logout } from "@/app/login/actions";
-import { AiouLogo } from "@/components/brand/aiou-logo";
+import { DeskLogo } from "@/components/brand/desk-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button, buttonVariants } from "@/components/ui/button";
 
@@ -15,10 +15,7 @@ export default function NoAccessPage() {
         <ThemeToggle />
       </div>
       <div className="w-full max-w-sm rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
-        <div className="flex items-center gap-2.5">
-          <AiouLogo height={28} />
-          <span className="text-[15px] font-semibold tracking-tight">AIOU Desk</span>
-        </div>
+        <DeskLogo size={24} />
         <span className="mt-6 flex size-10 items-center justify-center rounded-md border border-border bg-warning-50 text-warning-700 dark:text-warning-300">
           <CircleSlash className="size-5" aria-hidden="true" />
         </span>

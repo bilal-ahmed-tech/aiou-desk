@@ -1,5 +1,6 @@
 "use client";
 
+import { DeskSymbol } from "@/components/brand/desk-logo";
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -53,9 +54,7 @@ function Brand({ rail = false }: { rail?: boolean }) {
         rail ? "size-10 justify-center" : "gap-2.5 px-2",
       )}
     >
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-brand-600 text-sm font-bold text-white">
-        A
-      </span>
+      <DeskSymbol height={rail ? 22 : 20} />
       {rail ? null : (
         <span className="hidden text-[15px] font-semibold tracking-tight whitespace-nowrap min-[340px]:inline">AIOU Desk</span>
       )}
