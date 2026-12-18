@@ -116,7 +116,7 @@ export default async function BackupPage() {
           The first line must name the columns full_name, father_name, cnic and phone. Email and address
           are optional. A student whose CNIC already exists is skipped, never changed. Up to 500 per file.
         </p>
-        <a href="/templates/students-import.csv" download className="block w-fit text-sm font-medium text-primary-text underline underline-offset-2 transition-colors hover:no-underline">
+        <a href="/templates/students-import.csv" download className="flex min-h-6 w-fit items-center text-sm font-medium text-primary-text underline underline-offset-2 transition-colors hover:no-underline">
           Download an example file
         </a>
         <ImportForm />

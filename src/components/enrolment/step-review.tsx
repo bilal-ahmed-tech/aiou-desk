@@ -148,11 +148,11 @@ export function StepReview({
           <Row label="Starting session">{formatSession(state.startSession)}</Row>
           <Row label="Semesters">
             {state.semesterCount}
-            <span className="ml-2 text-muted-foreground">Fees recorded for the first year only</span>
+            <span className="mt-0.5 block text-muted-foreground">Fees recorded for the first year only</span>
           </Row>
           <Row label="Status">
             <StatusBadge status={state.status} />
-            <span className="ml-2 text-muted-foreground">
+            <span className="mt-1 block text-muted-foreground">
               {ADMISSION_STATUSES.find((item) => item.value === state.status)?.help}
             </span>
           </Row>
