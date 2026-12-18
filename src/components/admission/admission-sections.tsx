@@ -156,7 +156,7 @@ export function FeesTable({
           {detail.allYearsEntered || detail.header.status === "cancelled" ? null : (
             <Link
               href={`/admissions/${detail.header.id}/next-year`}
-              className="text-sm font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300"
+              className="inline-flex min-h-6 items-center text-sm font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300"
             >
               Add next year ({pending} {pending === 1 ? "semester" : "semesters"} not entered)
             </Link>

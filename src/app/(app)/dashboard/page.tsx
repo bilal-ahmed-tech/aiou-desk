@@ -116,7 +116,7 @@ async function DashboardContent({ searchParams }: DashboardProps) {
             {user.role === "owner" ? (
               <Link
                 href="/reports"
-                className="text-xs font-medium text-primary-text underline-offset-2 hover:underline"
+                className="inline-flex min-h-6 items-center text-xs font-medium text-primary-text underline-offset-2 hover:underline"
               >
                 Month by month
               </Link>
