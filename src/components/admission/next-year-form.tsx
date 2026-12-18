@@ -99,7 +99,7 @@ export function NextYearForm({
       <div className="space-y-2">
         <div
           className={`grid gap-3 text-xs font-medium text-muted-foreground ${
-            owner ? "grid-cols-[6rem_1fr_1fr]" : "grid-cols-[6rem_1fr]"
+            owner ? "grid-cols-[5rem_minmax(0,1fr)_minmax(0,1fr)] sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)]" : "grid-cols-[5rem_minmax(0,1fr)] sm:grid-cols-[6rem_minmax(0,1fr)]"
           }`}
         >
           <span>Semester</span>
@@ -111,7 +111,7 @@ export function NextYearForm({
         {labels.map((label, index) => (
           <div
             key={label}
-            className={`grid items-start gap-3 ${owner ? "grid-cols-[6rem_1fr_1fr]" : "grid-cols-[6rem_1fr]"}`}
+            className={`grid items-start gap-2 sm:gap-3 ${owner ? "grid-cols-[5rem_minmax(0,1fr)_minmax(0,1fr)] sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)]" : "grid-cols-[5rem_minmax(0,1fr)] sm:grid-cols-[6rem_minmax(0,1fr)]"}`}
           >
             <div className="pt-2.5">
               <p className="text-sm font-medium">Semester {firstSemester + index}</p>

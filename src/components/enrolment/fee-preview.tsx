@@ -96,7 +96,7 @@ export function FeePreview({
               {preview.discount > 0 ? `−${formatRupees(preview.discount)}` : formatRupees(0)}
             </span>
           </div>
-          <div className="grid grid-cols-[8.5rem_1fr] gap-2">
+          <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-2">
             <Select
               items={DISCOUNT_TYPES}
               value={discountType === "" ? null : discountType}
