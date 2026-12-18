@@ -5,8 +5,11 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/auth";
 
-/** Whether this page is the home page or the sign-in page, so the button does not point at itself. */
-type Current = "home" | "login";
+/**
+ * Which page this is, so the button does not point at itself. "account" is for pages shown to a
+ * signed-in person who cannot use the app yet: no marketing links and no Sign in button.
+ */
+type Current = "home" | "login" | "account";
 
 const LINKS = [
   { href: "/#features", label: "Features" },
@@ -15,6 +18,7 @@ const LINKS = [
 
 /** "Open dashboard" for someone already signed in, "Sign in" for everyone else. */
 async function SessionButton({ current }: { current: Current }) {
+  if (current === "account") return null;
   let signedIn = false;
   try {
     const user = await getCurrentUser();
@@ -29,7 +33,7 @@ async function SessionButton({ current }: { current: Current }) {
       </Link>
     );
   }
-  if (current === "login") return null;
+  if (current !== "home") return null;
   return (
     <Link href="/login" className={buttonVariants({})}>
       Sign in
@@ -52,18 +56,20 @@ export function PublicHeader({ current }: { current: Current }) {
           <Link href="/" className="flex min-h-9 min-w-0 items-center gap-2.5" aria-label="AIOU Desk, home">
             <DeskLogo size={22} nameClassName="hidden min-[360px]:inline" />
           </Link>
-          <nav aria-label="Page" className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
-            {LINKS.map((link) => (
-              <Link key={link.href} href={link.href} className="transition-colors duration-150 hover:text-foreground">
-                {link.label}
-              </Link>
-            ))}
-          </nav>
+          {current === "account" ? null : (
+            <nav aria-label="Page" className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
+              {LINKS.map((link) => (
+                <Link key={link.href} href={link.href} className="transition-colors duration-150 hover:text-foreground">
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          )}
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <ThemeToggle />
             <Suspense
               fallback={
-                current === "login" ? null : (
+                current !== "home" ? null : (
                   <Link href="/login" className={buttonVariants({})}>
                     Sign in
                   </Link>
