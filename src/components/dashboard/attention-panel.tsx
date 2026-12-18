@@ -206,7 +206,7 @@ function AttentionRow({ item }: { item: AttentionItem }) {
             <p className="mt-0.5 flex gap-3 text-xs">
               <a
                 href={`tel:${item.phone}`}
-                className="inline-flex min-h-8 cursor-pointer items-center text-primary-text underline-offset-2 transition-colors hover:underline focus-visible:underline"
+                className="inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center text-primary-text underline-offset-2 transition-colors hover:underline focus-visible:underline"
               >
                 Call<span className="sr-only"> {item.name}</span>
               </a>
@@ -214,7 +214,7 @@ function AttentionRow({ item }: { item: AttentionItem }) {
                 href={`https://wa.me/${item.phone.replace(/\D/g, "")}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-8 cursor-pointer items-center text-primary-text underline-offset-2 transition-colors hover:underline focus-visible:underline"
+                className="inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center text-primary-text underline-offset-2 transition-colors hover:underline focus-visible:underline"
               >
                 WhatsApp<span className="sr-only"> {item.name} (opens WhatsApp)</span>
               </a>

@@ -104,8 +104,7 @@ export function NextYearForm({
         >
           <span>Semester</span>
           <span>
-            Student fee (Rs)
-            <RequiredMark />
+            Student fee <span className="whitespace-nowrap">(Rs)<RequiredMark /></span>
           </span>
           {owner ? <span>AIOU fee (Rs)</span> : null}
         </div>
