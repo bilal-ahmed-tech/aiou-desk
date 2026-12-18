@@ -22,7 +22,7 @@ export function RecentActivity({
         </h2>
         <Link
           href="/payments"
-          className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-primary-text underline-offset-2 transition-colors hover:underline focus-visible:underline"
+          className="inline-flex min-h-6 cursor-pointer items-center gap-1 text-xs font-medium text-primary-text underline-offset-2 transition-colors hover:underline focus-visible:underline"
         >
           All payments
           <ArrowRight aria-hidden="true" className="size-3" />

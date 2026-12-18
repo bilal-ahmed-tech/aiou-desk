@@ -76,13 +76,32 @@ function buildWidths() {
   }
   return [...set].sort((a, b) => a - b);
 }
-const ONLY_WIDTHS = (flag("widths", "") || "").split(",").map((x) => Number(x.trim())).filter((x) => x >= 200);
+// --range 320-2500 --step 20 gives every 20th width plus both sides of each breakpoint.
+const RANGE = (flag("range", "") || "").split("-").map(Number);
+const STEP = Math.max(1, Number(flag("step", 20)) || 20);
+const STATE_STEP = Number(flag("state-step", 0)) || 0; // 0: open pop-ups only at a few widths, as before
+const EDGES = [639, 640, 767, 768, 1023, 1024, 1279, 1280, 1535, 1536];
+function rangeWidths() {
+  const [lo, hi] = RANGE;
+  const set = new Set([lo, hi]);
+  for (let w = lo; w <= hi; w += STEP) set.add(w);
+  for (const e of EDGES) if (e >= lo && e <= hi) set.add(e);
+  return [...set].sort((a, b) => a - b);
+}
+const ONLY_WIDTHS = (RANGE.length === 2 && RANGE[0] >= 200 && RANGE[1] > RANGE[0] ? rangeWidths().map(String).join(",") : flag("widths", "") || "").split(",").map((x) => Number(x.trim())).filter((x) => x >= 200);
 const WIDTHS = ONLY_WIDTHS.length > 0 ? ONLY_WIDTHS.sort((a, b) => a - b) : buildWidths();
 const THEMES = MODE === "full" ? ["light", "dark"] : ["light"];
 const HEIGHT = (w) => (w < 600 ? 800 : w < 1100 ? 900 : 1000);
 
 // ---------- what runs inside the page ----------
-function inspectPage(vw) {
+function inspectPage(arg) {
+  const vw = typeof arg === "number" ? arg : arg.vw;
+  const scopeEl = typeof arg === "object" && arg.scope ? document.querySelector(arg.scope) : null;
+  const scoped = scopeEl !== null;
+  const scopeRoot = scopeEl ?? document.body;
+  const sr = scopeRoot.getBoundingClientRect();
+  const bLeft = scoped ? sr.left : 0;
+  const bRight = scoped ? sr.right : vw;
   const found = [];
   const add = (kind, severity, where, detail) => found.push({ kind, severity, where, detail });
   const short = (el) => {
@@ -110,6 +129,7 @@ function inspectPage(vw) {
   const clipsSideways = (p) => /(auto|scroll|hidden|clip)/.test(getComputedStyle(p).overflowX);
   const contained = (el) => {
     for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+      if (scoped && p === scopeRoot) break;
       if (p === document.body) continue;
       if (clipsSideways(p)) return true;
     }
@@ -124,9 +144,9 @@ function inspectPage(vw) {
   };
 
   const root = document.documentElement;
-  if (root.scrollWidth > vw + 1) add("page-scrolls-sideways", "fail", "page", `${root.scrollWidth - vw}px wider than the screen`);
+  if (!scoped && root.scrollWidth > vw + 1) add("page-scrolls-sideways", "fail", "page", `${root.scrollWidth - vw}px wider than the screen`);
 
-  const all = [...document.body.querySelectorAll("*")].filter((el) => !el.closest("script,style,svg,noscript,[hidden],nextjs-portal"));
+  const all = [...scopeRoot.querySelectorAll("*")].filter((el) => !el.closest("script,style,svg,noscript,[hidden],nextjs-portal"));
   const wide = [];
   const clipped = [];
   const squeezed = [];
@@ -139,8 +159,8 @@ function inspectPage(vw) {
     // Visually hidden helpers (1px boxes) are not part of the layout.
     if (r.width <= 2 || r.height <= 2) continue;
     // Content that runs past its own box without being clipped or scrolled, such as a long figure in a small tile.
-    if (cs.display !== "inline" && cs.overflowX === "visible" && cs.textOverflow !== "ellipsis" && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 2 && !/^(INPUT|TEXTAREA|SELECT|TABLE|THEAD|TBODY|TR|TD|TH)$/.test(el.tagName) && !contained(el)) spills.push(el);
-    if (r.width > 2 && (r.right > vw + 1 || r.left < -1) && cs.position !== "fixed" && !contained(el) && !el.closest(".sr-only")) wide.push(el);
+    if (cs.display !== "inline" && cs.overflowX === "visible" && cs.textOverflow !== "ellipsis" && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 2 && !scoped && !/^(INPUT|TEXTAREA|SELECT|TABLE|THEAD|TBODY|TR|TD|TH)$/.test(el.tagName) && !contained(el)) spills.push(el);
+    if (r.width > 2 && (r.right > bRight + 1 || r.left < bLeft - 1) && cs.position !== "fixed" && !contained(el) && !el.closest(".sr-only")) wide.push(el);
     if (hasOwnText(el)) {
       const text = ownText(el);
       if (/(hidden|clip)/.test(cs.overflowX) && cs.textOverflow !== "ellipsis" && el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0 && !el.closest(".sr-only")) clipped.push(el);
@@ -151,18 +171,19 @@ function inspectPage(vw) {
     }
   }
   for (const el of spills.slice(0, 3)) add("content-spills", "fail", short(el), `content is ${el.scrollWidth}px in a ${el.clientWidth}px box${hasOwnText(el) ? `: “${ownText(el).slice(0, 30)}”` : ""}`);
-  for (const el of wide.slice(0, 3)) add("sticks-out", "fail", short(el), `reaches ${Math.round(el.getBoundingClientRect().right)}px on a ${vw}px screen`);
+  for (const el of wide.slice(0, 3)) add("sticks-out", "fail", short(el), `reaches ${Math.round(el.getBoundingClientRect().right)}px; its ${scoped ? "pop-up" : "screen"} ends at ${Math.round(bRight)}px`);
   for (const el of clipped.slice(0, 3)) add("text-cut-off", "fail", short(el), `“${ownText(el).slice(0, 40)}”`);
   for (const el of squeezed.slice(0, 3)) add("text-squeezed", "fail", short(el), `“${ownText(el).slice(0, 40)}” in a ${Math.round(el.getBoundingClientRect().width)}px column`);
   if (tiny.length) add("tiny-text", "note", short(tiny[0]), `${tiny.length} text spots under 11px`);
 
   // broken pictures
   for (const img of document.images) {
+    if (scoped && !scopeRoot.contains(img)) continue;
     if (shown(img) && img.complete && img.naturalWidth === 0 && img.getAttribute("src")) add("broken-image", "fail", short(img), img.getAttribute("src").slice(0, 80));
   }
 
   // buttons and links drawn on top of each other (compared only within the same fixed or flowing layer)
-  const interactive = [...document.querySelectorAll("a[href],button,input:not([type=hidden]),select,textarea,[role=button],[role=tab],[role=checkbox],[role=link]")]
+  const interactive = [...scopeRoot.querySelectorAll("a[href],button,input:not([type=hidden]),select,textarea,[role=button],[role=tab],[role=checkbox],[role=link]")]
     .filter((el) => shown(el) && !el.closest(".sr-only") && !el.disabled && el.getBoundingClientRect().width > 4)
     .slice(0, 500);
   const layerOf = new Map(interactive.map((el) => [el, isFixed(el)]));
@@ -192,10 +213,11 @@ function inspectPage(vw) {
     if (small.length) add("small-tap-target", "note", short(small[0]), `${small.length} controls under 24px`);
   }
 
-  if (!document.querySelector("h1")) add("no-main-heading", "note", "page", "no h1 on the page");
+  if (!scoped && !document.querySelector("h1")) add("no-main-heading", "note", "page", "no h1 on the page");
   return found;
 }
 
+const DIALOG_SEL = "[role=dialog],[data-slot=dialog-content],[data-slot=sheet-content]";
 function inspectDialog(vh) {
   const d = document.querySelector("[role=dialog],[data-slot=dialog-content],[data-slot=sheet-content]");
   if (!d || !shown(d)) return [{ kind: "dialog-not-found", severity: "note", where: "dialog", detail: "no dialog opened" }];
@@ -209,6 +231,22 @@ function inspectDialog(vh) {
     if (!scrollable) out.push({ kind: "dialog-too-tall", severity: "fail", where: "dialog", detail: `${Math.round(r.height)}px tall on a ${vh}px screen and it cannot scroll` });
   }
   return out;
+}
+
+// ---------- the enrolment wizard, driven to a given step with an existing student ----------
+async function wizard(page, upTo) {
+  const press = async (loc) => { await loc.evaluate((el) => el.scrollIntoView({ block: "center" })); await loc.click(); };
+  const next = async () => { await press(page.getByRole("button", { name: /^next/i })); await sleep(700); };
+  await next();
+  if (upTo === 2) return;
+  await press(page.locator("#groupCode")); await page.getByRole("option").first().click(); await sleep(250);
+  await press(page.locator("#programmeCode")); await page.getByRole("option").first().click(); await sleep(250);
+  await page.getByLabel(/number of semesters/i).fill("4");
+  await next();
+  if (upTo === 3) return;
+  await page.getByLabel("Student fee, semester 1").fill("7500");
+  await page.getByLabel("Student fee, semester 2").fill("7500");
+  await next();
 }
 
 // ---------- the pages ----------
@@ -246,17 +284,25 @@ function buildPages(ids) {
   if (S) {
     for (const tab of ["information", "documents", "education", "admissions"]) pages.push({ name: `student-${tab}`, url: `/students/${S}?tab=${tab}` });
     pages.push({ name: "enrolment-new-programme", url: `/enrolments/new?student=${S}` });
+    pages.push({ name: "enrolment-wizard", url: `/enrolments/new?student=${S}`, states: [
+      { name: "step-2-programme", run: (pg) => wizard(pg, 2) },
+      { name: "step-3-fees", run: (pg) => wizard(pg, 3) },
+      { name: "step-4-review", run: (pg) => wizard(pg, 4) },
+    ] });
   }
   if (A) {
-    pages.push({ name: "admission", url: `/admissions/${A}`, states: [
-      { name: "record-payment", open: /record payment/i },
-      { name: "change-status", open: /change status/i },
-      { name: "add-objection", open: /add objection/i },
-    ] });
+    pages.push({ name: "admission", url: `/admissions/${A}` });
     pages.push({ name: "voucher", url: `/admissions/${A}/voucher` });
     pages.push({ name: "statement", url: `/admissions/${A}/statement` });
     pages.push({ name: "next-year", url: `/admissions/${A}/next-year` });
     if (P) pages.push({ name: "receipt", url: `/admissions/${A}/receipt/${P}` });
+  }
+  const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 28);
+  for (const p of pages) {
+    const labels = ids.dialogs?.[p.name] ?? [];
+    if (labels.length) p.states = [...(p.states ?? []), ...labels.map((l) => ({ name: slug(l), open: l, exact: true }))];
+    if (p.name === "backup") p.states = [{ name: "setup-steps", run: (pg) => pg.locator("summary").first().click() }];
+    if (/-(page\d|filtered|month|cancelled|notice|draft-open)$/.test(p.name)) p.sparse = true;
   }
   return pages.filter((p) => ONLY.length === 0 || ONLY.some((o) => p.name.includes(o)));
 }
@@ -301,6 +347,31 @@ async function discover(browser, state) {
   } catch {
     // A real backend has no such switch. The draft pages are then checked only when a draft exists.
   }
+  // Every pop-up button on each page (Base UI marks them aria-haspopup="dialog"), one per kind, so none is missed.
+  const dialogPages = { ledger: "/ledger", team: "/team" };
+  if (ids.admission) dialogPages.admission = `/admissions/${ids.admission}`;
+  if (ids.student) for (const tab of ["information", "documents", "education", "admissions"]) dialogPages[`student-${tab}`] = `/students/${ids.student}?tab=${tab}`;
+  ids.dialogs = {};
+  for (const [name, url] of Object.entries(dialogPages)) {
+    await page.goto(`${BASE}${url}`, { waitUntil: "load", timeout: 120_000 });
+    await page.waitForLoadState("networkidle", { timeout: 4000 }).catch(() => {});
+    await sleep(400);
+    ids.dialogs[name] = await page.evaluate(() => {
+      const seen = new Set();
+      const out = [];
+      for (const el of document.querySelectorAll('[aria-haspopup="dialog"]')) {
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) continue;
+        const label = (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim();
+        if (!label) continue;
+        const key = label.split(" ").slice(0, 2).join(" ").toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(label);
+      }
+      return out.slice(0, 16);
+    });
+  }
   if (ids.admission) ids.payment = await firstHref(`/admissions/${ids.admission}`, new RegExp(`/receipt/(${uuid})`));
   await ctx.close();
   return ids;
@@ -329,13 +400,20 @@ async function runOne(browser, state, pageDef, width, theme, stateDef) {
     await page.evaluate(() => document.fonts?.ready).catch(() => {});
     await sleep(300);
     if (stateDef) {
-      const trigger = page.getByRole("button", { name: stateDef.open }).first();
-      if ((await trigger.count()) === 0) {
-        issues.push({ kind: "state-not-available", severity: "note", where: stateDef.name, detail: "button not on this page" });
+      if (stateDef.run) {
+        await stateDef.run(page);
+        await sleep(400);
+        issues.push(...(await page.evaluate(inspectPage, width)));
       } else {
-        await trigger.click();
-        await sleep(450);
-        issues.push(...(await page.evaluate(inspectDialog, HEIGHT(width))));
+        const trigger = page.getByRole("button", { name: stateDef.open, exact: stateDef.exact === true }).first();
+        if ((await trigger.count()) === 0) {
+          issues.push({ kind: "state-not-available", severity: "note", where: stateDef.name, detail: "button not on this page" });
+        } else {
+          await trigger.click();
+          await sleep(450);
+          issues.push(...(await page.evaluate(inspectDialog, HEIGHT(width))));
+          issues.push(...(await page.evaluate(inspectPage, { vw: width, scope: DIALOG_SEL })).filter((i) => i.severity === "fail").map((i) => ({ ...i, where: `pop-up: ${i.where}` })));
+        }
       }
     } else {
       issues.push(...(await page.evaluate(inspectPage, width)));
@@ -353,7 +431,7 @@ async function runOne(browser, state, pageDef, width, theme, stateDef) {
     if (SHOTS === "all" || (SHOTS === "fail" && failed)) {
       const rel = path.join("shots", theme, tag, `${width}.jpg`);
       fs.mkdirSync(path.join(OUT, path.dirname(rel)), { recursive: true });
-      await page.screenshot({ path: path.join(OUT, rel), type: "jpeg", quality: 55, fullPage: !stateDef, timeout: 30_000 }).catch(() => {});
+      await page.screenshot({ path: path.join(OUT, rel), type: "jpeg", quality: 55, fullPage: !stateDef || !!stateDef.run, timeout: 30_000 }).catch(() => {});
       shot = rel;
     }
   } catch (e) {
@@ -443,9 +521,13 @@ async function main() {
   console.log("Found:", ids);
   const pages = buildPages(ids);
   const tasks = [];
+  const lo = WIDTHS[0], hi = WIDTHS[WIDTHS.length - 1];
   for (const theme of THEMES) for (const p of pages) for (const w of WIDTHS) {
+    // Variants of a list (page 2, filtered, a month) share their layout, so they are sampled less densely.
+    if (p.sparse && STATE_STEP > 0 && !(w % 100 === 0 || EDGES.includes(w) || w === lo || w === hi)) continue;
     tasks.push([p, w, theme, null]);
-    for (const s of p.states ?? []) if (w <= 480 || w === 1024 || w === 1440) tasks.push([p, w, theme, s]);
+    const stateHere = STATE_STEP > 0 ? w % STATE_STEP === 0 || EDGES.includes(w) || w === lo || w === hi : w <= 480 || w === 1024 || w === 1440;
+    if (stateHere) for (const s of p.states ?? []) tasks.push([p, w, theme, s]);
   }
   console.log(`${pages.length} pages, ${tasks.length} screens to open, ${CONCURRENCY} at a time`);
   const results = [];
