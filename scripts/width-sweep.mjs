@@ -279,6 +279,7 @@ function buildPages(ids) {
     { name: "enrolment-new", url: "/enrolments/new" },
     { name: "enrolment-drafts", url: "/enrolments/drafts" },
     { name: "change-password", url: "/change-password" },
+    { name: "no-access", url: "/no-access" },
   ];
   if (ids.draft) pages.push({ name: "enrolment-draft-open", url: `/enrolments/new?draft=${ids.draft}` });
   if (S) {
