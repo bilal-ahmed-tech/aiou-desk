@@ -173,7 +173,7 @@ export default async function LedgerPage({
                               {entry.kind === "income" ? "income" : "expense"}
                             </span>
                             {voided ? (
-                              <span className="ml-2 rounded-sm bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                              <span className="ml-2 inline-block whitespace-nowrap rounded-sm bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                                 Cancelled
                               </span>
                             ) : null}
@@ -236,7 +236,7 @@ export default async function LedgerPage({
                               {entry.kind === "income" ? "income" : "expense"}
                             </span>
                             {voided ? (
-                              <span className="ml-2 rounded-sm bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                              <span className="ml-2 inline-block whitespace-nowrap rounded-sm bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                                 Cancelled
                               </span>
                             ) : null}
