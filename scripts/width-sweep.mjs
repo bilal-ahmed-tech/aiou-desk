@@ -311,7 +311,7 @@ function buildPages(ids) {
   ];
   if (ids.draft) pages.push({ name: "enrolment-draft-open", url: `/enrolments/new?draft=${ids.draft}` });
   if (S) {
-    for (const tab of ["information", "documents", "education", "admissions"]) pages.push({ name: `student-${tab}`, url: `/students/${S}?tab=${tab}` });
+    for (const tab of ["information", "admissions", "payments", "education", "documents"]) pages.push({ name: `student-${tab}`, url: `/students/${S}?tab=${tab}` });
     pages.push({ name: "enrolment-new-programme", url: `/enrolments/new?student=${S}` });
     pages.push({ name: "enrolment-wizard", url: `/enrolments/new?student=${S}`, states: [
       { name: "step-2-programme", run: (pg) => wizard(pg, 2) },
@@ -379,7 +379,7 @@ async function discover(browser, state) {
   // Every pop-up button on each page (Base UI marks them aria-haspopup="dialog"), one per kind, so none is missed.
   const dialogPages = { ledger: "/ledger", team: "/team" };
   if (ids.admission) dialogPages.admission = `/admissions/${ids.admission}`;
-  if (ids.student) for (const tab of ["information", "documents", "education", "admissions"]) dialogPages[`student-${tab}`] = `/students/${ids.student}?tab=${tab}`;
+  if (ids.student) for (const tab of ["information", "admissions", "payments", "education", "documents"]) dialogPages[`student-${tab}`] = `/students/${ids.student}?tab=${tab}`;
   ids.dialogs = {};
   for (const [name, url] of Object.entries(dialogPages)) {
     await page.goto(`${BASE}${url}`, { waitUntil: "load", timeout: 120_000 });

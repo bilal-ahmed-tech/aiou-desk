@@ -96,3 +96,35 @@ export async function searchPayments(
     }),
   };
 }
+
+/**
+ * Every payment of the given admissions (one student's), newest first, cancelled ones included
+ * so the student's history is complete. Read-only; returns an empty list if it cannot be read.
+ */
+export async function getPaymentsForAdmissions(admissionIds: string[]): Promise<PaymentRow[]> {
+  if (admissionIds.length === 0) return [];
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("payment_ledger")
+    .select(
+      "payment_id, admission_id, receipt_no, paid_on, method, amount, status, has_proof, balance_after, paid_direct_to_aiou",
+    )
+    .in("admission_id", admissionIds)
+    .order("paid_on", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(200);
+  return (data ?? []).map((row) => ({
+    paymentId: row.payment_id ?? "",
+    admissionId: row.admission_id ?? "",
+    receiptNo: row.receipt_no ?? "",
+    paidOn: row.paid_on ?? "",
+    method: row.method ?? "",
+    amount: Number(row.amount ?? 0),
+    status: row.status === "voided" ? "voided" : "posted",
+    hasProof: row.has_proof ?? false,
+    balanceAfter: row.balance_after === null ? null : Number(row.balance_after),
+    paidDirectToAiou: row.paid_direct_to_aiou ?? false,
+    studentName: "",
+    programmeName: "",
+  }));
+}

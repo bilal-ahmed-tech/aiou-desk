@@ -114,6 +114,8 @@ jobs:
           echo "The app did not start"; cat app.log; exit 1
       - name: Public pages
         run: pnpm test:e2e
+      - name: Every page and student tab, clicked through
+        run: node scripts/app-tour-e2e.mjs
       - name: Enrolment drafts, clicked through
         run: node scripts/drafts-e2e.mjs
       - name: Photo shrinking in the upload box

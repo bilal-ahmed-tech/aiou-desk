@@ -31,7 +31,8 @@
     "a11y": "node scripts/a11y-check.mjs",
     "compress-e2e": "node scripts/compress-e2e.mjs",
     "stand-in": "node scripts/stand-in/server.mjs",
-    "drafts-e2e": "node scripts/drafts-e2e.mjs"
+    "drafts-e2e": "node scripts/drafts-e2e.mjs",
+    "tour-e2e": "node scripts/app-tour-e2e.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

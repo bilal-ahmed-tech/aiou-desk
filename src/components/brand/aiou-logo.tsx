@@ -1,17 +1,18 @@
 import Image from "next/image";
 
 /**
- * The AIOU logo. The file lives at public/brand/aiou-logo.svg. To use the real logo, replace
- * that file (keep the name, or change LOGO_SRC below). Nothing else needs to change.
+ * The Allama Iqbal Open University logo, used at the top of printed papers (voucher, receipt,
+ * statement). The file is public/brand/aiou-logo.png, transparent and 480 px wide.
  */
-export const LOGO_SRC = "/brand/aiou-logo.svg";
+export const LOGO_SRC = "/brand/aiou-logo.png";
+const RATIO = 480 / 393;
 
 export function AiouLogo({ height = 40, className }: { height?: number; className?: string }) {
   return (
     <Image
       src={LOGO_SRC}
       alt="Allama Iqbal Open University"
-      width={Math.round(height * 3)}
+      width={Math.round(height * RATIO)}
       height={height}
       unoptimized
       priority
