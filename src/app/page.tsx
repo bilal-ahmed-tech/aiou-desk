@@ -162,7 +162,17 @@ export default function HomePage() {
           </ol>
         </section>
 
-        <section className="mx-auto mt-24 max-w-6xl border-t border-border px-4 py-14 sm:mt-32 sm:py-20">
+        <section className="mx-auto mt-24 max-w-6xl px-4 sm:mt-32">
+          <MockImage
+            file="campus.jpg"
+            width={1600}
+            height={900}
+            sizes="(min-width: 1152px) 1152px, 100vw"
+            alt="Students walking across a sunlit university courtyard in front of a cream and brick building with arched windows."
+          />
+        </section>
+
+        <section className="mx-auto mt-24 max-w-6xl border-t border-border px-4 py-14 sm:mt-24 sm:py-20">
           <h2 className="max-w-xl text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
             Sign in to open the desk
           </h2>

@@ -4,9 +4,10 @@ A picture on the landing page can be a slot. Until its file exists, the page sho
 framed box that says what the picture should be. To fill a slot, add the file here with the
 exact name below. No code change is needed.
 
-| File                | Size     | What it shows                                                                                                                  |
-| ------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| feature-voucher.png | 876×1200 | The printable fee voucher with the real AIOU logo (a screenshot of the app, made-up student). Used in "A voucher you control". |
+| File                | Size     | What it shows                                                                                                                                                                                                                 |
+| ------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| feature-voucher.png | 876×1200 | The printable fee voucher with the real AIOU logo (a screenshot of the app, made-up student). Used in "A voucher you control".                                                                                                |
+| campus.jpg          | 1600×900 | A university courtyard with students. A generated stock-style picture, not the real AIOU campus, so the page does not call it that. Shown above the last sign in block. Swap in a real photo you may use under the same name. |
 
 The other landing and sign in pictures are animated sample cards built in code
 (`src/components/landing/`), so they need no files. To use a real photo anywhere, add a `MockImage`

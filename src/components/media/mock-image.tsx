@@ -13,6 +13,7 @@ export function MockImage({
   width,
   height,
   fill = false,
+  sizes,
   className = "",
 }: {
   /** Name inside public/images, for example "feature-voucher.png". */
@@ -23,6 +24,8 @@ export function MockImage({
   height: number;
   /** Stretch to fill the nearest positioned parent (which must have a size). */
   fill?: boolean;
+  /** How wide the picture is shown, so the browser fetches the right size. Defaults to half the screen. */
+  sizes?: string;
   className?: string;
 }) {
   const present = existsSync(path.join(process.cwd(), "public", "images", file));
@@ -45,7 +48,7 @@ export function MockImage({
         alt={alt}
         width={width}
         height={height}
-        sizes="(min-width: 1024px) 50vw, 100vw"
+        sizes={sizes ?? "(min-width: 1024px) 50vw, 100vw"}
         className={`h-auto w-full rounded-lg border border-neutral-200 ${className}`}
       />
     );
