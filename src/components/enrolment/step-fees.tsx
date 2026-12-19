@@ -75,10 +75,10 @@ export function StepFees({
 
           <div className="space-y-2">
             <div
-              className={`grid items-end gap-2 text-xs sm:gap-3 font-medium text-muted-foreground ${
+              className={`hidden items-end gap-3 text-xs font-medium text-muted-foreground sm:grid ${
                 owner
-                    ? "grid-cols-[5rem_minmax(0,1fr)_minmax(0,1fr)] sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)]"
-                    : "grid-cols-[5rem_minmax(0,1fr)] sm:grid-cols-[6rem_minmax(0,1fr)]"
+                    ? "sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)]"
+                    : "sm:grid-cols-[6rem_minmax(0,1fr)]"
               }`}
             >
               <span>Semester</span>
@@ -102,17 +102,20 @@ export function StepFees({
               return (
                 <div
                   key={index}
-                  className={`grid items-start gap-2 sm:gap-3 ${
+                  className={`grid items-start gap-2 border-b border-border pb-3 last:border-0 last:pb-0 sm:gap-3 sm:border-0 sm:pb-0 ${
                     owner
-                    ? "grid-cols-[5rem_minmax(0,1fr)_minmax(0,1fr)] sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)]"
-                    : "grid-cols-[5rem_minmax(0,1fr)] sm:grid-cols-[6rem_minmax(0,1fr)]"
+                    ? "grid-cols-2 sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)]"
+                    : "grid-cols-1 sm:grid-cols-[6rem_minmax(0,1fr)]"
                   }`}
                 >
-                  <div className="pt-2.5">
+                  <div className={`sm:pt-2.5 ${owner ? "col-span-2 sm:col-span-1" : ""}`}>
                     <p className="text-sm font-medium">Semester {index + 1}</p>
                     <p className="text-xs text-muted-foreground">{labels[index]}</p>
                   </div>
                   <div className="space-y-1">
+                    <span aria-hidden="true" className="block text-xs text-muted-foreground sm:hidden">
+                      Student fee (Rs)
+                    </span>
                     <Input
                       {...controlProps(`studentFee${index}`, studentError, true)}
                       aria-label={`Student fee, semester ${index + 1}`}
@@ -130,6 +133,9 @@ export function StepFees({
                   </div>
                   {owner ? (
                     <div className="space-y-1">
+                      <span aria-hidden="true" className="block text-xs text-muted-foreground sm:hidden">
+                        AIOU fee (Rs)
+                      </span>
                       <Input
                         {...controlProps(`aiouFee${index}`, aiouError)}
                         aria-label={`AIOU fee, semester ${index + 1}`}

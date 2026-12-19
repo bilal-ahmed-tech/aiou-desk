@@ -133,7 +133,7 @@ export function ChangeStatus({ admissionId, current }: { admissionId: string; cu
           </Field>
           {status === "cancelled" ? (
             <>
-              <p className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2.5 text-sm text-danger-800 dark:border-danger-800/60 dark:bg-danger-950/40 dark:text-danger-200">
+              <p className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2.5 text-sm text-danger-700 dark:text-danger-300">
                 Cancelling keeps the record but stops the admission. Payments and fees stay for the books.
               </p>
               <Field label="Reason" htmlFor="reason" required>

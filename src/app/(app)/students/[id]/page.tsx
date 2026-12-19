@@ -1,3 +1,4 @@
+import { ScrollActiveIntoView } from "@/components/scroll-active";
 import { EducationSection } from "@/components/education/education-section";
 import { PhoneList, PhoneRow } from "@/components/phone-rows";
 import { isEducationLevel } from "@/lib/education";
@@ -214,7 +215,7 @@ export default async function StudentPage({
         </div>
 
         {/* Sections of this one student. Plain links, so the address says which one is open. */}
-        <nav aria-label="Student sections" className="-mb-4 mt-5 grid grid-cols-2 min-[400px]:grid-cols-4 sm:-mb-6 sm:flex sm:gap-1 sm:overflow-x-auto">
+        <nav aria-label="Student sections" className="relative -mb-4 mt-5 flex gap-0.5 overflow-x-auto sm:-mb-6 sm:gap-1">
           {TABS.map((t) => {
             const active = t.key === tab;
             return (
@@ -222,7 +223,7 @@ export default async function StudentPage({
                 key={t.key}
                 href={t.key === "information" ? `/students/${id}` : `/students/${id}?tab=${t.key}`}
                 aria-current={active ? "page" : undefined}
-                className={`-mb-px shrink-0 border-b-2 px-1 py-3 text-center text-[13px] font-medium transition-colors duration-150 ease-out sm:px-3 sm:text-sm md:px-1.5 lg:px-3 ${
+                className={`-mb-px shrink-0 border-b-2 px-1.5 py-3 text-center text-[13px] font-medium transition-colors duration-150 ease-out sm:px-3 sm:text-sm md:px-1.5 lg:px-3 ${
                   active
                     ? "border-primary text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground"
@@ -242,6 +243,7 @@ export default async function StudentPage({
               </Link>
             );
           })}
+          <ScrollActiveIntoView />
         </nav>
       </header>
 
