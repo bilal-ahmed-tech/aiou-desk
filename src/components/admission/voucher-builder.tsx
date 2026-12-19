@@ -217,7 +217,7 @@ export function VoucherBuilder({
         className="@container mx-auto w-full max-w-[210mm] paper rounded-lg border border-neutral-200 bg-white p-4 text-neutral-900 sm:p-8 print:max-w-none print:rounded-none print:border-0 print:p-0"
       >
         <header className="flex flex-col items-center gap-2 border-b-2 border-neutral-900 pb-4 text-center">
-          <AiouLogo height={56} />
+          <AiouLogo height={96} />
           <h2 className="text-lg font-semibold">{voucher.office ? "Fee voucher, office copy" : "Fee voucher"}</h2>
           {isDuplicate ? <DuplicateBadge /> : null}
           {options.date ? <p className="text-sm text-neutral-700">{formatDate(today)}</p> : null}
