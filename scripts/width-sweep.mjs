@@ -135,6 +135,28 @@ function inspectPage(arg) {
     }
     return false;
   };
+  // An ancestor that hides what sticks out of it (overflow hidden or clip) and does not let anyone scroll to it.
+  // A scroller (auto or scroll) between the two means the content can still be reached, so that is fine.
+  const lostToClip = (el, r) => {
+    for (let p = el.parentElement; p && p !== document.documentElement && p !== document.body; p = p.parentElement) {
+      if (scoped && p === scopeRoot) break;
+      const pc = getComputedStyle(p);
+      if (/(auto|scroll)/.test(pc.overflowX)) {
+        // A box that scrolls up and down also allows sideways scroll by a few pixels. A control sticking out by that
+        // little is a layout slip (it looks cut off), not a strip meant to be scrolled sideways.
+        const intended = /\boverflow-x-(auto|scroll)\b/.test(String(p.className));
+        const pr = p.getBoundingClientRect();
+        const spill = Math.max(r.right - pr.right, pr.left - r.left);
+        return !intended && spill > 1.5 && spill <= 24 ? p : null;
+      }
+      if (/(hidden|clip)/.test(pc.overflowX)) {
+        if (pc.textOverflow === "ellipsis") return null;
+        const pr = p.getBoundingClientRect();
+        if (pr.width > 0 && (r.right > pr.right + 1.5 || r.left < pr.left - 1.5)) return p;
+      }
+    }
+    return null;
+  };
   const isFixed = (el) => {
     for (let p = el; p && p !== document.documentElement; p = p.parentElement) {
       const pos = getComputedStyle(p).position;
@@ -152,6 +174,7 @@ function inspectPage(arg) {
   const squeezed = [];
   const tiny = [];
   const spills = [];
+  const lost = [];
   for (const el of all) {
     if (!shown(el)) continue;
     const r = el.getBoundingClientRect();
@@ -161,6 +184,10 @@ function inspectPage(arg) {
     // Content that runs past its own box without being clipped or scrolled, such as a long figure in a small tile.
     if (cs.display !== "inline" && cs.overflowX === "visible" && cs.textOverflow !== "ellipsis" && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 2 && !scoped && !/^(INPUT|TEXTAREA|SELECT|TABLE|THEAD|TBODY|TR|TD|TH)$/.test(el.tagName) && !contained(el)) spills.push(el);
     if (r.width > 2 && (r.right > bRight + 1 || r.left < bLeft - 1) && cs.position !== "fixed" && !contained(el) && !el.closest(".sr-only")) wide.push(el);
+    if ((hasOwnText(el) || /^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) && cs.position !== "fixed" && !el.closest(".sr-only") && cs.textOverflow !== "ellipsis") {
+      const holder = lostToClip(el, r);
+      if (holder) lost.push([el, holder]);
+    }
     if (hasOwnText(el)) {
       const text = ownText(el);
       if (/(hidden|clip)/.test(cs.overflowX) && cs.textOverflow !== "ellipsis" && el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0 && !el.closest(".sr-only")) clipped.push(el);
@@ -172,6 +199,7 @@ function inspectPage(arg) {
   }
   for (const el of spills.slice(0, 3)) add("content-spills", "fail", short(el), `content is ${el.scrollWidth}px in a ${el.clientWidth}px box${hasOwnText(el) ? `: “${ownText(el).slice(0, 30)}”` : ""}`);
   for (const el of wide.slice(0, 3)) add("sticks-out", "fail", short(el), `reaches ${Math.round(el.getBoundingClientRect().right)}px; its ${scoped ? "pop-up" : "screen"} ends at ${Math.round(bRight)}px`);
+  for (const [el, holder] of lost.slice(0, 3)) add("cut-off-by-box", "fail", short(el), `“${(ownText(el) || el.getAttribute("aria-label") || el.tagName).slice(0, 40)}” is hidden by ${short(holder)}`);
   for (const el of clipped.slice(0, 3)) add("text-cut-off", "fail", short(el), `“${ownText(el).slice(0, 40)}”`);
   for (const el of squeezed.slice(0, 3)) add("text-squeezed", "fail", short(el), `“${ownText(el).slice(0, 40)}” in a ${Math.round(el.getBoundingClientRect().width)}px column`);
   if (tiny.length) add("tiny-text", "note", short(tiny[0]), `${tiny.length} text spots under 11px`);

@@ -71,7 +71,7 @@ export default async function AuditPage({
         </p>
       </header>
 
-      <form action="/audit" method="get" className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
+      <form action="/audit" method="get" className="grid grid-cols-1 items-end gap-3 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap">
         <div className="space-y-1.5">
           <label htmlFor="audit-table" className="block text-sm font-medium">
             Table
@@ -94,7 +94,7 @@ export default async function AuditPage({
             <option value="oldest">Oldest first</option>
           </select>
         </div>
-        <Button type="submit" variant="outline" className="col-span-2 sm:col-span-1">
+        <Button type="submit" variant="outline" className="min-[360px]:col-span-2 sm:col-span-1">
           Show
         </Button>
       </form>

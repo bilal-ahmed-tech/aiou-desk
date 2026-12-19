@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ScrollActiveIntoView } from "@/components/scroll-active";
 import { cn } from "@/lib/utils";
 
 export interface ChipOption {
@@ -44,7 +45,7 @@ export function FilterChips({
   return (
     <nav aria-label={label} className="max-w-full">
       {showLabel ? <p className="mb-1 text-xs font-medium text-muted-foreground">{label}</p> : null}
-      <div className="flex w-fit max-w-full flex-wrap items-center gap-0.5 rounded-md bg-muted p-0.5 text-sm">
+      <div className="relative flex w-fit max-w-full flex-nowrap items-center gap-0.5 overflow-x-auto rounded-md bg-muted p-0.5 text-sm sm:flex-wrap sm:overflow-visible">
         {options.map((option) => (
           <Link
             key={option.value}
@@ -60,6 +61,7 @@ export function FilterChips({
             {option.label}
           </Link>
         ))}
+        <ScrollActiveIntoView />
       </div>
     </nav>
   );

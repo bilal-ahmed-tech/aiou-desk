@@ -164,7 +164,7 @@ export function VoidEntry({ entryId, label }: { entryId: string; label: string }
             <DialogTitle>Cancel entry</DialogTitle>
             <DialogDescription>It stays on the list, crossed out, and no longer counts in the totals.</DialogDescription>
           </DialogHeader>
-          <p className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2.5 text-sm text-danger-800 dark:border-danger-800/60 dark:bg-danger-950/40 dark:text-danger-200">
+          <p className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2.5 text-sm text-danger-700 dark:text-danger-300">
             Cancelling an entry changes this month&apos;s totals. Give a clear reason.
           </p>
           <Field label="Reason" htmlFor="void-entry-reason" required error={error ?? undefined}>

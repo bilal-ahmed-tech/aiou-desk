@@ -220,7 +220,7 @@ export function EducationSection({ studentId, items }: { studentId: string; item
                         .join(", ") || "No marks entered"}
                     </p>
                   </div>
-                  <div className="flex items-center gap-1">
+                  <div className="flex flex-wrap items-center gap-1">
                     {item.documentId && item.documentMime ? (
                       <DocumentActions
                         documentId={item.documentId}

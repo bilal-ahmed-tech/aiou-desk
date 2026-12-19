@@ -98,7 +98,7 @@ function CategoryRow({ category }: { category: ManagedCategory }) {
         ) : null}
       </div>
       {!editing ? (
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex max-w-full flex-wrap items-center gap-x-2 gap-y-1">
           <span className="text-xs text-muted-foreground">{category.isActive ? "in use" : "switched off"}</span>
           <Button variant="ghost" size="sm" disabled={pending} onClick={() => setEditing(true)}>
             Rename
