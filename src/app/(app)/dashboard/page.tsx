@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import { Suspense } from "react";
 import DashboardLoading from "../loading";
 import { AttentionPanel } from "@/components/dashboard/attention-panel";
-import { BackupBanner } from "@/components/dashboard/backup-banner";
+import { StatusStrip } from "@/components/dashboard/status-strip";
 import { EmptyDashboard } from "@/components/dashboard/empty-state";
 import { MonthSelect } from "@/components/dashboard/month-select";
 import { RecentActivity } from "@/components/dashboard/recent-activity";
@@ -96,8 +96,8 @@ async function DashboardContent({ searchParams }: DashboardProps) {
       </header>
 
       {user.role === "owner" ? (
-        <Suspense fallback={null}>
-          <BackupBanner />
+        <Suspense fallback={<div className="h-28 rounded-lg border border-border bg-card" aria-hidden="true" />}>
+          <StatusStrip />
         </Suspense>
       ) : null}
 

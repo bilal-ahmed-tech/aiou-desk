@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { PublicHeader } from "@/components/public/public-header";
 import { RecoverForm } from "./recover-form";
 
-export const metadata: Metadata = { title: "Owner password recovery" };
+export const metadata: Metadata = { title: "Owner password recovery", robots: { index: false, follow: false } };
 
 export default function ForgotPasswordPage() {
   return (

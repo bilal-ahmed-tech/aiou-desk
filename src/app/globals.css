@@ -37,7 +37,7 @@
   /* Status colours. The 300 steps are the text colours used on dark surfaces. */
   --color-success-50: #f0fdf4;
   --color-success-300: #58cb8f;
-  --color-success-700: #15803d;
+  --color-success-700: #137636;
   --color-success-800: #166534;
 
   --color-warning-50: #fffbeb;
@@ -147,7 +147,7 @@
   --color-neutral-950: #0d1120;
   --color-success-50: #f0fdf4;
   --color-success-300: #58cb8f;
-  --color-success-700: #15803d;
+  --color-success-700: #137636;
   --color-success-800: #166534;
   --color-warning-50: #fffbeb;
   --color-warning-300: #fcd34d;

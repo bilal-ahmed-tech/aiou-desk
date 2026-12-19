@@ -13,8 +13,21 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@db/types/database.types";
 
 /** Pages a signed-out person may open. "/" is the public home page and matches only itself. */
-/** /backup/cron is open to the scheduler, which proves itself with a secret. /api/health only says "ok". */
-const PUBLIC_PATHS = ["/login", "/forgot-password", "/backup/cron", "/api/health"];
+/**
+ * Open without a sign-in. /backup/cron is open to the scheduler, which proves itself with a secret.
+ * /api/health only says "ok". The last four are what search engines and browsers fetch on their own:
+ * robots.txt, the sitemap, the web app manifest and the share-card picture.
+ */
+const PUBLIC_PATHS = [
+  "/login",
+  "/forgot-password",
+  "/backup/cron",
+  "/api/health",
+  "/robots.txt",
+  "/sitemap.xml",
+  "/manifest.webmanifest",
+  "/opengraph-image",
+];
 
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
   let response = NextResponse.next({ request });
