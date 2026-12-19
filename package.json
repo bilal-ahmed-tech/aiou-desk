@@ -28,6 +28,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "sweep": "node scripts/width-sweep.mjs",
+    "a11y": "node scripts/a11y-check.mjs",
+    "compress-e2e": "node scripts/compress-e2e.mjs",
     "stand-in": "node scripts/stand-in/server.mjs",
     "drafts-e2e": "node scripts/drafts-e2e.mjs"
   },
@@ -56,6 +58,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.8",

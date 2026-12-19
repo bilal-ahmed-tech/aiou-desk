@@ -14,6 +14,11 @@ const MS: Record<Exclude<Frequency, "off">, number> = {
   weekly: 7 * 24 * 60 * 60 * 1000,
 };
 
+/** How long one copy is meant to last. Null when copying is off. */
+export function intervalMs(frequency: Frequency): number | null {
+  return frequency === "off" ? null : MS[frequency];
+}
+
 export function isFrequency(value: string): value is Frequency {
   return FREQUENCIES.some((f) => f === value);
 }

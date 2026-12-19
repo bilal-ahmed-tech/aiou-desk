@@ -1019,6 +1019,7 @@ export type Database = {
           created_at: string
           id: boolean
           no_news_days: number
+          storage_limit_mb: number
           teacher_name: string
           teacher_phone: string
           updated_at: string
@@ -1035,6 +1036,7 @@ export type Database = {
           created_at?: string
           id?: boolean
           no_news_days?: number
+          storage_limit_mb?: number
           teacher_name?: string
           teacher_phone?: string
           updated_at?: string
@@ -1050,6 +1052,7 @@ export type Database = {
           created_at?: string
           id?: boolean
           no_news_days?: number
+          storage_limit_mb?: number
           teacher_name?: string
           teacher_phone?: string
           updated_at?: string
@@ -2127,6 +2130,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      storage_status: {
+        Args: never
+        Returns: Json
       }
       mark_checked: {
         Args: { p_admission_id: string }

@@ -61,11 +61,22 @@ describe("route handlers check who is calling", () => {
 });
 
 describe("the source does not do risky things", () => {
-  it("never writes raw HTML or evaluates text", () => {
+  it("never writes raw HTML or evaluates text, except the one reviewed JSON-LD component", () => {
     const hits = SOURCE.filter((f) =>
       /dangerouslySetInnerHTML|\beval\(|new Function\(/.test(readFileSync(f, "utf8")),
     );
-    expect(hits).toEqual([]);
+    expect(hits.map((f) => f.replace(/\\/g, "/").replace(/^.*\/src\//, "src/"))).toEqual([
+      "src/components/seo/json-ld.tsx",
+    ]);
+  });
+
+  it("escapes < in the one place that writes raw HTML, so structured data cannot close its tag", () => {
+    const file = SOURCE.find((f) => f.replace(/\\/g, "/").endsWith("src/components/seo/json-ld.tsx"));
+    expect(file).toBeDefined();
+    const text = readFileSync(file as string, "utf8");
+    expect(text).toContain(".replace(/</g, \"\\\\u003c\")");
+    // Only the JSON text of a fixed object goes in: no props named html, no children.
+    expect(text).not.toMatch(/__html:\s*(?:html|children|props)/);
   });
 
   it("opens every new-tab link with noopener", () => {

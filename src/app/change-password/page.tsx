@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
 import { ChangeForm } from "./change-form";
 
-export const metadata: Metadata = { title: "Change password" };
+export const metadata: Metadata = { title: "Change password", robots: { index: false, follow: false } };
 
 async function Gate() {
   const user = await requireUser();

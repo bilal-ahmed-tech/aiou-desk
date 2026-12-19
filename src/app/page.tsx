@@ -7,11 +7,26 @@ import { PaymentsDemo } from "@/components/landing/payments-demo";
 import { RolesDemo } from "@/components/landing/roles-demo";
 import { MockImage } from "@/components/media/mock-image";
 import { PublicHeader } from "@/components/public/public-header";
+import { JsonLd } from "@/components/seo/json-ld";
 import { buttonVariants } from "@/components/ui/button";
+import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "AIOU Desk",
-  description: "Admissions, fees and payments for an AIOU education agent's desk.",
+  title: { absolute: `${SITE_NAME}: admissions, fees and payments for AIOU agents` },
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: { url: "/" },
+};
+
+/** Tells search engines what the product is, so the result can show its name and what it does. */
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: SITE_NAME,
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Any device with a web browser",
+  description: SITE_DESCRIPTION,
+  inLanguage: "en",
 };
 
 const FEATURES = [
@@ -75,6 +90,7 @@ const STEPS = [
 export default function HomePage() {
   return (
     <div className="min-h-dvh bg-background text-foreground">
+      <JsonLd data={STRUCTURED_DATA} />
       <PublicHeader current="home" />
 
       <main id="main">

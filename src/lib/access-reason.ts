@@ -4,7 +4,8 @@ import type { CurrentUser } from "@/lib/auth";
 export type AccessReason = "no-role" | "turned-off" | "ok";
 
 export function accessReason(user: Pick<CurrentUser, "role" | "isActive">): AccessReason {
-  if (!user.isActive) return "turned-off";
+  // No profile at all also reads as inactive, so check for the missing role first.
   if (user.role === null) return "no-role";
+  if (!user.isActive) return "turned-off";
   return "ok";
 }
