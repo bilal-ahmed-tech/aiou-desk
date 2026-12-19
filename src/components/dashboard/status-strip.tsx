@@ -40,7 +40,7 @@ function StorageCell({ data, failed }: { data: StorageData | null; failed: boole
   if (data === null) {
     return (
       <div className="bg-card p-4">
-        <h3 className="text-xs font-medium text-muted-foreground">Storage</h3>
+        <p className="text-xs font-medium text-muted-foreground">Storage</p>
         <p role={failed ? "alert" : undefined} className="mt-2 flex items-start gap-2 text-sm">
           <CircleAlert aria-hidden="true" className={cn("mt-0.5 size-4 shrink-0", ICON_COLOUR.danger)} />
           <span>Could not read the storage size right now. Refresh the page to try again.</span>
@@ -53,7 +53,7 @@ function StorageCell({ data, failed }: { data: StorageData | null; failed: boole
   return (
     <div className="bg-card p-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-xs font-medium text-muted-foreground">Storage</h3>
+        <p className="text-xs font-medium text-muted-foreground">Storage</p>
         <span className="text-xs text-muted-foreground tabular-nums">{view.percent}% used</span>
       </div>
       <p className="mt-1.5 text-sm font-medium tabular-nums">
@@ -87,7 +87,7 @@ function BackupCell({ view, lastSyncedAt }: { view: BackupView; lastSyncedAt: st
   const Icon = ICON[view.tone];
   return (
     <div className="bg-card p-4">
-      <h3 className="text-xs font-medium text-muted-foreground">Backup</h3>
+      <p className="text-xs font-medium text-muted-foreground">Backup</p>
       <div role={view.urgent ? "alert" : undefined}>
         <p className="mt-1.5 flex items-start gap-2 text-sm font-medium">
           <Icon aria-hidden="true" className={cn("mt-0.5 size-4 shrink-0", ICON_COLOUR[view.tone])} />
