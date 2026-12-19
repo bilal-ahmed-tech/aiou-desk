@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { FileSpreadsheet } from "lucide-react";
 import { ImportForm } from "@/components/backup/import-form";
+import { StorageLimitForm } from "@/components/backup/storage-limit-form";
+import { StatusStrip } from "@/components/dashboard/status-strip";
 import { SyncForm } from "@/components/backup/sync-form";
 import { buttonVariants } from "@/components/ui/button";
 import { requireActiveUser } from "@/lib/auth";
@@ -20,7 +23,7 @@ export default async function BackupPage() {
   const supabase = await createClient();
   const { data: settings } = await supabase
     .from("settings")
-    .select("backup_sheet_id, backup_frequency, backup_last_status, backup_last_ok, backup_last_synced_at")
+    .select("backup_sheet_id, backup_frequency, backup_last_status, backup_last_ok, backup_last_synced_at, storage_limit_mb")
     .eq("id", true)
     .maybeSingle();
   const account = readServiceAccount();
@@ -35,6 +38,21 @@ export default async function BackupPage() {
           once. Only the owner can see this page.
         </p>
       </header>
+
+      <Suspense fallback={<div className="h-28 rounded-lg border border-border bg-card" aria-hidden="true" />}>
+        <StatusStrip />
+      </Suspense>
+
+      <section aria-labelledby="storage-h" id="storage" className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgb(15_23_42/0.05)] sm:p-5 dark:shadow-[0_1px_2px_rgb(0_0_0/0.4)]">
+        <h2 id="storage-h" className="text-sm font-semibold tracking-tight">
+          Storage
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          Photos are made smaller before they are uploaded, so storage lasts longer. Tell the app the size of
+          your plan and the bar above shows how much is left.
+        </p>
+        <StorageLimitForm initialGb={Math.round(((settings?.storage_limit_mb ?? 1024) / 1024) * 100) / 100} />
+      </section>
 
       <section aria-labelledby="backup-h" className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgb(15_23_42/0.05)] sm:p-5 dark:shadow-[0_1px_2px_rgb(0_0_0/0.4)]">
         <h2 id="backup-h" className="text-sm font-semibold tracking-tight">

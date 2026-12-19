@@ -6,7 +6,12 @@ import { HeroDemo } from "@/components/landing/hero-demo";
 import { PublicHeader } from "@/components/public/public-header";
 import { LoginForm } from "./login-form";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = {
+  title: "Sign in",
+  description: "Sign in to AIOU Desk with the email and password the owner gave you.",
+  alternates: { canonical: "/login" },
+  robots: { index: false, follow: true },
+};
 
 export default function LoginPage() {
   return (

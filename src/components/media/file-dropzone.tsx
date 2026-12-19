@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { FileText, FileUp, Loader2, Paperclip, X } from "lucide-react";
+import { compressImage, formatBytes, isCompressible, MAX_INPUT_BYTES } from "@/lib/image-compress";
 import { cn } from "@/lib/utils";
 
 export interface FileDropzoneProps {
@@ -21,12 +22,6 @@ export interface FileDropzoneProps {
   fileName?: string | null;
   className?: string;
   id?: string;
-}
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 /**
@@ -66,6 +61,8 @@ export function FileDropzone({
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [chosen, setChosen] = useState<File | null>(null);
+  const [shrinking, setShrinking] = useState(false);
+  const [saving, setSaving] = useState<string | null>(null);
 
   // The preview follows what the parent says is chosen, so clearing from outside clears it here.
   const shown = fileName ? chosen : null;
@@ -78,7 +75,7 @@ export function FileDropzone({
     return () => URL.revokeObjectURL(previewUrl);
   }, [previewUrl]);
 
-  const take = (file: File | null | undefined) => {
+  const take = async (file: File | null | undefined) => {
     if (!file) return;
     const okType = accept
       .split(",")
@@ -92,13 +89,29 @@ export function FileDropzone({
       setError("That file type is not supported.");
       return;
     }
-    if (file.size > maxBytes) {
-      setError(`File is too large — keep it under ${formatBytes(maxBytes)}.`);
+    setSaving(null);
+    let final = file;
+    if (isCompressible(file)) {
+      // Photos are shrunk first, so a big phone photo is welcome as long as the shrunk copy fits.
+      if (file.size > MAX_INPUT_BYTES) {
+        setError(`That photo is too large. Keep it under ${formatBytes(MAX_INPUT_BYTES)}.`);
+        return;
+      }
+      setError(null);
+      setShrinking(true);
+      const result = await compressImage(file);
+      setShrinking(false);
+      final = result.file;
+      if (result.changed) setSaving(`Photo made smaller: ${formatBytes(result.originalBytes)} to ${formatBytes(result.finalBytes)}.`);
+    }
+    if (final.size > maxBytes) {
+      setError(`File is too large. Keep it under ${formatBytes(maxBytes)}.`);
+      setSaving(null);
       return;
     }
     setError(null);
-    setChosen(file);
-    onSelect(file);
+    setChosen(final);
+    onSelect(final);
   };
 
   // The paste listener is set up once, so it reads the latest values through refs.
@@ -106,7 +119,7 @@ export function FileDropzone({
   const blockedRef = useRef(false);
   useEffect(() => {
     takeRef.current = take;
-    blockedRef.current = disabled || busy;
+    blockedRef.current = disabled || busy || shrinking;
   });
 
   useEffect(() => {
@@ -123,7 +136,7 @@ export function FileDropzone({
         ?.getAsFile();
       if (!file) return; // Plain text pastes into boxes as usual.
       event.preventDefault();
-      takeRef.current(file);
+      void takeRef.current(file);
     };
     document.addEventListener("paste", onDocumentPaste);
     return () => {
@@ -137,7 +150,7 @@ export function FileDropzone({
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setDragging(false);
-    if (!disabled && !busy) take(e.dataTransfer.files[0]);
+    if (!disabled && !busy && !shrinking) void take(e.dataTransfer.files[0]);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -147,6 +160,10 @@ export function FileDropzone({
     }
   };
 
+  // The name a screen reader announces has to contain the words people can see in the box.
+  const title = shrinking ? "Making the photo smaller…" : busy ? "Uploading…" : (fileName ?? label);
+  const hintText = hint ?? `Click, drop a file, or paste it with Ctrl+V. Up to ${formatBytes(maxBytes)}.`;
+
   return (
     <div className={cn("space-y-2", className)}>
       <div
@@ -154,13 +171,13 @@ export function FileDropzone({
         id={id}
         role="button"
         tabIndex={disabled ? -1 : 0}
-        aria-label={label}
-        aria-disabled={disabled || busy}
-        onClick={() => !disabled && !busy && inputRef.current?.click()}
+        aria-label={`${title}. ${hintText}`}
+        aria-disabled={disabled || busy || shrinking}
+        onClick={() => !disabled && !busy && !shrinking && inputRef.current?.click()}
         onKeyDown={onKeyDown}
         onDragOver={(e) => {
           e.preventDefault();
-          if (!disabled && !busy) setDragging(true);
+          if (!disabled && !busy && !shrinking) setDragging(true);
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
@@ -172,22 +189,18 @@ export function FileDropzone({
           dragging
             ? "border-brand-500 bg-accent"
             : "border-input bg-muted/40 hover:border-brand-400 hover:bg-accent",
-          (disabled || busy) && "pointer-events-none opacity-60",
+          (disabled || busy || shrinking) && "pointer-events-none opacity-60",
         )}
       >
-        {busy ? (
+        {busy || shrinking ? (
           <Loader2 className="size-5 animate-spin text-brand-600" aria-hidden="true" />
         ) : fileName ? (
           <Paperclip className="size-5 text-brand-600" aria-hidden="true" />
         ) : (
           <FileUp className="size-5 text-muted-foreground" aria-hidden="true" />
         )}
-        <p className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
-          {busy ? "Uploading…" : fileName ?? label}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {hint ?? `Click, drop a file, or paste it with Ctrl+V. Up to ${formatBytes(maxBytes)}.`}
-        </p>
+        <p className="text-sm font-medium text-neutral-800 dark:text-neutral-200">{title}</p>
+        <p className="text-xs text-muted-foreground">{hintText}</p>
       </div>
       <input
         ref={inputRef}
@@ -196,9 +209,9 @@ export function FileDropzone({
         className="hidden"
         aria-hidden="true"
         tabIndex={-1}
-        disabled={disabled || busy}
+        disabled={disabled || busy || shrinking}
         onChange={(e) => {
-          take(e.target.files?.[0]);
+          void take(e.target.files?.[0]);
           e.target.value = "";
         }}
       />
@@ -224,6 +237,7 @@ export function FileDropzone({
               type="button"
               onClick={() => {
                 setChosen(null);
+                setSaving(null);
                 onClear();
               }}
               aria-label="Remove file"
@@ -235,6 +249,11 @@ export function FileDropzone({
         </div>
       ) : null}
 
+      {saving !== null && error === null ? (
+        <p role="status" className="text-xs text-success-700 dark:text-success-300">
+          {saving}
+        </p>
+      ) : null}
       {error ? (
         <p role="alert" className="text-xs text-danger-700 dark:text-danger-300">
           {error}

@@ -6,6 +6,10 @@
 //   ROWS=1500 node scripts/stand-in/server.mjs       1,500 students plus matching admissions,
 //                                                    payments, ledger and history rows
 //   MOCK_ROLE=assistant ...                          sign in as an assistant, not the owner
+//   MOCK_BACKUP=failed|late|none|waiting ...         what the backup status shows (default ok)
+//   MOCK_STORAGE=warn|full|empty ...                 how full storage looks (default 312 MB of 1 GB)
+//   MOCK_ROLE=none ...                               signed in but with no profile (no-access page)
+//   MOCK_ROLE=off ...                                an assistant the owner turned off (no-access page)
 //
 // Start the app against it:
 //   NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=stand_in pnpm dev -p 3111
@@ -16,12 +20,26 @@ const OWNER = "11111111-1111-4111-8111-111111111111";
 const ASSIST = "22222222-2222-4222-8222-222222222222";
 const ROWS = Math.min(Math.max(Number(process.env.ROWS ?? 0) || 0, 0), 20000);
 const PORT = Number(process.env.PORT ?? 54321);
-const ROLE = process.env.MOCK_ROLE === "assistant" ? "assistant" : "owner";
+const ROLE = ["assistant", "none", "off"].includes(process.env.MOCK_ROLE ?? "") ? process.env.MOCK_ROLE : "owner";
 const ME = ROLE === "owner" ? OWNER : ASSIST;
 const uid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const today = new Date(); const iso = (d) => d.toISOString().slice(0, 10);
 const ago = (n) => iso(new Date(today.getTime() - n * 864e5));
 const ts = (n) => new Date(today.getTime() - n * 864e5).toISOString();
+
+// What the status strip shows. MOCK_BACKUP: ok (default), failed, late, none, waiting.
+// MOCK_STORAGE: low (default), warn, full, empty. Both exist so every state can be looked at.
+const BACKUPS = {
+  ok: { backup_frequency: "daily", backup_last_ok: true, backup_last_status: "Copied 6 tables", backup_last_synced_at: ts(0.25), backup_sheet_id: "1AbCdEfGhIjKlMnOpQrStUvWxYz" },
+  failed: { backup_frequency: "daily", backup_last_ok: false, backup_last_status: "Google says the sheet is not shared with the service account.", backup_last_synced_at: ts(2), backup_sheet_id: "1AbCdEfGhIjKlMnOpQrStUvWxYz" },
+  late: { backup_frequency: "daily", backup_last_ok: true, backup_last_status: "Copied 6 tables", backup_last_synced_at: ts(6), backup_sheet_id: "1AbCdEfGhIjKlMnOpQrStUvWxYz" },
+  none: { backup_frequency: "off", backup_last_ok: null, backup_last_status: null, backup_last_synced_at: null, backup_sheet_id: null },
+  waiting: { backup_frequency: "daily", backup_last_ok: null, backup_last_status: null, backup_last_synced_at: null, backup_sheet_id: "1AbCdEfGhIjKlMnOpQrStUvWxYz" },
+};
+const BACKUP_STATE = BACKUPS[process.env.MOCK_BACKUP ?? "ok"] ?? BACKUPS.ok;
+const MB = 1024 * 1024;
+const STORAGE_USED = { low: 312 * MB, warn: 870 * MB, full: 1010 * MB, empty: 0 };
+const STORAGE_BYTES = STORAGE_USED[process.env.MOCK_STORAGE ?? "low"] ?? STORAGE_USED.low;
 
 
 // Seeded, so a run is repeatable. Mixes short, very long, unbroken and Urdu names on purpose.
@@ -131,8 +149,8 @@ const months = [0, 1, 2].map((k) => { const d = new Date(today.getFullYear(), to
 const audit = Array.from({ length: ROWS ? Math.min(ROWS * 2, 3000) : 12 }, (_, i) => ({ id: 1000 + i, table_name: ["payments", "admissions", "students", "fee_items"][i % 4], record_id: uid(400 + i), action: ["INSERT", "UPDATE"][i % 2], actor_id: ME, occurred_at: ts(i), old_row: null, new_row: { amount: 4000, status: "posted" } }));
 const docs = [{ id: uid(950), student_id: students[0].id, category: "photo", storage_path: "students/x/photo.png", original_name: "cnic.jpg", other_name: null, mime_type: "image/jpeg", size_bytes: 210000, created_at: ts(20), created_by: ME, replaced_at: null }, { id: uid(951), student_id: students[0].id, category: "other", storage_path: "students/x/cert.pdf", original_name: "matric-certificate.pdf", other_name: "Certificate: Matric", mime_type: "application/pdf", size_bytes: 88000, created_at: ts(18), created_by: ME, replaced_at: null }];
 const DB = {
-  profiles: [{ id: OWNER, full_name: "Bilal Ahmed", role: "owner", is_active: true, phone: "03001234567", created_at: ts(90), updated_at: ts(90) }, { id: ASSIST, full_name: "Sara Yousaf", role: "assistant", is_active: true, phone: null, created_at: ts(60), updated_at: ts(60) }],
-  settings: [{ id: true, business_name: "Naeem Education Desk", teacher_name: "Muhammad Naeem", teacher_phone: "03001234567", no_news_days: 10, assistant_can_see_commission: false, backup_frequency: "daily", backup_last_ok: true, backup_last_status: "Copied 6 tables", backup_last_synced_at: ts(1), backup_sheet_id: "1AbCdEfGhIjK", created_at: ts(90), updated_at: ts(1) }],
+  profiles: [{ id: OWNER, full_name: "Bilal Ahmed", role: "owner", is_active: true, phone: "03001234567", created_at: ts(90), updated_at: ts(90) }, ...(ROLE === "none" ? [] : [{ id: ASSIST, full_name: "Sara Yousaf", role: "assistant", is_active: ROLE !== "off", phone: null, created_at: ts(60), updated_at: ts(60) }])],
+  settings: [{ id: true, business_name: "Naeem Education Desk", teacher_name: "Muhammad Naeem", teacher_phone: "03001234567", no_news_days: 10, assistant_can_see_commission: false, ...BACKUP_STATE, storage_limit_mb: 1024, created_at: ts(90), updated_at: ts(1) }],
   students, admissions, fee_items: fees.map(({ _disc, _aid, ...f }) => f), payments, payment_allocations: allocs, payment_ledger: ledger, fee_item_status: feeStatus, admission_balances: balances, admission_money: money, admission_list: list,
   semester_costs: costs.map(({ _desc, _sess, _aid, _fid, ...c }) => c), objections: [{ id: uid(900), admission_id: admissions[2].id, objected_on: ago(4), note: "CNIC copy unclear", resolved_at: null, resolved_by: null, previous_status: "in_process", created_at: ts(4), created_by: ME }],
   student_education: [{ id: uid(960), student_id: students[0].id, level: "matric", degree_name: "Science", institute: "BISE Lahore", roll_no: "123456", passing_year: 2022, obtained_marks: 850, total_marks: 1100, grade: "A", document_id: uid(951), created_at: ts(18), updated_at: ts(18), created_by: ME }], refunds: [], ledger_categories: cats, ledger_entries: entries, audit_log: audit, documents: docs, voucher_snapshots: [], student_credentials: [], ...attention,
@@ -216,7 +234,7 @@ http.createServer((req, res) => {
       res.writeHead(200, { "content-type": isPdf ? "application/pdf" : "image/png" }); return res.end(isPdf ? pdf : png);
     }
     if (path.startsWith("/auth/v1/")) return send(200, {});
-    if (path.startsWith("/rest/v1/rpc/")) { const fn = path.split("/").pop(); if (fn === "dashboard_by_month") return send(200, months); if (fn === "suggest_fees") return send(200, []);
+    if (path.startsWith("/rest/v1/rpc/")) { const fn = path.split("/").pop(); if (fn === "dashboard_by_month") return send(200, months); if (fn === "suggest_fees") return send(200, []); if (fn === "storage_status") return send(200, { files_bytes: STORAGE_BYTES, files_count: STORAGE_BYTES === 0 ? 0 : 412, db_bytes: 38 * MB, limit_bytes: 1024 * MB });
       if (fn === "ledger_totals") {
         // Same rule as the database function: posted entries only, optional date range.
         let a = {}; try { a = JSON.parse(buf || "{}"); } catch {}
