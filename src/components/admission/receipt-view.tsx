@@ -143,7 +143,7 @@ export function ReceiptView({
         className="mx-auto w-full max-w-[148mm] paper rounded-lg border border-neutral-200 bg-white p-8 text-neutral-900 print:max-w-none print:rounded-none print:border-0 print:p-0"
       >
         <header className="flex flex-col items-center gap-2 border-b-2 border-neutral-900 pb-4 text-center">
-          <AiouLogo height={56} />
+          <AiouLogo height={96} />
           <h2 className="text-lg font-semibold">Payment receipt</h2>
           {isDuplicate ? <DuplicateBadge /> : null}
           <p className="text-sm text-neutral-700">{formatDate(today)}</p>
