@@ -15,7 +15,7 @@ export function MockImage({
   fill = false,
   className = "",
 }: {
-  /** Name inside public/images, for example "hero-dashboard.png". */
+  /** Name inside public/images, for example "feature-voucher.png". */
   file: string;
   /** Describes the REAL picture. Read by screen readers, and shown in the placeholder. */
   alt: string;

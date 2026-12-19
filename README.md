@@ -207,7 +207,7 @@ the image can be copied to the clipboard.
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Dashboard     | Money this month or all months, the status strip (storage and backup), and lists that need attention: objections, confirmed and waiting for check, no news from AIOU, balances due, advance students whose batch opens soon, next year's fee not entered |
 | Enrol student | The four step form, with your drafts listed above it                                                                                                                                                                                                     |
-| Students      | Search and list. A student page has three tabs: Information, Admissions, Documents                                                                                                                                                                       |
+| Students      | Search and list. A student page has five tabs: Information, Admissions, Payments, Education, Documents                                                                                                                                                   |
 | Admissions    | List with filters. An admission page shows fees, payments, objections, documents, status, voucher builder and payment proof                                                                                                                              |
 | Payments      | Every payment, with receipts                                                                                                                                                                                                                             |
 | Ledger        | Other income and expenses                                                                                                                                                                                                                                |
@@ -342,9 +342,9 @@ skipped, an existing CNIC is skipped and never changed, and a file holds up to 5
 - The **AIOU Desk logo** (the app) is `src/components/brand/desk-logo.tsx`, with the files in
   `public/brand/` and the browser tab icon in `src/app/icon.svg`. It turns white in dark mode.
 - The **university logo** for vouchers, receipts and statements is a separate file,
-  `public/brand/aiou-logo.svg`. Replace it with the real AIOU logo and keep the name.
-- Pictures on the landing and sign in pages are slots. Until a file exists the page shows a framed
-  box that says what the picture should be. The names and sizes are in `public/images/README.md`.
+  `public/brand/aiou-logo.png` (the real Allama Iqbal Open University logo, already in place).
+- The landing and sign in pictures are animated sample cards built in code. One real screenshot (the
+  voucher) is in `public/images/feature-voucher.png`. Details are in `public/images/README.md`.
 
 ## Run it on your computer
 
@@ -416,7 +416,6 @@ real Google account and a real device to confirm fully.
    frequency chosen on the Backup page is due.
 4. Turn on leaked password protection in Supabase.
 5. Set the storage allowance on the Backup page to match your plan.
-6. Replace `public/brand/aiou-logo.svg` with the real university logo.
 
 ## If something looks wrong
 
@@ -447,7 +446,6 @@ real Google account and a real device to confirm fully.
 ## Not built yet
 
 - Making existing stored photos smaller (only new uploads are shrunk).
-- Creating users from the Team page (users are created in Supabase Authentication).
 - A one click restore from the backup sheet.
 - Qualification records and eligibility warnings, course by course tracking, AIOU challan
   cancellation and refund tracking, WhatsApp templates, referral payouts.

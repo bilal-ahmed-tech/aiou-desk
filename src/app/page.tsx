@@ -56,8 +56,8 @@ const FEATURES = [
       <div className="overflow-hidden rounded-lg border border-border">
         <MockImage
           file="feature-voucher.png"
-          width={1200}
-          height={800}
+          width={876}
+          height={1200}
           alt="Screenshot of the printable fee voucher: the AIOU logo at the top, a table of fees with paid and remaining amounts, and a Paid to line at the bottom."
         />
       </div>

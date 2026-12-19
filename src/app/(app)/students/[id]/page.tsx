@@ -15,6 +15,8 @@ import { getStudentPhotoUrls } from "@/components/students/student-photos";
 import { StatusBadge } from "@/components/status-badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
+import { StudentPayments } from "@/components/students/student-payments";
+import { getPaymentsForAdmissions } from "@/lib/payments";
 import {
   Table,
   TableBody,
@@ -48,6 +50,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 const TABS = [
   { key: "information", label: "Information" },
   { key: "admissions", label: "Admissions" },
+  { key: "payments", label: "Payments" },
   { key: "education", label: "Education" },
   { key: "documents", label: "Documents" },
 ] as const;
@@ -120,6 +123,14 @@ export default async function StudentPage({
       ? null
       : await supabase.from("documents").select("id, mime_type").in("id", certificateIds);
   const certificateMime = new Map((certificateDocs?.data ?? []).map((d) => [d.id, d.mime_type]));
+
+  const payments =
+    tab === "payments"
+      ? await getPaymentsForAdmissions(admissions.data.flatMap((a) => (a.admission_id ? [a.admission_id] : [])))
+      : [];
+  const programmeByAdmission = new Map(
+    admissions.data.flatMap((a) => (a.admission_id ? [[a.admission_id, a.programme_name ?? "Admission"] as const] : [])),
+  );
 
   const photos = await getStudentPhotoUrls([id]);
   const photoUrl = photos.get(id) ?? null;
@@ -215,7 +226,7 @@ export default async function StudentPage({
         </div>
 
         {/* Sections of this one student. Plain links, so the address says which one is open. */}
-        <nav aria-label="Student sections" className="relative -mb-4 mt-5 flex gap-0.5 overflow-x-auto sm:-mb-6 sm:gap-1">
+        <nav aria-label="Student sections" className="relative -mb-4 mt-5 flex gap-0.5 overflow-x-auto sm:-mb-6 sm:gap-1 md:gap-0 lg:gap-1">
           {TABS.map((t) => {
             const active = t.key === tab;
             return (
@@ -223,7 +234,7 @@ export default async function StudentPage({
                 key={t.key}
                 href={t.key === "information" ? `/students/${id}` : `/students/${id}?tab=${t.key}`}
                 aria-current={active ? "page" : undefined}
-                className={`-mb-px shrink-0 border-b-2 px-1.5 py-3 text-center text-[13px] font-medium transition-colors duration-150 ease-out sm:px-3 sm:text-sm md:px-1.5 lg:px-3 ${
+                className={`-mb-px shrink-0 border-b-2 px-1.5 py-3 text-center text-[13px] font-medium transition-colors duration-150 ease-out sm:px-3 sm:text-sm md:px-1 md:text-[13px] lg:px-3 lg:text-sm ${
                   active
                     ? "border-primary text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground"
@@ -380,6 +391,10 @@ export default async function StudentPage({
             </div>
           </div>
         )
+      ) : null}
+
+      {tab === "payments" ? (
+        <StudentPayments payments={payments} programmeByAdmission={programmeByAdmission} balanceTotal={balanceTotal} />
       ) : null}
 
       {tab === "education" ? (
