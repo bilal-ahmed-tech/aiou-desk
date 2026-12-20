@@ -262,18 +262,22 @@ function inspectDialog(vh) {
 }
 
 // ---------- the enrolment wizard, driven to a given step with an existing student ----------
-async function wizard(page, upTo) {
+async function wizard(page, upTo, kind = "semester") {
   const press = async (loc) => { await loc.evaluate((el) => el.scrollIntoView({ block: "center" })); await loc.click(); };
   const next = async () => { await press(page.getByRole("button", { name: /^next/i })); await sleep(700); };
   await next();
   if (upTo === 2) return;
-  await press(page.locator("#groupCode")); await page.getByRole("option").first().click(); await sleep(250);
+  // Matric and FSc have one fee a year (Year 1, Year 2); every other programme has semesters.
+  const annual = kind === "annual";
+  await press(page.locator("#groupCode"));
+  await page.getByRole("option", { name: annual ? /matric/i : /bachelor|bs |associate/i }).first().click(); await sleep(250);
   await press(page.locator("#programmeCode")); await page.getByRole("option").first().click(); await sleep(250);
-  await page.getByLabel(/number of semesters/i).fill("4");
+  if (!annual) await page.getByLabel(/number of semesters/i).fill("4");
   await next();
   if (upTo === 3) return;
-  await page.getByLabel("Student fee, semester 1").fill("7500");
-  await page.getByLabel("Student fee, semester 2").fill("7500");
+  const period = annual ? "year" : "semester";
+  await page.getByLabel(`Student fee, ${period} 1`).fill("7500");
+  if (!annual) await page.getByLabel("Student fee, semester 2").fill("7500");
   await next();
 }
 
@@ -317,6 +321,8 @@ function buildPages(ids) {
       { name: "step-2-programme", run: (pg) => wizard(pg, 2) },
       { name: "step-3-fees", run: (pg) => wizard(pg, 3) },
       { name: "step-4-review", run: (pg) => wizard(pg, 4) },
+      { name: "step-3-fees-matric", run: (pg) => wizard(pg, 3, "annual") },
+      { name: "step-4-review-matric", run: (pg) => wizard(pg, 4, "annual") },
     ] });
   }
   if (A) {
