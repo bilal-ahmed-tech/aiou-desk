@@ -31,6 +31,8 @@ import {
   type Errors,
   type FormState,
   type SuggestedFee,
+  billedCount,
+  parseSemesterCount,
 } from "@/lib/enrolment";
 import { formatRupees } from "@/lib/format";
 import { formatCnic, formatPhone } from "@/lib/identity";
@@ -51,6 +53,14 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 /** Step 4: everything in one place to check before saving. */
+/** One line under the semester count that says how many semesters have a fee recorded now. */
+function feeScopeNote(state: FormState): string {
+  const total = parseSemesterCount(state.semesterCount) ?? 0;
+  const count = billedCount(total, state.feeScope);
+  if (count >= total) return "Fees recorded for every semester";
+  return `Fees recorded for the first ${count} of ${total} semesters`;
+}
+
 export function StepReview({
   state,
   role,
@@ -148,7 +158,9 @@ export function StepReview({
           <Row label="Starting session">{formatSession(state.startSession)}</Row>
           <Row label="Semesters">
             {state.semesterCount}
-            <span className="mt-0.5 block text-muted-foreground">Fees recorded for the first year only</span>
+            <span className="mt-0.5 block text-muted-foreground">
+              {feeScopeNote(state)}
+            </span>
           </Row>
           <Row label="Status">
             <StatusBadge status={state.status} />

@@ -1405,6 +1405,27 @@ export type Database = {
           },
         ]
       }
+      admission_commission_by_month: {
+        Row: {
+          admission_id: string | null
+          aiou_total: number | null
+          commission: number | null
+          counted_on: string | null
+          fees_missing: number | null
+          month: string | null
+          student_total: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "admissions_id_fkey"
+            columns: ["admission_id"]
+            isOneToOne: false
+            referencedRelation: "admissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       admission_money: {
         Row: {
           admission_id: string | null

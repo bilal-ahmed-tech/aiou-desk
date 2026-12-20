@@ -27,7 +27,7 @@ describe("toCsv", () => {
       year: 2026,
       months: [{ month: "2026-01-01", commission: 100, collected: 500, otherIncome: 0, expenses: 50, net: 50 }],
       commissionLines: [
-        { admissionId: "a", confirmedOn: "2026-01-10", studentName: "Ayesha", programme: "Matric", studentFees: 15000, aiouFees: 11000, commission: 4000 },
+        { admissionId: "a", countedOn: "2026-01-10", studentName: "Ayesha", programme: "Matric", studentFees: 15000, aiouFees: 11000, commission: 4000 },
       ],
       totals: { commission: 100, collected: 500, otherIncome: 0, expenses: 50, net: 50 },
     });
@@ -60,8 +60,8 @@ const SAMPLE_REPORT: YearReport = {
   year: 2026,
   months: [{ month: "2026-01-01", commission: 100, collected: 500, otherIncome: 0, expenses: 50, net: 50 }],
   commissionLines: [
-    { admissionId: "a", confirmedOn: "2026-01-10", studentName: "Ayesha", programme: "Matric", studentFees: 15000, aiouFees: 11000, commission: 4000 },
-    { admissionId: "b", confirmedOn: "2026-02-10", studentName: "Bilal", programme: "FA", studentFees: 20000, aiouFees: 15000, commission: null },
+    { admissionId: "a", countedOn: "2026-01-10", studentName: "Ayesha", programme: "Matric", studentFees: 15000, aiouFees: 11000, commission: 4000 },
+    { admissionId: "b", countedOn: "2026-02-10", studentName: "Bilal", programme: "FA", studentFees: 20000, aiouFees: 15000, commission: null },
   ],
   totals: { commission: 100, collected: 500, otherIncome: 0, expenses: 50, net: 50 },
 };

@@ -12,7 +12,8 @@ export interface ReportMonth {
 
 export interface CommissionLine {
   admissionId: string;
-  confirmedOn: string;
+  /** The first day this commission is counted, which is the month it shows up in. */
+  countedOn: string;
   studentName: string;
   programme: string;
   studentFees: number;
@@ -29,31 +30,30 @@ export interface YearReport {
 
 export type YearReportResult = { ok: true; data: YearReport } | { ok: false; error: string };
 
-/** One calendar year: every month, and each confirmed admission that earned commission. Owner use only. */
+/** One calendar year: every month, and each batch of fees that earned commission in it. Owner use only. */
 export async function loadYearReport(year: number): Promise<YearReportResult> {
   const supabase = await createClient();
   const from = `${year}-01-01`;
   const to = `${year + 1}-01-01`;
 
-  const [months, admissions] = await Promise.all([
+  const [months, byMonth] = await Promise.all([
     supabase.rpc("dashboard_by_month"),
     supabase
-      .from("admissions")
-      .select("id, confirmed_on, programme_name, students(full_name)")
-      .eq("status", "confirmed")
-      .gte("confirmed_on", from)
-      .lt("confirmed_on", to)
-      .order("confirmed_on", { ascending: true }),
+      .from("admission_commission_by_month")
+      .select("admission_id, counted_on, student_total, aiou_total, commission")
+      .gte("month", from)
+      .lt("month", to)
+      .order("counted_on", { ascending: true }),
   ]);
-  const failure = [months, admissions].find((r) => r.error !== null);
+  const failure = [months, byMonth].find((r) => r.error !== null);
   if (failure?.error) return { ok: false, error: friendlyError(failure.error).message };
 
-  const ids = admissions.data?.map((a) => a.id) ?? [];
-  const money = ids.length
-    ? await supabase.from("admission_money").select("admission_id, total_due, aiou_total, commission").in("admission_id", ids)
+  const ids = [...new Set((byMonth.data ?? []).map((row) => row.admission_id).filter((id): id is string => id !== null))];
+  const admissions = ids.length
+    ? await supabase.from("admissions").select("id, programme_name, students(full_name)").in("id", ids)
     : { data: [], error: null };
-  if (money.error) return { ok: false, error: friendlyError(money.error).message };
-  const byId = new Map(money.data.map((m) => [m.admission_id, m]));
+  if (admissions.error) return { ok: false, error: friendlyError(admissions.error).message };
+  const byId = new Map(admissions.data.map((a) => [a.id, a]));
 
   const rows: ReportMonth[] = (months.data ?? [])
     .filter((m) => m.month_start >= from && m.month_start < to)
@@ -67,17 +67,20 @@ export async function loadYearReport(year: number): Promise<YearReportResult> {
     }))
     .sort((a, b) => a.month.localeCompare(b.month));
 
-  const lines: CommissionLine[] = (admissions.data ?? []).map((a) => {
-    const m = byId.get(a.id);
-    return {
-      admissionId: a.id,
-      confirmedOn: a.confirmed_on ?? "",
-      studentName: a.students.full_name,
-      programme: a.programme_name,
-      studentFees: Number(m?.total_due ?? 0),
-      aiouFees: Number(m?.aiou_total ?? 0),
-      commission: m?.commission === null || m?.commission === undefined ? null : Number(m.commission),
-    };
+  const lines: CommissionLine[] = (byMonth.data ?? []).flatMap((row) => {
+    const admission = row.admission_id === null ? undefined : byId.get(row.admission_id);
+    if (admission === undefined || row.admission_id === null) return [];
+    return [
+      {
+        admissionId: row.admission_id,
+        countedOn: row.counted_on ?? "",
+        studentName: admission.students.full_name,
+        programme: admission.programme_name,
+        studentFees: Number(row.student_total ?? 0),
+        aiouFees: Number(row.aiou_total ?? 0),
+        commission: row.commission === null ? null : Number(row.commission),
+      },
+    ];
   });
 
   const sum = (pick: (r: ReportMonth) => number) => rows.reduce((t, r) => t + pick(r), 0);
@@ -131,9 +134,9 @@ export function toCsv(report: YearReport): string {
   const t = report.totals;
   lines.push(["Total", t.commission, t.collected, t.otherIncome, t.expenses, t.net].map(csvCell).join(","));
   lines.push("");
-  lines.push(["Confirmed on", "Student", "Programme", "Student fees", "AIOU fees", "Commission"].join(","));
+  lines.push(["Counted on", "Student", "Programme", "Student fees", "AIOU fees", "Commission"].join(","));
   for (const c of report.commissionLines) {
-    lines.push([c.confirmedOn, c.studentName, c.programme, c.studentFees, c.aiouFees, c.commission].map(csvCell).join(","));
+    lines.push([c.countedOn, c.studentName, c.programme, c.studentFees, c.aiouFees, c.commission].map(csvCell).join(","));
   }
   return lines.join("\r\n");
 }

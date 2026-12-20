@@ -5,12 +5,14 @@ import { MONEY_INPUT, controlProps } from "@/components/ui/field";
 import type { UserRole } from "@/data/labels";
 import { getProgramme } from "@/data/programmes";
 import {
-  firstYearCount,
+  billedCount,
+  feeScopeOptions,
   parseSemesterCount,
   previewFor,
   semesterLabels,
   suggestionFor,
   type Errors,
+  type FeeScope,
   type FormState,
   type SuggestedFee,
 } from "@/lib/enrolment";
@@ -25,6 +27,7 @@ export function StepFees({
   suggestions,
   suggestionsFailed,
   onChange,
+  onScope,
 }: {
   state: FormState;
   errors: Errors;
@@ -32,10 +35,12 @@ export function StepFees({
   suggestions: readonly SuggestedFee[];
   suggestionsFailed: boolean;
   onChange: (patch: Partial<FormState>) => void;
+  onScope: (scope: FeeScope) => void;
 }) {
   const owner = role === "owner";
   const total = parseSemesterCount(state.semesterCount) ?? 0;
-  const count = firstYearCount(total);
+  const count = billedCount(total, state.feeScope);
+  const scopes = feeScopeOptions(total);
   const labels = semesterLabels(state);
   const { preview, aiouFromSuggestion } = previewFor(state, role, suggestions);
   const programmeName = getProgramme(state.programmeCode)?.fullName ?? "this programme";
@@ -55,13 +60,51 @@ export function StepFees({
   return (
     <div className="space-y-5">
       <div className="space-y-1">
-        <h2 className="text-base font-semibold">Fees for the first year</h2>
+        <h2 className="text-base font-semibold">Fees</h2>
         <p className="text-sm text-muted-foreground">
           {total > count
-            ? `Enter the fee for the first ${count} semesters only. The dashboard reminds you when the next year's fee is pending, and you add it then.`
-            : "This programme has no more semesters after these."}
+            ? `Enter the fee for the first ${count} of ${total} semesters. The dashboard reminds you when the next fee is pending, and you add it then.`
+            : "Enter the fee for every semester of this programme."}
         </p>
       </div>
+
+      {scopes.length > 1 ? (
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium">How much is the student paying for?</legend>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {scopes.map((option) => {
+              const checked = option.count === count;
+              return (
+                <label
+                  key={option.value}
+                  className={`flex min-h-11 cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring ${
+                    checked ? "border-primary bg-accent" : "border-border bg-card"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="feeScope"
+                    value={option.value}
+                    checked={checked}
+                    onChange={() => onScope(option.value)}
+                    className="mt-0.5 size-4 shrink-0 accent-[var(--primary)]"
+                  />
+                  <span>
+                    <span className="block font-medium">{option.label}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {option.count} semesters
+                    </span>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Choose more when the student pays for more than one year at once. The AIOU commission for
+            these semesters is counted in the month they are added.
+          </p>
+        </fieldset>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-4">
@@ -161,11 +204,11 @@ export function StepFees({
           {count > 1 ? (
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="outline" size="sm" className="h-auto min-h-7 max-w-full whitespace-normal py-1 text-left" onClick={() => fillFromFirst("studentFees")}>
-                Use semester 1 student fee for both
+                Use semester 1 student fee for all
               </Button>
               {owner ? (
                 <Button type="button" variant="outline" size="sm" className="h-auto min-h-7 max-w-full whitespace-normal py-1 text-left" onClick={() => fillFromFirst("aiouFees")}>
-                  Use semester 1 AIOU fee for both
+                  Use semester 1 AIOU fee for all
                 </Button>
               ) : null}
             </div>

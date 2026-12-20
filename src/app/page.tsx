@@ -33,7 +33,7 @@ const FEATURES = [
   {
     id: "enrol",
     title: "Enrol a student in one pass",
-    text: "Enter the student, the programme and the first year's fee. The student and the admission are created together, and a student who is already saved is found by CNIC instead of being entered twice.",
+    text: "Enter the student, the programme and the fees, for the first year or the whole programme. The student and the admission are created together, and a student who is already saved is found by CNIC instead of being entered twice.",
     demo: <EnrolDemo />,
   },
   {
@@ -74,7 +74,7 @@ const FEATURES = [
 const STEPS = [
   {
     title: "Enrol",
-    text: "Add the student and their first year's fee. The admission is created in one pass, with no duplicate CNICs.",
+    text: "Add the student and their fees. The admission is created in one pass, with no duplicate CNICs.",
   },
   {
     title: "Follow up",

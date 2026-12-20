@@ -8,7 +8,7 @@ when something odd happens.
 Ayesha joins a four semester programme in Autumn 2026. Student fee is 8,000 a semester. AIOU fee
 is 6,000 a semester. The commission is 2,000 a semester.
 
-1. **Enrol (Autumn 2026).** Only the first year is entered: semester 1 = 8,000, semester 2 =
+1. **Enrol (Autumn 2026).** She chooses First year, so two fee lines are entered: semester 1 = 8,000, semester 2 =
    8,000. The admission starts as In process. Total fee so far 16,000. Commission so far 4,000.
 2. **First payment, in part.** She pays 5,000 cash. Semester 1 is paid in part: 5,000 paid, 3,000
    left. Receipt RCP-0001.
@@ -26,7 +26,9 @@ is 6,000 a semester. The commission is 2,000 a semester.
    2,000 is kept as credit.
 8. **Next year (Spring 2027 start).** The dashboard lists her under "Next year's fee not entered".
    The assistant presses Add next year and enters 8,500 and 8,500 (AIOU raised its fees to 6,500).
-   The 2,000 credit is used at once. Semester 3 shows 2,000 paid and 6,500 left.
+   The 2,000 credit is used at once. Semester 3 shows 2,000 paid and 6,500 left. The commission
+   for these two new lines (4,000) counts in the month they are added, not in the month she
+   enrolled.
 9. **AIOU raises a fee mid year.** The owner edits that semester's fee line. The balance
    recalculates and the change is in the Change history.
 10. **She stops paying in year four.** After no payment for a long time the owner cancels the
@@ -65,8 +67,10 @@ is 6,000 a semester. The commission is 2,000 a semester.
 | Discount agreed later                                                                            | Owner changes the discount. The balance recalculates. It is in the Change history                                                           |
 | Discount bigger than the commission                                                              | Red warning, but it saves                                                                                                                   |
 | Fifth semester on a four semester programme                                                      | Refused                                                                                                                                     |
-| First enrolment with three or more semesters                                                     | Refused. Only the first year is entered                                                                                                     |
-| Student wants only one semester now                                                              | Enter only semester 1. It is a valid first year                                                                                             |
+| Student pays the whole programme at once                                                         | Choose Whole programme and enter every semester's fee. Full fee and full commission are on record, counted in the month of enrolment      |
+| Student pays half the programme now                                                              | Choose Half the programme. The other half is added later with Add next year, and its commission counts in the month it is added           |
+| Number of fees that is not a year, half or the whole programme                                   | Refused                                                                                                                                     |
+| Student wants only one semester now                                                              | Enter only semester 1 (a one semester programme) or use First year                                                                          |
 | AIOU fee is not known yet                                                                        | A suggested fee stays marked not confirmed and is listed on the dashboard under AIOU fees to confirm until the owner confirms or changes it |
 | Fee date is wrong                                                                                | Set or clear the pay-by date. Past dates and dates over two years away are refused                                                          |
 | Fee is already fully paid                                                                        | A pay-by date cannot be put on it                                                                                                           |

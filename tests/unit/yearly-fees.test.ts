@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  billedCount,
+  enrolmentSchema,
+  feeScopeOptions,
   firstYearCount,
   initialState,
   SEMESTERS_PER_YEAR,
@@ -51,6 +54,77 @@ describe("first year only", () => {
   it("a one-semester programme sends one fee", () => {
     const s = state({ semesterCount: "1", studentFees: ["5000", "5000"] });
     expect(toInput(s, "assistant").studentFees).toEqual([5000]);
+  });
+});
+
+describe("how much of the programme is entered", () => {
+  it.each([
+    [1, ["year"]],
+    [2, ["year"]],
+    [3, ["year", "all"]],
+    [4, ["year", "all"]],
+    [6, ["year", "half", "all"]],
+    [8, ["year", "half", "all"]],
+    [0, []],
+  ])("a %i-semester programme offers %j", (total, expected) => {
+    expect(feeScopeOptions(total).map((option) => option.value)).toEqual(expected);
+  });
+
+  it("counts the semesters for each choice", () => {
+    expect(billedCount(8, "year")).toBe(2);
+    expect(billedCount(8, "half")).toBe(4);
+    expect(billedCount(8, "all")).toBe(8);
+  });
+
+  it("falls back to the first year when the choice does not fit the programme", () => {
+    expect(billedCount(4, "half")).toBe(2);
+    expect(billedCount(2, "all")).toBe(2);
+  });
+
+  it("asks for a fee for every semester of the whole programme", () => {
+    const four = state({ semesterCount: "4", feeScope: "all", studentFees: ["7500", "7500", "7500", ""] });
+    expect(Object.keys(validateFees(four, "assistant"))).toEqual(["studentFee3"]);
+    expect(validateFees({ ...four, studentFees: ["7500", "7500", "7500", "7500"] }, "assistant")).toEqual({});
+  });
+
+  it("sends the fees for half the programme", () => {
+    const s = state({
+      studentKind: "new",
+      fullName: "Ayesha Khan",
+      fatherName: "Khan",
+      cnic: "3520212345678",
+      phone: "03001234567",
+      programmeCode: "bs-ba-bsc",
+      semesterCount: "8",
+      feeScope: "half",
+      studentFees: ["5000", "5000", "5000", "5000", "9999"],
+    });
+    const input = toInput(s, "assistant");
+    expect(input.studentFees).toEqual([5000, 5000, 5000, 5000]);
+    expect(input.semesterCount).toBe(8);
+  });
+
+  it("the server accepts a year, half or all, and refuses any other count", () => {
+    const base = state({
+      studentKind: "new",
+      fullName: "Ayesha Khan",
+      fatherName: "Khan",
+      cnic: "3520212345678",
+      phone: "03001234567",
+      programmeCode: "bs-ba-bsc",
+      semesterCount: "8",
+    });
+    // The rest of the form is not filled in here, so look only for the fee message.
+    const feeProblem = (scope: "year" | "half" | "all", fees: string[]) => {
+      const result = enrolmentSchema.safeParse(toInput({ ...base, feeScope: scope, studentFees: fees }, "assistant"));
+      return !result.success && result.error.issues.some((issue) => issue.message.startsWith("Enter fees for"));
+    };
+    expect(feeProblem("year", ["1", "1"])).toBe(false);
+    expect(feeProblem("half", ["1", "1", "1", "1"])).toBe(false);
+    expect(feeProblem("all", ["1", "1", "1", "1", "1", "1", "1", "1"])).toBe(false);
+    const odd = toInput({ ...base, feeScope: "half", studentFees: ["1", "1", "1", "1"] }, "assistant");
+    const refused = enrolmentSchema.safeParse({ ...odd, studentFees: [1, 1, 1] });
+    expect(!refused.success && refused.error.issues.some((issue) => issue.message.startsWith("Enter fees for"))).toBe(true);
   });
 });
 
