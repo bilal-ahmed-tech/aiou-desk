@@ -69,9 +69,9 @@ export function currentSession(now: Date = new Date()): Session {
   return makeSession(year, month <= 6 ? "spring" : "autumn");
 }
 
-/** The sessions of a student's semesters: semester 1 in the start session, then one per session. */
-export function semesterSessions(startSession: string, semesterCount: number): Session[] {
-  return Array.from({ length: semesterCount }, (_, index) => addSessions(startSession, index));
+/** The sessions of a student's semesters: semester 1 in the start session, then one per session (or one a year when step is 2). */
+export function semesterSessions(startSession: string, semesterCount: number, step = 1): Session[] {
+  return Array.from({ length: semesterCount }, (_, index) => addSessions(startSession, index * step));
 }
 
 /** Sessions to choose from, oldest first: some past ones, the current one, and some ahead. */

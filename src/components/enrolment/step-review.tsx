@@ -1,3 +1,4 @@
+import { termTitle, termWord } from "@/lib/terms";
 import { PhoneList, PhoneRow } from "@/components/phone-rows";
 import { FileDropzone } from "@/components/media/file-dropzone";
 import { Input } from "@/components/ui/input";
@@ -32,7 +33,8 @@ import {
   type FormState,
   type SuggestedFee,
   billedCount,
-  parseSemesterCount,
+  termCountOf,
+  termsOf,
 } from "@/lib/enrolment";
 import { formatRupees } from "@/lib/format";
 import { formatCnic, formatPhone } from "@/lib/identity";
@@ -55,10 +57,11 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 /** Step 4: everything in one place to check before saving. */
 /** One line under the semester count that says how many semesters have a fee recorded now. */
 function feeScopeNote(state: FormState): string {
-  const total = parseSemesterCount(state.semesterCount) ?? 0;
-  const count = billedCount(total, state.feeScope);
-  if (count >= total) return "Fees recorded for every semester";
-  return `Fees recorded for the first ${count} of ${total} semesters`;
+  const total = termCountOf(state) ?? 0;
+  const terms = termsOf(state);
+  const count = billedCount(total, state.feeScope, terms);
+  if (count >= total) return `Fees recorded for every ${termWord(terms, 1)}`;
+  return `Fees recorded for the first ${count} of ${total} ${termWord(terms, total)}`;
 }
 
 export function StepReview({
@@ -156,8 +159,8 @@ export function StepReview({
           <Row label="Programme">{programme?.fullName}</Row>
           {faceToFace ? <Row label="Campus">{getCampus(state.campusCode)?.name}</Row> : null}
           <Row label="Starting session">{formatSession(state.startSession)}</Row>
-          <Row label="Semesters">
-            {state.semesterCount}
+          <Row label={termsOf(state) === 1 ? "Years" : "Semesters"}>
+            {termCountOf(state)}
             <span className="mt-0.5 block text-muted-foreground">
               {feeScopeNote(state)}
             </span>
@@ -173,13 +176,13 @@ export function StepReview({
       </div>
 
       <div className="rounded-lg border border-border bg-card">
-        <PhoneList label="Fees for each semester" until="lg">
+        <PhoneList label={`Fees for each ${termWord(termsOf(state), 1)}`} until="lg">
           {preview.semesters.map((semester, index) => (
             <PhoneRow
               key={index}
               title={
                 <>
-                  Semester {index + 1}
+                  {termTitle(termsOf(state))} {index + 1}
                   <span className="ml-2 text-xs font-normal text-muted-foreground">{labels[index]}</span>
                 </>
               }
@@ -200,7 +203,7 @@ export function StepReview({
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <TableHead className={`${HEAD} pl-4`}>Semester</TableHead>
+              <TableHead className={`${HEAD} pl-4`}>{termTitle(termsOf(state))}</TableHead>
               <TableHead className={`${HEAD} text-right`}>Student fee</TableHead>
               <TableHead className={`${HEAD} text-right`}>Discount</TableHead>
               <TableHead className={`${HEAD} ${owner ? "text-right" : "pr-4 text-right"}`}>
@@ -214,7 +217,7 @@ export function StepReview({
             {preview.semesters.map((semester, index) => (
               <TableRow key={index} className="h-9">
                 <TableCell className="pl-4">
-                  Semester {index + 1}
+                  {termTitle(termsOf(state))} {index + 1}
                   <span className="ml-2 text-xs text-muted-foreground">{labels[index]}</span>
                 </TableCell>
                 <TableCell className="text-right font-mono tabular-nums">

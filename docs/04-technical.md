@@ -30,7 +30,7 @@ src/components/           Parts of each screen, one folder per area
 src/lib/                  Rules and data loading (money, voucher, drafts, backup, status wording)
 src/lib/supabase/         Server, admin (service role) and proxy clients, and generated types
 src/data/                 Lists: programmes, campuses, districts, tehsils, payment methods, labels
-db/migrations/            The whole database, numbered 0001 to 0029
+db/migrations/            The whole database, numbered 0001 to 0030
 db/tests/                 SQL tests that roll themselves back
 scripts/                  Stand-in backend, layout sweep, accessibility check, tours, seed, migrate
 e2e/                      Playwright tests for public pages and the signed in journey
@@ -75,6 +75,7 @@ and records each in `public.app_migrations`. CI refuses a gap or a duplicate num
 | 0027 check flow fixes        | Fixes found by the full flow test                                                       |
 | 0028 storage status          | Storage and database size for the status strip                                          |
 | 0029 commission by line      | Whole or half programme at enrolment; commission counted per fee line and month         |
+| 0030 annual programmes       | Matric and FSc: one fee a year (terms_per_year); commission kept on paid lines when cancelled |
 
 ### Main tables
 

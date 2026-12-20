@@ -30,6 +30,10 @@ what they owe, what they paid and when, what AIOU said, and what the business ea
   that make sense. A four semester programme offers First year (2) and Whole programme (4). An
   eight semester programme offers First year (2), Half (4) and Whole (8). A programme of two
   semesters or fewer has nothing to choose.
+- **Matric and FSc are different.** They are two year programmes with **one fee a year, not
+  semesters.** The form does not ask for a number of semesters. It shows **Year 1** and **Year 2**.
+  You choose **First year** (Year 1 only) or **Both years**. Year 2 falls one year after Year 1 (for
+  example Autumn 2026, then Autumn 2027). **Add next year** adds one year at a time.
 - When a student pays for the whole programme at once, you enter every semester's student fee and
   AIOU fee now, so the full fee and the full commission are on record from the start.
 - When fees are left for later and the next year is near, the dashboard lists the student under **Next year's fee not
@@ -120,6 +124,11 @@ Objection. To move it on, resolve the objection first, then change the status yo
 - **Cancelling** needs a reason: rejected by AIOU, student left, changed programme, or other. Money
   already paid stays on record. Unpaid semesters stop counting. Cancelling and reopening are both
   logged.
+- **When a student leaves after paying.** The money paid stays. The **commission is kept for every
+  fee line that was paid in full** (for example the two semesters a student paid before leaving).
+  Unpaid lines and lines paid only in part earn nothing. If the owner records a refund of all the
+  money, the commission drops to zero. If part is refunded, the paid lines still count until
+  everything is returned.
 
 ## Student information the form asks for
 

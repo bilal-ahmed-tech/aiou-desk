@@ -34,6 +34,7 @@ export type Database = {
           programme_code: string
           programme_name: string
           semester_count: number
+          terms_per_year: number
           start_session: string
           status: Database["public"]["Enums"]["admission_status"]
           student_id: string
@@ -61,6 +62,7 @@ export type Database = {
           programme_code: string
           programme_name: string
           semester_count: number
+          terms_per_year?: number
           start_session: string
           status?: Database["public"]["Enums"]["admission_status"]
           student_id: string
@@ -87,6 +89,7 @@ export type Database = {
           programme_code?: string
           programme_name?: string
           semester_count?: number
+          terms_per_year?: number
           start_session?: string
           status?: Database["public"]["Enums"]["admission_status"]
           student_id?: string
@@ -2116,6 +2119,7 @@ export type Database = {
           p_student_id?: string
           p_student_notes?: string
           p_tehsil?: string
+          p_terms_per_year?: number
           p_whatsapp_mode?: Database["public"]["Enums"]["whatsapp_mode"]
           p_whatsapp_number?: string
         }

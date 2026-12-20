@@ -17,6 +17,7 @@ import {
 import { isValidCnic, isValidPhone, normalizeCnic, normalizePhone } from "@/lib/identity";
 import { todayInPakistan } from "@/lib/format";
 import { previewEnrolment, type Discount, type EnrolmentPreview } from "@/lib/money";
+import { termsPerYearFor, type TermsPerYear } from "@/data/programmes";
 import { parseSession, semesterSessions } from "@/lib/sessions";
 
 // ── What the screen keeps ────────────────────────────────────────────────
@@ -152,43 +153,53 @@ export function parseSemesterCount(text: string): number | null {
 /** An academic year is two semesters. */
 export const SEMESTERS_PER_YEAR = 2;
 
-/** How many semesters of fees are entered now: the first year, half the programme, or all of it. */
+/** How much of the programme the fees below cover: the first year, half of it, or all of it. */
 export type FeeScope = "year" | "half" | "all";
 
-/** How many semesters get a fee in the first year, or fewer for a short programme. */
-export function firstYearCount(semesterCount: number): number {
-  return Math.min(semesterCount, SEMESTERS_PER_YEAR);
+/** Matric and FSc have one fee a year, so their programme is two fee periods long. */
+export function termsOf(state: Pick<FormState, "programmeCode">): TermsPerYear {
+  return termsPerYearFor(state.programmeCode);
+}
+
+/** How many fee periods the programme has: always 2 for Matric and FSc, the typed number otherwise. */
+export function termCountOf(state: Pick<FormState, "programmeCode" | "semesterCount">): number | null {
+  return termsOf(state) === 1 ? 2 : parseSemesterCount(state.semesterCount);
+}
+
+/** How many fee periods get a fee in the first year, or fewer for a short programme. */
+export function firstYearCount(total: number, terms: TermsPerYear = 2): number {
+  return Math.min(total, terms);
 }
 
 export interface FeeScopeOption {
   value: FeeScope;
   label: string;
-  /** How many semesters this choice asks a fee for. */
+  /** How many fee periods this choice asks a fee for. */
   count: number;
 }
 
 /**
  * The choices worth showing for a programme of this length. A choice is left out when it would ask
- * for the same number of fees as an earlier one, and a programme of two semesters or fewer has
- * nothing to choose.
+ * for the same number of fees as an earlier one, and a programme of one year or less has nothing
+ * to choose.
  */
-export function feeScopeOptions(total: number): FeeScopeOption[] {
+export function feeScopeOptions(total: number, terms: TermsPerYear = 2): FeeScopeOption[] {
   if (total < 1) return [];
-  const year = firstYearCount(total);
+  const year = firstYearCount(total, terms);
   const options: FeeScopeOption[] = [{ value: "year", label: "First year", count: year }];
   const half = Math.ceil(total / 2);
   if (half > year && half < total) {
     options.push({ value: "half", label: "Half the programme", count: half });
   }
   if (total > year) {
-    options.push({ value: "all", label: "Whole programme", count: total });
+    options.push({ value: "all", label: total === 2 && terms === 1 ? "Both years" : "Whole programme", count: total });
   }
   return options;
 }
 
-/** The semesters that get a fee now. A choice that does not fit the programme counts as the first year. */
-export function billedCount(total: number, scope: FeeScope): number {
-  const options = feeScopeOptions(total);
+/** The fee periods that get a fee now. A choice that does not fit the programme counts as the first year. */
+export function billedCount(total: number, scope: FeeScope, terms: TermsPerYear = 2): number {
+  const options = feeScopeOptions(total, terms);
   return (options.find((option) => option.value === scope) ?? options[0])?.count ?? 0;
 }
 
@@ -278,7 +289,7 @@ export function validateProgramme(state: FormState): Errors {
     }
   }
   if (parseSession(state.startSession) === null) errors.startSession = "Choose the session.";
-  if (parseSemesterCount(state.semesterCount) === null) {
+  if (termCountOf(state) === null) {
     errors.semesterCount = "Enter a number of semesters from 1 to 12.";
   }
   return errors;
@@ -286,7 +297,7 @@ export function validateProgramme(state: FormState): Errors {
 
 export function validateFees(state: FormState, role: UserRole): Errors {
   const errors: Errors = {};
-  const count = billedCount(parseSemesterCount(state.semesterCount) ?? 0, state.feeScope);
+  const count = billedCount(termCountOf(state) ?? 0, state.feeScope, termsOf(state));
 
   for (let index = 0; index < count; index += 1) {
     if (parseMoney(state.studentFees[index] ?? "") === null) {
@@ -378,7 +389,7 @@ export function previewFor(
   role: UserRole,
   suggestions: readonly SuggestedFee[],
 ): { preview: EnrolmentPreview; aiouFromSuggestion: boolean } {
-  const count = billedCount(parseSemesterCount(state.semesterCount) ?? 0, state.feeScope);
+  const count = billedCount(termCountOf(state) ?? 0, state.feeScope, termsOf(state));
   const studentFees = Array.from(
     { length: count },
     (_, index) => parseMoney(state.studentFees[index] ?? "") ?? 0,
@@ -417,10 +428,11 @@ export function hasExtras(state: FormState): boolean {
 
 /** The session each semester falls in, for the labels next to the fee boxes. */
 export function semesterLabels(state: FormState): string[] {
-  const total = parseSemesterCount(state.semesterCount);
+  const total = termCountOf(state);
+  const terms = termsOf(state);
   return total === null || parseSession(state.startSession) === null
     ? []
-    : semesterSessions(state.startSession, billedCount(total, state.feeScope)).map((session) => session.label);
+    : semesterSessions(state.startSession, billedCount(total, state.feeScope, terms), 2 / terms).map((session) => session.label);
 }
 
 // ── What is sent to the server ───────────────────────────────────────────
@@ -456,6 +468,7 @@ export const enrolmentSchema = z
     programmeCode: z.string().refine((code) => getProgramme(code) !== undefined, "Unknown programme."),
     startSession: z.string().refine((code) => parseSession(code) !== null, "Unknown session."),
     semesterCount: z.number().int().min(1).max(12),
+    termsPerYear: z.union([z.literal(1), z.literal(2)]),
     status: z.enum(["advance", "in_process", "objection", "confirmed"]),
     campusCode: z.string().max(60),
     studentFees: z.array(money).min(1).max(12),
@@ -469,7 +482,13 @@ export const enrolmentSchema = z
   .superRefine((input, ctx) => {
     const problem = (message: string) => ctx.addIssue({ code: "custom", message });
 
-    const allowed = feeScopeOptions(input.semesterCount).map((option) => option.count);
+    if (input.termsPerYear !== termsPerYearFor(input.programmeCode)) {
+      problem("This programme has a different fee schedule.");
+    }
+    if (input.termsPerYear === 1 && input.semesterCount !== 2) {
+      problem("Matric and FSc are two years long.");
+    }
+    const allowed = feeScopeOptions(input.semesterCount, input.termsPerYear).map((option) => option.count);
     if (!allowed.includes(input.studentFees.length)) {
       problem("Enter fees for the first year, half the programme or the whole programme.");
     }
@@ -512,8 +531,9 @@ export type EnrolmentInput = z.infer<typeof enrolmentSchema>;
 
 /** Turns the screen's text into what the server expects. Call it only after the steps pass. */
 export function toInput(state: FormState, role: UserRole): EnrolmentInput {
-  const semesters = parseSemesterCount(state.semesterCount) ?? 0;
-  const count = billedCount(semesters, state.feeScope);
+  const semesters = termCountOf(state) ?? 0;
+  const terms = termsOf(state);
+  const count = billedCount(semesters, state.feeScope, terms);
   const studentFees = Array.from(
     { length: count },
     (_, index) => parseMoney(state.studentFees[index] ?? "") ?? 0,
@@ -561,6 +581,7 @@ export function toInput(state: FormState, role: UserRole): EnrolmentInput {
     programmeCode: state.programmeCode,
     startSession: state.startSession,
     semesterCount: semesters,
+    termsPerYear: terms,
     status: state.status,
     campusCode: faceToFace ? state.campusCode : "",
     studentFees,

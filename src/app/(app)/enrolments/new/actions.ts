@@ -119,6 +119,7 @@ export async function enrolStudent(input: unknown): Promise<ActionResult<Enrolle
     p_programme_name: programme.fullName,
     p_start_session: data.startSession,
     p_semester_count: data.semesterCount,
+    p_terms_per_year: data.termsPerYear,
     p_student_fees: data.studentFees,
     p_delivery_mode: deliveryOf(programme),
     p_status: data.status,

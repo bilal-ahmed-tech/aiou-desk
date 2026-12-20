@@ -1,3 +1,5 @@
+import type { TermsPerYear } from "@/data/programmes";
+import { termWord } from "@/lib/terms";
 import { TriangleAlert } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -45,6 +47,7 @@ export function FeePreview({
   role,
   preview,
   semesterCount,
+  terms = 2,
   aiouFromSuggestion,
   discountType,
   discountValue,
@@ -55,6 +58,7 @@ export function FeePreview({
   role: UserRole;
   preview: EnrolmentPreview;
   semesterCount: number;
+  terms?: TermsPerYear;
   aiouFromSuggestion: boolean;
   discountType: "" | "fixed" | "percent";
   discountValue: string;
@@ -77,10 +81,10 @@ export function FeePreview({
       </h3>
 
       {owner ? (
-        <Computed label="Commission per semester" value={commissionPerSemester(preview)} />
+        <Computed label={`Commission per ${termWord(terms, 1)}`} value={commissionPerSemester(preview)} />
       ) : null}
       <Computed
-        label={`Fee for ${semesterCount} ${semesterCount === 1 ? "semester" : "semesters"}`}
+        label={`Fee for ${semesterCount} ${termWord(terms, semesterCount)}`}
         value={formatRupees(preview.totalFee)}
       />
 

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   billedCount,
+  semesterLabels,
+  termCountOf,
+  termsOf,
   enrolmentSchema,
   feeScopeOptions,
   firstYearCount,
@@ -125,6 +128,46 @@ describe("how much of the programme is entered", () => {
     const odd = toInput({ ...base, feeScope: "half", studentFees: ["1", "1", "1", "1"] }, "assistant");
     const refused = enrolmentSchema.safeParse({ ...odd, studentFees: [1, 1, 1] });
     expect(!refused.success && refused.error.issues.some((issue) => issue.message.startsWith("Enter fees for"))).toBe(true);
+  });
+});
+
+describe("Matric and FSc have one fee a year", () => {
+  it("offers First year (1) and Both years (2) and no half", () => {
+    expect(feeScopeOptions(2, 1).map((o) => [o.value, o.count, o.label])).toEqual([
+      ["year", 1, "First year"],
+      ["all", 2, "Both years"],
+    ]);
+  });
+
+  it("counts the fee periods for each choice", () => {
+    expect(billedCount(2, "year", 1)).toBe(1);
+    expect(billedCount(2, "all", 1)).toBe(2);
+    expect(firstYearCount(2, 1)).toBe(1);
+  });
+
+  it("treats the programme as two years and asks for one fee in the first year", () => {
+    const matric = state({ programmeCode: "matric-general", semesterCount: "", feeScope: "year", studentFees: ["12000", ""] });
+    expect(termsOf(matric)).toBe(1);
+    expect(termCountOf(matric)).toBe(2);
+    expect(validateFees(matric, "assistant")).toEqual({});
+    expect(toInput({ ...matric, studentKind: "new" }, "assistant").studentFees).toEqual([12000]);
+    expect(toInput({ ...matric, studentKind: "new" }, "assistant").termsPerYear).toBe(1);
+  });
+
+  it("a semester programme is not affected", () => {
+    const ba = state({ programmeCode: "bs-ba-bsc", semesterCount: "8" });
+    expect(termsOf(ba)).toBe(2);
+    expect(termCountOf(ba)).toBe(8);
+  });
+
+  it("puts the second year one year after the first", () => {
+    const labels = semesterLabels(
+      state({ programmeCode: "matric-general", startSession: "2026-autumn", feeScope: "all", studentFees: ["1", "1"] }),
+    );
+    expect(labels).toHaveLength(2);
+    expect(labels[0]).toContain("2026");
+    expect(labels[1]).toContain("2027");
+    expect(labels[0]?.toLowerCase()).toBe(labels[1]?.toLowerCase().replace("2027", "2026"));
   });
 });
 

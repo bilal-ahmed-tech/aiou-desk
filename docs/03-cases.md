@@ -85,7 +85,9 @@ is 6,000 a semester. The commission is 2,000 a semester.
 | AIOU says nothing for 21 days (a setting)    | Listed under No news from AIOU                                                                |
 | AIOU rejects it, or the student leaves       | Cancel with a reason. A refund can be recorded                                                |
 | Student changes programme                    | Cancel the old admission (changed programme), add a new one, and the owner can move a payment |
-| Student stops paying midway                  | Cancel the admission. Money paid stays on record                                              |
+| Student stops paying midway                  | Cancel the admission. Money paid stays on record, and commission stays on the lines paid in full |
+| Student paid 2 semesters and leaves          | Cancel with the reason "student left". The 2 paid semesters keep their commission. Unpaid semesters stop counting. Refund the money only if you return it |
+| Matric or FSc admission                      | Two years, one fee a year: Year 1 and Year 2, one year apart. No semester count is asked      |
 | Cancelled by mistake                         | Only the owner can reopen it. Both actions are logged                                         |
 | Add next year to a cancelled admission       | Refused                                                                                       |
 | Move a payment to a cancelled admission      | Refused                                                                                       |
