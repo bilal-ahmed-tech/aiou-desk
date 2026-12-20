@@ -1,5 +1,7 @@
 "use client";
 
+import type { TermsPerYear } from "@/data/programmes";
+import { termTitle } from "@/lib/terms";
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { addNextYear } from "@/app/(app)/admissions/[id]/next-year/actions";
@@ -16,6 +18,7 @@ export function NextYearForm({
   role,
   admissionId,
   firstSemester,
+  terms,
   labels,
   previousStudent,
   previousAiou,
@@ -24,6 +27,7 @@ export function NextYearForm({
   role: UserRole;
   admissionId: string;
   firstSemester: number;
+  terms: TermsPerYear;
   labels: readonly string[];
   previousStudent: readonly string[];
   previousAiou: readonly string[];
@@ -102,7 +106,7 @@ export function NextYearForm({
             owner ? "sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)]" : "sm:grid-cols-[6rem_minmax(0,1fr)]"
           }`}
         >
-          <span>Semester</span>
+          <span>{termTitle(terms)}</span>
           <span>
             Student fee <span className="whitespace-nowrap">(Rs)<RequiredMark /></span>
           </span>
@@ -114,7 +118,7 @@ export function NextYearForm({
             className={`grid items-start gap-2 border-b border-border pb-3 last:border-0 last:pb-0 sm:gap-3 sm:border-0 sm:pb-0 ${owner ? "grid-cols-2 sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)]" : "grid-cols-1 sm:grid-cols-[6rem_minmax(0,1fr)]"}`}
           >
             <div className={`sm:pt-2.5 ${owner ? "col-span-2 sm:col-span-1" : ""}`}>
-              <p className="text-sm font-medium">Semester {firstSemester + index}</p>
+              <p className="text-sm font-medium">{termTitle(terms)} {firstSemester + index}</p>
               <p className="text-xs text-muted-foreground">{label}</p>
             </div>
             <div className="space-y-1">
@@ -123,7 +127,7 @@ export function NextYearForm({
               </span>
               <Input
                 {...controlProps(`studentFee${index}`, errors[`studentFee${index}`], true)}
-                aria-label={`Student fee, semester ${firstSemester + index}`}
+                aria-label={`Student fee, ${termTitle(terms).toLowerCase()} ${firstSemester + index}`}
                 inputMode="numeric"
                 className={MONEY_INPUT}
                 value={state.studentFees[index] ?? ""}
@@ -142,7 +146,7 @@ export function NextYearForm({
                 </span>
                 <Input
                   {...controlProps(`aiouFee${index}`, errors[`aiouFee${index}`])}
-                  aria-label={`AIOU fee, semester ${firstSemester + index}`}
+                  aria-label={`AIOU fee, ${termTitle(terms).toLowerCase()} ${firstSemester + index}`}
                   inputMode="numeric"
                   className={MONEY_INPUT}
                   placeholder={previousAiou[index] ?? previousAiou[previousAiou.length - 1] ?? ""}

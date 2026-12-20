@@ -40,7 +40,7 @@ Supabase project still has to be created before real students go in (see
 
 - At enrolment you choose how much of the programme the student is paying for: the first year (two
   semesters), half the programme, or the whole programme. Anything left is added later with Add next
-  year.
+  year. Matric and FSc have one fee a year (Year 1 and Year 2) instead of semesters.
 - Each semester has its own fee line, an AIOU fee, a discount, and an optional "pay the rest by"
   date. Extra charges are separate lines.
 - A payment fills the oldest unpaid fee first. Extra money is kept as credit.
@@ -81,7 +81,7 @@ Supabase project still has to be created before real students go in (see
 - A payment fills the oldest unpaid fee first.
 - Money is never deleted. It is cancelled with a reason.
 - Nothing optional blocks saving. Ticks only remind.
-- What a student pays is not income. Commission is income. Each fee line counts in the month it is added, but never before AIOU confirms the admission.
+- What a student pays is not income. Commission is income. A student who leaves keeps the commission on fee lines paid in full. Each fee line counts in the month it is added, but never before AIOU confirms the admission.
 - The assistant never sees the AIOU fee or commission unless the owner allows it.
 
 ```

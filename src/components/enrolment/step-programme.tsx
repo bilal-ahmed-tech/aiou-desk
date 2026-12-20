@@ -13,6 +13,7 @@ import { ADMISSION_STATUSES } from "@/data/labels";
 import {
   PROGRAMME_GROUPS,
   defaultSemesters,
+  termsPerYearFor,
   getProgramme,
   programmesInGroup,
 } from "@/data/programmes";
@@ -172,28 +173,37 @@ export function StepProgramme({
           </Select>
         </Field>
 
-        <Field
-          label="Number of semesters"
-          htmlFor="semesterCount"
-          error={errors.semesterCount}
-          hint={
-            programme === undefined
-              ? undefined
-              : printedSemesters === null
-                ? "AIOU's advertisement does not print the length of this programme. Enter it."
-                : `The advertisement gives ${printedSemesters}. Change it if the student takes fewer or more.`
-          }
-          required
-        >
-          <Input
-            {...controlProps("semesterCount", errors.semesterCount, true)}
-            inputMode="numeric"
- maxLength={2}
-            className={MONEY_INPUT}
-            value={state.semesterCount}
-            onChange={(event) => onChange({ semesterCount: event.target.value })}
-          />
-        </Field>
+        {termsPerYearFor(state.programmeCode) === 1 ? (
+          <div className="space-y-1 text-sm">
+            <p className="font-medium">Length</p>
+            <p className="text-muted-foreground">
+              Two years. Matric and FSc have one fee a year, so fees are entered for Year 1 and Year 2.
+            </p>
+          </div>
+        ) : (
+          <Field
+            label="Number of semesters"
+            htmlFor="semesterCount"
+            error={errors.semesterCount}
+            hint={
+              programme === undefined
+                ? undefined
+                : printedSemesters === null
+                  ? "AIOU's advertisement does not print the length of this programme. Enter it."
+                  : `The advertisement gives ${printedSemesters}. Change it if the student takes fewer or more.`
+            }
+            required
+          >
+            <Input
+              {...controlProps("semesterCount", errors.semesterCount, true)}
+              inputMode="numeric"
+   maxLength={2}
+              className={MONEY_INPUT}
+              value={state.semesterCount}
+              onChange={(event) => onChange({ semesterCount: event.target.value })}
+            />
+          </Field>
+        )}
 
         <Field
           label="Status"

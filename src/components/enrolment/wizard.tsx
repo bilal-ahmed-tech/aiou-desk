@@ -12,7 +12,7 @@ import { StepReview } from "@/components/enrolment/step-review";
 import { StepStudent } from "@/components/enrolment/step-student";
 import { Stepper } from "@/components/enrolment/stepper";
 import { ADMISSION_STATUSES, labelOf, type UserRole } from "@/data/labels";
-import { defaultSemesters, getProgramme } from "@/data/programmes";
+import { defaultSemesters, getProgramme, termsPerYearFor } from "@/data/programmes";
 import {
   campusOptions,
   deliveryOf,
@@ -20,7 +20,8 @@ import {
   hasExtras,
   initialState,
   billedCount,
-  parseSemesterCount,
+  termCountOf,
+  termsOf,
   suggestionFor,
   toInput,
   validateExtras,
@@ -165,7 +166,7 @@ export function EnrolmentWizard({
 
   function chooseProgramme(code: string) {
     const programme = getProgramme(code);
-    const semesters = programme === undefined ? null : defaultSemesters(programme);
+    const semesters = termsPerYearFor(code) === 1 ? 2 : programme === undefined ? null : defaultSemesters(programme);
     const campuses =
       programme !== undefined && deliveryOf(programme) === "face_to_face" ? campusOptions(programme) : [];
     update({
@@ -189,7 +190,7 @@ export function EnrolmentWizard({
 
   /** Sizes the fee boxes to the number of semesters and fills empty student fees from the suggestions. */
   function fillFees(rows: readonly SuggestedFee[]) {
-    const count = billedCount(parseSemesterCount(state.semesterCount) ?? 0, state.feeScope);
+    const count = billedCount(termCountOf(state) ?? 0, state.feeScope, termsOf(state));
     setState((current) => ({
       ...current,
       studentFees: Array.from({ length: count }, (_, index) => {
@@ -204,7 +205,7 @@ export function EnrolmentWizard({
 
   /** Changes how many semesters get a fee, keeping what was typed and filling new rows from the suggestions. */
   function chooseScope(scope: FeeScope) {
-    const count = billedCount(parseSemesterCount(state.semesterCount) ?? 0, scope);
+    const count = billedCount(termCountOf(state) ?? 0, scope, termsOf(state));
     const rows = suggestions?.programmeCode === state.programmeCode ? suggestions.rows : [];
     setErrors({});
     setState((current) => ({

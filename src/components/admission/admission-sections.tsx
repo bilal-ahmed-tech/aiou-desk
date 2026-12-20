@@ -1,3 +1,4 @@
+import { termWord } from "@/lib/terms";
 import Link from "next/link";
 import { CheckCircle2, CircleAlert, Inbox } from "lucide-react";
 import { RecordRefund, VoidRefund } from "@/components/admission/refund-controls";
@@ -158,7 +159,7 @@ export function FeesTable({
               href={`/admissions/${detail.header.id}/next-year`}
               className="inline-flex min-h-6 items-center text-sm font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300"
             >
-              Add next year ({pending} {pending === 1 ? "semester" : "semesters"} not entered)
+              Add next year ({pending} {termWord(detail.header.termsPerYear, pending)} not entered)
             </Link>
           )}
         </>

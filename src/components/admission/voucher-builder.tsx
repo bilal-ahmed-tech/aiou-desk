@@ -22,7 +22,7 @@ type BoolKey = Exclude<keyof VoucherOptions, "paidToName">;
  * totals and date always print, because a voucher without them is not a voucher.
  */
 const CHOICES: readonly { key: BoolKey; label: string; hint: string }[] = [
-  { key: "payments", label: "Show the payments received", hint: "Date, method, receipt and the semester each payment went to." },
+  { key: "payments", label: "Show the payments received", hint: "Date, method, receipt and the fee each payment went to." },
   { key: "paidTo", label: "Add a Paid to line", hint: "A line at the bottom with a name." },
 ];
 

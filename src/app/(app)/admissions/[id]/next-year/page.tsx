@@ -5,7 +5,6 @@ import { ArrowLeft } from "lucide-react";
 import { z } from "zod";
 import { NextYearForm } from "@/components/admission/next-year-form";
 import { requireActiveUser } from "@/lib/auth";
-import { SEMESTERS_PER_YEAR } from "@/lib/enrolment";
 import { formatSession, semesterSessions } from "@/lib/sessions";
 import { createClient } from "@/lib/supabase/server";
 
@@ -19,7 +18,7 @@ export default async function NextYearPage({ params }: { params: Promise<{ id: s
   const [admission, items] = await Promise.all([
     supabase
       .from("admissions")
-      .select("id, programme_name, start_session, semester_count, status, students(full_name)")
+      .select("id, programme_name, start_session, semester_count, terms_per_year, status, students(full_name)")
       .eq("id", id)
       .maybeSingle(),
     supabase
@@ -42,18 +41,19 @@ export default async function NextYearPage({ params }: { params: Promise<{ id: s
   const rows = items.data;
   const done = rows.reduce((max, row) => Math.max(max, row.semester_number ?? 0), 0);
   const remaining = admission.data.semester_count - done;
-  const count = Math.min(SEMESTERS_PER_YEAR, Math.max(remaining, 0));
-  const sessions = semesterSessions(admission.data.start_session, done + count).slice(done);
+  const terms = admission.data.terms_per_year === 1 ? 1 : 2;
+  const count = Math.min(terms, Math.max(remaining, 0));
+  const sessions = semesterSessions(admission.data.start_session, done + count, 2 / terms).slice(done);
   const studentName = admission.data.students.full_name;
 
   // The latest fees on file are the starting point for the next year.
-  const previous = rows.slice(-SEMESTERS_PER_YEAR).map((row) => row.student_fee);
+  const previous = rows.slice(-terms).map((row) => row.student_fee);
   let previousAiou: (number | null)[] = [];
   if (user.role === "owner") {
-    const ids = rows.slice(-SEMESTERS_PER_YEAR).map((row) => row.id);
+    const ids = rows.slice(-terms).map((row) => row.id);
     const costs = await supabase.from("semester_costs").select("fee_item_id, aiou_fee").in("fee_item_id", ids);
     previousAiou = rows
-      .slice(-SEMESTERS_PER_YEAR)
+      .slice(-terms)
       .map((row) => costs.data?.find((cost) => cost.fee_item_id === row.id)?.aiou_fee ?? null);
   }
 
@@ -86,6 +86,7 @@ export default async function NextYearPage({ params }: { params: Promise<{ id: s
           role={user.role}
           admissionId={admission.data.id}
           firstSemester={done + 1}
+          terms={terms}
           labels={sessions.map((session) => session.label)}
           previousStudent={previous.map(String)}
           previousAiou={previousAiou.map((fee) => (fee === null ? "" : String(fee)))}

@@ -3,11 +3,13 @@ import { Input } from "@/components/ui/input";
 import { FeePreview } from "@/components/enrolment/fee-preview";
 import { MONEY_INPUT, controlProps } from "@/components/ui/field";
 import type { UserRole } from "@/data/labels";
+import { termTitle, termWord } from "@/lib/terms";
 import { getProgramme } from "@/data/programmes";
 import {
   billedCount,
   feeScopeOptions,
-  parseSemesterCount,
+  termCountOf,
+  termsOf,
   previewFor,
   semesterLabels,
   suggestionFor,
@@ -38,9 +40,11 @@ export function StepFees({
   onScope: (scope: FeeScope) => void;
 }) {
   const owner = role === "owner";
-  const total = parseSemesterCount(state.semesterCount) ?? 0;
-  const count = billedCount(total, state.feeScope);
-  const scopes = feeScopeOptions(total);
+  const total = termCountOf(state) ?? 0;
+  const terms = termsOf(state);
+  const period = termTitle(terms);
+  const count = billedCount(total, state.feeScope, terms);
+  const scopes = feeScopeOptions(total, terms);
   const labels = semesterLabels(state);
   const { preview, aiouFromSuggestion } = previewFor(state, role, suggestions);
   const programmeName = getProgramme(state.programmeCode)?.fullName ?? "this programme";
@@ -63,8 +67,8 @@ export function StepFees({
         <h2 className="text-base font-semibold">Fees</h2>
         <p className="text-sm text-muted-foreground">
           {total > count
-            ? `Enter the fee for the first ${count} of ${total} semesters. The dashboard reminds you when the next fee is pending, and you add it then.`
-            : "Enter the fee for every semester of this programme."}
+            ? `Enter the fee for ${count === 1 ? `the first ${termWord(terms, 1)} of ${total}` : `the first ${count} of ${total} ${termWord(terms, total)}`}. The dashboard reminds you when the next fee is pending, and you add it then.`
+            : `Enter the fee for every ${termWord(terms, 1)} of this programme.`}
         </p>
       </div>
 
@@ -92,7 +96,7 @@ export function StepFees({
                   <span>
                     <span className="block font-medium">{option.label}</span>
                     <span className="block text-xs text-muted-foreground">
-                      {option.count} semesters
+                      {option.count} {termWord(terms, option.count)}
                     </span>
                   </span>
                 </label>
@@ -101,7 +105,7 @@ export function StepFees({
           </div>
           <p className="text-xs text-muted-foreground">
             Choose more when the student pays for more than one year at once. The AIOU commission for
-            these semesters is counted in the month they are added.
+            these {termWord(terms, 2)} is counted in the month they are added.
           </p>
         </fieldset>
       ) : null}
@@ -124,7 +128,7 @@ export function StepFees({
                     : "sm:grid-cols-[6rem_minmax(0,1fr)]"
               }`}
             >
-              <span>Semester</span>
+              <span>{period}</span>
               <span>
                 Student fee{" "}
                 <span className="whitespace-nowrap">
@@ -152,7 +156,7 @@ export function StepFees({
                   }`}
                 >
                   <div className={`sm:pt-2.5 ${owner ? "col-span-2 sm:col-span-1" : ""}`}>
-                    <p className="text-sm font-medium">Semester {index + 1}</p>
+                    <p className="text-sm font-medium">{period} {index + 1}</p>
                     <p className="text-xs text-muted-foreground">{labels[index]}</p>
                   </div>
                   <div className="space-y-1">
@@ -161,7 +165,7 @@ export function StepFees({
                     </span>
                     <Input
                       {...controlProps(`studentFee${index}`, studentError, true)}
-                      aria-label={`Student fee, semester ${index + 1}`}
+                      aria-label={`Student fee, ${period.toLowerCase()} ${index + 1}`}
                       inputMode="numeric"
  maxLength={8}
                       className={MONEY_INPUT}
@@ -181,7 +185,7 @@ export function StepFees({
                       </span>
                       <Input
                         {...controlProps(`aiouFee${index}`, aiouError)}
-                        aria-label={`AIOU fee, semester ${index + 1}`}
+                        aria-label={`AIOU fee, ${period.toLowerCase()} ${index + 1}`}
                         inputMode="numeric"
  maxLength={8}
                         className={MONEY_INPUT}
@@ -204,11 +208,11 @@ export function StepFees({
           {count > 1 ? (
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="outline" size="sm" className="h-auto min-h-7 max-w-full whitespace-normal py-1 text-left" onClick={() => fillFromFirst("studentFees")}>
-                Use semester 1 student fee for all
+                Use {period.toLowerCase()} 1 student fee for all
               </Button>
               {owner ? (
                 <Button type="button" variant="outline" size="sm" className="h-auto min-h-7 max-w-full whitespace-normal py-1 text-left" onClick={() => fillFromFirst("aiouFees")}>
-                  Use semester 1 AIOU fee for all
+                  Use {period.toLowerCase()} 1 AIOU fee for all
                 </Button>
               ) : null}
             </div>
@@ -232,6 +236,7 @@ export function StepFees({
             role={role}
             preview={preview}
             semesterCount={count}
+            terms={terms}
             aiouFromSuggestion={aiouFromSuggestion}
             discountType={state.discountType}
             discountValue={state.discountValue}

@@ -7,7 +7,7 @@ const detail: AdmissionDetail = {
   header: {
     id: "a", studentId: "s", studentName: "Ayesha Khan", fatherName: "Khan", phone: "+923001234567",
     programmeName: "Matric", deliveryMode: "regular", campusCode: null, startSession: "2026-autumn",
-    semesterCount: 2, status: "in_process", cancelReason: null, cancelNote: null, needsCheck: false,
+    semesterCount: 2, termsPerYear: 2, status: "in_process", cancelReason: null, cancelNote: null, needsCheck: false,
     checkedAt: null, confirmedOn: null, aiouStudentId: null, notes: null, discountType: null, discountValue: 0,
   },
   money: { totalFees: 15000, totalDiscount: 0, totalDue: 15000, paid: 4000, balance: 11000, credit: 0, aiouTotal: null, commission: null },

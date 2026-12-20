@@ -98,7 +98,7 @@ begin
   select coalesce(sum(commission_earned), 0) into v_sum_months from public.dashboard_by_month();
   select coalesce(sum(m.commission), 0) into v_sum_admissions
     from public.admission_money m join public.admissions a on a.id = m.admission_id
-    where a.status = 'confirmed' and a.confirmed_on is not null;
+    where a.status in ('confirmed', 'cancelled') and a.confirmed_on is not null;
   assert v_sum_months = v_sum_admissions,
     format('Case 5: dashboard months add to %s but admissions add to %s', v_sum_months, v_sum_admissions);
 

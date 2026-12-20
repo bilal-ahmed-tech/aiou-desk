@@ -13,6 +13,8 @@ export interface AdmissionHeader {
   campusCode: string | null;
   startSession: string;
   semesterCount: number;
+  /** 1 for Matric and FSc (one fee a year), otherwise 2. */
+  termsPerYear: 1 | 2;
   status: AdmissionStatus;
   cancelReason: string | null;
   cancelNote: string | null;
@@ -192,6 +194,7 @@ export async function loadAdmissionDetail(id: string): Promise<AdmissionDetailRe
         campusCode: a.campus_code,
         startSession: a.start_session,
         semesterCount: a.semester_count,
+        termsPerYear: a.terms_per_year === 1 ? 1 : 2,
         status: a.status,
         cancelReason: a.cancel_reason,
         cancelNote: a.cancel_note,

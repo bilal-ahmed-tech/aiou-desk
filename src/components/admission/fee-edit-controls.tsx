@@ -102,7 +102,7 @@ export function EditDiscount({
         <form onSubmit={submit} noValidate className="space-y-4">
           <DialogHeader>
             <DialogTitle>Discount</DialogTitle>
-            <DialogDescription>It comes off Semester 1 first. The balance is worked out again.</DialogDescription>
+            <DialogDescription>It comes off the first fee first. The balance is worked out again.</DialogDescription>
           </DialogHeader>
           <fieldset className="space-y-2">
             <legend className="sr-only">Discount type</legend>

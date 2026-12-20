@@ -22,7 +22,7 @@ export function validateNextYear(state: NextYearState, count: number, role: User
   if (role === "owner") {
     const typed = state.aiouFees.slice(0, count).filter((fee) => fee.trim() !== "");
     if (typed.length > 0 && typed.length < count) {
-      errors.aiouFees = "Enter the AIOU fee for every semester, or leave them all empty.";
+      errors.aiouFees = "Enter the AIOU fee for every fee shown, or leave them all empty.";
     }
     for (let index = 0; index < count; index += 1) {
       const text = state.aiouFees[index] ?? "";
