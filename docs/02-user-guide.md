@@ -1,0 +1,235 @@
+# 02 User guide
+
+Every page and every task, in the order you will meet them. Buttons are written the way they
+appear on screen. On a phone the menu is the bar at the bottom (Home, Students, New, Payments,
+More). On a computer it is the list on the left.
+
+## Signing in
+
+1. Open the site and press **Sign in** at the top right.
+2. Type your email and password. Accounts are made by the owner. There is no public sign up.
+3. If you forgot the password: an assistant asks the owner to reset it from the Team page. The owner
+   uses a recovery code (see [Passwords](#passwords-and-recovery)).
+4. If the owner reset your password, you must choose a new one before you can do anything else.
+5. The sun and moon button switches between light and dark. It remembers your choice.
+
+If you are signed in but see "This account has no role" or "turned off", the owner has not given you
+access yet or has switched you off. The page says which, and has a **Sign out** button.
+
+## Dashboard
+
+The first page after sign in. It opens on **all months together**. Use the month list to narrow it
+down to one month, or the **Month by month** link to compare.
+
+- **Status strip** (owner): storage used, and the state of the last backup.
+- **Money:** Still to collect, Commission earned, Collected, Net. Commission is counted for
+  confirmed admissions. Collected leaves out what students paid to AIOU directly.
+- **Needs attention:** lists that tell you what to do today. Each has a count and **See all** to
+  open the full list.
+  - Objections: AIOU problems that are still open, with how many days.
+  - Awaiting check: confirmed admissions waiting for someone to check them.
+  - No news from AIOU: in process admissions with no update for the set number of days.
+  - Balances due: fees that are late, longest first, with call and WhatsApp buttons.
+  - Advance: students whose batch opens soon.
+  - Next year's fee not entered: students whose next year needs fees added.
+  - AIOU fees to confirm (owner).
+- **Recent activity:** the latest payments and objections.
+
+## New enrolment
+
+Open **New enrolment** (menu, or the button on the dashboard). Four steps. A bar at the top shows
+where you are. Your work saves itself as a draft (see [Drafts](#unfinished-enrolments-drafts)).
+
+1. **Student.** Full name, father's name, CNIC or B-Form (13 digits, dashes added for you), phone,
+   WhatsApp choice, optional email, province, district, tehsil, address, optional referral and
+   notes. If the CNIC already exists the app offers to open that student instead. To enrol an
+   existing student in another programme, use **New programme** on their page.
+2. **Programme.** Group, programme, delivery (distance learning or face to face), starting session
+   and number of semesters.
+3. **Fees.** Only the first year: semester 1 and, if the programme has it, semester 2. Student fee
+   is required. The owner also sees the AIOU fee. The fees are suggested from what the same programme cost in an
+   earlier session. The **Fee preview** shows the commission per
+   semester, the first year total, the discount and what the student will pay. The owner can add a
+   discount (fixed or percent). The buttons "Use semester 1 student fee for both" and "Use
+   semester 1 AIOU fee for both" save typing. An AIOU fee that was only suggested stays marked **not
+   confirmed** and is listed on the dashboard under **AIOU fees to confirm** until the owner
+   confirms or changes it.
+4. **Review.** Check everything, attach optional documents, and save. The student, the admission
+   and the fee lines are created together. Nothing is saved before this step except the draft.
+
+## Students
+
+- **Search** by name, CNIC, phone or programme. Pages of 20.
+- Open a student to see five tabs. The row under the name shows how many admissions they have and
+  how much is still to collect. **Call** opens the phone. **New programme** starts an enrolment for
+  this student. **Edit details** changes their information (only the owner can change the CNIC).
+  On a phone the tab row scrolls sideways, with the open tab kept in view.
+  - **Information:** identity, contact, location, referral and notes.
+  - **Admissions:** each admission with its status, balance and total. Open one to manage it.
+  - **Payments:** paid so far, still to pay, and every receipt for this student across all their
+    admissions: receipt number, date, method, amount and how much was left after. Cancelled
+    payments are shown struck through.
+  - **Education:** previous degrees. **Add a degree** takes level, degree name, institute, roll
+    number, passing year, marks and grade, with an optional certificate. Each entry can be changed,
+    removed, and its certificate previewed.
+  - **Documents:** photo, student CNIC, father CNIC, certificates and other files. Upload, preview,
+    download, replace or remove.
+
+## Admissions and one admission
+
+**Admissions** lists every admission with a search box and filters for status, money (owes, paid in
+full, has credit), checks and the dashboard lists. Filters are one scrolling row on a phone.
+
+An admission page has, from the top:
+
+- The student, status, programme and **Balance due**, with the buttons **Record payment**,
+  **Voucher**, **Statement**, and quick actions **Change status**, **New programme**, **Add
+  objection**, **Ask for a check**.
+- Four number cards: Balance due, Collected, Fees due, and (owner) AIOU fees and Commission.
+- **Fees:** one card per semester with the fee, what was paid, what is left, and its pay-by date.
+  Each has **Edit** and **Set pay-by date**. Above them: **Add extra fee**, **Change discount**
+  (owner) and **Add next year** (when the next year is not entered).
+- **Payments:** every payment with receipt number, date, method, amount, balance after, "Proof
+  attached" if there is a screenshot, and which semester it went to. The owner can cancel, move or
+  refund.
+- **Objections:** open and resolved, with notes.
+- **Documents and proof**, and the saved **LMS and CMS logins** (owner reveals).
+
+### Record a payment
+
+1. Press **Record payment**.
+2. Enter the amount, the date and the method.
+3. The date cannot be in the future. Choosing **Other** as the method needs a short note. Optional: a note, a screenshot as proof (paste, drag or choose a photo), and the box **The
+   student paid AIOU directly** if he paid the AIOU challan himself.
+4. Save. The payment fills the oldest unpaid fee first. The receipt number is shown.
+
+### Pay in parts
+
+Just record each payment when it arrives. Each one is its own line with the date and the balance
+left. The voucher can show them all and says "installment 1, 2, 3" only for a semester that was
+paid in more than one payment.
+
+### Cancel, move or refund a payment (owner)
+
+- **Cancel:** choose a reason. The payment stays visible and struck through. The fees it paid
+  open again.
+- **Move:** pick another admission that is not cancelled. The amount is placed again, oldest
+  unpaid fee first.
+- **Refund:** record money given back, with a note. The balance changes accordingly.
+
+### Add next year
+
+When **Next year's fee not entered** shows, press **Add next year** on the admission (or on the
+dashboard row). Enter the next two semester fees. Any credit is used on save. Refused on a
+cancelled admission.
+
+### Change status, objections, check
+
+- **Change status** moves between the five statuses. Cancelling asks for a reason and an optional
+  note. Only the owner can reopen a cancelled admission.
+- **Add objection:** date and note. This sets the status to Objection. **Resolve** it with
+  "fixed" or "could not be fixed" and a short note, then change the status.
+- **Ask for a check** (owner) flags a confirmed admission. **Mark checked** records who and when.
+
+## Vouchers, receipts and statements
+
+All three open from the admission page. Each one can be printed, saved as an image, saved as a
+PDF, and (voucher) copied as a picture to paste into WhatsApp.
+
+- The **real AIOU logo** is at the top, large enough to read on a phone. No agency name is printed.
+- **Fee voucher.** Tick what to show on the left and the paper on the right changes as you tick:
+  Every fee or Only what is still unpaid; Show the payments received (date, method, receipt and
+  the semester each payment went to); Add a Paid to line (a line at the bottom with a name, the
+  Settings name by default); Office copy (also shows the AIOU fee and your commission, never for
+  the student). Only ticked parts print. At the bottom: Total fee, Paid and **Remaining fee**.
+- **Payment receipt.** One payment. Tick Remaining fee and Paid to line.
+- **Statement.** Every fee and payment of the admission. Tick Office copy if needed.
+- A paper printed again says **Duplicate copy**. A saved print stays exactly as it was even if the
+  fees change later.
+- Cancelled payments never print.
+
+## Payments page
+
+Every payment from every student, newest first, with search by student, receipt number or note, and
+a filter for posted, cancelled or all. Each row opens the admission.
+
+## Income and expenses
+
+For money that is not a student's fee: other work, printing, rent, internet, travel, staff and so
+on. Add an entry with a category, amount, date and note. Cancel a wrong entry with a reason (it
+stays on record). **Manage categories** adds, renames or switches off a category (a switched off
+category stays on old entries but cannot be picked again). Totals feed the dashboard Net.
+
+## Reports (owner)
+
+Yearly totals by month, the commission breakdown, other income and expenses. Pick a year, then
+press **PDF** for a printable report or **Excel** for a CSV file that opens in Excel (guarded
+against spreadsheet formulas).
+
+## Change history (owner)
+
+Who changed fees, discounts, status and payments, and when, with the old and new values. Filter by
+who, what and date.
+
+## Backup and import (owner)
+
+- The **status strip** shows storage used and the last backup.
+- **Storage allowance:** set it to match your Supabase plan.
+- **Google Sheet backup:** follow the steps on the page to share a sheet with the service account
+  email, paste the sheet link, and choose how often (off, hourly, daily, weekly). **Sync now**
+  copies at once. If a copy fails, the page says why in plain words and shows **Try again**.
+- **Download** any table as CSV or JSON.
+- **Import students** from a CSV: bad lines are listed and skipped, an existing CNIC is skipped and
+  never changed, up to 500 students per file.
+
+## Team (owner)
+
+- **Add member:** full name, email and a password of at least 8 characters. Creates an assistant who
+  can sign in straight away. Share the password with them directly.
+- **Reset password:** shows a temporary password once. It works for 24 hours, all their sessions
+  end, and they must choose their own at the next sign in.
+- **Turn off access / Turn on access:** a switched off account is refused at sign in with a clear page.
+
+## Settings (owner)
+
+Your name, the name for the **Paid to** line, phone, **Days without news from AIOU** (default 21),
+whether assistants may see commission, and **recovery codes**.
+
+## Passwords and recovery
+
+- **Change your own password** from the menu. Your other sessions end.
+- **Assistant forgot:** the owner resets it on the Team page.
+- **Owner forgot:** in Settings the owner makes 8 single use **recovery codes** (the current
+  password is asked first) and prints or stores them safely. Then `/forgot-password` takes the
+  owner email, one code and a new password. Five wrong tries lock that email for 15 minutes. A new
+  set cancels the old one.
+- **Last resort:** set a new password in the Supabase dashboard, Authentication, Users.
+
+## Uploads
+
+Every upload box accepts **drag and drop**, **choose a file** and **paste** (Ctrl+V or Cmd+V), and
+shows a preview. Allowed: JPG, PNG, WebP and PDF, up to 25 MB for a photo before shrinking and 5 MB
+after. Photos are made smaller in your browser first so storage lasts (see
+[Technical](04-technical.md)). A note says "Photo made smaller: 1.9 MB to 283 KB." PDFs are never
+changed. Files open through a private link that works for one minute.
+
+## Unfinished enrolments (drafts)
+
+- A half filled enrolment saves itself shortly after you stop typing. Only you can see it. It is
+  kept 30 days after the last change. You can keep up to 20.
+- **Passwords, photos and attached files are never saved in a draft.**
+- An untouched form makes no draft. **Your drafts** above the form lists them, each with
+  **Continue** and **Delete**. **Start another enrolment** opens a blank form and leaves the other
+  draft alone.
+- If the connection drops, what you typed stays on screen with a message and saving retries by
+  itself.
+- If the same draft is changed in another tab or device you choose: load the newer copy, or keep
+  this one as a new draft. Nothing is overwritten.
+- Finishing the enrolment deletes its draft.
+
+## The public pages
+
+- **Home (`/`):** a short page about the desk with animated samples, a voucher picture and a photo.
+  Search engines may list it.
+- **Sign in (`/login`):** with a link back home and the owner recovery link.
+- Every other page needs a sign in. A visitor who is not signed in is sent to the sign in page.
