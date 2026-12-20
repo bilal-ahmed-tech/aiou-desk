@@ -1,7 +1,7 @@
 -- AIOU Desk: database test for closing objections with a note. NOT run automatically.
 -- Run in the Supabase SQL editor with the owner's user id below. Everything is rolled back.
 begin;
-select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-000000000000', 'role', 'authenticated')::text, true);
+select set_config('request.jwt.claims', json_build_object('sub', (select id from public.profiles where role = 'owner' and is_active limit 1), 'role', 'authenticated')::text, true);
 set local role authenticated;
 do $$
 declare

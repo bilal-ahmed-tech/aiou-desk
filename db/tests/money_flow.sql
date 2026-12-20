@@ -1,13 +1,17 @@
 -- AIOU Desk: database test for the money flow. NOT run automatically.
 --
--- How to run: Supabase Dashboard -> SQL Editor. Paste the owner's user id below, then run all.
+-- How to run: Supabase Dashboard -> SQL Editor, paste, run all. It acts as the first active owner.
 -- Everything happens inside one transaction that is rolled back at the end, so no data stays.
 -- If an assertion fails the script stops with a message that says which case broke.
 
 begin;
 
--- 1. Who is acting: the owner. Replace the id with your owner's auth user id.
-select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-000000000000', 'role', 'authenticated')::text, true);
+-- 1. Who is acting: the first active owner.
+select set_config(
+  'request.jwt.claims',
+  json_build_object('sub', (select id from public.profiles where role = 'owner' and is_active limit 1),
+                    'role', 'authenticated')::text,
+  true);
 set local role authenticated;
 
 do $$
