@@ -100,6 +100,7 @@ export function fromDraftData(data: unknown, blank: FormState): FormState {
     semesterCount: short(blank.semesterCount, 4),
     status: z.enum(statuses).catch(blank.status),
     statusTouched: z.boolean().catch(blank.statusTouched),
+    feeScope: z.enum(["year", "half", "all"]).catch(blank.feeScope),
     studentFees: z.array(z.string().max(20)).max(MAX_FEES).catch(blank.studentFees),
     aiouFees: z.array(z.string().max(20)).max(MAX_FEES).catch(blank.aiouFees),
     discountType: z.enum(["", "fixed", "percent"]).catch(blank.discountType),

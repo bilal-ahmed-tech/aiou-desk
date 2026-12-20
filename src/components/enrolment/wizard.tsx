@@ -19,7 +19,7 @@ import {
   filledEducation,
   hasExtras,
   initialState,
-  firstYearCount,
+  billedCount,
   parseSemesterCount,
   suggestionFor,
   toInput,
@@ -30,6 +30,7 @@ import {
   type EnrolledSummary,
   type Errors,
   type ExistingStudent,
+  type FeeScope,
   type FormState,
   type SuggestedFee,
 } from "@/lib/enrolment";
@@ -171,6 +172,7 @@ export function EnrolmentWizard({
       programmeCode: code,
       campusCode: campuses.length === 1 ? (campuses[0]?.code ?? "") : "",
       semesterCount: semesters === null ? "" : String(semesters),
+      feeScope: "year",
       studentFees: [],
       aiouFees: [],
     });
@@ -187,7 +189,7 @@ export function EnrolmentWizard({
 
   /** Sizes the fee boxes to the number of semesters and fills empty student fees from the suggestions. */
   function fillFees(rows: readonly SuggestedFee[]) {
-    const count = firstYearCount(parseSemesterCount(state.semesterCount) ?? 0);
+    const count = billedCount(parseSemesterCount(state.semesterCount) ?? 0, state.feeScope);
     setState((current) => ({
       ...current,
       studentFees: Array.from({ length: count }, (_, index) => {
@@ -197,6 +199,24 @@ export function EnrolmentWizard({
         return suggested === undefined ? "" : String(suggested);
       }),
       aiouFees: Array.from({ length: count }, (_, index) => current.aiouFees[index] ?? ""),
+    }));
+  }
+
+  /** Changes how many semesters get a fee, keeping what was typed and filling new rows from the suggestions. */
+  function chooseScope(scope: FeeScope) {
+    const count = billedCount(parseSemesterCount(state.semesterCount) ?? 0, scope);
+    const rows = suggestions?.programmeCode === state.programmeCode ? suggestions.rows : [];
+    setErrors({});
+    setState((current) => ({
+      ...current,
+      feeScope: scope,
+      studentFees: Array.from({ length: Math.max(count, current.studentFees.length) }, (_, index) => {
+        const typed = current.studentFees[index] ?? "";
+        if (typed !== "" || index >= count) return typed;
+        const suggested = suggestionFor(rows, index + 1)?.studentFee;
+        return suggested === undefined ? "" : String(suggested);
+      }),
+      aiouFees: Array.from({ length: Math.max(count, current.aiouFees.length) }, (_, index) => current.aiouFees[index] ?? ""),
     }));
   }
 
@@ -410,6 +430,7 @@ export function EnrolmentWizard({
             suggestions={suggestionRows}
             suggestionsFailed={suggestions?.failed ?? false}
             onChange={update}
+            onScope={chooseScope}
           />
         ) : null}
         {step === 3 ? (

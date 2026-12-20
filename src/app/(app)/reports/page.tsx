@@ -172,7 +172,7 @@ export default async function ReportsPage({
                           {c.commission === null ? "AIOU fee missing" : formatRupees(c.commission)}
                         </span>
                       }
-                      meta={`${formatDate(c.confirmedOn)} · ${c.programme} · Student fees ${formatRupees(c.studentFees)} · AIOU fees ${formatRupees(c.aiouFees)}`}
+                      meta={`${formatDate(c.countedOn)} · ${c.programme} · Student fees ${formatRupees(c.studentFees)} · AIOU fees ${formatRupees(c.aiouFees)}`}
                     />
                   ))}
                 </PhoneList>
@@ -180,7 +180,7 @@ export default async function ReportsPage({
                 <Table>
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">
-                      <TableHead className={`${HEAD} pl-4`}>Confirmed</TableHead>
+                      <TableHead className={`${HEAD} pl-4`}>Counted on</TableHead>
                       <TableHead className={HEAD}>Student</TableHead>
                       <TableHead className={HEAD}>Programme</TableHead>
                       <TableHead className={`${HEAD} text-right`}>Student fees</TableHead>
@@ -191,7 +191,7 @@ export default async function ReportsPage({
                   <TableBody>
                     {result.data.commissionLines.map((c) => (
                       <TableRow key={c.admissionId} className="h-9 hover:bg-muted/30 transition-colors">
-                        <TableCell className="pl-4">{formatDate(c.confirmedOn)}</TableCell>
+                        <TableCell className="pl-4">{formatDate(c.countedOn)}</TableCell>
                         <TableCell>
                           <Link
                             href={`/admissions/${c.admissionId}`}

@@ -31,15 +31,15 @@ begin
   select count(*) into v_n from public.fee_items where admission_id = v_id and kind = 'semester';
   assert v_n = 2, format('Case 1: expected 2 fee rows after enrolment, got %s', v_n);
 
-  -- Case 2: more than a year at enrolment is refused.
+  -- Case 2: more fees than the programme has semesters is refused (a whole or half programme is fine).
   begin
     perform public.enrol_student(
       p_full_name => 'Test Two', p_father_name => 'F', p_cnic => '9999999999992', p_phone => '03001234568',
       p_programme_code => 'matric', p_programme_name => 'Matric', p_semester_count => 4,
-      p_start_session => '2026-autumn', p_student_fees => array[1, 2, 3]);
-    raise exception 'Case 2: three first-year fees should have been refused';
+      p_start_session => '2026-autumn', p_student_fees => array[1, 2, 3, 4, 5]);
+    raise exception 'Case 2: five fees on a four-semester programme should have been refused';
   exception when others then
-    assert sqlerrm like '%first year%', format('Case 2: wrong error: %s', sqlerrm);
+    assert sqlerrm like '%no more than%', format('Case 2: wrong error: %s', sqlerrm);
   end;
 
   -- Case 3: a part payment. 4,000 of the 7,500 for semester 1.

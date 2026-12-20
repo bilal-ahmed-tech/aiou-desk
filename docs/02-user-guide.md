@@ -46,12 +46,13 @@ where you are. Your work saves itself as a draft (see [Drafts](#unfinished-enrol
    existing student in another programme, use **New programme** on their page.
 2. **Programme.** Group, programme, delivery (distance learning or face to face), starting session
    and number of semesters.
-3. **Fees.** Only the first year: semester 1 and, if the programme has it, semester 2. Student fee
+3. **Fees.** Choose **First year**, **Half the programme** or **Whole programme** (only the choices
+   that fit the programme are shown), then enter a fee for each semester. Student fee
    is required. The owner also sees the AIOU fee. The fees are suggested from what the same programme cost in an
    earlier session. The **Fee preview** shows the commission per
-   semester, the first year total, the discount and what the student will pay. The owner can add a
-   discount (fixed or percent). The buttons "Use semester 1 student fee for both" and "Use
-   semester 1 AIOU fee for both" save typing. An AIOU fee that was only suggested stays marked **not
+   semester, the total for the semesters entered, the discount and what the student will pay. The owner can add a
+   discount (fixed or percent). The buttons "Use semester 1 student fee for all" and "Use
+   semester 1 AIOU fee for all" save typing. An AIOU fee that was only suggested stays marked **not
    confirmed** and is listed on the dashboard under **AIOU fees to confirm** until the owner
    confirms or changes it.
 4. **Review.** Check everything, attach optional documents, and save. The student, the admission

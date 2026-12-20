@@ -60,7 +60,7 @@ Do these in order. The development project is for testing. Use a separate projec
 1. **Create a new Supabase project** for production. Note its URL, publishable key and service role
    key.
 2. **Build the database.** Run `pnpm db:migrate` against it, or apply `db/migrations/0001` to
-   `0028` in order in the SQL editor.
+   `0029` in order in the SQL editor.
 3. **Create the owner account.** In Supabase, Authentication, Users, add the owner's email and
    password. Then give it the owner role in the SQL editor (the first owner is made by hand, later
    people are added from the Team page):

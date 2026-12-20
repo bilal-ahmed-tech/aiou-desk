@@ -23,18 +23,24 @@ what they owe, what they paid and when, what AIOU said, and what the business ea
 - Phone and WhatsApp: the WhatsApp number can be "same as phone", a different number, or none.
   Call and WhatsApp buttons use these.
 
-## Fees, one year at a time
+## Fees: a year, half the programme or all of it
 
-- A **year is two semesters.** At enrolment you enter the fee for the **first year only** (one or
-  two semesters). A four semester programme starts with two fee lines.
-- When the next year is near, the dashboard lists the student under **Next year's fee not
+- A **year is two semesters.** At enrolment you choose how much the student is paying for:
+  **First year**, **Half the programme** or **Whole programme**. The form shows only the choices
+  that make sense. A four semester programme offers First year (2) and Whole programme (4). An
+  eight semester programme offers First year (2), Half (4) and Whole (8). A programme of two
+  semesters or fewer has nothing to choose.
+- When a student pays for the whole programme at once, you enter every semester's student fee and
+  AIOU fee now, so the full fee and the full commission are on record from the start.
+- When fees are left for later and the next year is near, the dashboard lists the student under **Next year's fee not
   entered**. **Add next year** takes the next two fee lines.
 - Every semester is its own **fee line** with a student fee, an AIOU fee and, if you want, a
   **pay the rest by** date.
 - **Extra fees** are separate lines: late fee, reappear, exam centre change, rechecking, name
   correction, or anything else AIOU asks for.
 - A programme never gets more semesters than it has. Asking for a fifth semester on a four
-  semester programme is refused. A first enrolment with three or more semesters is refused.
+  semester programme is refused. At enrolment the number of fee lines must be the first year,
+  half the programme or the whole programme. Any other number is refused.
 
 ## Money, in numbers
 
@@ -57,7 +63,10 @@ is more than your commission by Rs X") but still saves, because sometimes the ow
 The discount comes off semester 1 first.
 
 **What is income?** Only commission. What a student pays is not income. It is money held for
-AIOU plus the agent's commission. Commission is counted **when AIOU confirms the admission**.
+AIOU plus the agent's commission. Commission is counted **fee line by fee line**. A line counts in the month it was added, but
+  never earlier than the month AIOU confirmed the admission. So a student who pays the whole
+  programme at once brings all the commission in that month, and a later year added with **Add
+  next year** brings its commission in the month you add it. Old months never change.
 
 ## Payments
 

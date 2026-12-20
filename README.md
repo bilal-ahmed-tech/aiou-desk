@@ -38,7 +38,9 @@ Supabase project still has to be created before real students go in (see
 
 **Fees and money**
 
-- Fees are entered one year (two semesters) at a time. Add next year when it is near.
+- At enrolment you choose how much of the programme the student is paying for: the first year (two
+  semesters), half the programme, or the whole programme. Anything left is added later with Add next
+  year.
 - Each semester has its own fee line, an AIOU fee, a discount, and an optional "pay the rest by"
   date. Extra charges are separate lines.
 - A payment fills the oldest unpaid fee first. Extra money is kept as credit.
@@ -75,11 +77,11 @@ Supabase project still has to be created before real students go in (see
 ## The rules in short
 
 - A student is a person. An admission is one programme for that person.
-- Only the first year of fees is entered at enrolment.
+- Fees are entered for the first year, half the programme or the whole programme.
 - A payment fills the oldest unpaid fee first.
 - Money is never deleted. It is cancelled with a reason.
 - Nothing optional blocks saving. Ticks only remind.
-- What a student pays is not income. Commission is income, and it counts when AIOU confirms.
+- What a student pays is not income. Commission is income. Each fee line counts in the month it is added, but never before AIOU confirms the admission.
 - The assistant never sees the AIOU fee or commission unless the owner allows it.
 
 ```

@@ -101,12 +101,12 @@ export function YearReportPdf({ report, issuedBy }: { report: YearReport; issued
         ) : (
           <View style={styles.table}>
             <HeadRow
-              labels={["Confirmed", "Student", "Programme", "Student fees", "AIOU fees", "Commission"]}
+              labels={["Counted on", "Student", "Programme", "Student fees", "AIOU fees", "Commission"]}
               widths={COMMISSION_COLS}
             />
             {report.commissionLines.map((c) => (
               <View key={c.admissionId} style={styles.row}>
-                <TextCell width={COMMISSION_COLS[0]}>{formatDate(c.confirmedOn)}</TextCell>
+                <TextCell width={COMMISSION_COLS[0]}>{formatDate(c.countedOn)}</TextCell>
                 <TextCell width={COMMISSION_COLS[1]}>{c.studentName}</TextCell>
                 <TextCell width={COMMISSION_COLS[2]}>{c.programme}</TextCell>
                 <MoneyCell value={c.studentFees} width={COMMISSION_COLS[3]} />
