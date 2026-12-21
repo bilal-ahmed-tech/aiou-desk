@@ -11,7 +11,7 @@
  * exists is skipped, so running it twice adds nothing twice.
  *
  * The app never deletes records, so there is no clear script. To start again on a
- * development project, reset the database (pnpm db:reset) or use a fresh project.
+ * development project, use a fresh project.
  */
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../db/types/database.types";

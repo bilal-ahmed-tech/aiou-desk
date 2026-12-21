@@ -36,5 +36,20 @@ for f in db/migrations/*.sql; do
   grep -q "app_migrations" "$f" && grep -q "$v" "$f" || fail "$f does not record itself in app_migrations"
 done
 
+# 5. The example env file is committed and lists every variable the app reads.
+git ls-files --error-unmatch .env.example >/dev/null 2>&1 || fail ".env.example is not tracked by git (is .gitignore hiding it?)"
+if [ -f .env.example ]; then
+  for name in $(grep -rhoE 'process\.env\.[A-Z0-9_]+' src | sed 's/process\.env\.//' | sort -u | grep -vE '^(NODE_ENV|CI|NEXT_RUNTIME|VERCEL_PROJECT_PRODUCTION_URL)$'); do
+    grep -qE "^#? ?$name=" .env.example || fail "the app reads $name but .env.example does not list it"
+  done
+fi
+
+# 6. Nothing from the Supabase CLI's scratch folder, and no personal email, is committed.
+git ls-files supabase | grep -q . && fail "supabase/ files are tracked (the CLI scratch folder must stay local)"
+if git grep -nIE '[A-Za-z0-9._%+-]+@(gmail|yahoo|hotmail|outlook|icloud|proton)\.(com|me)' -- . ':!pnpm-lock.yaml' | grep -q .; then
+  git grep -nIE '[A-Za-z0-9._%+-]+@(gmail|yahoo|hotmail|outlook|icloud|proton)\.(com|me)' -- . ':!pnpm-lock.yaml' | cut -c1-90
+  fail "a personal email address is committed"
+fi
+
 [ "$bad" -eq 0 ] && echo "Repository checks passed."
 exit "$bad"
