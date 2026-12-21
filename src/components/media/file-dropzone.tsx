@@ -160,8 +160,8 @@ export function FileDropzone({
     }
   };
 
-  // The name a screen reader announces has to contain the words people can see in the box.
-  const title = shrinking ? "Making the photo smaller…" : busy ? "Uploading…" : (fileName ?? label);
+  // An empty name counts as no file, so the prompt still shows. A screen reader announces these same words.
+  const title = shrinking ? "Making the photo smaller…" : busy ? "Uploading…" : (fileName || label);
   const hintText = hint ?? `Click, drop a file, or paste it with Ctrl+V. Up to ${formatBytes(maxBytes)}.`;
 
   return (
@@ -171,7 +171,6 @@ export function FileDropzone({
         id={id}
         role="button"
         tabIndex={disabled ? -1 : 0}
-        aria-label={`${title}. ${hintText}`}
         aria-disabled={disabled || busy || shrinking}
         onClick={() => !disabled && !busy && !shrinking && inputRef.current?.click()}
         onKeyDown={onKeyDown}
@@ -199,7 +198,7 @@ export function FileDropzone({
         ) : (
           <FileUp className="size-5 text-muted-foreground" aria-hidden="true" />
         )}
-        <p className="text-sm font-medium text-neutral-800 dark:text-neutral-200">{title}</p>
+        <p className="text-sm font-medium text-neutral-800">{title}</p>
         <p className="text-xs text-muted-foreground">{hintText}</p>
       </div>
       <input
@@ -217,12 +216,12 @@ export function FileDropzone({
       />
 
       {fileName ? (
-        <div className="flex items-center gap-3 rounded-md border border-neutral-200 bg-card p-2 text-sm dark:border-neutral-800">
+        <div className="flex items-center gap-3 rounded-md border border-neutral-200 bg-card p-2 text-sm">
           {previewUrl !== null ? (
             // eslint-disable-next-line @next/next/no-img-element -- a local preview of a file not uploaded yet
             <img src={previewUrl} alt={`Preview of ${fileName}`} className="size-14 shrink-0 rounded object-cover" />
           ) : shown?.type === "application/pdf" ? (
-            <span className="flex size-14 shrink-0 items-center justify-center rounded bg-neutral-100 text-muted-foreground dark:bg-neutral-800">
+            <span className="flex size-14 shrink-0 items-center justify-center rounded bg-neutral-100 text-muted-foreground">
               <FileText className="size-6" aria-hidden="true" />
             </span>
           ) : (
@@ -241,7 +240,7 @@ export function FileDropzone({
                 onClear();
               }}
               aria-label="Remove file"
-              className="rounded p-1.5 text-muted-foreground transition-colors hover:bg-neutral-100 hover:text-neutral-800 focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+              className="rounded p-1.5 text-muted-foreground transition-colors hover:bg-neutral-100 hover:text-neutral-800 focus-visible:outline-2 focus-visible:outline-brand-500"
             >
               <X className="size-4" aria-hidden="true" />
             </button>

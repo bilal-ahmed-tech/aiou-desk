@@ -2,11 +2,11 @@ import { describeAudit, type AuditEntry } from "@/lib/audit";
 
 const ACTION_CLASS: Record<string, string> = {
   insert: "text-success-700 dark:text-success-300",
-  update: "text-neutral-800 dark:text-neutral-200",
+  update: "text-neutral-800",
   delete: "text-danger-700 dark:text-danger-300",
 };
 
-const FIELD_CLASS = "font-medium text-neutral-700 dark:text-neutral-300";
+const FIELD_CLASS = "font-medium text-neutral-700";
 
 /**
  * One diff line. Updates arrive as "Field: before → after" and get the
@@ -28,7 +28,7 @@ function ChangeLine({ line }: { line: string }) {
         <span aria-hidden="true" className="text-neutral-400">
           →
         </span>
-        <span className="text-neutral-800 dark:text-neutral-200">{after}</span>
+        <span className="text-neutral-800">{after}</span>
       </li>
     );
   }

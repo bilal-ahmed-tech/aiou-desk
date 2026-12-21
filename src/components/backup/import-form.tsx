@@ -75,7 +75,7 @@ export function ImportForm() {
             </span>
           </p>
           {summary.problems.length > 0 ? (
-            <ul className="list-disc space-y-0.5 pl-9 text-neutral-700 dark:text-neutral-300">
+            <ul className="list-disc space-y-0.5 pl-9 text-neutral-700">
               {summary.problems.slice(0, 20).map((p) => (
                 <li key={`${p.line}-${p.message}`}>
                   Line {p.line}: {p.message}
