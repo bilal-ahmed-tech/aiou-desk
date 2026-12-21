@@ -26,7 +26,7 @@ password. Nothing real is touched.
 | `pnpm check`                                            | Types, lint and unit tests together                   |
 | `pnpm typecheck`, `pnpm lint`, `pnpm test`              | One at a time                                         |
 | `pnpm format:check`                                     | Is the code formatted                                 |
-| `pnpm db:migrate`                                       | Apply the SQL in `db/migrations/` in order            |
+| `pnpm db:migrate`                                       | Apply the migrations the database does not have yet (safe to repeat; `--dry-run` only lists them) |
 | `pnpm gen:types`                                        | Rebuild `src/lib/supabase/types.ts` from the database |
 | `pnpm seed -- --yes`                                    | Add demo data through the app's own functions         |
 | `pnpm test:e2e`                                         | Browser tests in `e2e/`                               |
@@ -59,8 +59,8 @@ Do these in order. The development project is for testing. Use a separate projec
 
 1. **Create a new Supabase project** for production. Note its URL, publishable key and service role
    key.
-2. **Build the database.** Run `pnpm db:migrate` against it, or apply `db/migrations/0001` to
-   `0031` in order in the SQL editor.
+2. **Build the database.** Run `pnpm db:migrate` against it (it skips what is already applied), or
+   apply `db/migrations/0001` to `0031` in order in the SQL editor.
 3. **Create the owner account.** In Supabase, Authentication, Users, add the owner's email and
    password. Then give it the owner role in the SQL editor (the first owner is made by hand, later
    people are added from the Team page):
@@ -120,3 +120,33 @@ Do these in order. The development project is for testing. Use a separate projec
   WhatsApp templates, referral payouts.
 - Moving file storage to Cloudflare R2 was looked at (about half a day to a day of work) and set
   aside for now.
+
+## Database changes after launch (automatic migrations)
+
+Vercel only builds and hosts the app. It never touches the database. A GitHub workflow
+(`.github/workflows/release.yml`) does that part: every time the checks pass on `main`, it runs
+`pnpm db:migrate`, which applies only the migrations the production database does not have yet.
+
+Set it up once:
+
+1. In GitHub, open Settings, Environments, and create an environment called `production`.
+2. Add two secrets to it: `SUPABASE_ACCESS_TOKEN` (a personal access token from Supabase, Account,
+   Access Tokens) and `SUPABASE_PROJECT_REF` (the letters in the production project's address). Add
+   `SUPABASE_DB_PASSWORD` only if the link step asks for it.
+3. Optional: add yourself as a required reviewer on that environment to approve each release.
+4. Test it once without changing anything: Actions, Release, Run workflow, leave "dry run" ticked.
+   It lists what would run.
+
+How it behaves:
+
+- Nothing pending: it says "Already up to date" and stops.
+- A migration fails: it stops there and the run turns red. Later migrations do not run.
+- A migration is missing in the middle (someone changed the database by hand): it refuses and says
+  which one, instead of guessing.
+- It never creates the owner. `pnpm db:migrate --bootstrap` does that, once, on a new project, after
+  you edit `db/bootstrap-owner.sql`.
+
+The migration finishes in seconds and Vercel's build takes minutes, so the database is ready first.
+It is not locked in that order, so write every migration so the old app still works with it:
+add a column or function first, switch the app to it in the next release, remove the old one later.
+Pull requests and the `integration/all-features` branch never run this workflow.

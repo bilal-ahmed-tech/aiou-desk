@@ -41,8 +41,10 @@ public/images/            Landing page pictures
 
 ## Database
 
-Everything is in numbered SQL files in `db/migrations/`. `pnpm db:migrate` applies them in order
-and records each in `public.app_migrations`. CI refuses a gap or a duplicate number.
+Everything is in numbered SQL files in `db/migrations/`. `pnpm db:migrate` applies the ones the
+database does not have yet, in order. Each file records itself in `public.app_migrations`, which is
+how the script knows what is done. CI refuses a gap or a duplicate number. On `main` the Release
+workflow runs it for production (see Running it).
 
 | Migration                    | What it adds                                                                            |
 | ---------------------------- | --------------------------------------------------------------------------------------- |
