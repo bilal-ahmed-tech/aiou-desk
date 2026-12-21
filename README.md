@@ -125,7 +125,7 @@ Needs Node 22 and pnpm.
 ```bash
 pnpm install
 cp .env.example .env.local     # fill in the Supabase values
-pnpm db:migrate                # builds the database from db/migrations/
+pnpm db:migrate                # applies the migrations the database is missing (safe to repeat)
 pnpm dev                       # http://localhost:3000
 ```
 

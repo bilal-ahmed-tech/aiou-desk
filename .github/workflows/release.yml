@@ -1,0 +1,63 @@
+name: Release
+
+# Applies new database migrations to the production Supabase project after the checks pass on main.
+# Vercel deploys the app from the same push. The migration takes seconds and Vercel's build takes
+# minutes, so the database is ready first. Keep every migration additive (add before you remove)
+# so the old and the new version of the app both work for that short moment.
+#
+# Set these in GitHub, Settings, Environments, production (not in the repository):
+#   SUPABASE_ACCESS_TOKEN   a personal access token from supabase.com/dashboard/account/tokens
+#   SUPABASE_PROJECT_REF    the production project's reference (the letters in its URL)
+#   SUPABASE_DB_PASSWORD    optional, only if linking asks for it
+# Add a required reviewer to the production environment if you want to approve each release.
+on:
+  workflow_run:
+    workflows: [Checks]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only list the migrations that would run"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: Apply database migrations
+    # Never for a pull request or a fork: this job can see the production secrets.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The exact commit the checks passed on, not whatever main is by now.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: ./.github/actions/setup
+      - name: Secrets are set
+        run: |
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_PROJECT_REF" ] || {
+            echo "::error::Add SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF to the production environment."
+            exit 1
+          }
+      - name: Link the production project
+        run: pnpm exec supabase link --yes --project-ref "$SUPABASE_PROJECT_REF" ${SUPABASE_DB_PASSWORD:+--password "$SUPABASE_DB_PASSWORD"}
+      - name: Apply the migrations that are missing
+        run: pnpm db:migrate ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '--dry-run' || '' }}
