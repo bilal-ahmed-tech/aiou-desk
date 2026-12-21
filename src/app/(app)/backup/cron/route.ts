@@ -11,7 +11,7 @@ function sameSecret(given: string, expected: string): boolean {
 }
 
 /**
- * GET /backup/cron : run by a scheduler (for example Vercel Cron) every hour.
+ * GET /backup/cron : run by a scheduler (for example Vercel Cron, once a day on the free plan).
  * It checks the owner's chosen frequency and only copies to the Sheet when one is due.
  * Protected by CRON_SECRET, sent as "Authorization: Bearer <secret>".
  */

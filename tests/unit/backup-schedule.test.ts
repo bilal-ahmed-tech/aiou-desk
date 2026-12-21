@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isDue, isFrequency, parseSheetId } from "@/lib/backup-schedule";
+import {
+  HOURLY_AVAILABLE,
+  isDue,
+  isFrequency,
+  isFrequencyAvailable,
+  parseSheetId,
+} from "@/lib/backup-schedule";
 import { DATASETS, DATASET_LABELS, fileBaseName, tableToJson } from "@/lib/backup";
 
 const NOW = new Date("2026-12-10T12:00:00Z");
@@ -20,7 +26,8 @@ describe("isDue", () => {
   it("is not skipped by a trigger that is a few minutes early", () => {
     expect(isDue("hourly", ago(HOUR - 3 * 60_000), NOW)).toBe(true);
   });
-  it("runs again when the saved time is unreadable", () => expect(isDue("daily", "nonsense", NOW)).toBe(true));
+  it("runs again when the saved time is unreadable", () =>
+    expect(isDue("daily", "nonsense", NOW)).toBe(true));
 });
 
 describe("parseSheetId", () => {
@@ -66,5 +73,15 @@ describe("backup datasets", () => {
     expect(DATASET_LABELS.documents).toBe("Documents");
     expect(DATASETS.indexOf("documents")).toBeGreaterThan(DATASETS.indexOf("payments"));
     expect(DATASETS.indexOf("documents")).toBeLessThan(DATASETS.indexOf("refunds"));
+  });
+});
+
+describe("isFrequencyAvailable", () => {
+  it("keeps every hour switched off until the plan allows it", () => {
+    expect(HOURLY_AVAILABLE).toBe(false);
+    expect(isFrequencyAvailable("hourly")).toBe(false);
+  });
+  it("leaves the other choices open", () => {
+    for (const f of ["off", "daily", "weekly"] as const) expect(isFrequencyAvailable(f)).toBe(true);
   });
 });

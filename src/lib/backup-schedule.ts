@@ -8,6 +8,18 @@ export const FREQUENCY_LABELS: Record<Frequency, string> = {
   weekly: "Every week",
 };
 
+/**
+ * Whether the "Every hour" choice can be used. Vercel's free plan runs a scheduled job once a day
+ * at most, so hourly copies need Vercel Pro (or an outside scheduler). Switch this on, and set the
+ * schedule in vercel.json to "0 * * * *", once the project is on a plan that allows it.
+ */
+export const HOURLY_AVAILABLE = false;
+
+/** True when the owner may choose this frequency today. */
+export function isFrequencyAvailable(frequency: Frequency): boolean {
+  return frequency !== "hourly" || HOURLY_AVAILABLE;
+}
+
 const MS: Record<Exclude<Frequency, "off">, number> = {
   hourly: 60 * 60 * 1000,
   daily: 24 * 60 * 60 * 1000,

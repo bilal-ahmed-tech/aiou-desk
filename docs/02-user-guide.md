@@ -177,7 +177,7 @@ who, what and date.
 - The **status strip** shows storage used and the last backup.
 - **Storage allowance:** set it to match your Supabase plan.
 - **Google Sheet backup:** follow the steps on the page to share a sheet with the service account
-  email, paste the sheet link, and choose how often (off, hourly, daily, weekly). **Sync now**
+  email, paste the sheet link, and choose how often (off, daily or weekly; every hour is greyed out and needs Vercel Pro). **Sync now**
   copies at once. If a copy fails, the page says why in plain words and shows **Try again**.
 - **Download** any table as CSV or JSON.
 - **Import students** from a CSV: bad lines are listed and skipped, an existing CNIC is skipped and

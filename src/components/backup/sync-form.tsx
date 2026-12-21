@@ -1,15 +1,24 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckCircle2, Loader2, RefreshCw, XCircle } from "lucide-react";
+import { CheckCircle2, Info, Loader2, RefreshCw, XCircle } from "lucide-react";
 import { saveSyncSettings, syncNow } from "@/app/(app)/backup/sync-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FREQUENCIES, FREQUENCY_LABELS, type Frequency } from "@/lib/backup-schedule";
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  FREQUENCIES,
+  FREQUENCY_LABELS,
+  isFrequencyAvailable,
+  type Frequency,
+} from "@/lib/backup-schedule";
 import { cn } from "@/lib/utils";
-
-const SELECT_CLASS =
-  "h-9 w-full rounded-md border border-input bg-card px-3 text-sm transition-[color,background-color,border-color,box-shadow] duration-150 ease-out outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 export function SyncForm({
   initialSheet,
@@ -26,7 +35,10 @@ export function SyncForm({
   lastSyncedLabel: string | null;
 }) {
   const [sheet, setSheet] = useState(initialSheet);
-  const [frequency, setFrequency] = useState<Frequency>(initialFrequency);
+  const [frequency, setFrequency] = useState<Frequency>(
+    // A copy saved as hourly before this was switched off keeps running; show it as daily.
+    isFrequencyAvailable(initialFrequency) ? initialFrequency : "daily",
+  );
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
   const [syncing, setSyncing] = useState(false);
@@ -72,26 +84,67 @@ export function SyncForm({
           placeholder="https://docs.google.com/spreadsheets/d/…"
         />
       </div>
-      <div className="space-y-1.5">
-        <label htmlFor="frequency" className="text-sm font-medium">
-          How often to sync automatically
-        </label>
-        <select
-          id="frequency"
-          value={frequency}
-          onChange={(e) => setFrequency(FREQUENCIES.find((f) => f === e.target.value) ?? "off")}
-          className={SELECT_CLASS}
-        >
-          {FREQUENCIES.map((f) => (
-            <option key={f} value={f}>
-              {FREQUENCY_LABELS[f]}
-            </option>
-          ))}
-        </select>
-      </div>
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium">How often to sync automatically</legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {FREQUENCIES.map((f) => {
+            const available = isFrequencyAvailable(f);
+            return (
+              <div
+                key={f}
+                className={cn(
+                  "flex min-h-11 items-center gap-2 rounded-md border bg-card px-3",
+                  frequency === f && available && "border-primary ring-1 ring-primary",
+                  !available && "bg-muted/40",
+                )}
+              >
+                <label
+                  className={cn(
+                    "flex min-h-11 flex-1 items-center gap-2 text-sm",
+                    available ? "cursor-pointer" : "cursor-not-allowed text-muted-foreground",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="frequency"
+                    value={f}
+                    checked={frequency === f}
+                    disabled={!available}
+                    onChange={() => setFrequency(f)}
+                    className="size-4 accent-primary"
+                  />
+                  {FREQUENCY_LABELS[f]}
+                </label>
+                {available ? null : (
+                  <Popover>
+                    <PopoverTrigger className="inline-flex min-h-8 items-center gap-1 rounded-full border bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+                      <Info aria-hidden="true" className="size-3.5" />
+                      Needs Pro<span className="sr-only"> for every hour, tap for details</span>
+                    </PopoverTrigger>
+                    <PopoverContent align="end">
+                      <PopoverTitle className="font-medium">
+                        Every hour needs Vercel Pro
+                      </PopoverTitle>
+                      <PopoverDescription className="mt-1 text-muted-foreground">
+                        Vercel&rsquo;s free plan can run a scheduled job once a day. Upgrade to
+                        Vercel Pro to copy every hour. Until then, choose every day. Sync now always
+                        works.
+                      </PopoverDescription>
+                    </PopoverContent>
+                  </Popover>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </fieldset>
       <div className="flex flex-wrap gap-2">
         <Button type="button" onClick={now} disabled={pending} aria-busy={syncing}>
-          {syncing ? <Loader2 className="animate-spin" aria-hidden="true" /> : <RefreshCw aria-hidden="true" />}
+          {syncing ? (
+            <Loader2 className="animate-spin" aria-hidden="true" />
+          ) : (
+            <RefreshCw aria-hidden="true" />
+          )}
           {syncing ? "Syncing…" : "Sync now"}
         </Button>
         <Button type="submit" variant="outline" disabled={pending}>

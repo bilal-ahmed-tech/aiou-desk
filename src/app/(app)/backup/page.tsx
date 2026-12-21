@@ -120,7 +120,7 @@ export default async function BackupPage() {
             <li>In Google Cloud, create a service account and turn on the Google Sheets API.</li>
             <li>Create a JSON key for it. Put the whole JSON in the app setting GOOGLE_SERVICE_ACCOUNT_JSON.</li>
             <li>Put your Supabase service role key in SUPABASE_SERVICE_ROLE_KEY, and any long random text in CRON_SECRET.</li>
-            <li>Set a scheduler to call /backup/cron every hour with the header Authorization: Bearer plus the secret. The file vercel.json does this on Vercel.</li>
+            <li>Set a scheduler to call /backup/cron with the header Authorization: Bearer plus the secret. The file vercel.json does this once a day on Vercel. Calling it every hour needs Vercel Pro or an outside scheduler.</li>
             <li>Choose the frequency here. The scheduler only copies when one is due. Sync now works without the scheduler.</li>
           </ol>
         </details>
