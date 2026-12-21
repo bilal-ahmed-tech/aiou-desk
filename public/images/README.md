@@ -20,6 +20,6 @@ The AIOU logo is separate: replace `public/brand/aiou-logo.png` (or change `LOGO
 
 The product logo (not the university logo) was traced from the approved artwork and matches it at
 99.6 percent. Files: `public/brand/aiou-desk-symbol.svg` (blue, for light backgrounds),
-`public/brand/aiou-desk-symbol-white.svg` (for dark backgrounds), `src/app/icon.svg` (browser tab
-icon) and the `DeskLogo` component in `src/components/brand/desk-logo.tsx`, which switches to white
-in dark mode. Printed papers still use the university logo (`aiou-logo.png`).
+`public/brand/aiou-desk-symbol-dark.svg` (the lighter blues, for dark backgrounds), `src/app/icon.svg` (browser tab
+icon) and the `DeskLogo` component in `src/components/brand/desk-logo.tsx`, which switches to the
+lighter blues in dark mode. Printed papers still use the university logo (`aiou-logo.png`).
