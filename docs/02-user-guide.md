@@ -74,7 +74,10 @@ where you are. Your work saves itself as a draft (see [Drafts](#unfinished-enrol
     number, passing year, marks and grade, with an optional certificate. Each entry can be changed,
     removed, and its certificate previewed.
   - **Documents:** photo, student CNIC, father CNIC, certificates and other files. Upload, preview,
-    download, replace or remove.
+    download, replace or remove. When you upload, pick the file first, then say what it is. There is no
+    default, so a father's CNIC can't be filed as the student's by accident. The tick next to Photo,
+    Student CNIC, Father CNIC and Certificate fills in on its own when a file of that kind is on file. The
+    app does not read the picture, so the kind you pick is what counts.
 
 ## Admissions and one admission
 

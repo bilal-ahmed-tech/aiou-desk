@@ -228,6 +228,10 @@ http.createServer((req, res) => {
       let paths = []; try { paths = JSON.parse(buf).paths ?? []; } catch {}
       return send(200, paths.map((p) => ({ path: p, signedURL: "/object/sign/documents/" + p + "?token=t", error: null })));
     }
+    if ((req.method === "POST" || req.method === "PUT") && path.startsWith("/storage/v1/object/") && !path.startsWith("/storage/v1/object/sign/")) {
+      // An upload: the real service answers with the stored path as JSON.
+      return send(200, { Id: uid(990), Key: path.replace("/storage/v1/object/", "") });
+    }
     if (path.startsWith("/storage/v1/object/")) {
       // A small picture or a one-page PDF, so previews and downloads can be tried.
       const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAEklEQVR4nGP8z8Dwn4EIwDiqEAAmUQIBzgYtMQAAAABJRU5ErkJggg==", "base64");
@@ -237,6 +241,14 @@ http.createServer((req, res) => {
     }
     if (path.startsWith("/auth/v1/")) return send(200, {});
     if (path.startsWith("/rest/v1/rpc/")) { const fn = path.split("/").pop(); if (fn === "dashboard_by_month") return send(200, months); if (fn === "suggest_fees") return send(200, []); if (fn === "storage_status") return send(200, { files_bytes: STORAGE_BYTES, files_count: STORAGE_BYTES === 0 ? 0 : 412, db_bytes: 38 * MB, limit_bytes: 1024 * MB });
+      if (fn === "add_document") {
+        // Same rule as the database function: a new file of the same kind replaces the current one.
+        let a = {}; try { a = JSON.parse(buf || "{}"); } catch {}
+        const same = (d) => d.student_id === a.p_student_id && d.category === a.p_category && (a.p_category !== "other" || d.other_name === a.p_other_name);
+        for (const d of DB.documents) if (same(d) && d.replaced_at === null) d.replaced_at = new Date().toISOString();
+        DB.documents.push({ id: uid(970 + DB.documents.length), student_id: a.p_student_id, category: a.p_category, storage_path: a.p_storage_path, original_name: a.p_original_name, other_name: a.p_other_name ?? null, mime_type: a.p_mime_type, size_bytes: a.p_size_bytes, created_at: new Date().toISOString(), created_by: ME, replaced_at: null });
+        return send(200, null);
+      }
       if (fn === "ledger_totals") {
         // Same rule as the database function: posted entries only, optional date range.
         let a = {}; try { a = JSON.parse(buf || "{}"); } catch {}

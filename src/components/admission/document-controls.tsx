@@ -24,7 +24,9 @@ const ITEMS = DOCUMENT_CATEGORIES.map((c) => ({ value: c.value, label: c.label }
 
 export function DocumentUpload({ admissionId, studentId }: { admissionId?: string; studentId: string }) {
   const [open, setOpen] = useState(false);
-  const [category, setCategory] = useState<string>("student_cnic");
+  // No default: a wrong guess here is how a father's CNIC ends up filed as the student's.
+  const [category, setCategory] = useState<string>("");
+  const [kindError, setKindError] = useState<string | null>(null);
   const [otherName, setOtherName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -34,9 +36,14 @@ export function DocumentUpload({ admissionId, studentId }: { admissionId?: strin
   function submit(event: React.SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!file) return setError("Choose a file.");
+    if (category === "") {
+      setError(null);
+      return setKindError("Choose what this document is.");
+    }
     if (category === "other" && otherName.trim() === "") return setError("Type a short name for this document.");
 
     setError(null);
+    setKindError(null);
     start(async () => {
       // Big phone photos are shrunk before upload; PDFs pass through untouched.
       const prepared = await resizeImageForUpload(file);
@@ -54,6 +61,7 @@ export function DocumentUpload({ admissionId, studentId }: { admissionId?: strin
       if (result.ok) {
         setOpen(false);
         setOtherName("");
+        setCategory("");
         setFile(null);
         setFileName("");
       } else setError(result.error);
@@ -71,25 +79,6 @@ export function DocumentUpload({ admissionId, studentId }: { admissionId?: strin
               A new file of the same kind replaces the current one. The old file is kept, never deleted.
             </DialogDescription>
           </DialogHeader>
-          <Field label="Kind" htmlFor="doc-category" required>
-            <Select items={ITEMS} value={category} onValueChange={(v) => v !== null && setCategory(v)}>
-              <SelectTrigger id="doc-category" className="w-full" aria-required>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {ITEMS.map((c) => (
-                  <SelectItem key={c.value} value={c.value}>
-                    {c.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          {category === "other" ? (
-            <Field label="Name" htmlFor="doc-other" required>
-              <Input {...controlProps("doc-other", undefined, true)} maxLength={60} value={otherName} onChange={(e) => setOtherName(e.target.value)} />
-            </Field>
-          ) : null}
           <Field label="File" htmlFor="doc-file" required>
             <FileDropzone
               id="doc-file"
@@ -110,6 +99,33 @@ export function DocumentUpload({ admissionId, studentId }: { admissionId?: strin
               }}
             />
           </Field>
+          <Field label="What is this document?" htmlFor="doc-category" required error={kindError ?? undefined}>
+            <Select
+              items={ITEMS}
+              value={category}
+              onValueChange={(v) => {
+                if (v === null) return;
+                setCategory(v);
+                setKindError(null);
+              }}
+            >
+              <SelectTrigger {...controlProps("doc-category", kindError ?? undefined, true)} className="w-full">
+                <SelectValue placeholder="Choose what this is" />
+              </SelectTrigger>
+              <SelectContent>
+                {ITEMS.map((c) => (
+                  <SelectItem key={c.value} value={c.value}>
+                    {c.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+          {category === "other" ? (
+            <Field label="Name" htmlFor="doc-other" required>
+              <Input {...controlProps("doc-other", undefined, true)} maxLength={60} value={otherName} onChange={(e) => setOtherName(e.target.value)} />
+            </Field>
+          ) : null}
           {error ? (
             <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
               {error}
