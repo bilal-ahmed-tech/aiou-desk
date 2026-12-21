@@ -149,7 +149,7 @@ No Supabase yet? `pnpm stand-in` starts a fake one with made up students. More i
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase address and public key                             |
 | `NEXT_PUBLIC_SITE_URL`                                             | The public address, for share cards, the sitemap and search |
 | `SUPABASE_SERVICE_ROLE_KEY`                                        | Server only. Backup, password reset, recovery codes         |
-| `CRON_SECRET`                                                      | Lets the hourly scheduler call `/backup/cron`               |
+| `CRON_SECRET`                                                      | Lets the daily scheduler call `/backup/cron`               |
 | `GOOGLE_SERVICE_ACCOUNT_JSON`                                      | The Google key for the sheet backup, as one line of JSON    |
 
 Never commit `.env.local`. The full list, with the test only settings, is in

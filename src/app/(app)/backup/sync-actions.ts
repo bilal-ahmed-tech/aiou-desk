@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireActiveUser } from "@/lib/auth";
-import { FREQUENCIES, parseSheetId } from "@/lib/backup-schedule";
+import { FREQUENCIES, isFrequencyAvailable, parseSheetId } from "@/lib/backup-schedule";
 import { syncToSheet } from "@/lib/backup-sync";
 import { fail, ok, type ActionResult } from "@/lib/result";
 import { createClient } from "@/lib/supabase/server";
@@ -16,6 +16,10 @@ export async function saveSyncSettings(input: unknown): Promise<ActionResult> {
   if (user.role !== "owner") return fail({ code: "42501", message: "Only the owner can change this." });
   const parsed = schema.safeParse(input);
   if (!parsed.success) return fail({ code: "P0001", message: "Choose how often to copy." });
+
+  if (!isFrequencyAvailable(parsed.data.frequency)) {
+    return fail({ code: "P0001", message: "Every hour needs Vercel Pro. Choose every day instead." });
+  }
 
   const sheetId = parsed.data.sheet === "" ? null : parseSheetId(parsed.data.sheet);
   if (parsed.data.sheet !== "" && sheetId === null) {

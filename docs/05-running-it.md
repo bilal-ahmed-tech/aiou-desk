@@ -79,7 +79,7 @@ Do these in order. The development project is for testing. Use a separate projec
 6. **Backup.** Make a Google service account, copy its JSON into `GOOGLE_SERVICE_ACCOUNT_JSON`,
    create a Google Sheet, share it with the service account email as editor, then on the Backup
    page paste the link, choose a frequency and press **Sync now**. `vercel.json` already calls
-   `/backup/cron` every hour.
+   `/backup/cron` once a day (02:00 UTC), which is all Vercel's free plan allows. "Every hour" is shown on the Backup page but switched off with a note that it needs Vercel Pro. On Pro, set `HOURLY_AVAILABLE` to `true` in `src/lib/backup-schedule.ts` and the schedule in `vercel.json` to `0 * * * *`.
 7. **Storage.** Set the allowance on the Backup page to match your Supabase plan.
 8. **Free plan warnings.** A free Supabase project pauses after about a week of no use and has no
    automatic database backups. The Google Sheet copy is your safety net, so keep it running. The

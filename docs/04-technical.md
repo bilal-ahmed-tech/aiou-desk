@@ -152,7 +152,7 @@ on the sign in page and on the enrolment form (`clear-drafts.ts`).
 
 ## Backup and status
 
-- `/backup/cron` is called every hour by Vercel (`vercel.json`) with `CRON_SECRET`. It copies to the
+- `/backup/cron` is called once a day by Vercel (`vercel.json`) with `CRON_SECRET`. It copies to the
   owner's Google Sheet only when the chosen frequency is due. Tables are written as readable
   sheets. Passwords are never copied. Documents stay in Storage and the sheet keeps only names.
 - Every run is stored in `backup_runs` and the last result is kept on `settings`, so the strip can
