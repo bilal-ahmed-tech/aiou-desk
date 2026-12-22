@@ -1,14 +1,24 @@
 name: Release
 
-# Applies new database migrations to the production Supabase project after the checks pass on main.
-# Vercel deploys the app from the same push. The migration takes seconds and Vercel's build takes
-# minutes, so the database is ready first. Keep every migration additive (add before you remove)
-# so the old and the new version of the app both work for that short moment.
+# The whole release, in this order, with nothing to click:
+#
+#   push to main -> Checks pass -> database migrations -> deploy to Vercel -> health check
+#
+# Any step that fails stops everything after it, so a broken change never reaches the live site, and
+# the app never goes live ahead of the database it needs. Vercel's own deploy of main is switched
+# off in vercel.json (git.deploymentEnabled), so this workflow is the only way main goes live.
+# Other branches still get Vercel preview deployments.
 #
 # Set these in GitHub, Settings, Environments, production (not in the repository):
-#   SUPABASE_ACCESS_TOKEN   a personal access token from supabase.com/dashboard/account/tokens
-#   SUPABASE_PROJECT_REF    the production project's reference (the letters in its URL)
-#   SUPABASE_DB_PASSWORD    optional, only if linking asks for it
+#   Secrets:
+#     SUPABASE_ACCESS_TOKEN   a personal access token from supabase.com/dashboard/account/tokens
+#     SUPABASE_PROJECT_REF    the production project's reference (the letters in its URL)
+#     SUPABASE_DB_PASSWORD    optional, only if linking asks for it
+#     VERCEL_TOKEN            a token from vercel.com/account/tokens
+#     VERCEL_ORG_ID           "orgId" in .vercel/project.json after running `vercel link` once
+#     VERCEL_PROJECT_ID       "projectId" in the same file
+#   Variable:
+#     SITE_URL                the live address, for example https://desk.example.com, used for the health check
 # Add a required reviewer to the production environment if you want to approve each release.
 on:
   workflow_run:
@@ -61,3 +71,56 @@ jobs:
         run: pnpm exec supabase link --yes --project-ref "$SUPABASE_PROJECT_REF" ${SUPABASE_DB_PASSWORD:+--password "$SUPABASE_DB_PASSWORD"}
       - name: Apply the migrations that are missing
         run: pnpm db:migrate ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '--dry-run' || '' }}
+
+  deploy:
+    name: Deploy to Vercel
+    needs: migrate
+    # Skipped when the migration job is skipped or fails, and for a dry run.
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      # Pinned, because this job holds the production token. Change it on purpose, not by accident.
+      VERCEL_CLI: vercel@68.9.0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The exact commit the checks passed on, not whatever main is by now.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: ./.github/actions/setup
+      - name: Secrets are set
+        run: |
+          [ -n "$VERCEL_TOKEN" ] && [ -n "$VERCEL_ORG_ID" ] && [ -n "$VERCEL_PROJECT_ID" ] || {
+            echo "::error::Add VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID to the production environment."
+            exit 1
+          }
+      - name: Pull the production settings from Vercel
+        run: pnpm dlx "$VERCEL_CLI" pull --yes --environment=production --token "$VERCEL_TOKEN"
+      - name: Build
+        run: pnpm dlx "$VERCEL_CLI" build --prod --token "$VERCEL_TOKEN"
+      - name: Deploy
+        id: deploy
+        run: |
+          url=$(pnpm dlx "$VERCEL_CLI" deploy --prebuilt --prod --token "$VERCEL_TOKEN" | tail -n 1)
+          echo "Deployed: $url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Health check on the live address
+        run: |
+          if [ -z "$SITE_URL" ]; then
+            echo "::warning::SITE_URL is not set in the production environment, so the live health check was skipped."
+            exit 0
+          fi
+          for i in $(seq 1 12); do
+            if curl -fsS -m 15 "${SITE_URL%/}/api/health" > /dev/null; then
+              echo "The live site answers at ${SITE_URL%/}/api/health"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::The live site did not answer at ${SITE_URL%/}/api/health. The deployment is ${{ steps.deploy.outputs.url }}. To go back, run: vercel rollback"
+          exit 1
