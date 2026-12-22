@@ -77,6 +77,14 @@ export interface FormEducationRow {
   grade: string | null;
 }
 
+/** The mode as a person reads it; an unknown saved value is still shown with a capital letter. */
+function modeText(value: string): string {
+  const label = labelOf(DELIVERY_MODES, value);
+  if (label !== value) return label;
+  const plain = value.replace(/_/g, " ").trim();
+  return plain.charAt(0).toUpperCase() + plain.slice(1);
+}
+
 const LEVEL_ORDER = ["matric", "intermediate", "bachelor", "master", "diploma", "other"];
 
 function resultText(row: FormEducationRow): string {
@@ -107,7 +115,7 @@ export function buildAdmissionForm(
     district: student.district_code ? (getDistrict(student.district_code)?.name ?? "") : "",
     tehsil: student.tehsil?.trim() ?? "",
     programme: admission.programme_name,
-    deliveryMode: labelOf(DELIVERY_MODES, admission.delivery_mode),
+    deliveryMode: modeText(admission.delivery_mode),
     campus,
     session: formatSession(admission.start_session),
     aiouId: admission.aiou_student_id?.trim() ?? "",

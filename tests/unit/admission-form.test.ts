@@ -38,6 +38,10 @@ describe("buildAdmissionForm", () => {
     expect(f.deliveryMode).toMatch(/Distance/);
     expect(f.session).not.toBe("");
   });
+  it("shows the mode with a capital letter, even for an unknown value", () => {
+    expect(buildAdmissionForm(student, { ...admission, delivery_mode: "face_to_face" }, [], null).deliveryMode).toBe("Face to Face");
+    expect(buildAdmissionForm(student, { ...admission, delivery_mode: "regular" }, [], null).deliveryMode).toBe("Regular");
+  });
   it("leaves optional fields empty", () => {
     const f = buildAdmissionForm({ ...student, whatsapp_mode: "none", address: null, district_code: null, tehsil: null }, admission, [], null);
     expect([f.whatsapp, f.email, f.address, f.district, f.tehsil, f.campus, f.aiouId]).toEqual(["", "", "", "", "", "", ""]);
