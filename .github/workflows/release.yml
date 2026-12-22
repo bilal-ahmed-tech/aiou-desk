@@ -9,7 +9,9 @@ name: Release
 # off in vercel.json (git.deploymentEnabled), so this workflow is the only way main goes live.
 # Other branches still get Vercel preview deployments.
 #
-# Set these in GitHub, Settings, Environments, production (not in the repository):
+# Works on free plans. The values are plain repository secrets and a repository variable (GitHub
+# environments and branch protection need a paid plan for private repositories, so this does not
+# use them). Set them in GitHub, Settings, Secrets and variables, Actions (never in the repository):
 #   Secrets:
 #     SUPABASE_ACCESS_TOKEN   a personal access token from supabase.com/dashboard/account/tokens
 #     SUPABASE_PROJECT_REF    the production project's reference (the letters in its URL)
@@ -19,7 +21,8 @@ name: Release
 #     VERCEL_PROJECT_ID       "projectId" in the same file
 #   Variable:
 #     SITE_URL                the live address, for example https://desk.example.com, used for the health check
-# Add a required reviewer to the production environment if you want to approve each release.
+# The gate is inside this workflow: it only runs after Checks pass on a push to main, and a manual
+# run only works from main, so nothing needs branch protection to stay safe.
 on:
   workflow_run:
     workflows: [Checks]
@@ -44,13 +47,12 @@ jobs:
     name: Apply database migrations
     # Never for a pull request or a fork: this job can see the production secrets.
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: production
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
@@ -64,7 +66,7 @@ jobs:
       - name: Secrets are set
         run: |
           [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_PROJECT_REF" ] || {
-            echo "::error::Add SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF to the production environment."
+            echo "::error::Add SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF as repository secrets."
             exit 1
           }
       - name: Link the production project
@@ -79,7 +81,6 @@ jobs:
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment: production
     env:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -96,7 +97,7 @@ jobs:
       - name: Secrets are set
         run: |
           [ -n "$VERCEL_TOKEN" ] && [ -n "$VERCEL_ORG_ID" ] && [ -n "$VERCEL_PROJECT_ID" ] || {
-            echo "::error::Add VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID to the production environment."
+            echo "::error::Add VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID as repository secrets."
             exit 1
           }
       - name: Pull the production settings from Vercel
@@ -112,7 +113,7 @@ jobs:
       - name: Health check on the live address
         run: |
           if [ -z "$SITE_URL" ]; then
-            echo "::warning::SITE_URL is not set in the production environment, so the live health check was skipped."
+            echo "::warning::SITE_URL is not set as a repository variable, so the live health check was skipped."
             exit 0
           fi
           for i in $(seq 1 12); do

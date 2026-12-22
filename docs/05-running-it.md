@@ -173,24 +173,43 @@ Other branches still get Vercel preview deployments. Pull requests and forks nev
 | Part | Where you set it | What |
 | --- | --- | --- |
 | **Checks** (`ci.yml`) | Nowhere. It needs no secrets | Optional repository variables `CI_*`, listed above |
-| **Database migration** | GitHub, Settings, Environments, `production`, **secrets** | `SUPABASE_ACCESS_TOKEN` (Supabase, Account, Access Tokens), `SUPABASE_PROJECT_REF` (the letters in the project's address), and `SUPABASE_DB_PASSWORD` only if the link step asks |
-| **Deploy** | Same environment, **secrets** | `VERCEL_TOKEN` (vercel.com/account/tokens), `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` (both in `.vercel/project.json` after you run `vercel link` once on your computer) |
-| **Health check** | Same environment, **variable** | `SITE_URL`, the live address, for example `https://desk.example.com`. Without it the check is skipped with a warning |
+| **Database migration** | GitHub, Settings, Secrets and variables, Actions, **repository secrets** | `SUPABASE_ACCESS_TOKEN` (Supabase, Account, Access Tokens), `SUPABASE_PROJECT_REF` (the letters in the project's address), and `SUPABASE_DB_PASSWORD` only if the link step asks |
+| **Deploy** | Same place, **repository secrets** | `VERCEL_TOKEN` (vercel.com/account/tokens), `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` (both in `.vercel/project.json` after you run `vercel link` once on your computer) |
+| **Health check** | Same place, a **repository variable** (the Variables tab) | `SITE_URL`, the live address, for example `https://desk.example.com`. Without it the check is skipped with a warning |
 | **The live app** | Vercel, Project, Settings, Environment Variables, **Production** | Every variable in "Settings the server needs" above. The deploy job pulls these from Vercel and builds with them, so `NEXT_PUBLIC_*` values must be set there before the first release |
 
-Never put these in the repository. The production environment can require you to approve each release.
+Never put these in the repository. They are plain repository secrets on purpose: GitHub environments
+(and their approval step) need a paid plan for private repositories.
 
 ### Set it up once
 
 1. Create the Vercel project and connect it to the GitHub repository (this is what lets Vercel see
    the code and make preview deployments). Add the production variables in Vercel.
 2. On your computer run `npx vercel link`, then read `orgId` and `projectId` from `.vercel/project.json`.
-3. In GitHub create the `production` environment and add the secrets and the `SITE_URL` variable above.
-4. In GitHub, Settings, Branches, protect `main`: require pull requests and the **Checks passed**
-   status. Then only code that passed the checks can reach `main`, and so can go live.
-5. Test the migration part once without changing anything: Actions, Release, Run workflow, leave
-   "dry run" ticked. It lists what would run and does not deploy.
+3. In GitHub, Settings, Secrets and variables, Actions, add the secrets and the `SITE_URL` variable above.
+4. Optional, and only if your plan allows it (branch protection on a private repository needs GitHub
+   Pro): protect `main` and require the **Checks passed** status. You do not need it. The release
+   workflow itself only runs after Checks pass on a push to `main`, so a failing commit can sit on
+   `main` but is never migrated or deployed.
+5. Test the migration part once without changing anything: Actions, Release, Run workflow on `main`,
+   leave "dry run" ticked. (A manual run only works from `main`.) It lists what would run and does not deploy.
 6. Merge to `main`. Watch Actions: Checks, then Release (Apply database migrations, then Deploy to Vercel).
+
+### On the free plans
+
+Everything above works on GitHub Free, Vercel Hobby and Supabase Free. What the free plans change:
+
+- **GitHub Free, private repository:** no environments, no required reviewers, no branch protection.
+  The release does not use them (see step 4). Anyone with write access to the repository can read
+  the repository secrets, so keep write access to the owner.
+- **Vercel Hobby:** cron runs once a day (already how `vercel.json` is set up) and, by Vercel's own
+  terms, the plan is for personal, non-commercial use only. If this app runs your business, read
+  Vercel's fair use guidelines and decide whether Pro ($20 a month) is needed. Nothing here changes
+  if you upgrade later.
+- **Supabase Free:** a project with no activity for about a week is paused. A paused project makes the
+  migration step fail, and the run turns red with nothing deployed. Restore it in the Supabase
+  dashboard and run the Release workflow again. The free plan also has no automatic backups, which is
+  why the Google Sheet copy matters.
 
 ### How it behaves
 
