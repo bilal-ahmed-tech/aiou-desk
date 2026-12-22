@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Printer } from "lucide-react";
 import { Suspense } from "react";
 import DashboardLoading from "../loading";
 import { AttentionPanel } from "@/components/dashboard/attention-panel";
@@ -88,11 +88,19 @@ async function DashboardContent({ searchParams }: DashboardProps) {
           <h1 className="text-xl font-semibold tracking-tight text-foreground">Dashboard</h1>
           <p className="mt-0.5 text-sm text-muted-foreground">{formatDate(new Date().toISOString().slice(0, 10))}</p>
         </div>
-        {/* On a phone the centre tab already starts an enrolment. */}
-        <Link href="/enrolments/new" className={`${buttonVariants({ size: "lg" })} hidden md:inline-flex`}>
-          <Plus aria-hidden="true" />
-          New enrolment
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          {user.role === "owner" ? (
+            <Link href="/admission-form" className={buttonVariants({ variant: "outline", size: "lg" })}>
+              <Printer aria-hidden="true" />
+              Print admission form
+            </Link>
+          ) : null}
+          {/* On a phone the centre tab already starts an enrolment. */}
+          <Link href="/enrolments/new" className={`${buttonVariants({ size: "lg" })} max-md:hidden`}>
+            <Plus aria-hidden="true" />
+            New enrolment
+          </Link>
+        </div>
       </header>
 
       {user.role === "owner" ? (

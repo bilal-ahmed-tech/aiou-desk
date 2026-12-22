@@ -83,11 +83,11 @@ const people = [
   ["Hassan Raza", "Raza Shah", "35204-8889990-2", "Intermediate (FA)", "intermediate", 4, [9000, 9000], "2026-autumn", "confirmed", [18000, 9000, 9000]],
 ].concat(generatedPeople()).map((p, i) => ({ i, name: p[0], father: p[1], cnic: p[2], programme: p[3], code: p[4], sems: p[5], fees: p[6], start: p[7], status: p[8], pays: p[9] }));
 
-const students = people.map((p) => ({ id: uid(100 + p.i), full_name: p.name, father_name: p.father, cnic: p.cnic.replace(/-/g, ""), phone: `0300${String(1234500 + p.i).slice(-7)}`, whatsapp_mode: "same", whatsapp_number: null, email: null, address: "House 12, Street 4, Lahore", district_code: "lahore", tehsil: "Lahore City", referral_name: p.i % 2 ? "Imran" : null, referral_phone: null, notes: null, created_at: ts(40 - p.i), updated_at: ts(10), created_by: ME, version: 1 }));
+const students = people.map((p) => ({ id: uid(100 + p.i), full_name: p.name, father_name: p.father, cnic: p.cnic.replace(/-/g, ""), phone: `0300${String(1234500 + p.i).slice(-7)}`, whatsapp_mode: p.i % 3 === 2 ? "none" : "same_as_phone", whatsapp_number: null, email: p.i % 2 ? `student${p.i}@example.com` : null, address: "House 12, Street 4, Lahore", district_code: "lahore", tehsil: "Lahore City", referral_name: p.i % 2 ? "Imran" : null, referral_phone: null, notes: null, created_at: ts(40 - p.i), updated_at: ts(10), created_by: ME, version: 1 }));
 const admissions = []; const fees = []; const payments = []; const allocs = []; const costs = [];
 people.forEach((p) => {
   const aid = uid(200 + p.i);
-  admissions.push({ id: aid, student_id: students[p.i].id, programme_code: p.code, programme_name: p.programme, delivery_mode: "regular", campus_code: null, semester_count: p.sems, start_session: p.start, status: p.status, cancel_reason: p.status === "cancelled" ? "student_request" : null, cancel_note: null, needs_check: p.i === 1 || (p.i > 8 && p.i % 11 === 0), checked_at: null, checked_by: null, confirmed_on: p.status === "confirmed" ? ago(12 + p.i) : null, submitted_on: ago(30 - p.i), aiou_student_id: p.status === "confirmed" ? `23-AIOU-${1000 + p.i}` : null, notes: null, discount_type: p.i === 3 ? "fixed" : null, discount_value: p.i === 3 ? 2000 : 0, created_at: ts(35 - p.i), updated_at: ts(5), created_by: ME, version: 1, students: { full_name: p.name, father_name: p.father, phone: students[p.i].phone, cnic: students[p.i].cnic } });
+  admissions.push({ id: aid, student_id: students[p.i].id, programme_code: p.code, programme_name: p.programme, delivery_mode: "regular", campus_code: null, semester_count: p.sems, start_session: p.start, status: p.status, cancel_reason: p.status === "cancelled" ? "student_request" : null, cancel_note: null, needs_check: p.i === 1 || (p.i > 8 && p.i % 11 === 0), checked_at: null, checked_by: null, confirmed_on: p.status === "confirmed" ? ago(12 + p.i) : null, submitted_on: ago(30 - p.i), aiou_student_id: p.status === "confirmed" ? `23-AIOU-${1000 + p.i}` : null, notes: null, discount_type: p.i === 3 ? "fixed" : null, discount_value: p.i === 3 ? 2000 : 0, created_at: ts(35 - p.i), updated_at: ts(5), created_by: ME, version: 1, students: { full_name: p.name, father_name: p.father, phone: students[p.i].phone, cnic: students[p.i].cnic, whatsapp_mode: students[p.i].whatsapp_mode, whatsapp_number: null, email: students[p.i].email } });
   p.fees.forEach((f, k) => {
     const sess = k === 0 ? p.start : (p.start.endsWith("autumn") ? `${+p.start.slice(0, 4) + 1}-spring` : `${p.start.slice(0, 4)}-autumn`);
     const disc = p.i === 3 && k === 0 ? 2000 : 0;
@@ -189,7 +189,7 @@ function hitRateLimit(bucket, limit, windowSeconds) {
 }
 
 function match(row, key, expr) {
-  const [op, ...rest] = expr.split("."); const val = rest.join("."); const cell = row[key];
+  const [op, ...rest] = expr.split("."); const val = rest.join("."); const cell = key.includes(".") ? key.split(".").reduce((o, part) => (o == null ? o : o[part]), row) : row[key];
   if (op === "eq") return String(cell) === val; if (op === "neq") return String(cell) !== val;
   if (op === "in") return val.replace(/^\(|\)$/g, "").split(",").map((x) => x.replace(/^"|"$/g, "")).includes(String(cell));
   if (op === "is") return val === "null" ? cell === null || cell === undefined : String(cell) === val;
