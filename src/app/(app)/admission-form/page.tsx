@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AdmissionFormSheet } from "@/components/admission/admission-form-sheet";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,15 @@ const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type Props = { searchParams: Promise<{ q?: string | string[]; admission?: string | string[] }> };
 
-export default async function AdmissionFormPage({ searchParams }: Props) {
+export default function AdmissionFormPage(props: Props) {
+  return (
+    <Suspense fallback={<div className="h-72 rounded-xl border border-border bg-card" aria-hidden="true" />}>
+      <AdmissionFormContent {...props} />
+    </Suspense>
+  );
+}
+
+async function AdmissionFormContent({ searchParams }: Props) {
   const user = await requireActiveUser();
   if (user.role !== "owner") redirect("/dashboard");
 
@@ -33,12 +42,12 @@ export default async function AdmissionFormPage({ searchParams }: Props) {
       <header className="print:hidden">
         <h1 className="text-xl font-semibold tracking-tight">Print admission form</h1>
         <p className="mt-1 max-w-xl text-sm text-muted-foreground">
-          Pick an admission to preview the form. It shows only the name, phone number, WhatsApp number and
-          email. Anything not filled in is left as a blank line.
+          Pick an admission to preview the form. It shows the student details, programme, education and
+          photo, like a board admission slip. No fees, commission or notes are shown. Anything not filled in is left blank.
         </p>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] print:block">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] print:block">
         <aside aria-label="Choose an admission" className="h-fit space-y-4 rounded-xl border border-border bg-card p-4 print:hidden">
           <form action="/admission-form" method="get" className="space-y-1.5">
             <Label htmlFor="form-search">Name or phone</Label>
@@ -75,7 +84,7 @@ export default async function AdmissionFormPage({ searchParams }: Props) {
           )}
         </aside>
 
-        <section aria-label="Preview">
+        <section aria-label="Preview" className="min-w-0">
           {chosen === null ? (
             <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground print:hidden">
               Choose an admission to see the form here.
