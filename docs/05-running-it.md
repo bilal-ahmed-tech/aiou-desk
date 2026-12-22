@@ -96,7 +96,7 @@ Do these in order. The development project is for testing. Use a separate projec
    refuses to remove or turn off the last active owner.
 
 4. **Add assistants** from the Team page.
-5. **Deploy to Vercel.** Set every variable above, including `SUPABASE_SERVICE_ROLE_KEY` (the rate
+5. **Deploy to Vercel.** Follow "Releases (fully automatic)" below. Set every variable above, including `SUPABASE_SERVICE_ROLE_KEY` (the rate
    limits need it) and `CRON_SECRET`. Leave `RATE_LIMIT_DISABLED` empty. Set `NEXT_PUBLIC_SITE_URL` to your real address.
 6. **Backup.** Make a Google service account, copy its JSON into `GOOGLE_SERVICE_ACCOUNT_JSON`,
    create a Google Sheet, share it with the service account email as editor, then on the Backup
@@ -155,32 +155,58 @@ reachable by their old hashes on GitHub for a while until GitHub cleans them up.
 - Moving file storage to Cloudflare R2 was looked at (about half a day to a day of work) and set
   aside for now.
 
-## Database changes after launch (automatic migrations)
+## Releases (fully automatic)
 
-Vercel only builds and hosts the app. It never touches the database. A GitHub workflow
-(`.github/workflows/release.yml`) does that part: every time the checks pass on `main`, it runs
-`pnpm db:migrate`, which applies only the migrations the production database does not have yet.
+Pushing to `main` is the whole release. Nothing is clicked:
 
-Set it up once:
+```
+push to main -> Checks pass -> database migrations -> deploy to Vercel -> health check
+```
 
-1. In GitHub, open Settings, Environments, and create an environment called `production`.
-2. Add two secrets to it: `SUPABASE_ACCESS_TOKEN` (a personal access token from Supabase, Account,
-   Access Tokens) and `SUPABASE_PROJECT_REF` (the letters in the production project's address). Add
-   `SUPABASE_DB_PASSWORD` only if the link step asks for it.
-3. Optional: add yourself as a required reviewer on that environment to approve each release.
-4. Test it once without changing anything: Actions, Release, Run workflow, leave "dry run" ticked.
-   It lists what would run.
+`.github/workflows/release.yml` does it, one step after the other. If a step fails, the steps after it
+do not run, so a broken change never goes live, and the app never goes live ahead of the database it
+needs. Vercel's own deploy of `main` is switched off in `vercel.json` so there is only one way in.
+Other branches still get Vercel preview deployments. Pull requests and forks never run this workflow.
 
-How it behaves:
+### What each part needs
 
-- Nothing pending: it says "Already up to date" and stops.
-- A migration fails: it stops there and the run turns red. Later migrations do not run.
+| Part | Where you set it | What |
+| --- | --- | --- |
+| **Checks** (`ci.yml`) | Nowhere. It needs no secrets | Optional repository variables `CI_*`, listed above |
+| **Database migration** | GitHub, Settings, Environments, `production`, **secrets** | `SUPABASE_ACCESS_TOKEN` (Supabase, Account, Access Tokens), `SUPABASE_PROJECT_REF` (the letters in the project's address), and `SUPABASE_DB_PASSWORD` only if the link step asks |
+| **Deploy** | Same environment, **secrets** | `VERCEL_TOKEN` (vercel.com/account/tokens), `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` (both in `.vercel/project.json` after you run `vercel link` once on your computer) |
+| **Health check** | Same environment, **variable** | `SITE_URL`, the live address, for example `https://desk.example.com`. Without it the check is skipped with a warning |
+| **The live app** | Vercel, Project, Settings, Environment Variables, **Production** | Every variable in "Settings the server needs" above. The deploy job pulls these from Vercel and builds with them, so `NEXT_PUBLIC_*` values must be set there before the first release |
+
+Never put these in the repository. The production environment can require you to approve each release.
+
+### Set it up once
+
+1. Create the Vercel project and connect it to the GitHub repository (this is what lets Vercel see
+   the code and make preview deployments). Add the production variables in Vercel.
+2. On your computer run `npx vercel link`, then read `orgId` and `projectId` from `.vercel/project.json`.
+3. In GitHub create the `production` environment and add the secrets and the `SITE_URL` variable above.
+4. In GitHub, Settings, Branches, protect `main`: require pull requests and the **Checks passed**
+   status. Then only code that passed the checks can reach `main`, and so can go live.
+5. Test the migration part once without changing anything: Actions, Release, Run workflow, leave
+   "dry run" ticked. It lists what would run and does not deploy.
+6. Merge to `main`. Watch Actions: Checks, then Release (Apply database migrations, then Deploy to Vercel).
+
+### How it behaves
+
+- Nothing pending: the migration step says "Already up to date" and the deploy goes on.
+- A migration fails: the run turns red and nothing is deployed. The live site stays on the old version.
 - A migration is missing in the middle (someone changed the database by hand): it refuses and says
   which one, instead of guessing.
+- The health check fails after the deploy: the run turns red with the deployment address. The site
+  has the new version, so go back with `npx vercel rollback` (or Vercel, Deployments, the previous
+  one, Promote). Rolling back does not undo migrations, which is why they are written to be additive.
 - It never creates the owner. `pnpm db:migrate --bootstrap` does that, once, on a new project, after
   you edit `db/bootstrap-owner.sql`.
+- The Vercel command line is pinned to one version in `release.yml` (`VERCEL_CLI`), because that job
+  holds the production token. Update it on purpose.
 
-The migration finishes in seconds and Vercel's build takes minutes, so the database is ready first.
-It is not locked in that order, so write every migration so the old app still works with it:
-add a column or function first, switch the app to it in the next release, remove the old one later.
-Pull requests and the `integration/all-features` branch never run this workflow.
+Write every migration so the old app still works with it: add a column or function first, switch
+the app to it in the next release, remove the old one later. The old app runs for the few seconds
+between the migration and the deploy, and after a rollback.
+
