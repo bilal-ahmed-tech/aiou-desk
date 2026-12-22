@@ -199,7 +199,8 @@ function Shell({
   title: string;
   date: string;
   duplicate: boolean;
-  issuedBy: string;
+  /** Null leaves the "Issued by" line off. */
+  issuedBy: string | null;
   children: React.ReactNode;
 }) {
   return (
@@ -211,7 +212,7 @@ function Shell({
         <Text style={s.subtitle}>{date}</Text>
       </View>
       {children}
-      <Text style={s.footer}>Issued by {issuedBy}</Text>
+      {issuedBy !== null ? <Text style={s.footer}>Issued by {issuedBy}</Text> : null}
     </Page>
   );
 }
@@ -228,6 +229,7 @@ export function ReceiptPdfDoc({
   date,
   duplicate,
   issuedBy,
+  showMethod = true,
 }: {
   receiptNo: string;
   paidOn: string;
@@ -239,17 +241,19 @@ export function ReceiptPdfDoc({
   paidTo: string | null;
   date: string;
   duplicate: boolean;
-  issuedBy: IssuedBy;
+  /** The ready "Issued by" text, or null to leave the line off. */
+  issuedBy: string | null;
+  showMethod?: boolean;
 }) {
   return (
     <Document>
-      <Shell title="Payment receipt" date={date} duplicate={duplicate} issuedBy={issuedByText(issuedBy)}>
+      <Shell title="Payment receipt" date={date} duplicate={duplicate} issuedBy={issuedBy}>
         <View style={s.info}>
           <InfoRow label="Receipt no." value={receiptNo} />
           <InfoRow label="Student" value={studentName} />
           <InfoRow label="Programme" value={programme} />
           <InfoRow label="Paid on" value={formatDate(paidOn)} />
-          <InfoRow label="Method" value={paymentMethodLabel(method)} />
+          {showMethod ? <InfoRow label="Method" value={paymentMethodLabel(method)} /> : null}
         </View>
         <View style={[s.totals, { marginTop: 16 }]}>
           <View style={[s.totalRow, s.totalMain]}>

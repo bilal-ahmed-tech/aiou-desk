@@ -96,7 +96,8 @@ Do these in order. The development project is for testing. Use a separate projec
    refuses to remove or turn off the last active owner.
 
 4. **Add assistants** from the Team page.
-5. **Deploy to Vercel.** Set every variable above. Set `NEXT_PUBLIC_SITE_URL` to your real address.
+5. **Deploy to Vercel.** Set every variable above, including `SUPABASE_SERVICE_ROLE_KEY` (the rate
+   limits need it) and `CRON_SECRET`. Leave `RATE_LIMIT_DISABLED` empty. Set `NEXT_PUBLIC_SITE_URL` to your real address.
 6. **Backup.** Make a Google service account, copy its JSON into `GOOGLE_SERVICE_ACCOUNT_JSON`,
    create a Google Sheet, share it with the service account email as editor, then on the Backup
    page paste the link, choose a frequency and press **Sync now**. `vercel.json` already calls
@@ -106,7 +107,9 @@ Do these in order. The development project is for testing. Use a separate projec
    automatic database backups. The Google Sheet copy is your safety net, so keep it running. The
    paid plan adds leaked password protection and daily backups.
 9. **Check.** Open `/api/health`, sign in, enrol a test student, record a payment, print a voucher,
-   press Sync now, then delete the test.
+   press Sync now, then delete the test. Also type a wrong password seven times for one email: the
+   seventh try must say "Too many tries". If it never does, check `SUPABASE_SERVICE_ROLE_KEY` and
+   the Vercel logs for "Rate limiting is not active".
 10. Replace `public/images/campus.jpg` with a real photo you may use, if you have one.
 
 ## Looking after it
