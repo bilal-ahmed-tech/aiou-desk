@@ -4,8 +4,8 @@
 //
 //   (stand-in on 54321, app built against it and started)   node scripts/app-tour-e2e.mjs
 import { chromium } from "@playwright/test";
+import { BASE_URL as BASE, LOGIN_EMAIL, LOGIN_PASSWORD } from "./config.mjs";
 
-const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const uuid = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const pass = [];
 const fail = [];
@@ -24,8 +24,8 @@ page.on(
 page.on("pageerror", (e) => errors.push(`${page.url()} pageerror ${e.message.slice(0, 120)}`));
 
 await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
-await page.getByLabel(/email/i).fill("owner@example.com");
-await page.getByLabel(/password/i).fill("stand-in-password");
+await page.getByLabel(/email/i).fill(LOGIN_EMAIL);
+await page.getByLabel(/password/i).fill(LOGIN_PASSWORD);
 await Promise.all([
   page.waitForURL(/\/dashboard/, { timeout: 90_000 }),
   page.getByRole("button", { name: /sign in/i }).click(),

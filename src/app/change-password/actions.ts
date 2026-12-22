@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { newPasswordSchema } from "@/lib/password";
 import { CHANGE_NOTICE } from "@/lib/password-flow";
 import { requireUser } from "@/lib/auth";
+import { limitError } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 export interface ChangePasswordState {
@@ -12,7 +13,9 @@ export interface ChangePasswordState {
 
 /** Sets the signed-in person's own password, clears the "must change" flag and ends their other sessions. */
 export async function changePassword(_prev: ChangePasswordState, formData: FormData): Promise<ChangePasswordState> {
-  await requireUser();
+  const user = await requireUser();
+  const blocked = await limitError("passwordChange", user.id);
+  if (blocked) return { error: blocked };
   const password = formData.get("password");
   const confirm = formData.get("confirm");
   if (typeof password !== "string" || typeof confirm !== "string") return { error: "Enter the new password twice." };

@@ -12,14 +12,17 @@
 //   MOCK_ROLE=off ...                                an assistant the owner turned off (no-access page)
 //
 // Start the app against it:
-//   NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=stand_in pnpm dev -p 3111
+//   NEXT_PUBLIC_SUPABASE_URL=$MOCK_URL NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=stand_in pnpm dev   (see .env.example)
 // It ignores most filters and ordering; it is for layout checks, not for testing queries.
 import http from "node:http";
 import crypto from "node:crypto";
+import { MOCK_URL, MOCK_PORT, LOGIN_EMAIL } from "../config.mjs";
 const OWNER = "11111111-1111-4111-8111-111111111111";
 const ASSIST = "22222222-2222-4222-8222-222222222222";
 const ROWS = Math.min(Math.max(Number(process.env.ROWS ?? 0) || 0, 0), 20000);
-const PORT = Number(process.env.PORT ?? 54321);
+const PORT = MOCK_PORT;
+const OWNER_EMAIL = LOGIN_EMAIL;
+const ASSIST_EMAIL = "assistant@example.com";
 const ROLE = ["assistant", "none", "off"].includes(process.env.MOCK_ROLE ?? "") ? process.env.MOCK_ROLE : "owner";
 const ME = ROLE === "owner" ? OWNER : ASSIST;
 const uid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -162,15 +165,28 @@ DB.fee_items = DB.fee_items.map((f) => ({ ...f, semester_costs: costs.filter((c)
 
 const secret = "screenshot-secret";
 const b64 = (o) => Buffer.from(typeof o === "string" ? o : JSON.stringify(o)).toString("base64url");
-function jwt() { const h = b64({ alg: "HS256", typ: "JWT" }); const now = Math.floor(Date.now() / 1000); const p = b64({ iss: "http://127.0.0.1:54321/auth/v1", sub: ME, aud: "authenticated", role: "authenticated", email: ROLE === "owner" ? "owner@example.com" : "assistant@example.com", iat: now, exp: now + 86400 * 30, session_id: uid(1), aal: "aal1", amr: [{ method: "password", timestamp: now }], is_anonymous: false }); const sig = crypto.createHmac("sha256", secret).update(`${h}.${p}`).digest("base64url"); return `${h}.${p}.${sig}`; }
-const user = () => ({ id: ME, aud: "authenticated", role: "authenticated", email: ROLE === "owner" ? "owner@example.com" : "assistant@example.com", app_metadata: {}, user_metadata: {}, created_at: ts(90), is_anonymous: false });
+function jwt() { const h = b64({ alg: "HS256", typ: "JWT" }); const now = Math.floor(Date.now() / 1000); const p = b64({ iss: `${MOCK_URL}/auth/v1`, sub: ME, aud: "authenticated", role: "authenticated", email: ROLE === "owner" ? OWNER_EMAIL : ASSIST_EMAIL, iat: now, exp: now + 86400 * 30, session_id: uid(1), aal: "aal1", amr: [{ method: "password", timestamp: now }], is_anonymous: false }); const sig = crypto.createHmac("sha256", secret).update(`${h}.${p}`).digest("base64url"); return `${h}.${p}.${sig}`; }
+const user = () => ({ id: ME, aud: "authenticated", role: "authenticated", email: ROLE === "owner" ? OWNER_EMAIL : ASSIST_EMAIL, app_metadata: {}, user_metadata: {}, created_at: ts(90), is_anonymous: false });
 const session = () => ({ access_token: jwt(), token_type: "bearer", expires_in: 86400 * 30, expires_at: Math.floor(Date.now() / 1000) + 86400 * 30, refresh_token: "mock-refresh", user: user() });
 
 // Enrolment drafts can be written, so the draft flow can be clicked through for real.
 // It mirrors the table's rules: no secrets, at most 20 live drafts, version goes up on every change,
 // and a change that quotes an old version matches nothing. Test switches live under /__control.
 DB.enrolment_drafts = [];
-const control = { fail: false };
+const control = { fail: false, limiter: false };
+// Rate limit counter (the real one is public.hit_rate_limit). Off by default so the other scripts,
+// which sign in many times from one address, are not throttled; scripts/rate-limit-e2e.mjs turns it on.
+const rateBuckets = new Map();
+function hitRateLimit(bucket, limit, windowSeconds) {
+  if (!control.limiter) return [{ allowed: true, remaining: limit, retry_after: 0 }];
+  const nowS = Date.now() / 1000;
+  const start = Math.floor(nowS / windowSeconds) * windowSeconds;
+  const key = `${bucket}|${start}`;
+  const hits = (rateBuckets.get(key) ?? 0) + 1;
+  rateBuckets.set(key, hits);
+  const allowed = hits <= limit;
+  return [{ allowed, remaining: Math.max(limit - hits, 0), retry_after: allowed ? 0 : Math.max(Math.ceil(start + windowSeconds - nowS), 1) }];
+}
 
 function match(row, key, expr) {
   const [op, ...rest] = expr.split("."); const val = rest.join("."); const cell = row[key];
@@ -191,6 +207,7 @@ http.createServer((req, res) => {
       if (what === "bump") { const d = DB.enrolment_drafts.find((x) => x.id === arg); if (d) { d.version += 1; d.updated_at = new Date().toISOString(); d.title = d.title + " (other tab)"; } return send(200, d ?? null); }
       if (what === "drafts") return send(200, DB.enrolment_drafts);
       if (what === "fill") { const n = Number(arg) || 0; for (let i = 0; i < n; i++) DB.enrolment_drafts.push({ id: crypto.randomUUID(), owner_id: ME, student_id: null, title: "Filler " + i, step: 0, data: { fullName: "Filler " + i }, version: 1, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), expires_at: new Date(Date.now() + 30 * 864e5).toISOString() }); return send(200, { count: DB.enrolment_drafts.length }); }
+      if (what === "limiter") { control.limiter = arg === "on"; if (arg === "reset") rateBuckets.clear(); return send(200, control); }
       if (what === "reset") { DB.enrolment_drafts.length = 0; control.fail = false; return send(200, {}); }
       return send(404, {});
     }
@@ -218,7 +235,7 @@ http.createServer((req, res) => {
     if (path === "/auth/v1/token") {
       // Like the real service, refuse an email that is not one of the two accounts it knows.
       let login = {}; try { login = JSON.parse(buf || "{}"); } catch {}
-      const known = ["owner@example.com", "assistant@example.com"];
+      const known = [OWNER_EMAIL, ASSIST_EMAIL].map((e) => e.toLowerCase());
       if (login.email && !known.includes(String(login.email).toLowerCase())) return send(400, { code: 400, error_code: "invalid_credentials", msg: "Invalid login credentials" });
       return send(200, session());
     }
@@ -240,7 +257,7 @@ http.createServer((req, res) => {
       res.writeHead(200, { "content-type": isPdf ? "application/pdf" : "image/png" }); return res.end(isPdf ? pdf : png);
     }
     if (path.startsWith("/auth/v1/")) return send(200, {});
-    if (path.startsWith("/rest/v1/rpc/")) { const fn = path.split("/").pop(); if (fn === "dashboard_by_month") return send(200, months); if (fn === "suggest_fees") return send(200, []); if (fn === "storage_status") return send(200, { files_bytes: STORAGE_BYTES, files_count: STORAGE_BYTES === 0 ? 0 : 412, db_bytes: 38 * MB, limit_bytes: 1024 * MB });
+    if (path.startsWith("/rest/v1/rpc/")) { const fn = path.split("/").pop(); if (fn === "hit_rate_limit") { let a = {}; try { a = JSON.parse(buf || "{}"); } catch {} return send(200, hitRateLimit(String(a.p_bucket), Number(a.p_limit), Number(a.p_window_seconds))); } if (fn === "dashboard_by_month") return send(200, months); if (fn === "suggest_fees") return send(200, []); if (fn === "storage_status") return send(200, { files_bytes: STORAGE_BYTES, files_count: STORAGE_BYTES === 0 ? 0 : 412, db_bytes: 38 * MB, limit_bytes: 1024 * MB });
       if (fn === "add_document") {
         // Same rule as the database function: a new file of the same kind replaces the current one.
         let a = {}; try { a = JSON.parse(buf || "{}"); } catch {}

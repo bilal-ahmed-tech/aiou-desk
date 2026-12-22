@@ -3,6 +3,7 @@
 import { createClient as createAnonClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireActiveUser } from "@/lib/auth";
+import { supabaseEnv } from "@/lib/env";
 import { generateRecoveryCodes } from "@/lib/password";
 import { fail, ok, type ActionResult } from "@/lib/result";
 import { createAuthAdminClient } from "@/lib/supabase/auth-admin";
@@ -22,11 +23,8 @@ export async function makeRecoveryCodes(input: unknown): Promise<ActionResult<{ 
   if (admin === null) return fail({ code: "P0001", message: "Recovery codes are not set up on this server yet." });
 
   // Check the password with a throwaway client so this session and its cookies are left alone.
-  const checker = createAnonClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    { auth: { persistSession: false, autoRefreshToken: false } },
-  );
+  const { url, publishableKey } = supabaseEnv();
+  const checker = createAnonClient(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { error: passwordError } = await checker.auth.signInWithPassword({
     email: user.email,
     password: parsed.data.currentPassword,

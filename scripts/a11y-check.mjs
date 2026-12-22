@@ -9,10 +9,8 @@
  */
 import { chromium } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { BASE_URL as BASE, LOGIN_EMAIL as EMAIL, LOGIN_PASSWORD as PASSWORD } from "./config.mjs";
 
-const BASE = process.env.BASE_URL ?? "http://localhost:3000";
-const EMAIL = process.env.SWEEP_EMAIL ?? "owner@example.com";
-const PASSWORD = process.env.SWEEP_PASSWORD ?? "stand-in-password";
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
   return i > -1 ? process.argv[i + 1] : fallback;

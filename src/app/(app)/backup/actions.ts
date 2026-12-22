@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireActiveUser } from "@/lib/auth";
 import { readStudentCsv, type ImportProblem } from "@/lib/import-students";
+import { limitError } from "@/lib/rate-limit";
 import { fail, ok, type ActionResult } from "@/lib/result";
 import { createClient } from "@/lib/supabase/server";
 
@@ -18,6 +19,8 @@ export interface ImportSummary {
 export async function importStudents(formData: FormData): Promise<ActionResult<ImportSummary>> {
   const user = await requireActiveUser();
   if (user.role !== "owner") return fail({ code: "42501", message: "Only the owner can import." });
+  const wait = await limitError("import", user.id);
+  if (wait) return fail({ code: "P0001", message: wait });
 
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return fail({ code: "P0001", message: "Choose a CSV file." });

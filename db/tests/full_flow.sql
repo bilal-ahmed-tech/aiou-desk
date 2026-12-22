@@ -1,7 +1,8 @@
 -- AIOU Desk: full business-flow test (discounts, objections, checks, refunds, cancelling,
 -- moving a payment, pay-by dates, and who may do what). Not run automatically.
 --
--- How to run: Supabase SQL editor. Put the owner's and an assistant's auth user ids below.
+-- How to run: Supabase SQL editor, against a test database with one active owner and one
+-- active assistant in public.profiles (it looks both up itself).
 -- Everything runs in one transaction and ends with a deliberate error, so nothing is kept.
 -- A failed check stops the script and says which one. A clean run ends with
 -- "ROLLBACK RESULT: all N checks passed".
@@ -24,18 +25,26 @@ exception when others then
 end $f$;
 
 begin;
+-- Look the two test users up once, before the role switch (profiles are not readable
+-- as an anonymous caller). Needs one active owner and one active assistant.
+select set_config('test.owner', (select id::text from public.profiles where role = 'owner' and is_active limit 1), true),
+       set_config('test.assistant', (select id::text from public.profiles where role = 'assistant' and is_active limit 1), true);
+
 set local role authenticated;
 
 do $$
 declare
-  u_owner constant uuid := 'dcaeb70f-daa7-4668-b337-e223aca519c5';
-  u_asst  constant uuid := '0b4ba095-c1b6-419a-a712-84cb4addc479';
+  u_owner constant uuid := nullif(current_setting('test.owner', true), '')::uuid;
+  u_asst  constant uuid := nullif(current_setting('test.assistant', true), '')::uuid;
   checks integer := 0;
   a1 uuid; a2 uuid; a3 uuid;
   f1 uuid; f2 uuid;
   p1 uuid; p2 uuid; ob uuid; rf uuid;
   n integer; v numeric; st public.admission_status;
 begin
+  if u_owner is null or u_asst is null then
+    raise exception 'Needs one active owner and one active assistant in public.profiles';
+  end if;
   perform pg_temp.as_user(u_owner);
 
   -- 1. Enrol with a fixed discount of 2,000 on a two-semester first year of 10,000 each.

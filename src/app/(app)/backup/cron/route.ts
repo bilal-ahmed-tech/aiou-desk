@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { syncToSheet } from "@/lib/backup-sync";
+import { cronSecret } from "@/lib/env";
 import { isDue, isFrequency } from "@/lib/backup-schedule";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -16,8 +17,8 @@ function sameSecret(given: string, expected: string): boolean {
  * Protected by CRON_SECRET, sent as "Authorization: Bearer <secret>".
  */
 export async function GET(request: NextRequest) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) return new NextResponse("Not set up.", { status: 503 });
+  const secret = cronSecret();
+  if (secret === null) return new NextResponse("Not set up.", { status: 503 });
   const given = (request.headers.get("authorization") ?? "").replace(/^Bearer /, "");
   if (!sameSecret(given, secret)) return new NextResponse("Not allowed.", { status: 401 });
 

@@ -10,6 +10,7 @@ import {
   cleanFileName,
   sniffMime,
 } from "@/lib/documents";
+import { limitError } from "@/lib/rate-limit";
 import { fail, ok, type ActionResult } from "@/lib/result";
 import { createClient } from "@/lib/supabase/server";
 import type { Enums } from "@/lib/supabase/types";
@@ -28,7 +29,9 @@ const fieldsSchema = z
 
 /** Uploads a student document to private storage. An earlier file of the same kind is kept as replaced. */
 export async function uploadDocument(formData: FormData): Promise<ActionResult> {
-  await requireActiveUser();
+  const user = await requireActiveUser();
+  const wait = await limitError("upload", user.id);
+  if (wait) return fail({ code: "P0001", message: wait });
 
   const parsed = fieldsSchema.safeParse({
     admissionId: formData.get("admissionId") ?? undefined,

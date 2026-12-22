@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@db/types/database.types";
+import { serviceRoleKey, supabaseEnv } from "@/lib/env";
 
 /**
  * A service-role client used ONLY for Supabase Auth admin calls, such as creating a team
@@ -8,9 +9,9 @@ import type { Database } from "@db/types/database.types";
  * on the server and never reaches the browser.
  */
 export function createAuthAdminClient() {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!key) return null;
-  return createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, key, {
+  const key = serviceRoleKey();
+  if (key === null) return null;
+  return createClient<Database>(supabaseEnv().url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

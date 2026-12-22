@@ -818,6 +818,25 @@ export type Database = {
         }
         Relationships: []
       }
+      rate_limits: {
+        Row: {
+          bucket: string
+          hits: number
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          bucket: string
+          hits?: number
+          window_start: string
+        }
+        Update: {
+          bucket?: string
+          hits?: number
+          window_start?: string
+        }
+        Relationships: []
+      }
       receipt_counter: {
         Row: {
           id: boolean
@@ -2074,6 +2093,14 @@ export type Database = {
           p_student_fees: number[]
         }
         Returns: number
+      }
+      hit_rate_limit: {
+        Args: { p_bucket: string; p_limit: number; p_window_seconds: number }
+        Returns: {
+          allowed: boolean
+          remaining: number
+          retry_after: number
+        }[]
       }
       ledger_totals: {
         Args: { p_from?: string; p_to?: string }

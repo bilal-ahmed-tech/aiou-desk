@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { DOCUMENT_TYPES, contentDisposition } from "@/lib/documents";
+import { limitResponse } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -21,6 +22,8 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   if (!user) return text("Sign in first.", 401);
   // The same rule as every page: an active member of staff with a role.
   if (user.role === null || !user.isActive) return text("You do not have access.", 403);
+  const limited = await limitResponse("fileView", user.id);
+  if (limited) return limited;
 
   const supabase = await createClient();
 

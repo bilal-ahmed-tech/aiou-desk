@@ -148,7 +148,7 @@ No Supabase yet? `pnpm stand-in` starts a fake one with made up students. More i
 | ------------------------------------------------------------------ | ----------------------------------------------------------- |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase address and public key                             |
 | `NEXT_PUBLIC_SITE_URL`                                             | The public address, for share cards, the sitemap and search |
-| `SUPABASE_SERVICE_ROLE_KEY`                                        | Server only. Backup, password reset, recovery codes         |
+| `SUPABASE_SERVICE_ROLE_KEY`                                        | Server only. Backup, password reset, recovery codes, rate limits |
 | `CRON_SECRET`                                                      | Lets the daily scheduler call `/backup/cron`               |
 | `GOOGLE_SERVICE_ACCOUNT_JSON`                                      | The Google key for the sheet backup, as one line of JSON    |
 
@@ -157,8 +157,9 @@ Never commit `.env.local`. The full list, with the test only settings, is in
 
 ## How it is checked
 
-Unit tests (287), SQL tests for the money rules, browser tests, a tour of every page and student
-tab, an accessibility check on 19 pages, a layout sweep from 280 to 2500 pixels in light and dark,
+Unit tests (339), SQL tests for the money and rate limit rules, browser tests, a tour of every page
+and student tab, a crawl of every page in dev mode for hydration and React warnings, a sign-in and
+download rate limit test, an accessibility check on 19 pages, a layout sweep from 280 to 2500 pixels in light and dark,
 photo shrinking and drafts tests, and a dependency audit. `.github/workflows/ci.yml` runs them on
 every push to `main` and `integration/all-features`. One job, **Checks passed**, is the gate.
 Details and honest limits are in [docs/06 Testing](docs/06-testing.md).

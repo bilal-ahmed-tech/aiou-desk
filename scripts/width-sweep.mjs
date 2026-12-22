@@ -35,6 +35,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "@playwright/test";
+import { BASE_URL, MOCK_URL, LOGIN_EMAIL as EMAIL, LOGIN_PASSWORD as PASSWORD } from "./config.mjs";
 
 // ---------- options ----------
 const args = process.argv.slice(2);
@@ -43,15 +44,13 @@ const flag = (name, fallback) => {
   if (i >= 0 && args[i + 1] !== undefined && !args[i + 1].startsWith("--")) return args[i + 1];
   return process.env[`SWEEP_${name.toUpperCase().replace(/-/g, "_")}`] ?? fallback;
 };
-const BASE = (flag("base-url", process.env.BASE_URL ?? "http://localhost:3111")).replace(/\/$/, "");
+const BASE = (flag("base-url", BASE_URL)).replace(/\/$/, "");
 const MODE = flag("mode", "quick") === "full" ? "full" : "quick";
 const SEED = Number(flag("seed", 1214)) || 1214;
 const RANDOM_COUNT = Number(flag("random", 24)) || 24;
 const SHOTS = ["all", "fail", "none"].includes(flag("shots", "all")) ? flag("shots", "all") : "all";
 const CONCURRENCY = Math.max(1, Number(flag("concurrency", 4)) || 4);
 const ONLY = (flag("pages", "") || "").split(",").map((x) => x.trim()).filter(Boolean);
-const EMAIL = process.env.SWEEP_EMAIL ?? "owner@example.com";
-const PASSWORD = process.env.SWEEP_PASSWORD ?? "stand-in-password";
 const STAMP = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
 const OUT = path.resolve(flag("out", "sweep-output"), STAMP);
 
@@ -374,7 +373,7 @@ async function discover(browser, state) {
   };
   // The stand-in can make a few drafts on request, so the draft pages have something to show.
   try {
-    const mock = process.env.MOCK_URL ?? "http://127.0.0.1:54321";
+    const mock = MOCK_URL;
     await fetch(`${mock}/__control/reset`);
     await fetch(`${mock}/__control/fill/3`);
     const drafts = await (await fetch(`${mock}/__control/drafts`)).json();

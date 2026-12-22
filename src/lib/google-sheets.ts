@@ -1,4 +1,5 @@
 import { createSign } from "node:crypto";
+import { googleServiceAccountJson } from "@/lib/env";
 
 interface ServiceAccount {
   client_email: string;
@@ -7,8 +8,8 @@ interface ServiceAccount {
 
 /** The Google service account from the environment, or null when it is not set up. */
 export function readServiceAccount(): ServiceAccount | null {
-  const raw = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
-  if (!raw) return null;
+  const raw = googleServiceAccountJson();
+  if (raw === null) return null;
   try {
     const parsed = JSON.parse(raw) as Partial<ServiceAccount>;
     if (typeof parsed.client_email !== "string" || typeof parsed.private_key !== "string") return null;

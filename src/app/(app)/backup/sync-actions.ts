@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requireActiveUser } from "@/lib/auth";
 import { FREQUENCIES, isFrequencyAvailable, parseSheetId } from "@/lib/backup-schedule";
 import { syncToSheet } from "@/lib/backup-sync";
+import { limitError } from "@/lib/rate-limit";
 import { fail, ok, type ActionResult } from "@/lib/result";
 import { createClient } from "@/lib/supabase/server";
 
@@ -43,6 +44,8 @@ export async function saveSyncSettings(input: unknown): Promise<ActionResult> {
 export async function syncNow(): Promise<ActionResult<string>> {
   const user = await requireActiveUser();
   if (user.role !== "owner") return fail({ code: "42501", message: "Only the owner can copy to the sheet." });
+  const wait = await limitError("syncNow", user.id);
+  if (wait) return fail({ code: "P0001", message: wait });
 
   const supabase = await createClient();
   const { data, error } = await supabase.from("settings").select("backup_sheet_id").eq("id", true).maybeSingle();

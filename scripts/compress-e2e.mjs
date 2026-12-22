@@ -9,10 +9,8 @@
  * Needs the app running against the stand-in backend (any sign-in works there).
  */
 import { chromium } from "@playwright/test";
+import { BASE_URL as BASE, LOGIN_EMAIL as EMAIL, LOGIN_PASSWORD as PASSWORD } from "./config.mjs";
 
-const BASE = process.env.BASE_URL ?? "http://localhost:3000";
-const EMAIL = process.env.SWEEP_EMAIL ?? "owner@example.com";
-const PASSWORD = process.env.SWEEP_PASSWORD ?? "stand-in-password";
 const uuid = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 
 let failures = 0;

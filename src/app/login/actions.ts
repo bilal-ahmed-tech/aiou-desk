@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { EXPIRED_TEMP } from "@/lib/password-flow";
+import { clientIp, limitError } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 export async function signIn(formData: FormData) {
@@ -11,6 +12,12 @@ export async function signIn(formData: FormData) {
   if (typeof email !== "string" || typeof password !== "string") {
     redirect(`/login?error=${encodeURIComponent("Enter your email and password.")}`);
   }
+
+  // Too many tries from this address, or for this email from this address, are refused before
+  // the password is even checked. Per address, so a stranger cannot lock the owner out.
+  const ip = await clientIp();
+  const blocked = (await limitError("loginIp", ip)) ?? (await limitError("loginPair", `${email}|${ip}`));
+  if (blocked) redirect(`/login?error=${encodeURIComponent(blocked)}`);
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });

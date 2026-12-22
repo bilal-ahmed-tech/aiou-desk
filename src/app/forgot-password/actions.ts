@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { newPasswordSchema } from "@/lib/password";
 import { RESET_NOTICE } from "@/lib/password-flow";
+import { clientIp, limitError } from "@/lib/rate-limit";
 import { createAuthAdminClient } from "@/lib/supabase/auth-admin";
 
 export interface RecoverState {
@@ -34,6 +35,10 @@ export async function recoverOwner(_prev: RecoverState, formData: FormData): Pro
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the details." };
   const d = parsed.data;
   if (d.password !== d.confirm) return { error: "The two passwords are not the same." };
+
+  // The database locks one email after five wrong tries; this also stops guessing across many emails.
+  const blocked = await limitError("recoverIp", await clientIp());
+  if (blocked) return { error: blocked };
 
   const admin = createAuthAdminClient();
   if (admin === null) return { error: "Recovery is not set up on this server yet." };

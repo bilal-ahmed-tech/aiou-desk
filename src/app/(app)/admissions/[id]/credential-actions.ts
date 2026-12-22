@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireActiveUser } from "@/lib/auth";
+import { limitError } from "@/lib/rate-limit";
 import { fail, ok, type ActionResult } from "@/lib/result";
 import { createClient } from "@/lib/supabase/server";
 
@@ -44,6 +45,8 @@ export async function revealCredential(
   if (user.role !== "owner") {
     return fail({ code: "42501", message: "Only the owner can see a password." });
   }
+  const wait = await limitError("revealPassword", user.id);
+  if (wait) return fail({ code: "P0001", message: wait });
   const parsed = revealSchema.safeParse(input);
   if (!parsed.success) return fail({ code: "P0001", message: "Check the request." });
 
