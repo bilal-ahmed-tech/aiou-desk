@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DuplicateBadge } from "@/components/voucher/duplicate-badge";
 import { downloadNodeAsPng, downloadPdfFile } from "@/components/voucher/export-files";
-import { issuedByText, type IssuedBy } from "@/lib/issued-by";
+import { issuedByLine, type IssuedBy } from "@/lib/issued-by";
 import { paymentMethodLabel } from "@/data/payment-methods";
 import type { AdmissionDetail, PaymentLine } from "@/lib/admission-detail";
 import { formatDate, formatRupees } from "@/lib/format";
@@ -30,7 +30,10 @@ export function ReceiptView({
   printedBefore: number;
 }) {
   const [showRemaining, setShowRemaining] = useState(true);
+  const [showMethod, setShowMethod] = useState(true);
   const [showPaidTo, setShowPaidTo] = useState(false);
+  const [showIssuerName, setShowIssuerName] = useState(true);
+  const [showIssuerPhone, setShowIssuerPhone] = useState(true);
   const [paidTo, setPaidTo] = useState(initialPaidTo);
   const [printedNow, setPrintedNow] = useState(0);
   const [exporting, setExporting] = useState<"image" | "pdf" | null>(null);
@@ -38,6 +41,7 @@ export function ReceiptView({
   const [pending, start] = useTransition();
   const articleRef = useRef<HTMLElement | null>(null);
   const isDuplicate = printedBefore + printedNow > 0;
+  const issuedByShown = issuedByLine(issuedBy, { name: showIssuerName, phone: showIssuerPhone });
 
   function print() {
     setError(null);
@@ -82,7 +86,8 @@ export function ReceiptView({
             paidTo={showPaidTo ? paidTo : null}
             date={formatDate(today)}
             duplicate={isDuplicate}
-            issuedBy={issuedBy}
+            issuedBy={issuedByShown}
+            showMethod={showMethod}
           />
           );
         },
@@ -111,9 +116,25 @@ export function ReceiptView({
             Remaining fee
           </label>
           <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" className="size-4 accent-[var(--color-brand-600)]" checked={showMethod} onChange={() => setShowMethod((v) => !v)} />
+            Payment method
+          </label>
+          <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" className="size-4 accent-[var(--color-brand-600)]" checked={showPaidTo} onChange={() => setShowPaidTo((v) => !v)} />
             Paid to line
           </label>
+        </fieldset>
+        <fieldset className="space-y-2.5">
+          <legend className="mb-2.5 text-sm font-medium text-foreground">Issued by line at the bottom</legend>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" className="size-4 accent-[var(--color-brand-600)]" checked={showIssuerName} onChange={() => setShowIssuerName((v) => !v)} />
+            Teacher name
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" className="size-4 accent-[var(--color-brand-600)]" checked={showIssuerPhone} onChange={() => setShowIssuerPhone((v) => !v)} />
+            Phone number
+          </label>
+          <p className="text-xs text-muted-foreground">Untick both to leave the line off.</p>
         </fieldset>
         {showPaidTo ? (
           <div className="space-y-1.5">
@@ -153,7 +174,7 @@ export function ReceiptView({
           <Row label="Student" value={detail.header.studentName} />
           <Row label="Programme" value={detail.header.programmeName} />
           <Row label="Paid on" value={formatDate(payment.paidOn)} />
-          <Row label="Method" value={paymentMethodLabel(payment.method)} />
+          {showMethod ? <Row label="Method" value={paymentMethodLabel(payment.method)} /> : null}
         </dl>
         <dl className="mt-5 space-y-1 text-sm">
           <div className="flex justify-between border-t-2 border-neutral-900 pt-1 text-base font-semibold">
@@ -170,9 +191,9 @@ export function ReceiptView({
         {showPaidTo ? (
           <p className="mt-10 border-t border-neutral-900 pt-1 text-sm">Paid to: {paidTo}</p>
         ) : null}
-        <p className="mt-8 border-t border-neutral-400 pt-2 text-xs text-neutral-600">
-          Issued by {issuedByText(issuedBy)}
-        </p>
+        {issuedByShown !== null ? (
+          <p className="mt-8 border-t border-neutral-400 pt-2 text-xs text-neutral-600">Issued by {issuedByShown}</p>
+        ) : null}
       </article>
     </div>
   );

@@ -146,7 +146,9 @@ PDF, and (voucher) copied as a picture to paste into WhatsApp.
   the semester each payment went to); Add a Paid to line (a line at the bottom with a name, the
   Settings name by default); Office copy (also shows the AIOU fee and your commission, never for
   the student). Only ticked parts print. At the bottom: Total fee, Paid and **Remaining fee**.
-- **Payment receipt.** One payment. Tick Remaining fee and Paid to line.
+- **Payment receipt.** One payment. Tick what to print: Remaining fee, Payment method, Paid to line (and the name on it),
+  and for the Issued by line at the bottom, Teacher name and Phone number. Untick both to leave the
+  line off. The student name and the amount are always printed. The page, the printout, the image and the PDF all follow the ticks.
 - **Statement.** Every fee and payment of the admission. Tick Office copy if needed.
 - A paper printed again says **Duplicate copy**. A saved print stays exactly as it was even if the
   fees change later.
