@@ -23,6 +23,8 @@
     "test:e2e": "playwright test",
     "sweep": "node scripts/width-sweep.mjs",
     "a11y": "node scripts/a11y-check.mjs",
+    "dev-errors": "node scripts/dev-errors.mjs",
+    "rate-limit-e2e": "node scripts/rate-limit-e2e.mjs",
     "compress-e2e": "node scripts/compress-e2e.mjs",
     "stand-in": "node scripts/stand-in/server.mjs",
     "drafts-e2e": "node scripts/drafts-e2e.mjs",

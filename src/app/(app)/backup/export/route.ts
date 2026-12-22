@@ -2,12 +2,15 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { isDataset, loadDataset, tableToCsv, tableToJson } from "@/lib/backup";
 import { todayInPakistan } from "@/lib/format";
+import { limitResponse } from "@/lib/rate-limit";
 
 /** GET /backup/export?set=students : one table as a CSV file, or JSON with &format=json. Owner only. */
 export async function GET(request: NextRequest) {
   const user = await getCurrentUser();
   if (user === null) return new NextResponse("Sign in first.", { status: 401 });
   if (user.role !== "owner" || !user.isActive) return new NextResponse("Only the owner can download a backup.", { status: 403 });
+  const limited = await limitResponse("download", user.id);
+  if (limited) return limited;
 
   const set = request.nextUrl.searchParams.get("set");
   if (!isDataset(set)) return new NextResponse("Choose a table to download.", { status: 400 });

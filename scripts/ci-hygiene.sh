@@ -51,5 +51,21 @@ if git grep -nIE '[A-Za-z0-9._%+-]+@(gmail|yahoo|hotmail|outlook|icloud|proton)\
   fail "a personal email address is committed"
 fi
 
+# 7. The app reads environment variables in one place only (src/lib/env.ts), so a missing or
+#    malformed value fails with a clear message instead of a crash somewhere else.
+if grep -rnE 'process\.env' src --include='*.ts' --include='*.tsx' | grep -v '^src/lib/env\.ts:' | grep -q .; then
+  grep -rnE 'process\.env' src --include='*.ts' --include='*.tsx' | grep -v '^src/lib/env\.ts:' | cut -c1-120
+  fail "process.env is read outside src/lib/env.ts"
+fi
+
+# 8. Check scripts take their addresses from scripts/config.mjs, never from a literal.
+for f in scripts/*.mjs scripts/stand-in/*.mjs playwright.config.ts; do
+  [ "$f" = "scripts/config.mjs" ] && continue
+  if grep -nE '^[^/]*["`'"'"']https?://(localhost|127\.0\.0\.1)' "$f" | grep -vE '^[0-9]+:\s*(//|\*)' | grep -v 'process\.env\.' | grep -q .; then
+    grep -nE '^[^/]*["`'"'"']https?://(localhost|127\.0\.0\.1)' "$f" | grep -v 'process\.env\.' | cut -c1-110
+    fail "$f hard-codes an address; use scripts/config.mjs"
+  fi
+done
+
 [ "$bad" -eq 0 ] && echo "Repository checks passed."
 exit "$bad"

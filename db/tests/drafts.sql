@@ -5,14 +5,17 @@
 --   password refused; photo key refused; oversize refused; non-object refused; bad step refused;
 --   version now 2, owner unchanged true; stale update rows 0; fresh update rows 1;
 --   21st refused; insert after expiry ok; draft after student delete 0; anon refused.
--- Replace the two ids with your own owner and assistant profile ids.
+-- Needs one active owner and one active assistant in public.profiles; it looks both up itself.
 do $$
 declare
-  u_owner uuid := 'dcaeb70f-daa7-4668-b337-e223aca519c5';
-  u_asst uuid := '0b4ba095-c1b6-419a-a712-84cb4addc479';
+  u_owner uuid := (select id from public.profiles where role = 'owner' and is_active limit 1);
+  u_asst uuid := (select id from public.profiles where role = 'assistant' and is_active limit 1);
   d1 uuid; d2 uuid; n int; v int; o uuid; r text := '';
   stu uuid;
 begin
+  if u_owner is null or u_asst is null then
+    raise exception 'Needs one active owner and one active assistant in public.profiles';
+  end if;
   perform set_config('request.jwt.claims', json_build_object('sub', u_owner, 'role', 'authenticated')::text, true);
   set local role authenticated;
   insert into public.enrolment_drafts (title, step, data) values ('Ayesha', 1, '{"fullName":"Ayesha","cnic":"3520212345671"}') returning id into d1;

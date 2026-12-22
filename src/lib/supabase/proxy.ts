@@ -11,6 +11,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@db/types/database.types";
+import { supabaseEnv } from "@/lib/env";
 
 /** Pages a signed-out person may open. "/" is the public home page and matches only itself. */
 /**
@@ -32,9 +33,10 @@ const PUBLIC_PATHS = [
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
   let response = NextResponse.next({ request });
 
+  const { url, publishableKey } = supabaseEnv();
   const supabase = createServerClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    url,
+    publishableKey,
     {
       cookies: {
         getAll() {

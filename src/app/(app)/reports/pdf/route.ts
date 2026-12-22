@@ -5,12 +5,15 @@ import { YearReportPdf } from "@/components/reports/year-report-pdf";
 import { getCurrentUser } from "@/lib/auth";
 import { issuedByLine, loadYearReport, pdfFileName } from "@/lib/reports";
 import { createClient } from "@/lib/supabase/server";
+import { limitResponse } from "@/lib/rate-limit";
 
 /** GET /reports/pdf?year=2026 : the year report as a PDF file. Owner only. */
 export async function GET(request: NextRequest) {
   const user = await getCurrentUser();
   if (user === null) return new NextResponse("Sign in first.", { status: 401 });
   if (user.role !== "owner" || !user.isActive) return new NextResponse("Only the owner can export.", { status: 403 });
+  const limited = await limitResponse("download", user.id);
+  if (limited) return limited;
 
   const asked = Number(request.nextUrl.searchParams.get("year"));
   if (!Number.isInteger(asked) || asked < 2020 || asked > 2100) {

@@ -9,9 +9,8 @@
 // no secrets stored, offline retry, two-tab conflict (both ways out), the list, delete with a confirm,
 // bad draft ids, and that old plaintext browser drafts are wiped.
 import { chromium } from "@playwright/test";
+import { BASE_URL as BASE, MOCK_URL as MOCK, LOGIN_EMAIL, LOGIN_PASSWORD } from "./config.mjs";
 
-const BASE = process.env.BASE_URL ?? "http://localhost:3111";
-const MOCK = process.env.MOCK_URL ?? "http://127.0.0.1:54321";
 const pass = [];
 const fail = [];
 const check = (name, ok, extra = "") => (ok ? pass : fail).push(ok ? name : `${name}  <-- ${extra}`);
@@ -33,8 +32,8 @@ await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
 await page.evaluate(() => localStorage.setItem("enrolment-draft", JSON.stringify({ lmsPassword: "plain-secret" })));
 await page.reload({ waitUntil: "networkidle" });
 check("old browser draft removed by the sign-in page", (await page.evaluate(() => localStorage.getItem("enrolment-draft"))) === null);
-await page.getByLabel(/email/i).fill("owner@example.com");
-await page.getByLabel(/password/i).fill("not-a-real-password");
+await page.getByLabel(/email/i).fill(LOGIN_EMAIL);
+await page.getByLabel(/password/i).fill(LOGIN_PASSWORD);
 await Promise.all([page.waitForURL(/\/dashboard/, { timeout: 90_000 }), page.getByRole("button", { name: /sign in/i }).click()]);
 
 await page.goto(`${BASE}/enrolments/new`, { waitUntil: "networkidle" });

@@ -30,7 +30,7 @@ src/components/           Parts of each screen, one folder per area
 src/lib/                  Rules and data loading (money, voucher, drafts, backup, status wording)
 src/lib/supabase/         Server, admin (service role) and proxy clients, and generated types
 src/data/                 Lists: programmes, campuses, districts, tehsils, payment methods, labels
-db/migrations/            The whole database, numbered 0001 to 0031
+db/migrations/            The whole database, numbered 0001 to 0032
 db/tests/                 SQL tests that roll themselves back
 scripts/                  Stand-in backend, layout sweep, accessibility check, tours, seed, migrate
 e2e/                      Playwright tests for public pages and the signed in journey
@@ -104,7 +104,8 @@ set_discount, update_fee_item, add_extra_fee, add_year_fees, set_fee_due_date,
 set_admission_status, add_objection, resolve_objection, set_needs_check, mark_checked,
 add_document, set_credential, reveal_credential, remove_credential, add_ledger_entry,
 void_ledger_entry, save_voucher_snapshot, suggest_fees, dashboard_month, dashboard_by_month,
-ledger_totals, storage_status, and the password and recovery helpers. They run with elevated
+ledger_totals, storage_status, hit_rate_limit (server only, see Rate limits below), and the password
+and recovery helpers. They run with elevated
 rights inside the database, check who is calling, and are not callable by anonymous visitors.
 
 ## Security model
@@ -118,15 +119,68 @@ rights inside the database, check who is calling, and are not callable by anonym
 - **Every server action checks the caller** before it touches data, and the database checks again.
 - **Money is append only.** Payments are cancelled, never deleted. Fee, discount, status and
   payment changes write to `audit_log`.
+- **Rate limits.** See the next section. Sign-in, recovery, password change, password reveal,
+  uploads, downloads, import, Sync now, team changes and document views are all counted.
 - **Headers.** A content security policy, frame options and the other standard headers are set on
   every page in `next.config.ts`.
 - **Open routes** are only the landing page, sign in, forgot password, `/api/health`,
   `/backup/cron` (needs `CRON_SECRET`), and the search files (`robots.txt`, `sitemap.xml`,
   `manifest.webmanifest`, the share picture).
-- **Service role key** is used only on the server for the scheduled backup, password reset and
-  recovery codes. It is never sent to the browser.
+- **Service role key** is used only on the server for the scheduled backup, password reset, recovery
+  codes and the rate limit counter. It is never sent to the browser.
 - **Secrets are never committed.** CI scans for env files and fails the build if it finds one.
 - **Never turn off TLS checks** to make a request work.
+
+## Rate limits
+
+Why: sign-in and recovery can be guessed at, and downloads, imports, uploads and Sync now are
+expensive. A counter stops a flood without bothering real staff.
+
+How it works:
+
+- `public.rate_limits` holds one row per bucket and time window. `public.hit_rate_limit(bucket,
+  limit, window)` adds one and answers allowed, remaining and retry_after. Only the server's
+  service role key may call it, so nobody can fill another person's bucket. Row security is on with
+  no policy, so nobody can read the table either.
+- The bucket name is a hash of the rule and the person (address, email or user id). No address or
+  email is stored.
+- The limits are in `src/lib/rate-limit-core.ts` (`RULES`). The code that counts is
+  `src/lib/rate-limit.ts` (`checkLimit`, `limitError` for actions, `limitResponse` for routes).
+
+| Rule | Limit | Who is counted |
+| --- | --- | --- |
+| Sign-in, any email | 20 in 10 minutes | The visitor's address |
+| Sign-in, one email | 6 in 10 minutes | That email from that address, so a stranger cannot lock the owner out |
+| Recovery code | 10 in 15 minutes | The address (the database also locks each email after five wrong tries) |
+| Change own password | 5 in 10 minutes | The signed in user |
+| Show a student's password | 20 in 10 minutes | The signed in user |
+| Upload a document | 40 in 10 minutes | The signed in user |
+| Download backup, CSV or PDF | 10 in 10 minutes | The signed in user |
+| Import students | 5 in 10 minutes | The signed in user |
+| Sync now | 6 in 10 minutes | The signed in user |
+| Team changes | 15 in 10 minutes | The signed in user |
+| Open a stored document | 120 in 1 minute | The signed in user |
+
+What the person sees: "Too many tries. Please wait 5 minutes and try again." Downloads and file
+views answer HTTP 429 with a `Retry-After` header.
+
+When the counter cannot run (no service role key, the database cannot be reached, or
+`RATE_LIMIT_DISABLED=true` for local checks) the try is allowed and the server logs a warning once.
+That is a deliberate choice: a broken counter must not lock the agency out of its own app. The
+visitor's address comes from `x-real-ip`, then the first `x-forwarded-for` value. Vercel sets both and
+replaces anything the visitor sent. Behind any other proxy, make sure it does the same.
+
+Windows are fixed, so a burst across the edge of two windows can reach twice the limit once.
+
+## Configuration
+
+The app reads environment variables in one file only, `src/lib/env.ts`. Each group is checked with
+zod, and a missing or malformed value stops with the variable's name and "Copy .env.example to
+.env.local and fill it in", instead of failing somewhere else. `scripts/ci-hygiene.sh` fails if
+`process.env` appears anywhere else in `src/`. The check scripts take their addresses and sign-in from
+`scripts/config.mjs` (`BASE_URL`, `MOCK_URL`, `MOCK_PORT`, `SWEEP_EMAIL`, `SWEEP_PASSWORD`), and
+the hygiene check fails if a script hard-codes `localhost` or `127.0.0.1`. The one exception is
+`next.config.ts`, which runs before the app and reads `NODE_ENV` and the Supabase address itself.
 
 ## Uploads and files
 

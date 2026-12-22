@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireActiveUser } from "@/lib/auth";
 import { generateTempPassword, TEMP_PASSWORD_HOURS } from "@/lib/password";
+import { limitError } from "@/lib/rate-limit";
 import { fail, ok, type ActionResult } from "@/lib/result";
 import { createAuthAdminClient } from "@/lib/supabase/auth-admin";
 import { createClient } from "@/lib/supabase/server";
@@ -29,6 +30,8 @@ const memberSchema = z.object({
 export async function addTeamMember(input: unknown): Promise<ActionResult> {
   const user = await requireActiveUser();
   if (user.role !== "owner") return fail({ code: "42501", message: "Only the owner can add team members." });
+  const wait = await limitError("teamChange", user.id);
+  if (wait) return fail({ code: "P0001", message: wait });
   const parsed = memberSchema.safeParse(input);
   if (!parsed.success) {
     return fail({ code: "P0001", message: parsed.error.issues[0]?.message ?? "Check the details." });
@@ -65,6 +68,8 @@ export async function addTeamMember(input: unknown): Promise<ActionResult> {
 export async function setMemberActive(input: unknown): Promise<ActionResult> {
   const user = await requireActiveUser();
   if (user.role !== "owner") return fail({ code: "42501", message: "Only the owner can change the team." });
+  const wait = await limitError("teamChange", user.id);
+  if (wait) return fail({ code: "P0001", message: wait });
   const parsed = schema.safeParse(input);
   if (!parsed.success) return fail({ code: "P0001", message: "Check the request." });
   if (parsed.data.userId === user.id) {
@@ -96,6 +101,8 @@ export async function resetMemberPassword(
 ): Promise<ActionResult<{ password: string; expiresAt: string }>> {
   const user = await requireActiveUser();
   if (user.role !== "owner") return fail({ code: "42501", message: "Only the owner can reset a password." });
+  const wait = await limitError("teamChange", user.id);
+  if (wait) return fail({ code: "P0001", message: wait });
   const parsed = z.object({ userId: z.uuid() }).safeParse(input);
   if (!parsed.success) return fail({ code: "P0001", message: "Check the request." });
 

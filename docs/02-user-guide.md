@@ -209,6 +209,17 @@ whether assistants may see commission, and **recovery codes**.
   set cancels the old one.
 - **Last resort:** set a new password in the Supabase dashboard, Authentication, Users.
 
+## "Too many tries"
+
+To stop guessing and floods, the app counts some actions. If you see "Too many tries. Please wait 5
+minutes and try again.", do exactly that. Nothing is broken and nothing is lost. It can appear when:
+
+- the password was typed wrongly several times (six for one email in ten minutes),
+- you pressed Sync now, downloaded a report or backup, imported students, uploaded documents or
+  changed team settings many times in a short while.
+
+Normal daily work never reaches these limits. If it keeps happening to you, tell the owner.
+
 ## Uploads
 
 Every upload box accepts **drag and drop**, **choose a file** and **paste** (Ctrl+V or Cmd+V), and
