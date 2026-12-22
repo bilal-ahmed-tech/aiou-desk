@@ -51,11 +51,11 @@ export function AdmissionFormSheet({ form, today }: { form: AdmissionForm; today
       </div>
       <article
         aria-label="Admission form preview"
-        className="paper mx-auto w-full max-w-[210mm] rounded-lg border border-neutral-200 bg-white p-6 text-neutral-900 sm:p-8 print:max-w-none print:rounded-none print:border-0 print:p-0"
+        className="@container paper mx-auto w-full max-w-[210mm] rounded-lg border border-neutral-200 bg-white p-6 text-neutral-900 sm:p-8 print:max-w-none print:rounded-none print:border-0 print:p-0"
       >
         <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-neutral-900 pb-3">
           <AiouLogo height={72} />
-          <div className="order-last basis-full text-center sm:order-none sm:min-w-0 sm:flex-1 sm:basis-0">
+          <div className="order-last basis-full text-center @md:order-none @md:min-w-0 @md:flex-1 @md:basis-0">
             <h2 className="text-xl font-bold tracking-wide uppercase">Admission form</h2>
             <p className="text-sm text-neutral-700">
               {form.session !== "" ? `Session ${form.session}` : ""}
@@ -135,7 +135,7 @@ export function AdmissionFormSheet({ form, today }: { form: AdmissionForm; today
           </table>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-8 text-center text-xs min-[420px]:grid-cols-3 min-[420px]:gap-6">
+        <div className="mt-12 grid grid-cols-1 gap-8 text-center text-xs @md:grid-cols-3 @md:gap-6">
           {[
             "Signature of student",
             "Signature of father or guardian",
