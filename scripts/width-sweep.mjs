@@ -306,6 +306,7 @@ function buildPages(ids) {
     { name: "settings", url: "/settings" },
     { name: "backup", url: "/backup" },
     { name: "audit", url: "/audit" },
+    { name: "admission-form", url: "/admission-form?admission=00000000-0000-4000-8000-000000000200" },
     { name: "audit-page2", url: "/audit?page=2" },
     { name: "enrolment-new", url: "/enrolments/new" },
     { name: "enrolment-drafts", url: "/enrolments/drafts" },

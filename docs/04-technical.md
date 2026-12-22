@@ -266,7 +266,10 @@ Known limits, stated honestly:
 ## Admission form print page
 
 `/admission-form` (owner only) lists admissions by student name or phone and previews the sheet
-(`admission-form-sheet.tsx`). `buildAdmissionForm()` in `src/lib/admission-form.ts` is the one place
-that decides what appears: name, phone, WhatsApp and email, with optional ones as empty text. The
-query itself selects only those columns. `tests/unit/admission-form.test.ts` checks no other field
-can leak.
+(`admission-form-sheet.tsx`, A4, same sheet on screen and in print). `buildAdmissionForm()` in
+`src/lib/admission-form.ts` is the one place that decides what appears: student identity and
+contact, programme, education rows and the current photo id (shown through the signed-in
+`/documents/[id]/file` route). The queries select only those columns, so fees, discounts,
+commission, notes, referral, status and passwords are never read.
+`tests/unit/admission-form.test.ts` checks none of them can appear. The page content sits inside
+`Suspense` (the dev-mode crawler caught this once).

@@ -254,7 +254,10 @@ changed. Files open through a private link that works for one minute.
 ## Printing an admission form (owner)
 
 On the Dashboard, press **Print admission form**. Search by the student's name or phone, pick the
-admission, and the form appears as a preview. Press **Print**. The form has the AIOU logo, the
-date, and only four details: name, phone number, WhatsApp number and email. If WhatsApp or email
-is not filled in, that line is left blank so it can be written by hand. No fees, notes, CNIC or
-passwords are ever shown on it.
+admission, and the form appears as a preview. Press **Print**. It looks like a board admission
+slip: AIOU logo, a box for the passport photo (the student's saved photo is placed in it, or the box
+is left empty to paste one), the student's name, father name, CNIC, phone, WhatsApp, email, address,
+district and tehsil, the programme, mode, campus and starting session, the education table, and
+signature lines for the student, the father or guardian and the office. Anything not filled in is
+left as a blank box to write by hand. Fees, discounts, commission, notes, referral and status are
+never shown on it.
