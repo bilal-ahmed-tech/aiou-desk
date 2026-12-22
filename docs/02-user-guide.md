@@ -250,3 +250,11 @@ changed. Files open through a private link that works for one minute.
   Search engines may list it.
 - **Sign in (`/login`):** with a link back home and the owner recovery link.
 - Every other page needs a sign in. A visitor who is not signed in is sent to the sign in page.
+
+## Printing an admission form (owner)
+
+On the Dashboard, press **Print admission form**. Search by the student's name or phone, pick the
+admission, and the form appears as a preview. Press **Print**. The form has the AIOU logo, the
+date, and only four details: name, phone number, WhatsApp number and email. If WhatsApp or email
+is not filled in, that line is left blank so it can be written by hand. No fees, notes, CNIC or
+passwords are ever shown on it.

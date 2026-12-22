@@ -237,3 +237,36 @@ are big enough (the layout sweep fails any control that is too small), colour is
 checked from 280 to 2500 px in light and dark. Phone lists use a stacked row component
 (`phone-rows.tsx`) and tables appear from the large breakpoint. Long tab rows scroll with the open
 tab kept in view (`scroll-active.tsx`).
+
+## Security review (December 2026)
+
+The app was re-audited against a checklist for AI built apps and the OWASP Top 10 (2025).
+
+Checked and fine: no known vulnerable packages (`pnpm audit`); no secrets or source maps in the
+files sent to the browser; `/.env`, `/.git/config` and source files are not served; security headers
+(CSP, HSTS, nosniff, frame and referrer policies) are set; every table has row level security and no
+anonymous access; every database function that staff can call checks who is calling; every server
+action checks the signed in user; no open redirects; CSV exports neutralise formula characters; file
+types are sniffed on upload; passwords and codes use a secure random source; rate limits protect
+sign in, recovery and downloads; there is a branded not found page and a last resort error page.
+
+Known limits, stated honestly:
+
+- The CSP allows inline scripts (`'unsafe-inline'`) because Next.js needs nonces for a strict one.
+  This is reduced by never rendering user supplied HTML and by `object-src 'none'`.
+- There is no error monitoring or alerting. Vercel's free logs are kept for about an hour. A free
+  tier of an error tracker would close this gap.
+- Leaked password protection in Supabase Auth needs a paid plan.
+- Supabase's session cookies are readable by page scripts by design.
+- Supabase Auth dashboard settings (sign up off, email options) are manual. See the going live list.
+- GitHub Actions are pinned by version tag, not commit hash. Dependabot proposes updates weekly.
+- Behaviour against the real Supabase, Vercel and Google Sheets was not tested from the build
+  environment.
+
+## Admission form print page
+
+`/admission-form` (owner only) lists admissions by student name or phone and previews the sheet
+(`admission-form-sheet.tsx`). `buildAdmissionForm()` in `src/lib/admission-form.ts` is the one place
+that decides what appears: name, phone, WhatsApp and email, with optional ones as empty text. The
+query itself selects only those columns. `tests/unit/admission-form.test.ts` checks no other field
+can leak.

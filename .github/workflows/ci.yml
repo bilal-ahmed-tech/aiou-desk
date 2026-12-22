@@ -1,7 +1,8 @@
 name: Checks
 
 # Runs for the two long-lived branches and for every pull request into main.
-# Branch protection on main should require the single "Checks passed" job at the bottom.
+# If your plan allows branch protection, require the single "Checks passed" job at the bottom.
+# It is optional: the release workflow also waits for these checks.
 on:
   push:
     branches: [main, integration/all-features]

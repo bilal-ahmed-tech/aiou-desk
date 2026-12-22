@@ -95,22 +95,26 @@ Do these in order. The development project is for testing. Use a separate projec
    Sign in once. Make the 8 recovery codes in Settings and store them somewhere safe. The database
    refuses to remove or turn off the last active owner.
 
-4. **Add assistants** from the Team page.
-5. **Deploy to Vercel.** Follow "Releases (fully automatic)" below. Set every variable above, including `SUPABASE_SERVICE_ROLE_KEY` (the rate
+4. **Turn off public sign up.** In Supabase, Authentication, Sign In / Providers, switch off
+   "Allow new users to sign up". The owner and team members are made through the admin API, so
+   nothing breaks. Without this, anyone who knows your project URL could create an account (it would
+   have no role and see nothing, but it is better closed).
+5. **Add assistants** from the Team page.
+6. **Deploy to Vercel.** Follow "Releases (fully automatic)" below. Set every variable above, including `SUPABASE_SERVICE_ROLE_KEY` (the rate
    limits need it) and `CRON_SECRET`. Leave `RATE_LIMIT_DISABLED` empty. Set `NEXT_PUBLIC_SITE_URL` to your real address.
-6. **Backup.** Make a Google service account, copy its JSON into `GOOGLE_SERVICE_ACCOUNT_JSON`,
+7. **Backup.** Make a Google service account, copy its JSON into `GOOGLE_SERVICE_ACCOUNT_JSON`,
    create a Google Sheet, share it with the service account email as editor, then on the Backup
    page paste the link, choose a frequency and press **Sync now**. `vercel.json` already calls
    `/backup/cron` once a day (02:00 UTC), which is all Vercel's free plan allows. "Every hour" is shown on the Backup page but switched off with a note that it needs Vercel Pro. On Pro, set `HOURLY_AVAILABLE` to `true` in `src/lib/backup-schedule.ts` and the schedule in `vercel.json` to `0 * * * *`.
-7. **Storage.** Set the allowance on the Backup page to match your Supabase plan.
-8. **Free plan warnings.** A free Supabase project pauses after about a week of no use and has no
+8. **Storage.** Set the allowance on the Backup page to match your Supabase plan.
+9. **Free plan warnings.** A free Supabase project pauses after about a week of no use and has no
    automatic database backups. The Google Sheet copy is your safety net, so keep it running. The
    paid plan adds leaked password protection and daily backups.
-9. **Check.** Open `/api/health`, sign in, enrol a test student, record a payment, print a voucher,
+10. **Check.** Open `/api/health`, sign in, enrol a test student, record a payment, print a voucher,
    press Sync now, then delete the test. Also type a wrong password seven times for one email: the
    seventh try must say "Too many tries". If it never does, check `SUPABASE_SERVICE_ROLE_KEY` and
    the Vercel logs for "Rate limiting is not active".
-10. Replace `public/images/campus.jpg` with a real photo you may use, if you have one.
+11. Replace `public/images/campus.jpg` with a real photo you may use, if you have one.
 
 ## Looking after it
 
