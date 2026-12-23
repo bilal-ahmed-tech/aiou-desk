@@ -273,3 +273,12 @@ contact, programme, education rows and the current photo id (shown through the s
 commission, notes, referral, status and passwords are never read.
 `tests/unit/admission-form.test.ts` checks none of them can appear. The page content sits inside
 `Suspense` (the dev-mode crawler caught this once).
+
+## Dashboard chart
+
+`MoneyChart` (`src/components/dashboard/money-chart.tsx`) uses Recharts. It reuses the monthly
+figures the dashboard already loads (`trendForYear()` in `src/lib/trend.ts` fills the twelve months),
+so it adds no database query. Colours come from the `--chart-1` and `--chart-2` tokens in
+`globals.css`, which differ in the dark theme. The drawing is hidden from screen readers and a
+visually hidden table carries the same numbers. Recharts' own keyboard layer is turned off because
+it made a focusable element inside a hidden one.

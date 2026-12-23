@@ -15,7 +15,7 @@ export function RecentActivity({
   className?: string;
 }) {
   return (
-    <section aria-labelledby="activity-heading" className={`flex flex-col space-y-3 ${className}`}>
+    <section aria-labelledby="activity-heading" className={`flex h-full flex-col gap-3 ${className}`}>
       <header className="flex items-center justify-between gap-3">
         <h2 id="activity-heading" className="text-base font-semibold tracking-tight">
           Recent activity
@@ -29,7 +29,7 @@ export function RecentActivity({
         </Link>
       </header>
 
-      <div className="rounded-xl border border-border bg-card shadow-card">
+      <div className="flex flex-1 flex-col rounded-xl border border-border bg-card shadow-card">
         {!result.ok ? (
           <p
             role="alert"
@@ -38,11 +38,11 @@ export function RecentActivity({
             {result.error}
           </p>
         ) : result.data.feed.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 px-6 py-8 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-8 text-center">
             <ReceiptText aria-hidden="true" className="size-7 text-muted-foreground" />
             <p className="text-sm font-medium text-foreground">No payments yet</p>
             <p className="text-sm text-muted-foreground">
-              Record one from a student&apos;s page and it will show up here.
+              Payments you record will show up here.
             </p>
           </div>
         ) : (

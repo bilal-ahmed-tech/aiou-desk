@@ -261,3 +261,9 @@ district and tehsil, the programme, mode, campus and starting session, the educa
 signature lines for the student, the father or guardian and the office. Anything not filled in is
 left as a blank box to write by hand. Fees, discounts, commission, notes, referral and status are
 never shown on it.
+
+## The dashboard chart (owner)
+
+Under the four money figures, **Money by month** shows a bar chart for the current year: the money
+collected and the commission earned in each month. Hover or tap a bar to see the exact amount. It
+is hidden until the first student is added. Assistants do not see it.
