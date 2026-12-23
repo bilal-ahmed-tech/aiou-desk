@@ -141,7 +141,7 @@ jobs:
         run: node scripts/width-sweep.mjs --widths 280,330,390,430,768,820,1024,1280,1536,1920 --shots fail --out sweep-output
       - name: Keep the layout report when something fails
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: layout-report
           path: |
@@ -200,7 +200,7 @@ jobs:
         run: node scripts/dev-errors.mjs --json dev-errors.json
       - name: Keep the report when something fails
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dev-errors-report
           path: |
