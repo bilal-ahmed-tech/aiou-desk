@@ -1,7 +1,7 @@
 /**
  * Turns database and network errors into messages a teacher can understand.
  *
- * Messages that our own database functions raise (for example "Only the owner can void a
+ * Messages that our own database functions raise (for example "Only the owner can cancel a
  * payment.") are already plain English and are shown as they are. Anything else is replaced
  * with a general message, so internal details never reach the screen.
  */
@@ -32,6 +32,17 @@ const LINKED = "This record is linked to other records.";
 const SESSION_ENDED = "Your session has ended. Please sign in again.";
 const OFFLINE = "Could not reach the server. Check the internet connection and try again.";
 
+/** Our database messages say "void"; the app says "cancel", so the two never disagree. */
+function plainer(message: string): string {
+  return message
+    .replace(/\bVoiding\b/g, "Cancelling")
+    .replace(/\bvoiding\b/g, "cancelling")
+    .replace(/\bVoided\b/g, "Cancelled")
+    .replace(/\bvoided\b/g, "cancelled")
+    .replace(/\bVoid\b/g, "Cancel")
+    .replace(/\bvoid\b/g, "cancel");
+}
+
 function asDbError(error: unknown): DbErrorLike {
   if (typeof error === "string") return { message: error };
   if (typeof error === "object" && error !== null) return error as DbErrorLike;
@@ -50,12 +61,12 @@ export function friendlyError(error: unknown): FriendlyError {
 
   switch (code) {
     case "P0001": // raised by our own database functions
-      return { message: message || GENERAL, kind: "validation" };
+      return { message: message ? plainer(message) : GENERAL, kind: "validation" };
     case "42501":
       if (/permission denied|row-level security/i.test(message) || message === "") {
         return { message: NO_PERMISSION, kind: "permission" };
       }
-      return { message, kind: "permission" };
+      return { message: plainer(message), kind: "permission" };
     case "23505": {
       if (message === "" || /duplicate key value/i.test(message)) {
         return { message: ALREADY_EXISTS, kind: "duplicate" };

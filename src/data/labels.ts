@@ -47,16 +47,6 @@ export const USER_ROLES = [
 ] as const;
 export type UserRole = (typeof USER_ROLES)[number]["value"];
 
-export const LEDGER_KINDS = [
-  { value: "income", label: "Income" },
-  { value: "expense", label: "Expense" },
-] as const;
-
-export const CREDENTIAL_SYSTEMS = [
-  { value: "lms", label: "LMS" },
-  { value: "cms", label: "CMS" },
-] as const;
-
 type Labelled = readonly { readonly value: string; readonly label: string }[];
 
 /** Looks up the label for a stored value. Falls back to the value itself. */

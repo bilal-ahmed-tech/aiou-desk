@@ -1,0 +1,225 @@
+name: Checks
+
+# Runs for the two long-lived branches and for every pull request into main.
+# If your plan allows branch protection, require the single "Checks passed" job at the bottom.
+# It is optional: the release workflow also waits for these checks.
+on:
+  push:
+    branches: [main, integration/all-features]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+# Nothing below is a secret. Each value can be changed under Settings > Secrets and variables >
+# Actions > Variables (CI_BUILD_SUPABASE_URL, CI_BUILD_SUPABASE_KEY, CI_APP_PORT, CI_MOCK_PORT,
+# CI_STAND_IN_ROWS, CI_STAND_IN_KEY). The defaults after || are used when a variable is not set.
+env:
+  # The build only needs these to exist. The browser job overrides them with the local stand-in.
+  NEXT_PUBLIC_SUPABASE_URL: ${{ vars.CI_BUILD_SUPABASE_URL || 'https://placeholder.supabase.co' }}
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.CI_BUILD_SUPABASE_KEY || 'sb_publishable_placeholder' }}
+
+jobs:
+  hygiene:
+    name: Repository rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Node version, migration numbering, no committed secrets
+        run: bash scripts/ci-hygiene.sh
+      - name: Known vulnerabilities in what ships (high and critical)
+        run: pnpm audit --prod --audit-level=high
+
+  types:
+    name: Types
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm typecheck
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm lint
+
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm test
+
+  build:
+    name: Production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**', 'next.config.*') }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+      - run: pnpm build
+
+  browser:
+    name: Real browser, made-up data
+    # The app is built and started against the local stand-in backend (300 made-up students),
+    # then driven by a real browser. No Supabase project, secret or network is needed.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_PORT: ${{ vars.CI_APP_PORT || '3000' }}
+      MOCK_PORT: ${{ vars.CI_MOCK_PORT || '54321' }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.CI_STAND_IN_KEY || 'stand_in_key' }}
+      # Lets the app reach the rate limit counter on the stand-in backend (any 20+ character value works there).
+      SUPABASE_SERVICE_ROLE_KEY: ${{ vars.CI_STAND_IN_SERVICE_KEY || 'stand_in_service_role_key' }}
+      ROWS: ${{ vars.CI_STAND_IN_ROWS || '300' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Work out the addresses once
+        run: |
+          {
+            echo "BASE_URL=http://localhost:${APP_PORT}"
+            echo "MOCK_URL=http://127.0.0.1:${MOCK_PORT}"
+            echo "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:${MOCK_PORT}"
+          } >> "$GITHUB_ENV"
+      - name: Start the stand-in backend
+        run: |
+          node scripts/stand-in/server.mjs > stand-in.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fs -o /dev/null "$MOCK_URL/rest/v1/settings" && exit 0
+            sleep 1
+          done
+          echo "The stand-in backend did not start"; cat stand-in.log; exit 1
+      - run: pnpm build
+      - name: Start the app
+        run: |
+          pnpm start -p "$APP_PORT" > app.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -fs -o /dev/null "$BASE_URL/login" && exit 0
+            sleep 1
+          done
+          echo "The app did not start"; cat app.log; exit 1
+      - name: Public pages
+        run: pnpm test:e2e
+      - name: Every page and student tab, clicked through
+        run: node scripts/app-tour-e2e.mjs
+      - name: Enrolment drafts, clicked through
+        run: node scripts/drafts-e2e.mjs
+      - name: Rate limits (sign-in and downloads)
+        run: node scripts/rate-limit-e2e.mjs
+      - name: Photo shrinking in the upload box
+        run: node scripts/compress-e2e.mjs
+      - name: Accessibility (axe) on 19 pages
+        run: node scripts/a11y-check.mjs
+      - name: Layout at phone, tablet and desktop widths
+        run: node scripts/width-sweep.mjs --widths 280,330,390,430,768,820,1024,1280,1536,1920 --shots fail --out sweep-output
+      - name: Keep the layout report when something fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layout-report
+          path: |
+            sweep-output
+            stand-in.log
+            app.log
+          retention-days: 14
+          if-no-files-found: ignore
+
+  dev-errors:
+    name: Dev-mode errors
+    # Production builds hide React warnings and hydration mismatches. This runs `next dev` against
+    # the stand-in backend and fails on any console error or warning, uncaught error, failed
+    # request or Next.js error overlay on every page, in light and dark, at phone and desktop width.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      APP_PORT: ${{ vars.CI_APP_PORT || '3000' }}
+      MOCK_PORT: ${{ vars.CI_MOCK_PORT || '54321' }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.CI_STAND_IN_KEY || 'stand_in_key' }}
+      # Lets the app reach the rate limit counter on the stand-in backend (any 20+ character value works there).
+      SUPABASE_SERVICE_ROLE_KEY: ${{ vars.CI_STAND_IN_SERVICE_KEY || 'stand_in_service_role_key' }}
+      ROWS: "60"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Work out the addresses once
+        run: |
+          {
+            echo "BASE_URL=http://localhost:${APP_PORT}"
+            echo "MOCK_URL=http://127.0.0.1:${MOCK_PORT}"
+            echo "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:${MOCK_PORT}"
+          } >> "$GITHUB_ENV"
+      - name: Start the stand-in backend
+        run: |
+          node scripts/stand-in/server.mjs > stand-in.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fs -o /dev/null "$MOCK_URL/rest/v1/settings" && exit 0
+            sleep 1
+          done
+          echo "The stand-in backend did not start"; cat stand-in.log; exit 1
+      - name: Start the app in dev mode
+        run: |
+          pnpm dev -p "$APP_PORT" > app.log 2>&1 &
+          for i in $(seq 1 90); do
+            curl -fs -o /dev/null "$BASE_URL/login" && exit 0
+            sleep 1
+          done
+          echo "The app did not start"; cat app.log; exit 1
+      - name: Open every page and read what the browser and Next.js report
+        run: node scripts/dev-errors.mjs --json dev-errors.json
+      - name: Keep the report when something fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-errors-report
+          path: |
+            dev-errors.json
+            stand-in.log
+            app.log
+          retention-days: 14
+          if-no-files-found: ignore
+
+  ok:
+    name: Checks passed
+    # The one name to require in branch protection.
+    if: always()
+    needs: [hygiene, types, lint, unit, build, browser, dev-errors]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every check must have passed
+        run: |
+          echo '${{ toJSON(needs) }}'
+          if echo '${{ join(needs.*.result, ' ') }}' | grep -qE 'failure|cancelled|skipped'; then
+            echo "A check did not pass"; exit 1
+          fi

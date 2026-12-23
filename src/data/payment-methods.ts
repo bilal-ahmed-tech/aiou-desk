@@ -19,5 +19,9 @@ export const PAYMENT_METHODS = [
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number]["value"];
 
 export function paymentMethodLabel(value: string): string {
-  return PAYMENT_METHODS.find((method) => method.value === value)?.label ?? value;
+  const known = PAYMENT_METHODS.find((method) => method.value === value)?.label;
+  if (known) return known;
+  // An unknown value still reads well: "bank_transfer" becomes "Bank transfer".
+  const words = value.replaceAll("_", " ").trim();
+  return words === "" ? value : words.charAt(0).toUpperCase() + words.slice(1);
 }

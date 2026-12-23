@@ -1,0 +1,176 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Plus, Printer } from "lucide-react";
+import { Suspense } from "react";
+import DashboardLoading from "../loading";
+import { AttentionPanel } from "@/components/dashboard/attention-panel";
+import { StatusStrip } from "@/components/dashboard/status-strip";
+import { EmptyDashboard } from "@/components/dashboard/empty-state";
+import { MoneyChart } from "@/components/dashboard/money-chart";
+import { MonthSelect } from "@/components/dashboard/month-select";
+import { RecentActivity } from "@/components/dashboard/recent-activity";
+import { SummaryStrip } from "@/components/dashboard/summary-strip";
+import { buttonVariants } from "@/components/ui/button";
+import { requireActiveUser } from "@/lib/auth";
+import { loadActivity } from "@/lib/dashboard-activity";
+import { loadDashboard } from "@/lib/dashboard";
+import { sumMonths } from "@/lib/dashboard-mappers";
+import { formatDate } from "@/lib/format";
+import { currentMonthKey, formatMonth, parseMonthKey } from "@/lib/months";
+import { loadOverview } from "@/lib/overview";
+import { trendForYear } from "@/lib/trend";
+
+export const metadata: Metadata = { title: "Dashboard" };
+
+/** Parts of the page rise into place once, a beat apart. Reduced motion skips it. */
+const ENTRANCE =
+  "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 motion-safe:fill-mode-both";
+
+function ErrorNote({ children }: { children: React.ReactNode }) {
+  return (
+    <p
+      role="alert"
+      className="rounded-lg border border-danger-200 bg-danger-50 px-4 py-3 text-sm text-danger-700 dark:text-danger-300"
+    >
+      {children}
+    </p>
+  );
+}
+
+type DashboardProps = { searchParams: Promise<{ month?: string | string[] }> };
+
+/** The page shell is ready at once; the sign-in check and the numbers stream in behind a skeleton. */
+export default function DashboardPage(props: DashboardProps) {
+  return (
+    <Suspense fallback={<DashboardLoading />}>
+      <DashboardContent {...props} />
+    </Suspense>
+  );
+}
+
+async function DashboardContent({ searchParams }: DashboardProps) {
+  const [user, params] = await Promise.all([requireActiveUser(), searchParams]);
+
+  const currentKey = currentMonthKey(new Date());
+  // With no month in the address the money block shows every month together.
+  const asked = typeof params.month === "string" ? parseMonthKey(params.month, "") : "";
+  const monthKey = asked === "" ? null : asked > currentKey ? currentKey : asked;
+  const monthLabel = monthKey === null ? null : formatMonth(monthKey);
+
+  const [dashboard, overview, activity] = await Promise.all([
+    loadDashboard(user.role),
+    loadOverview(null),
+    loadActivity(),
+  ]);
+
+  const months = dashboard.ok ? dashboard.data.months : [];
+  const isNewAccount = overview.ok && overview.data.students === 0;
+  const chartYear = Number(currentKey.slice(0, 4));
+  const total = sumMonths(months);
+  const shown =
+    monthKey === null
+      ? total
+      : (months.find((month) => month.monthStart.slice(0, 7) === monthKey) ?? {
+          ...total,
+          commissionEarned: total.commissionEarned === null ? null : 0,
+          commissionUnknown: 0,
+          collected: 0,
+          otherIncome: 0,
+          expenses: 0,
+          net: total.net === null ? null : 0,
+        });
+  // Months are newest first, so the month before the chosen one is next in the list.
+  const monthIndex =
+    monthKey === null ? -1 : months.findIndex((month) => month.monthStart.slice(0, 7) === monthKey);
+  const previous = monthIndex >= 0 ? (months[monthIndex + 1] ?? null) : null;
+
+  return (
+    <div className="space-y-5">
+      <header className={`flex flex-wrap items-end justify-between gap-x-6 gap-y-2 ${ENTRANCE}`}>
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">Dashboard</h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">{formatDate(new Date().toISOString().slice(0, 10))}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {user.role === "owner" ? (
+            <Link href="/admission-form" className={buttonVariants({ variant: "outline", size: "lg" })}>
+              <Printer aria-hidden="true" />
+              Print admission form
+            </Link>
+          ) : null}
+          {/* On a phone the centre tab already starts an enrolment. */}
+          <Link href="/enrolments/new" className={`${buttonVariants({ size: "lg" })} max-md:hidden`}>
+            <Plus aria-hidden="true" />
+            New enrolment
+          </Link>
+        </div>
+      </header>
+
+      {user.role === "owner" ? (
+        <Suspense fallback={<div className="h-28 rounded-lg border border-border bg-card" aria-hidden="true" />}>
+          <StatusStrip />
+        </Suspense>
+      ) : null}
+
+      {isNewAccount ? <EmptyDashboard /> : null}
+
+      {/* Money is one row of four figures across the top; the work and the history sit side by side under it. */}
+      <section aria-labelledby="money-heading" className={`space-y-3 ${ENTRANCE} delay-75`}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="money-heading" className="text-sm font-semibold text-foreground">
+            Money{" "}
+            <span className="font-normal text-muted-foreground">
+              · {monthLabel ?? "all months"}
+            </span>
+          </h2>
+          <div className="flex items-center gap-3">
+            {user.role === "owner" ? (
+              <Link
+                href="/reports"
+                className="inline-flex min-h-6 items-center text-xs font-medium text-primary-text underline-offset-2 hover:underline"
+              >
+                Month by month
+              </Link>
+            ) : null}
+            <MonthSelect monthKey={monthKey} currentKey={currentKey} />
+          </div>
+        </div>
+        {dashboard.ok ? (
+          <SummaryStrip
+            summary={shown}
+            period={monthLabel === null ? "overall" : "month"}
+            previous={previous}
+          />
+        ) : (
+          <ErrorNote>{dashboard.error}</ErrorNote>
+        )}
+      </section>
+
+      {user.role === "owner" && dashboard.ok && !isNewAccount ? (
+        <section
+          aria-labelledby="chart-heading"
+          className={`min-w-0 space-y-3 rounded-xl border border-border bg-card p-4 shadow-card ${ENTRANCE} delay-100`}
+        >
+          <h2 id="chart-heading" className="text-base font-semibold tracking-tight">
+            Money by month <span className="text-sm font-normal text-muted-foreground">· {chartYear}</span>
+          </h2>
+          <MoneyChart months={trendForYear(chartYear, months)} year={chartYear} />
+        </section>
+      ) : null}
+
+      <div className="grid items-stretch gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div className={`min-w-0 ${ENTRANCE} delay-100`}>
+          {dashboard.ok ? (
+            <AttentionPanel lists={dashboard.data.lists} />
+          ) : (
+            <ErrorNote>{dashboard.error}</ErrorNote>
+          )}
+        </div>
+
+        <div className={`min-w-0 ${ENTRANCE} delay-150`}>
+          <RecentActivity result={activity} />
+        </div>
+      </div>
+    </div>
+  );
+}

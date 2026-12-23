@@ -11,6 +11,8 @@ export interface CurrentUser {
   /** Null when the person has signed in but has no profile yet. */
   role: UserRole | null;
   isActive: boolean;
+  /** True after the owner reset this password: they must choose their own before doing anything. */
+  mustChangePassword: boolean;
 }
 
 export interface ActiveUser extends CurrentUser {
@@ -34,7 +36,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select("full_name, role, is_active")
+    .select("full_name, role, is_active, must_change_password")
     .eq("id", claims.sub)
     .maybeSingle();
 
@@ -49,6 +51,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     fullName: profile?.full_name ?? "",
     role: profile?.role ?? null,
     isActive: profile?.is_active ?? false,
+    mustChangePassword: profile?.must_change_password ?? false,
   };
 });
 
@@ -63,5 +66,7 @@ export async function requireUser(): Promise<CurrentUser> {
 export async function requireActiveUser(): Promise<ActiveUser> {
   const user = await requireUser();
   if (user.role === null || !user.isActive) redirect("/no-access");
+  // A reset password is only good for choosing a new one.
+  if (user.mustChangePassword) redirect("/change-password");
   return { ...user, role: user.role, isActive: true };
 }

@@ -20,6 +20,22 @@ export function formatCnic(input: string): string {
   return `${digits.slice(0, 5)}-${digits.slice(5, 12)}-${digits.slice(12)}`;
 }
 
+/**
+ * What a CNIC box shows while someone types: digits only, never more than 13,
+ * with the dashes added as the number grows ("31201-1234567-1").
+ */
+export function limitCnic(input: string): string {
+  const digits = normalizeCnic(input).slice(0, 13);
+  if (digits.length <= 5) return digits;
+  if (digits.length <= 12) return `${digits.slice(0, 5)}-${digits.slice(5)}`;
+  return `${digits.slice(0, 5)}-${digits.slice(5, 12)}-${digits.slice(12)}`;
+}
+
+/** Keeps only the characters a phone number may hold, at most 16 of them. */
+export function limitPhone(input: string): string {
+  return input.replace(/[^\d+\s-]/g, "").slice(0, 16);
+}
+
 // Phone ---------------------------------------------------------------------
 
 /**
