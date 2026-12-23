@@ -15,7 +15,15 @@ export const metadata: Metadata = {
   title: { absolute: `${SITE_NAME}: admissions, fees and payments for AIOU agents` },
   description: SITE_DESCRIPTION,
   alternates: { canonical: "/" },
-  openGraph: { url: "/" },
+  // A page's openGraph replaces the layout's whole openGraph, so the shared fields are repeated here.
+  openGraph: {
+    url: "/",
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_PK",
+    title: `${SITE_NAME}: admissions, fees and payments for AIOU agents`,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 /** Tells search engines what the product is, so the result can show its name and what it does. */
