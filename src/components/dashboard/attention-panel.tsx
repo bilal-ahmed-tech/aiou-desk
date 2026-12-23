@@ -85,7 +85,7 @@ export function AttentionPanel({
     <section
       id="attention"
       aria-labelledby="attention-heading"
-      className={`scroll-mt-6 space-y-3 ${className}`}
+      className={`flex h-full scroll-mt-6 flex-col gap-3 ${className}`}
     >
       <header className="flex items-center justify-between gap-3">
         <h2
@@ -107,15 +107,16 @@ export function AttentionPanel({
         </span>
       </header>
 
-      <div className="rounded-xl border border-border bg-card shadow-card">
+      <div className="flex flex-1 flex-col rounded-xl border border-border bg-card shadow-card">
         {active.length === 0 ? (
-          <p className="flex items-center gap-2.5 px-4 py-5 text-sm text-muted-foreground">
+          <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-8 text-center">
             <CircleCheck
-              className="size-4 shrink-0 text-success-700 dark:text-success-300"
+              className="size-7 text-success-700 dark:text-success-300"
               aria-hidden="true"
             />
-            Nothing needs attention right now.
-          </p>
+            <p className="text-sm font-medium text-foreground">Nothing needs attention</p>
+            <p className="text-sm text-muted-foreground">Problems and follow ups will show up here.</p>
+          </div>
         ) : (
           <ul className="divide-y divide-border">
             {active.map((list) => (

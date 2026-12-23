@@ -89,6 +89,9 @@
   --primary-foreground: #ffffff;
   /* Brand colour for text and links: darker on light, lighter on dark, so it stays readable. */
   --primary-text: var(--color-brand-600);
+  /* Chart series colours, readable on the card in both themes. */
+  --chart-1: var(--color-brand-500);
+  --chart-2: var(--color-success-700);
   --secondary: var(--color-neutral-100);
   --secondary-foreground: var(--color-neutral-900);
   --muted: var(--color-neutral-100);
@@ -192,6 +195,7 @@
   --color-danger-50: #2e0002;
   --color-danger-200: #6a070f;
 
+  --chart-2: var(--color-success-300);
   --card: #15171b;
   --popover: #1d2025;
   --destructive: var(--color-danger-300);

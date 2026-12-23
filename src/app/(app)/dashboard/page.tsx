@@ -6,6 +6,7 @@ import DashboardLoading from "../loading";
 import { AttentionPanel } from "@/components/dashboard/attention-panel";
 import { StatusStrip } from "@/components/dashboard/status-strip";
 import { EmptyDashboard } from "@/components/dashboard/empty-state";
+import { MoneyChart } from "@/components/dashboard/money-chart";
 import { MonthSelect } from "@/components/dashboard/month-select";
 import { RecentActivity } from "@/components/dashboard/recent-activity";
 import { SummaryStrip } from "@/components/dashboard/summary-strip";
@@ -17,6 +18,7 @@ import { sumMonths } from "@/lib/dashboard-mappers";
 import { formatDate } from "@/lib/format";
 import { currentMonthKey, formatMonth, parseMonthKey } from "@/lib/months";
 import { loadOverview } from "@/lib/overview";
+import { trendForYear } from "@/lib/trend";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -63,6 +65,7 @@ async function DashboardContent({ searchParams }: DashboardProps) {
 
   const months = dashboard.ok ? dashboard.data.months : [];
   const isNewAccount = overview.ok && overview.data.students === 0;
+  const chartYear = Number(currentKey.slice(0, 4));
   const total = sumMonths(months);
   const shown =
     monthKey === null
@@ -143,7 +146,19 @@ async function DashboardContent({ searchParams }: DashboardProps) {
         )}
       </section>
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      {user.role === "owner" && dashboard.ok && !isNewAccount ? (
+        <section
+          aria-labelledby="chart-heading"
+          className={`min-w-0 space-y-3 rounded-xl border border-border bg-card p-4 shadow-card ${ENTRANCE} delay-100`}
+        >
+          <h2 id="chart-heading" className="text-base font-semibold tracking-tight">
+            Money by month <span className="text-sm font-normal text-muted-foreground">· {chartYear}</span>
+          </h2>
+          <MoneyChart months={trendForYear(chartYear, months)} year={chartYear} />
+        </section>
+      ) : null}
+
+      <div className="grid items-stretch gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className={`min-w-0 ${ENTRANCE} delay-100`}>
           {dashboard.ok ? (
             <AttentionPanel lists={dashboard.data.lists} />
@@ -152,7 +167,7 @@ async function DashboardContent({ searchParams }: DashboardProps) {
           )}
         </div>
 
-        <div className={`min-w-0 xl:sticky xl:top-4 ${ENTRANCE} delay-150`}>
+        <div className={`min-w-0 ${ENTRANCE} delay-150`}>
           <RecentActivity result={activity} />
         </div>
       </div>
