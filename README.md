@@ -152,8 +152,8 @@ No Supabase yet? `pnpm stand-in` starts a fake one with made up students. More i
 | `CRON_SECRET`                                                      | Lets the daily scheduler call `/backup/cron`               |
 | `GOOGLE_SERVICE_ACCOUNT_JSON`                                      | The Google key for the sheet backup, as one line of JSON    |
 
-Never commit `.env.local`. The full list, with the test only settings, is in
-[docs/05 Running it](docs/05-running-it.md#settings-the-server-needs).
+Never commit `.env.local`. The full list for production, GitHub, CI and your computer is in
+[docs/07 Environment variables](docs/07-environment-variables.md).
 
 ## How it is checked
 
