@@ -4,6 +4,7 @@ import {
   mapAdvance,
   mapAiouFees,
   mapBalances,
+  mapNextYear,
   mapNoNews,
   mapObjections,
   mapSummary,
@@ -13,7 +14,6 @@ import {
   type MonthSummary,
 } from "@/lib/dashboard-mappers";
 import { friendlyError } from "@/lib/errors";
-import { monthStart } from "@/lib/months";
 import { createClient } from "@/lib/supabase/server";
 
 /** How many people each "needs attention" list shows. */
@@ -29,7 +29,8 @@ export interface AttentionList {
 }
 
 export interface DashboardData {
-  summary: MonthSummary;
+  /** Every month, newest first. */
+  months: MonthSummary[];
   lists: AttentionList[];
 }
 
@@ -50,14 +51,14 @@ function list(
 }
 
 /**
- * Loads the month summary and the "needs attention" lists for the dashboard.
+ * Loads every month's report and the "needs attention" lists for the dashboard.
  * The database decides what each role may see: an assistant gets no commission or net.
  */
-export async function loadDashboard(monthKey: string, role: UserRole): Promise<DashboardResult> {
+export async function loadDashboard(role: UserRole): Promise<DashboardResult> {
   const supabase = await createClient();
 
-  const [summary, objections, unchecked, noNews, balances, advance, aiouFees] = await Promise.all([
-    supabase.rpc("dashboard_month", { p_month: monthStart(monthKey) }),
+  const [summary, objections, unchecked, noNews, balances, nextYear, advance, aiouFees] = await Promise.all([
+    supabase.rpc("dashboard_by_month"),
     supabase
       .from("attention_objections")
       .select("*", { count: "exact" })
@@ -76,7 +77,14 @@ export async function loadDashboard(monthKey: string, role: UserRole): Promise<D
     supabase
       .from("attention_balances")
       .select("*", { count: "exact" })
+      // Late balances first, longest-late first, then the biggest amounts.
+      .order("overdue_since", { ascending: true, nullsFirst: false })
       .order("due_now", { ascending: false })
+      .limit(LIST_LIMIT),
+    supabase
+      .from("attention_next_year")
+      .select("*", { count: "exact" })
+      .order("sessions_away", { ascending: true })
       .limit(LIST_LIMIT),
     supabase
       .from("attention_advance")
@@ -93,16 +101,16 @@ export async function loadDashboard(monthKey: string, role: UserRole): Promise<D
       : Promise.resolve(null),
   ]);
 
-  const failure = [summary, objections, unchecked, noNews, balances, advance, aiouFees].find(
+  const failure = [summary, objections, unchecked, noNews, balances, nextYear, advance, aiouFees].find(
     (result) => result !== null && result.error !== null,
   );
   if (failure?.error) {
     return { ok: false, error: friendlyError(failure.error).message };
   }
 
-  const summaryRow = summary.data?.[0];
-  if (!summaryRow) {
-    return { ok: false, error: "The monthly summary could not be loaded." };
+  const months = (summary.data ?? []).map(mapSummary);
+  if (months.length === 0) {
+    return { ok: false, error: "The monthly report could not be loaded." };
   }
 
   const lists: AttentionList[] = [
@@ -110,11 +118,12 @@ export async function loadDashboard(monthKey: string, role: UserRole): Promise<D
     list("unchecked", unchecked.data, unchecked.count, mapUnchecked(unchecked.data ?? [])),
     list("no_news", noNews.data, noNews.count, mapNoNews(noNews.data ?? [])),
     list("balances", balances.data, balances.count, mapBalances(balances.data ?? [])),
+    list("next_year", nextYear.data, nextYear.count, mapNextYear(nextYear.data ?? [])),
     list("advance", advance.data, advance.count, mapAdvance(advance.data ?? [])),
   ];
   if (aiouFees !== null) {
     lists.push(list("aiou_fees", aiouFees.data, aiouFees.count, mapAiouFees(aiouFees.data ?? [])));
   }
 
-  return { ok: true, data: { summary: mapSummary(summaryRow), lists } };
+  return { ok: true, data: { months, lists } };
 }

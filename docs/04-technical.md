@@ -1,0 +1,284 @@
+# 04 Technical
+
+For whoever builds or looks after the software. Plain wording on purpose.
+
+## Stack
+
+| Part             | What                                                                      | Version                           |
+| ---------------- | ------------------------------------------------------------------------- | --------------------------------- |
+| App              | Next.js (App Router, Cache Components, `src/proxy.ts` for sign in checks) | 16.5                              |
+| UI               | React, Tailwind CSS, shadcn style components on Base UI                   | 19, 4.3                           |
+| Data and sign in | Supabase: Postgres, Auth, Storage, Vault                                  | supabase-js 2, @supabase/ssr 0.12 |
+| PDF              | @react-pdf/renderer for the Reports PDF                                   | 4.9                               |
+| Forms and checks | zod                                                                       | 4                                 |
+| Tests            | Vitest, Playwright, axe                                                   | 5, 1.65, 4.14                     |
+| Runtime          | Node 22 (pinned in `.nvmrc` and `package.json`), pnpm 10                  |                                   |
+
+Next.js 16 differs from older versions. Before changing routing, caching or the proxy, read the
+guide in `node_modules/next/dist/docs/` (the repo's `AGENTS.md` says the same).
+
+## Folders
+
+```
+src/app/                  Pages and routes
+  page.tsx                Public landing page
+  login/ forgot-password/ change-password/ no-access/   Public and sign in pages
+  (app)/                  Signed in pages, one folder per menu item
+  api/health/             Health check (open)
+  documents/[id]/file/    Streams a private file after checking who asks
+src/components/           Parts of each screen, one folder per area
+src/lib/                  Rules and data loading (money, voucher, drafts, backup, status wording)
+src/lib/supabase/         Server, admin (service role) and proxy clients, and generated types
+src/data/                 Lists: programmes, campuses, districts, tehsils, payment methods, labels
+db/migrations/            The whole database, numbered 0001 to 0032
+db/tests/                 SQL tests that roll themselves back
+scripts/                  Stand-in backend, layout sweep, accessibility check, tours, seed, migrate
+e2e/                      Playwright tests for public pages and the signed in journey
+tests/unit/               Vitest unit tests
+public/brand/             App logo and the AIOU university logo
+public/images/            Landing page pictures
+```
+
+## Database
+
+Everything is in numbered SQL files in `db/migrations/`. `pnpm db:migrate` applies the ones the
+database does not have yet, in order. Each file records itself in `public.app_migrations`, which is
+how the script knows what is done. CI refuses a gap or a duplicate number. On `main` the Release
+workflow runs it for production (see Running it).
+
+| Migration                    | What it adds                                                                            |
+| ---------------------------- | --------------------------------------------------------------------------------------- |
+| 0001 foundation              | Roles, profiles, settings, audit log, owner and staff helper functions                  |
+| 0002 students and admissions | Students, admissions, fee lines, statuses, cancel reasons                               |
+| 0003 payments                | Payments, allocations, receipt counter, balances, record, cancel                        |
+| 0004 enrolment               | The enrol function, AIOU fee (semester costs), fee suggestions                          |
+| 0005 workflow                | Status changes, objections, needs check, extra fees, refunds, ledger, voucher snapshots |
+| 0006 documents and storage   | Document records and the three private buckets                                          |
+| 0007 dashboard               | Dashboard totals and the "needs attention" views                                        |
+| 0008 credentials             | Saved student logins in Vault, reveal log                                               |
+| 0009 yearly fees             | One year at a time, add next year                                                       |
+| 0010 dashboard by month      | Month filter and month by month                                                         |
+| 0011 backup sync             | Backup settings and runs                                                                |
+| 0012 edit fees, backup flag  | Edit a fee line, last backup result                                                     |
+| 0013 student extras          | Extra student fields                                                                    |
+| 0014 payment moves           | Move a payment between admissions                                                       |
+| 0015 tehsil                  | Tehsil on the student                                                                   |
+| 0016 CNIC owner only         | Only the owner may change a CNIC                                                        |
+| 0017 fee due dates           | Pay the rest by                                                                         |
+| 0018 drop unused             | Removes what nothing uses                                                               |
+| 0019 objection resolution    | Resolve with fixed or not fixed and a note                                              |
+| 0020 student education       | Degrees per student                                                                     |
+| 0021 lock RLS auto enable    | Locks a Supabase helper that could change row security                                  |
+| 0022 ledger totals           | Income and expense totals                                                               |
+| 0023 password reset          | Reset, recovery codes, forced change, session revoke                                    |
+| 0024 enrolment drafts        | Server side drafts                                                                      |
+| 0025 drafts student link     | Link a draft to an existing student                                                     |
+| 0026 admission list flags    | Flags that make the dashboard "See all" lists match                                     |
+| 0027 check flow fixes        | Fixes found by the full flow test                                                       |
+| 0028 storage status          | Storage and database size for the status strip                                          |
+| 0029 commission by line      | Whole or half programme at enrolment; commission counted per fee line and month         |
+| 0030 annual programmes       | Matric and FSc: one fee a year (terms_per_year); commission kept on paid lines when cancelled |
+| 0031 audit hardening         | Indexes for foreign keys that are looked up or cascaded                                 |
+
+### Main tables
+
+students, admissions, fee_items (semester or extra), semester_costs (the AIOU fee per fee line,
+owner only), payments, payment_allocations (which fee each payment filled), refunds,
+receipt_counter, objections, documents, student_education, student_credentials (and
+`private.credential_secrets` in Vault), credential_reveals, ledger_categories, ledger_entries,
+voucher_snapshots, enrolment_drafts, profiles, settings, audit_log, backup_runs,
+owner_recovery_codes, recovery_attempts, app_migrations.
+
+### Views
+
+admission_money, admission_balances, admission_list, fee_item_balances, fee_item_status,
+payment_ledger, and the dashboard lists attention_objections, attention_unchecked,
+attention_no_news, attention_balances, attention_advance, attention_aiou_fees,
+attention_next_year.
+
+### Functions the app calls
+
+All money and status changes go through functions so the rules live in one place:
+enrol_student, record_payment, void_payment, move_payment, record_refund, void_refund,
+set_discount, update_fee_item, add_extra_fee, add_year_fees, set_fee_due_date,
+set_admission_status, add_objection, resolve_objection, set_needs_check, mark_checked,
+add_document, set_credential, reveal_credential, remove_credential, add_ledger_entry,
+void_ledger_entry, save_voucher_snapshot, suggest_fees, dashboard_month, dashboard_by_month,
+ledger_totals, storage_status, hit_rate_limit (server only, see Rate limits below), and the password
+and recovery helpers. They run with elevated
+rights inside the database, check who is calling, and are not callable by anonymous visitors.
+
+## Security model
+
+- **Sign in** is Supabase Auth. `src/proxy.ts` sends a signed out visitor to `/login`.
+- **Two roles**, owner and assistant, stored in `profiles`. A person with no profile or a turned off
+  profile gets the no access page.
+- **Row level security is on for every table.** Helper functions `private.is_owner()` and
+  `private.is_staff()` decide access in the database. The assistant cannot read the AIOU fee,
+  commission or credential secrets even with a hand made request.
+- **Every server action checks the caller** before it touches data, and the database checks again.
+- **Money is append only.** Payments are cancelled, never deleted. Fee, discount, status and
+  payment changes write to `audit_log`.
+- **Rate limits.** See the next section. Sign-in, recovery, password change, password reveal,
+  uploads, downloads, import, Sync now, team changes and document views are all counted.
+- **Headers.** A content security policy, frame options and the other standard headers are set on
+  every page in `next.config.ts`.
+- **Open routes** are only the landing page, sign in, forgot password, `/api/health`,
+  `/backup/cron` (needs `CRON_SECRET`), and the search files (`robots.txt`, `sitemap.xml`,
+  `manifest.webmanifest`, the share picture).
+- **Service role key** is used only on the server for the scheduled backup, password reset, recovery
+  codes and the rate limit counter. It is never sent to the browser.
+- **Secrets are never committed.** CI scans for env files and fails the build if it finds one.
+- **Never turn off TLS checks** to make a request work.
+
+## Rate limits
+
+Why: sign-in and recovery can be guessed at, and downloads, imports, uploads and Sync now are
+expensive. A counter stops a flood without bothering real staff.
+
+How it works:
+
+- `public.rate_limits` holds one row per bucket and time window. `public.hit_rate_limit(bucket,
+  limit, window)` adds one and answers allowed, remaining and retry_after. Only the server's
+  service role key may call it, so nobody can fill another person's bucket. Row security is on with
+  no policy, so nobody can read the table either.
+- The bucket name is a hash of the rule and the person (address, email or user id). No address or
+  email is stored.
+- The limits are in `src/lib/rate-limit-core.ts` (`RULES`). The code that counts is
+  `src/lib/rate-limit.ts` (`checkLimit`, `limitError` for actions, `limitResponse` for routes).
+
+| Rule | Limit | Who is counted |
+| --- | --- | --- |
+| Sign-in, any email | 20 in 10 minutes | The visitor's address |
+| Sign-in, one email | 6 in 10 minutes | That email from that address, so a stranger cannot lock the owner out |
+| Recovery code | 10 in 15 minutes | The address (the database also locks each email after five wrong tries) |
+| Change own password | 5 in 10 minutes | The signed in user |
+| Show a student's password | 20 in 10 minutes | The signed in user |
+| Upload a document | 40 in 10 minutes | The signed in user |
+| Download backup, CSV or PDF | 10 in 10 minutes | The signed in user |
+| Import students | 5 in 10 minutes | The signed in user |
+| Sync now | 6 in 10 minutes | The signed in user |
+| Team changes | 15 in 10 minutes | The signed in user |
+| Open a stored document | 120 in 1 minute | The signed in user |
+
+What the person sees: "Too many tries. Please wait 5 minutes and try again." Downloads and file
+views answer HTTP 429 with a `Retry-After` header.
+
+When the counter cannot run (no service role key, the database cannot be reached, or
+`RATE_LIMIT_DISABLED=true` for local checks) the try is allowed and the server logs a warning once.
+That is a deliberate choice: a broken counter must not lock the agency out of its own app. The
+visitor's address comes from `x-real-ip`, then the first `x-forwarded-for` value. Vercel sets both and
+replaces anything the visitor sent. Behind any other proxy, make sure it does the same.
+
+Windows are fixed, so a burst across the edge of two windows can reach twice the limit once.
+
+## Configuration
+
+The app reads environment variables in one file only, `src/lib/env.ts`. Each group is checked with
+zod, and a missing or malformed value stops with the variable's name and "Copy .env.example to
+.env.local and fill it in", instead of failing somewhere else. `scripts/ci-hygiene.sh` fails if
+`process.env` appears anywhere else in `src/`. The check scripts take their addresses and sign-in from
+`scripts/config.mjs` (`BASE_URL`, `MOCK_URL`, `MOCK_PORT`, `SWEEP_EMAIL`, `SWEEP_PASSWORD`), and
+the hygiene check fails if a script hard-codes `localhost` or `127.0.0.1`. The one exception is
+`next.config.ts`, which runs before the app and reads `NODE_ENV` and the Supabase address itself.
+
+## Uploads and files
+
+- Three private buckets: `documents` (student files), `payment-proofs` (payment screenshots, staff)
+  and `aiou-proofs` (AIOU challan screenshots, owner only). Each allows JPG, PNG, WebP and PDF up to
+  5 MB. Files can be added and read through the API but not overwritten or deleted by it.
+- `src/app/documents/[id]/file/route.ts` checks the caller and then redirects to a link that works
+  for 60 seconds.
+- The server checks the real file type (its first bytes), not the name.
+- **Shrinking** (`src/lib/image-compress.ts`, `image-resize.ts`): in the browser, a photo longer
+  than 2000 px is scaled so the long side is 2000 px and saved as WebP at quality 0.8. A photo under
+  150 KB is left alone. If the result is not at least 5 percent smaller the original is sent.
+  Phone rotation is respected. It never blocks an upload: any failure sends the original. PDFs and
+  CSVs are never touched. Files already stored are not changed.
+- Drag and drop, file chooser and paste all go through one component (`FileDropzone`).
+
+## Drafts
+
+`enrolment_drafts` keeps each person's half filled enrolment on the server. One person can keep 20.
+A draft lives 30 days after its last change. Passwords, photos and files are stripped in the
+browser, again on the server, and the database refuses them. Saves carry a version, so a change
+from another tab is detected and the person chooses which copy to keep. Failed saves retry after 3
+seconds, 10 seconds, then every 30 (`src/lib/draft-saver.ts`). Old browser stored drafts are wiped
+on the sign in page and on the enrolment form (`clear-drafts.ts`).
+
+## Backup and status
+
+- `/backup/cron` is called once a day by Vercel (`vercel.json`) with `CRON_SECRET`. It copies to the
+  owner's Google Sheet only when the chosen frequency is due. Tables are written as readable
+  sheets. Passwords are never copied. Documents stay in Storage and the sheet keeps only names.
+- Every run is stored in `backup_runs` and the last result is kept on `settings`, so the strip can
+  show the state: worked, failed (with a plain reason), late (more than twice the chosen
+  frequency), waiting, or not set up. `src/lib/system-status.ts` turns these into the wording.
+- Storage and database size come from the `storage_status` function. The bar turns amber from 80
+  percent and red from 95 percent of the allowance set on the Backup page.
+- Downloads (`/backup/export`) are CSV or JSON per table, and the CSV guards against formulas.
+  Import (`src/lib/import-students.ts`) skips bad lines and existing CNICs, up to 500 per file.
+
+## Pictures, brand and search
+
+- The app logo is `src/components/brand/desk-logo.tsx` with files in `public/brand/`. The AIOU
+  university logo for papers is `public/brand/aiou-logo.png` (480 px wide, transparent, 27 KB) shown
+  96 px tall.
+- `MockImage` shows a real picture when the file exists and a labeled placeholder with alt text when
+  it does not. The landing page uses `feature-voucher.png` and `campus.jpg` from `public/images/`.
+- Metadata, canonical address, structured data, `robots.txt`, `sitemap.xml`, the manifest and the
+  share picture come from `NEXT_PUBLIC_SITE_URL`. Private pages ask search engines not to list
+  them.
+
+## Accessibility and layout rules the code follows
+
+Target is WCAG 2.2 AA. Controls work with a keyboard, dialogs trap and return focus, touch targets
+are big enough (the layout sweep fails any control that is too small), colour is never the only signal, reduced motion is respected, and the layout is
+checked from 280 to 2500 px in light and dark. Phone lists use a stacked row component
+(`phone-rows.tsx`) and tables appear from the large breakpoint. Long tab rows scroll with the open
+tab kept in view (`scroll-active.tsx`).
+
+## Security review (December 2026)
+
+The app was re-audited against a checklist for AI built apps and the OWASP Top 10 (2025).
+
+Checked and fine: no known vulnerable packages (`pnpm audit`); no secrets or source maps in the
+files sent to the browser; `/.env`, `/.git/config` and source files are not served; security headers
+(CSP, HSTS, nosniff, frame and referrer policies) are set; every table has row level security and no
+anonymous access; every database function that staff can call checks who is calling; every server
+action checks the signed in user; no open redirects; CSV exports neutralise formula characters; file
+types are sniffed on upload; passwords and codes use a secure random source; rate limits protect
+sign in, recovery and downloads; there is a branded not found page and a last resort error page.
+
+Known limits, stated honestly:
+
+- The CSP allows inline scripts (`'unsafe-inline'`) because Next.js needs nonces for a strict one.
+  This is reduced by never rendering user supplied HTML and by `object-src 'none'`.
+- There is no error monitoring or alerting. Vercel's free logs are kept for about an hour. A free
+  tier of an error tracker would close this gap.
+- Leaked password protection in Supabase Auth needs a paid plan.
+- Supabase's session cookies are readable by page scripts by design.
+- Supabase Auth dashboard settings (sign up off, email options) are manual. See the going live list.
+- GitHub Actions are pinned by version tag, not commit hash. Dependabot proposes updates weekly.
+- Behaviour against the real Supabase, Vercel and Google Sheets was not tested from the build
+  environment.
+
+## Admission form print page
+
+`/admission-form` (owner only) lists admissions by student name or phone and previews the sheet
+(`admission-form-sheet.tsx`, A4, same sheet on screen and in print). `buildAdmissionForm()` in
+`src/lib/admission-form.ts` is the one place that decides what appears: student identity and
+contact, programme, education rows and the current photo id (shown through the signed-in
+`/documents/[id]/file` route). The queries select only those columns, so fees, discounts,
+commission, notes, referral, status and passwords are never read.
+`tests/unit/admission-form.test.ts` checks none of them can appear. The page content sits inside
+`Suspense` (the dev-mode crawler caught this once).
+
+## Dashboard chart
+
+`MoneyChart` (`src/components/dashboard/money-chart.tsx`) uses Recharts. It reuses the monthly
+figures the dashboard already loads (`trendForYear()` in `src/lib/trend.ts` fills the twelve months),
+so it adds no database query. Colours come from the `--chart-1` and `--chart-2` tokens in
+`globals.css`, which differ in the dark theme. The drawing is hidden from screen readers and a
+visually hidden table carries the same numbers. Recharts' own keyboard layer is turned off because
+it made a focusable element inside a hidden one.

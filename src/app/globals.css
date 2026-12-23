@@ -1,12 +1,15 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-@theme {
-  /* ── Typography ─────────────────────────────────────────── */
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+/* The `dark` variant follows the class that next-themes puts on <html>. */
+@custom-variant dark (&:is(.dark, .dark *));
 
-  /* ── Brand colours ───────────────────────────────────────── */
-  --color-brand-50:  #f0f4ff;
+/* ── Design tokens ──────────────────────────────────────────────────────
+   `static` keeps every token in the CSS, so the dark theme below can
+   replace them and other tokens can point at them. */
+@theme static {
+  /* Brand */
+  --color-brand-50: #f0f4ff;
   --color-brand-100: #dde6ff;
   --color-brand-200: #b8ccff;
   --color-brand-300: #85a8ff;
@@ -18,8 +21,8 @@
   --color-brand-900: #111f72;
   --color-brand-950: #0a1245;
 
-  /* ── Neutrals ────────────────────────────────────────────── */
-  --color-neutral-50:  #f8f9fb;
+  /* Neutrals */
+  --color-neutral-50: #f8f9fb;
   --color-neutral-100: #f0f2f5;
   --color-neutral-200: #e2e6ed;
   --color-neutral-300: #cdd3dc;
@@ -31,47 +34,297 @@
   --color-neutral-900: #1a2033;
   --color-neutral-950: #0d1120;
 
-  /* ── Semantic ─────────────────────────────────────────────── */
-  --color-success-50:  #f0fdf4;
-  --color-success-700: #15803d;
+  /* Status colours. The 300 steps are the text colours used on dark surfaces. */
+  --color-success-50: #f0fdf4;
+  --color-success-300: #58cb8f;
+  --color-success-700: #137636;
   --color-success-800: #166534;
 
-  --color-warning-50:  #fffbeb;
+  --color-warning-50: #fffbeb;
   --color-warning-300: #fcd34d;
   --color-warning-700: #b45309;
   --color-warning-800: #92400e;
 
-  --color-danger-50:   #fff1f2;
-  --color-danger-200:  #fecdd3;
-  --color-danger-700:  #be123c;
-  --color-danger-800:  #9f1239;
+  --color-danger-50: #fff1f2;
+  --color-danger-200: #fecdd3;
+  --color-danger-300: #ff8a82;
+  --color-danger-700: #be123c;
+  --color-danger-800: #9f1239;
 
-  /* ── Radius ───────────────────────────────────────────────── */
-  --radius-sm:   0.25rem;
-  --radius:      0.5rem;
-  --radius-md:   0.5rem;
-  --radius-lg:   0.75rem;
-  --radius-xl:   1rem;
-  --radius-full: 9999px;
+  /* Radius: 4px inputs, 6px buttons, 8px cards, 12px dialogs. Nothing larger. */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
 
-  /* ── Shadows ─────────────────────────────────────────────── */
-  --shadow-card:     0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.06);
+  --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.06);
   --shadow-dropdown: 0 4px 16px -2px rgb(0 0 0 / 0.12), 0 2px 6px -2px rgb(0 0 0 / 0.08);
 }
 
-*, *::before, *::after { box-sizing: border-box; }
-
-html { font-feature-settings: "cv11", "ss01"; }
-
-body {
-  font-family: var(--font-sans);
-  background-color: var(--color-neutral-50);
-  color: var(--color-neutral-900);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* ── Fonts. Self-hosted from npm (fontsource), imported in the root layout. ── */
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-heading: var(--font-sans);
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-brand-500);
-  outline-offset: 2px;
+/* ── Names the shadcn components use, pointed at our tokens ──────────────
+   Layering: primitive scales (brand-*, neutral-*, status-*) → semantic vars
+   here → utilities via the @theme inline block below. Components should
+   prefer the semantic names (bg-card, text-muted-foreground, bg-sidebar…)
+   so a theme only has to re-point vars, never rewrite classes.
+
+   NEW semantic tokens added for the app shell:
+   - --sidebar / --sidebar-foreground / --sidebar-border: the navigation rail.
+     Kept separate from --card so the sidebar can sit a step away from page
+     cards (in dark mode it is slightly darker than cards, like Linear). */
+:root {
+  --background: var(--color-neutral-50);
+  --foreground: var(--color-neutral-900);
+  --card: #ffffff;
+  --card-foreground: var(--color-neutral-900);
+  --popover: #ffffff;
+  --popover-foreground: var(--color-neutral-900);
+  --primary: var(--color-brand-500);
+  --primary-foreground: #ffffff;
+  /* Brand colour for text and links: darker on light, lighter on dark, so it stays readable. */
+  --primary-text: var(--color-brand-600);
+  /* Chart series colours, readable on the card in both themes. */
+  --chart-1: var(--color-brand-500);
+  --chart-2: var(--color-success-700);
+  --secondary: var(--color-neutral-100);
+  --secondary-foreground: var(--color-neutral-900);
+  --muted: var(--color-neutral-100);
+  --muted-foreground: var(--color-neutral-600);
+  --accent: var(--color-neutral-100);
+  --accent-foreground: var(--color-neutral-900);
+  --destructive: var(--color-danger-700);
+  --border: var(--color-neutral-200);
+  --input: var(--color-neutral-300);
+  --ring: var(--color-brand-500);
+
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--card-foreground);
+  --sidebar-border: var(--border);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-text: var(--primary-text);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+}
+
+/* A printed sheet is always light, even in the dark theme: it re-declares the
+   light neutral and status tokens so text on white paper stays readable. */
+.paper {
+  color-scheme: light;
+  --color-neutral-50: #f8f9fb;
+  --color-neutral-100: #f0f2f5;
+  --color-neutral-200: #e2e6ed;
+  --color-neutral-300: #cdd3dc;
+  --color-neutral-400: #9aa3b0;
+  --color-neutral-500: #6b7585;
+  --color-neutral-600: #515c6e;
+  --color-neutral-700: #3d4759;
+  --color-neutral-800: #2b3345;
+  --color-neutral-900: #1a2033;
+  --color-neutral-950: #0d1120;
+  --color-success-50: #f0fdf4;
+  --color-success-300: #58cb8f;
+  --color-success-700: #137636;
+  --color-success-800: #166534;
+  --color-warning-50: #fffbeb;
+  --color-warning-300: #fcd34d;
+  --color-warning-700: #b45309;
+  --color-warning-800: #92400e;
+  --color-danger-50: #fff1f2;
+  --color-danger-200: #fecdd3;
+  --color-danger-300: #ff8a82;
+  --color-danger-700: #be123c;
+  --color-danger-800: #9f1239;
+}
+
+/* ── Dark theme ───────────────────────────────────────────────────────────
+   A designed dark palette, not an inversion of the light one:
+   - Page sits deepest (#0b0d10); cards lift one step (#15171b); popovers and
+     the sidebar step differently again so layers read at a glance.
+   - The neutral scale is re-pointed (not inverted per-utility), so every
+     neutral-* class follows the theme while keeping its light-mode meaning:
+     50 = surface, 900 = text.
+   - Status -50 steps become deep tinted surfaces for alerts; -300 steps are
+     the readable text colours on dark. */
+.dark {
+  color-scheme: dark;
+
+  --primary-text: var(--color-brand-300);
+
+  --color-neutral-50: #0b0d10;
+  --color-neutral-100: #1a1d21;
+  --color-neutral-200: #262a30;
+  --color-neutral-300: #343940;
+  --color-neutral-400: #6b7078;
+  --color-neutral-500: #8d939a;
+  --color-neutral-600: #a9aeb6;
+  --color-neutral-700: #c4c8ce;
+  --color-neutral-800: #dcdfe3;
+  --color-neutral-900: #eef0f3;
+  --color-neutral-950: #f8f9fb;
+
+  /* Tinted surfaces for alerts */
+  --color-success-50: #002e19;
+  --color-warning-50: #1f1000;
+  --color-danger-50: #2e0002;
+  --color-danger-200: #6a070f;
+
+  --chart-2: var(--color-success-300);
+  --card: #15171b;
+  --popover: #1d2025;
+  --destructive: var(--color-danger-300);
+
+  /* The sidebar sits between page and card — slightly darker than cards so
+     navigation recedes while content stays lifted. */
+  --sidebar: #111318;
+  --sidebar-border: var(--color-neutral-200);
+
+  /* Dark shadows need more opacity to read as depth. */
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.4), 0 1px 3px -1px rgb(0 0 0 / 0.3);
+  --shadow-dropdown: 0 8px 24px -6px rgb(0 0 0 / 0.55), 0 2px 8px -2px rgb(0 0 0 / 0.4);
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before {
+    border-color: var(--color-border);
+  }
+
+  html {
+    font-feature-settings:
+      "cv11",
+      "ss01";
+    scroll-behavior: smooth;
+  }
+
+  /* Anything that can be pressed shows a hand; a disabled control does not. */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  [role="radio"],
+  [role="switch"],
+  [role="checkbox"],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-500);
+    color: #ffffff;
+  }
+
+  /* Subtle scrollbars that follow the theme's neutral scale. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-neutral-300) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-color: var(--color-neutral-300);
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-neutral-400);
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Landing page: parts of a demo rise into place, one after another. */
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.landing-rise {
+  animation: landing-rise 420ms ease-out both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Text always starts at the left edge of a box, so a column of boxes lines up. */
+@layer base {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+  textarea {
+    text-align: start;
+  }
 }

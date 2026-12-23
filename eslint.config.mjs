@@ -35,6 +35,11 @@ const eslintConfig = defineConfig([
       eqeqeq: ["error", "always"],
     },
   },
+  {
+    // Command-line scripts print their progress.
+    files: ["scripts/**"],
+    rules: { "no-console": "off" },
+  },
   prettier,
   globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts", "db/types/**"]),
 ]);

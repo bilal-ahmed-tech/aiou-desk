@@ -1258,6 +1258,15 @@ export function getProgrammeGroup(code: string): ProgrammeGroup | undefined {
   return GROUPS_BY_CODE.get(code);
 }
 
+/** Matric and FSc run one fee a year (Year 1, Year 2). Every other programme runs two semesters a year. */
+export type TermsPerYear = 1 | 2;
+
+export function termsPerYearFor(programmeCode: string): TermsPerYear {
+  const programme = PROGRAMMES_BY_CODE.get(programmeCode);
+  const level = programme === undefined ? undefined : GROUPS_BY_CODE.get(programme.groupCode)?.level;
+  return level === "matric" || level === "intermediate" ? 1 : 2;
+}
+
 export function getProgramme(code: string): Programme | undefined {
   return PROGRAMMES_BY_CODE.get(code);
 }
@@ -1266,17 +1275,9 @@ export function programmesInGroup(groupCode: string): Programme[] {
   return PROGRAMMES.filter((programme) => programme.groupCode === groupCode);
 }
 
-export function groupsForLevel(level: ProgrammeLevel): ProgrammeGroup[] {
-  return PROGRAMME_GROUPS.filter((group) => group.level === level);
-}
-
 /** The campuses the advertisement lists for a programme, or null when it does not say. */
 export function listedCampuses(programme: Programme): readonly CampusCode[] | null {
   return programme.campuses ?? null;
-}
-
-export function isFaceToFace(programme: Programme): boolean {
-  return getProgrammeGroup(programme.groupCode)?.mode === "face_to_face";
 }
 
 /**
