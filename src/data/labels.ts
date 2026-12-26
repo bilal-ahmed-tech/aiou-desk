@@ -16,6 +16,7 @@ export const CANCEL_REASONS = [
   { value: "rejected_by_aiou", label: "Rejected by AIOU" },
   { value: "student_left", label: "Student left" },
   { value: "changed_programme", label: "Changed programme" },
+  { value: "entered_by_mistake", label: "Entered by mistake" },
   { value: "other", label: "Other" },
 ] as const;
 export type CancelReason = (typeof CANCEL_REASONS)[number]["value"];

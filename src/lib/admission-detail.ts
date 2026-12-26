@@ -8,7 +8,9 @@ export interface AdmissionHeader {
   studentName: string;
   fatherName: string;
   phone: string;
+  programmeCode: string;
   programmeName: string;
+  submittedOn: string | null;
   deliveryMode: string;
   campusCode: string | null;
   startSession: string;
@@ -189,7 +191,9 @@ export async function loadAdmissionDetail(id: string): Promise<AdmissionDetailRe
         studentName: a.students.full_name,
         fatherName: a.students.father_name,
         phone: a.students.phone,
+        programmeCode: a.programme_code,
         programmeName: a.programme_name,
+        submittedOn: a.submitted_on,
         deliveryMode: a.delivery_mode,
         campusCode: a.campus_code,
         startSession: a.start_session,

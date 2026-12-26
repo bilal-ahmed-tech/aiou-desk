@@ -2374,6 +2374,87 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      correct_admission_programme: {
+        Args: {
+          p_admission_id: string
+          p_campus_code: string
+          p_delivery_mode: Database["public"]["Enums"]["delivery_mode"]
+          p_programme_code: string
+          p_programme_name: string
+          p_start_session: string
+        }
+        Returns: {
+          aiou_student_id: string | null
+          campus_code: string | null
+          cancel_note: string | null
+          cancel_reason: Database["public"]["Enums"]["cancel_reason"] | null
+          checked_at: string | null
+          checked_by: string | null
+          confirmed_on: string | null
+          created_at: string
+          created_by: string | null
+          delivery_mode: Database["public"]["Enums"]["delivery_mode"]
+          discount_type: string | null
+          discount_value: number
+          id: string
+          needs_check: boolean
+          notes: string | null
+          programme_code: string
+          programme_name: string
+          semester_count: number
+          start_session: string
+          status: Database["public"]["Enums"]["admission_status"]
+          student_id: string
+          submitted_on: string | null
+          updated_at: string
+          version: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "admissions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      update_admission_details: {
+        Args: {
+          p_admission_id: string
+          p_aiou_student_id: string
+          p_submitted_on: string
+        }
+        Returns: {
+          aiou_student_id: string | null
+          campus_code: string | null
+          cancel_note: string | null
+          cancel_reason: Database["public"]["Enums"]["cancel_reason"] | null
+          checked_at: string | null
+          checked_by: string | null
+          confirmed_on: string | null
+          created_at: string
+          created_by: string | null
+          delivery_mode: Database["public"]["Enums"]["delivery_mode"]
+          discount_type: string | null
+          discount_value: number
+          id: string
+          needs_check: boolean
+          notes: string | null
+          programme_code: string
+          programme_name: string
+          semester_count: number
+          start_session: string
+          status: Database["public"]["Enums"]["admission_status"]
+          student_id: string
+          submitted_on: string | null
+          updated_at: string
+          version: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "admissions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       set_admission_status: {
         Args: {
           p_admission_id: string
@@ -2582,6 +2663,7 @@ export type Database = {
         | "rejected_by_aiou"
         | "student_left"
         | "changed_programme"
+        | "entered_by_mistake"
         | "other"
       delivery_mode: "odl" | "face_to_face"
       document_category:
@@ -2746,6 +2828,7 @@ export const Constants = {
         "rejected_by_aiou",
         "student_left",
         "changed_programme",
+        "entered_by_mistake",
         "other",
       ],
       delivery_mode: ["odl", "face_to_face"],
