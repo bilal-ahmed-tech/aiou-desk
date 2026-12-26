@@ -72,12 +72,15 @@ export function AdmissionFacts({ detail }: { detail: AdmissionDetail }) {
             </span>
           ) : null}
         </Row>
+        {h.submittedOn ? <Row label="Form date">{formatDate(h.submittedOn)}</Row> : null}
         {h.confirmedOn ? <Row label="Confirmed on">{formatDate(h.confirmedOn)}</Row> : null}
-        {h.aiouStudentId ? (
-          <Row label="AIOU student ID">
+        <Row label="AIOU student ID">
+          {h.aiouStudentId ? (
             <span className="font-mono tabular-nums">{h.aiouStudentId}</span>
-          </Row>
-        ) : null}
+          ) : (
+            <span className="text-muted-foreground">Not given yet</span>
+          )}
+        </Row>
         {h.needsCheck ? (
           <Row label="Check">
             {h.checkedAt ? `Checked ${formatDate(h.checkedAt)}` : "Waiting for a check"}

@@ -2,6 +2,7 @@ import type { UserRole } from "@/data/labels";
 import {
   ATTENTION_TEXT,
   mapAdvance,
+  mapFollowUps,
   mapAiouFees,
   mapBalances,
   mapNextYear,
@@ -57,7 +58,7 @@ function list(
 export async function loadDashboard(role: UserRole): Promise<DashboardResult> {
   const supabase = await createClient();
 
-  const [summary, objections, unchecked, noNews, balances, nextYear, advance, aiouFees] = await Promise.all([
+  const [summary, objections, unchecked, noNews, balances, nextYear, advance, aiouFees, followUps] = await Promise.all([
     supabase.rpc("dashboard_by_month"),
     supabase
       .from("attention_objections")
@@ -99,9 +100,14 @@ export async function loadDashboard(role: UserRole): Promise<DashboardResult> {
           .order("student_name", { ascending: true })
           .limit(LIST_LIMIT)
       : Promise.resolve(null),
+    supabase
+      .from("attention_followups")
+      .select("*", { count: "exact" })
+      .order("due_on", { ascending: true })
+      .limit(LIST_LIMIT),
   ]);
 
-  const failure = [summary, objections, unchecked, noNews, balances, nextYear, advance, aiouFees].find(
+  const failure = [summary, objections, unchecked, noNews, balances, nextYear, advance, aiouFees, followUps].find(
     (result) => result !== null && result.error !== null,
   );
   if (failure?.error) {
@@ -120,6 +126,7 @@ export async function loadDashboard(role: UserRole): Promise<DashboardResult> {
     list("balances", balances.data, balances.count, mapBalances(balances.data ?? [])),
     list("next_year", nextYear.data, nextYear.count, mapNextYear(nextYear.data ?? [])),
     list("advance", advance.data, advance.count, mapAdvance(advance.data ?? [])),
+    list("followups", followUps.data, followUps.count, mapFollowUps(followUps.data ?? [])),
   ];
   if (aiouFees !== null) {
     lists.push(list("aiou_fees", aiouFees.data, aiouFees.count, mapAiouFees(aiouFees.data ?? [])));

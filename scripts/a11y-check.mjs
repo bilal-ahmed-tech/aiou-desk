@@ -52,6 +52,7 @@ try {
     ["settings", "/settings"],
     ["backup", "/backup"],
     ["audit", "/audit"],
+    ["problems", "/problems"],
     ["admission form", "/admission-form?admission=00000000-0000-4000-8000-000000000200"],
     ["enrolment-new", "/enrolments/new"],
     ["enrolment-drafts", "/enrolments/drafts"],

@@ -107,6 +107,33 @@ export type Database = {
           },
         ]
       }
+      app_errors: {
+        Row: {
+          digest: string | null
+          id: number
+          kind: string
+          message: string
+          occurred_at: string
+          route: string
+        }
+        Insert: {
+          digest?: string | null
+          id?: never
+          kind: string
+          message: string
+          occurred_at?: string
+          route: string
+        }
+        Update: {
+          digest?: string | null
+          id?: never
+          kind?: string
+          message?: string
+          occurred_at?: string
+          route?: string
+        }
+        Relationships: []
+      }
       app_migrations: {
         Row: {
           applied_at: string
@@ -397,6 +424,33 @@ export type Database = {
             referencedColumns: ["admission_id"]
           },
         ]
+      }
+      follow_ups: {
+        Row: {
+          admission_id: string
+          created_at: string
+          created_by: string | null
+          done_at: string | null
+          done_by: string | null
+          due_on: string | null
+          id: string
+          note: string
+        }
+        Insert: {
+          admission_id: string
+          created_at?: string
+          created_by?: string | null
+          done_at?: string | null
+          done_by?: string | null
+          due_on?: string | null
+          id?: string
+          note: string
+        }
+        Update: {
+          done_at?: string | null
+          done_by?: string | null
+        }
+        Relationships: []
       }
       ledger_categories: {
         Row: {
@@ -1525,6 +1579,20 @@ export type Database = {
           },
         ]
       }
+      attention_followups: {
+        Row: {
+          admission_id: string | null
+          days_late: number | null
+          due_on: string | null
+          follow_up_id: string | null
+          note: string | null
+          phone: string | null
+          programme_name: string | null
+          student_id: string | null
+          student_name: string | null
+        }
+        Relationships: []
+      }
       attention_next_year: {
         Row: {
           admission_id: string | null
@@ -2374,6 +2442,140 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      report_collections: {
+        Args: { p_year: number }
+        Returns: { collected: number; kind: string; label: string; payments: number }[]
+      }
+      log_app_error: {
+        Args: { p_digest?: string; p_kind: string; p_message: string; p_route: string }
+        Returns: undefined
+      }
+      add_follow_up: {
+        Args: { p_admission_id: string; p_due_on?: string; p_note: string }
+        Returns: {
+          admission_id: string
+          created_at: string
+          created_by: string | null
+          done_at: string | null
+          done_by: string | null
+          due_on: string | null
+          id: string
+          note: string
+        }
+        SetofOptions: { from: "*"; to: "follow_ups"; isOneToOne: true; isSetofReturn: false }
+      }
+      complete_follow_up: {
+        Args: { p_follow_up_id: string }
+        Returns: {
+          admission_id: string
+          created_at: string
+          created_by: string | null
+          done_at: string | null
+          done_by: string | null
+          due_on: string | null
+          id: string
+          note: string
+        }
+        SetofOptions: { from: "*"; to: "follow_ups"; isOneToOne: true; isSetofReturn: false }
+      }
+      remove_document: {
+        Args: { p_document_id: string }
+        Returns: {
+          category: Database["public"]["Enums"]["document_category"]
+          created_at: string
+          created_by: string | null
+          id: string
+          mime_type: string
+          original_name: string | null
+          other_name: string | null
+          replaced_at: string | null
+          size_bytes: number
+          storage_path: string
+          student_id: string
+        }
+        SetofOptions: { from: "*"; to: "documents"; isOneToOne: true; isSetofReturn: false }
+      }
+      correct_admission_programme: {
+        Args: {
+          p_admission_id: string
+          p_campus_code: string
+          p_delivery_mode: Database["public"]["Enums"]["delivery_mode"]
+          p_programme_code: string
+          p_programme_name: string
+          p_start_session: string
+        }
+        Returns: {
+          aiou_student_id: string | null
+          campus_code: string | null
+          cancel_note: string | null
+          cancel_reason: Database["public"]["Enums"]["cancel_reason"] | null
+          checked_at: string | null
+          checked_by: string | null
+          confirmed_on: string | null
+          created_at: string
+          created_by: string | null
+          delivery_mode: Database["public"]["Enums"]["delivery_mode"]
+          discount_type: string | null
+          discount_value: number
+          id: string
+          needs_check: boolean
+          notes: string | null
+          programme_code: string
+          programme_name: string
+          semester_count: number
+          start_session: string
+          status: Database["public"]["Enums"]["admission_status"]
+          student_id: string
+          submitted_on: string | null
+          updated_at: string
+          version: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "admissions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      update_admission_details: {
+        Args: {
+          p_admission_id: string
+          p_aiou_student_id: string
+          p_submitted_on: string
+        }
+        Returns: {
+          aiou_student_id: string | null
+          campus_code: string | null
+          cancel_note: string | null
+          cancel_reason: Database["public"]["Enums"]["cancel_reason"] | null
+          checked_at: string | null
+          checked_by: string | null
+          confirmed_on: string | null
+          created_at: string
+          created_by: string | null
+          delivery_mode: Database["public"]["Enums"]["delivery_mode"]
+          discount_type: string | null
+          discount_value: number
+          id: string
+          needs_check: boolean
+          notes: string | null
+          programme_code: string
+          programme_name: string
+          semester_count: number
+          start_session: string
+          status: Database["public"]["Enums"]["admission_status"]
+          student_id: string
+          submitted_on: string | null
+          updated_at: string
+          version: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "admissions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       set_admission_status: {
         Args: {
           p_admission_id: string
@@ -2582,6 +2784,7 @@ export type Database = {
         | "rejected_by_aiou"
         | "student_left"
         | "changed_programme"
+        | "entered_by_mistake"
         | "other"
       delivery_mode: "odl" | "face_to_face"
       document_category:
@@ -2746,6 +2949,7 @@ export const Constants = {
         "rejected_by_aiou",
         "student_left",
         "changed_programme",
+        "entered_by_mistake",
         "other",
       ],
       delivery_mode: ["odl", "face_to_face"],

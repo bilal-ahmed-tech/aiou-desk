@@ -6,6 +6,8 @@ import { buildStatement, buildVoucher, DEFAULT_OPTIONS, DEFAULT_PAID_TO, isDupli
 const detail: AdmissionDetail = {
   header: {
     id: "a", studentId: "s", studentName: "Ayesha Khan", fatherName: "Khan", phone: "+923001234567",
+    programmeCode: "matric-general",
+    submittedOn: null,
     programmeName: "Matric", deliveryMode: "regular", campusCode: null, startSession: "2026-autumn",
     semesterCount: 2, termsPerYear: 2, status: "in_process", cancelReason: null, cancelNote: null, needsCheck: false,
     checkedAt: null, confirmedOn: null, aiouStudentId: null, notes: null, discountType: null, discountValue: 0,

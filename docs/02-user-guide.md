@@ -177,6 +177,14 @@ against spreadsheet formulas).
 Who changed fees, discounts, status and payments, and when, with the old and new values. Filter by
 who, what and date.
 
+## Money collected (owner)
+
+At the end of **Reports**, **Money collected** shows what was paid in the chosen year, once by team member (who recorded the payment) and once by programme. Cancelled payments are not counted.
+
+## Problems (owner)
+
+The **Problems** page lists pages or buttons that failed, newest first, with the time, the page and a short message. Names, ID card numbers, phone numbers and emails are removed before saving. It keeps 90 days. Look at it when someone says "it showed an error". An empty page is good news. It needs `SUPABASE_SERVICE_ROLE_KEY` on the server, like the rate limits.
+
 ## Backup and import (owner)
 
 - The **status strip** shows storage used and the last backup.
@@ -187,6 +195,10 @@ who, what and date.
 - **Download** any table as CSV or JSON.
 - **Import students** from a CSV: bad lines are listed and skipped, an existing CNIC is skipped and
   never changed, up to 500 students per file.
+
+### Full backup (owner, one time set-up)
+
+The Backup page copy is for reading. A separate nightly encrypted copy that can rebuild everything is set up in GitHub (see "Daily full backup" and "Restoring from a full backup" in [Running it](05-running-it.md)).
 
 ## Team (owner)
 
@@ -200,6 +212,12 @@ who, what and date.
 
 Your name, the name for the **Paid to** line, phone, **Days without news from AIOU** (default 21),
 whether assistants may see commission, and **recovery codes**.
+
+## Two-step sign-in (owner)
+
+Settings, **Two-step sign-in**, **Set up**. Scan the picture with Google Authenticator, Microsoft Authenticator or a similar free app, type the six digits it shows and press **Turn on**. From then on the owner types a code after the password. Assistants are not asked. **Sign out everywhere** ends every sign-in of your account on all devices.
+
+If you lose the phone, you cannot get in until the second step is removed. Do this in Supabase, SQL editor (replace the address with yours): `delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'you@example.com');` Then sign in with the password and set it up again. Set it up on two phones, or save the key text somewhere safe, to avoid this.
 
 ## Passwords and recovery
 
@@ -221,6 +239,21 @@ minutes and try again.", do exactly that. Nothing is broken and nothing is lost.
   changed team settings many times in a short while.
 
 Normal daily work never reaches these limits. If it keeps happening to you, tell the owner.
+
+### Fix a mistake
+
+Nothing is ever deleted, so a wrong entry is fixed or cancelled instead.
+
+- **Add AIOU student ID** (or **Edit details**) lets any staff member add or change the AIOU student ID and the form date at any time.
+- **Correct programme** (owner) changes the programme, campus or starting session of an admission entered wrongly. Fees and payments are not touched.
+- An admission entered by mistake is cancelled with the reason **Entered by mistake**.
+- **Remove** next to a document takes it off the list. The file itself is kept safely. Upload the correct one afterwards.
+
+### Follow-ups and WhatsApp
+
+The **Follow-ups** box on an admission holds short notes such as "called, will pay on Friday". Add a day under **Remind on** and the note shows on the dashboard under **Follow-ups due** from that day until you press **Mark done**. Notes are kept as history.
+
+When the student has a WhatsApp number, two buttons open WhatsApp with the message already typed: **Remind about balance** (when money is due) and **Message: payment received** (for the latest payment, with the receipt number). You still press send yourself.
 
 ## Uploads
 

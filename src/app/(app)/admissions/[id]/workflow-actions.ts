@@ -20,7 +20,7 @@ const statusSchema = z
   .object({
     admissionId: z.uuid(),
     status: z.enum(["advance", "in_process", "confirmed", "cancelled"]),
-    cancelReason: z.enum(["rejected_by_aiou", "student_left", "changed_programme", "other"]).nullable(),
+    cancelReason: z.enum(["rejected_by_aiou", "student_left", "changed_programme", "entered_by_mistake", "other"]).nullable(),
     cancelNote: z.string().trim().max(300),
   })
   .refine((d) => d.status !== "cancelled" || d.cancelReason !== null, {
