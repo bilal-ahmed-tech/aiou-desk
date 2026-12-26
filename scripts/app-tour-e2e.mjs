@@ -56,6 +56,7 @@ await opens("Payments", "/payments", /Payments/);
 await opens("Income and expenses", "/ledger", /Income and expenses|Ledger/i);
 await opens("Reports", "/reports", /Reports/);
 await opens("Change history", "/audit", /Change history/);
+await opens("Problems", "/problems", /Problems/);
 await opens("Print admission form", "/admission-form", /Print admission form/);
 await opens("Team", "/team", /Team/);
 await opens("Backup and import", "/backup", /Backup/);
