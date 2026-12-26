@@ -82,3 +82,21 @@ export async function uploadDocument(formData: FormData): Promise<ActionResult> 
   revalidatePath(`/students/${d.studentId}`);
   return ok(undefined);
 }
+
+const removeSchema = z.object({ documentId: z.uuid() });
+
+/**
+ * Takes a wrongly added document off the lists. The record and the stored file are kept, because
+ * nothing is ever deleted. Any staff member can do this.
+ */
+export async function removeDocument(input: unknown): Promise<ActionResult> {
+  await requireActiveUser();
+  const parsed = removeSchema.safeParse(input);
+  if (!parsed.success) return fail({ code: "P0001", message: "That document could not be found." });
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("remove_document", { p_document_id: parsed.data.documentId });
+  if (error) return fail(error);
+  revalidatePath("/admissions/[id]", "page");
+  revalidatePath("/students/[id]", "page");
+  return ok(undefined);
+}

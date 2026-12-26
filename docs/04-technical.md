@@ -30,7 +30,7 @@ src/components/           Parts of each screen, one folder per area
 src/lib/                  Rules and data loading (money, voucher, drafts, backup, status wording)
 src/lib/supabase/         Server, admin (service role) and proxy clients, and generated types
 src/data/                 Lists: programmes, campuses, districts, tehsils, payment methods, labels
-db/migrations/            The whole database, numbered 0001 to 0032
+db/migrations/            The whole database, numbered 0001 to 0034
 db/tests/                 SQL tests that roll themselves back
 scripts/                  Stand-in backend, layout sweep, accessibility check, tours, seed, migrate
 e2e/                      Playwright tests for public pages and the signed in journey
@@ -282,3 +282,13 @@ so it adds no database query. Colours come from the `--chart-1` and `--chart-2` 
 `globals.css`, which differ in the dark theme. The drawing is hidden from screen readers and a
 visually hidden table carries the same numbers. Recharts' own keyboard layer is turned off because
 it made a focusable element inside a hidden one.
+
+## Fixing mistakes, follow-ups (migrations 0033 and 0034)
+
+Records are never deleted, so mistakes are fixed by editing safe fields or by cancelling.
+
+- `update_admission_details` (staff) sets the AIOU student ID and form date. `correct_admission_programme` (owner) changes programme, mode, campus and starting session, refuses cancelled admissions and a duplicate active programme and session. Cancel reason `entered_by_mistake` was added.
+- `remove_document` (staff) sets `replaced_at` on a document, which hides it. The row and the stored file stay.
+- `follow_ups` holds notes per admission. Writes go through `add_follow_up` and `complete_follow_up`; direct insert, update and delete are not granted, and a trigger refuses deletes and edits other than marking done. The view `attention_followups` (security invoker) feeds the dashboard list "Follow-ups due".
+- WhatsApp messages are built in `src/lib/whatsapp-messages.ts` and opened as `wa.me` links. Nothing is sent by the app.
+- Tests: `db/tests/edit_admission.sql` and `db/tests/followups_documents.sql` (run in the SQL editor, each ends in a rollback and reports how many checks passed), `tests/unit/edit-actions.test.ts`, `tests/unit/whatsapp-messages.test.ts`.

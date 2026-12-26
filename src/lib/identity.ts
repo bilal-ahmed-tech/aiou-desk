@@ -86,3 +86,8 @@ export function resolveWhatsapp(
 export function whatsappUrl(phone: string): string {
   return `https://wa.me/${phone.replace(/\D/g, "")}`;
 }
+
+/** A WhatsApp link that opens the chat with a message already typed. */
+export function whatsappMessageUrl(phone: string, message: string): string {
+  return `${whatsappUrl(phone)}?text=${encodeURIComponent(message)}`;
+}

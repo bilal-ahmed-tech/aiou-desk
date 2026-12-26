@@ -1,5 +1,5 @@
 import { Check, FileText, X } from "lucide-react";
-import { DocumentUpload } from "@/components/admission/document-controls";
+import { DocumentUpload, RemoveDocument } from "@/components/admission/document-controls";
 import { DocumentActions, DocumentThumb } from "@/components/documents/document-viewer";
 import { SectionShell } from "@/components/admission/section-shell";
 import { DOCUMENT_CATEGORIES } from "@/data/labels";
@@ -91,8 +91,9 @@ export async function DocumentsSection({
                     {formatDate(doc.created_at)}
                   </p>
                 </div>
-                <div className="ml-auto">
+                <div className="ml-auto flex flex-wrap items-center">
                   <DocumentActions documentId={doc.id} mime={doc.mime_type} label={label} />
+                  <RemoveDocument documentId={doc.id} label={label} />
                 </div>
               </li>
             );

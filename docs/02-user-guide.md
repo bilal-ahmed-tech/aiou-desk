@@ -222,6 +222,21 @@ minutes and try again.", do exactly that. Nothing is broken and nothing is lost.
 
 Normal daily work never reaches these limits. If it keeps happening to you, tell the owner.
 
+### Fix a mistake
+
+Nothing is ever deleted, so a wrong entry is fixed or cancelled instead.
+
+- **Add AIOU student ID** (or **Edit details**) lets any staff member add or change the AIOU student ID and the form date at any time.
+- **Correct programme** (owner) changes the programme, campus or starting session of an admission entered wrongly. Fees and payments are not touched.
+- An admission entered by mistake is cancelled with the reason **Entered by mistake**.
+- **Remove** next to a document takes it off the list. The file itself is kept safely. Upload the correct one afterwards.
+
+### Follow-ups and WhatsApp
+
+The **Follow-ups** box on an admission holds short notes such as "called, will pay on Friday". Add a day under **Remind on** and the note shows on the dashboard under **Follow-ups due** from that day until you press **Mark done**. Notes are kept as history.
+
+When the student has a WhatsApp number, two buttons open WhatsApp with the message already typed: **Remind about balance** (when money is due) and **Message: payment received** (for the latest payment, with the receipt number). You still press send yourself.
+
 ## Uploads
 
 Every upload box accepts **drag and drop**, **choose a file** and **paste** (Ctrl+V or Cmd+V), and
