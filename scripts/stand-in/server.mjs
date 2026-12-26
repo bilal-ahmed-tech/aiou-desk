@@ -282,6 +282,14 @@ http.createServer((req, res) => {
         }
         return send(200, adm);
       }
+      if (fn === "report_collections") {
+        return send(200, [
+          { kind: "assistant", label: "Owner", payments: 6, collected: 41000 },
+          { kind: "assistant", label: "Sana Ali", payments: 3, collected: 12500 },
+          { kind: "programme", label: "Matric", payments: 5, collected: 30500 },
+          { kind: "programme", label: "BS Computer Science", payments: 4, collected: 23000 },
+        ]);
+      }
       if (fn === "add_follow_up" || fn === "complete_follow_up" || fn === "remove_document") {
         let a = {}; try { a = JSON.parse(buf || "{}"); } catch {}
         if (fn === "add_follow_up") {

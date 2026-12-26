@@ -177,6 +177,10 @@ against spreadsheet formulas).
 Who changed fees, discounts, status and payments, and when, with the old and new values. Filter by
 who, what and date.
 
+## Money collected (owner)
+
+At the end of **Reports**, **Money collected** shows what was paid in the chosen year, once by team member (who recorded the payment) and once by programme. Cancelled payments are not counted.
+
 ## Problems (owner)
 
 The **Problems** page lists pages or buttons that failed, newest first, with the time, the page and a short message. Names, ID card numbers, phone numbers and emails are removed before saving. It keeps 90 days. Look at it when someone says "it showed an error". An empty page is good news. It needs `SUPABASE_SERVICE_ROLE_KEY` on the server, like the rate limits.

@@ -140,3 +140,25 @@ export function toCsv(report: YearReport): string {
   }
   return lines.join("\r\n");
 }
+
+export interface CollectionRow {
+  kind: "assistant" | "programme";
+  label: string;
+  payments: number;
+  collected: number;
+}
+
+/**
+ * Money collected in a year by team member and by programme. An empty list when there is nothing or
+ * when it cannot be loaded: the rest of the report does not depend on it.
+ */
+export async function loadCollections(year: number): Promise<CollectionRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("report_collections", { p_year: year });
+  if (error) return [];
+  return data.flatMap((row) =>
+    row.kind === "assistant" || row.kind === "programme"
+      ? [{ kind: row.kind, label: row.label, payments: row.payments, collected: Number(row.collected) }]
+      : [],
+  );
+}
