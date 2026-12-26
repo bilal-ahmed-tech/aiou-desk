@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { RecoveryCodes } from "@/components/settings/recovery-codes";
+import { SessionDates } from "@/components/settings/session-dates";
 import { TwoStep } from "@/components/settings/two-step";
 import { SettingsForm } from "@/components/settings/settings-form";
 import { requireActiveUser } from "@/lib/auth";
+import { listSessions } from "@/lib/sessions";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -20,6 +22,11 @@ export default async function SettingsPage() {
     supabase.auth.mfa.listFactors(),
   ]);
   const { data, error } = settingsResult;
+  const sessions = listSessions({ back: 0, ahead: 2 });
+  const dates = await supabase
+    .from("session_deadlines")
+    .select("session_code, admissions_close_on, fees_close_on")
+    .in("session_code", sessions.map((s) => s.code));
 
   return (
     <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300">
@@ -42,6 +49,17 @@ export default async function SettingsPage() {
           }}
         />
       )}
+      <SessionDates
+        values={sessions.map((s) => {
+          const row = dates.data?.find((d) => d.session_code === s.code);
+          return {
+            session: s.code,
+            label: s.label,
+            admissionsCloseOn: row?.admissions_close_on ?? "",
+            feesCloseOn: row?.fees_close_on ?? "",
+          };
+        })}
+      />
       <TwoStep enabled={(factors.data?.totp.length ?? 0) > 0} />
       <RecoveryCodes left={codesResult.data ?? 0} />
     </div>

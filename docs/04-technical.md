@@ -30,7 +30,7 @@ src/components/           Parts of each screen, one folder per area
 src/lib/                  Rules and data loading (money, voucher, drafts, backup, status wording)
 src/lib/supabase/         Server, admin (service role) and proxy clients, and generated types
 src/data/                 Lists: programmes, campuses, districts, tehsils, payment methods, labels
-db/migrations/            The whole database, numbered 0001 to 0036
+db/migrations/            The whole database, numbered 0001 to 0037
 db/tests/                 SQL tests that roll themselves back
 scripts/                  Stand-in backend, layout sweep, accessibility check, tours, seed, migrate
 e2e/                      Playwright tests for public pages and the signed in journey
@@ -308,3 +308,7 @@ Uses Supabase's built-in TOTP factors (free on every plan; nothing to switch on 
 ## Money collected by team member and programme (migration 0036)
 
 `public.report_collections(year)` (owner only, security definer) sums posted payments by `paid_on` year grouped by the profile that created them and by the admission's programme. `loadCollections` in `src/lib/reports.ts` returns an empty list on any error so the rest of the report never depends on it.
+
+## Last dates, student export, reopen (migration 0037)
+
+`session_deadlines` (one row per session, `id` kept so the audit trigger works) is written only by `set_session_deadlines` (owner). `upcomingDeadlines` in `src/lib/deadlines.ts` picks dates within 30 days for the dashboard banner. `/students/<id>/export` (owner, rate limited as a download) returns one student's records as JSON, without saved passwords. Reopening a cancelled admission uses the existing `set_admission_status` (owner only, already in migration 0005); the new button is `reopen-admission.tsx`. Tests: `tests/unit/deadlines.test.ts`; the table and function were exercised in the database in a rolled back transaction. The export route has only been checked for the button and typing here, not downloaded against real data.
