@@ -21,12 +21,13 @@ import { Suspense } from "react";
 import { CredentialsSection } from "@/components/admission/credentials-section";
 import { AiouFeesSection } from "@/components/admission/aiou-fees-section";
 import { DocumentsSection } from "@/components/admission/documents-section";
+import { CorrectProgramme, EditDetails } from "@/components/admission/edit-admission";
 import { EditDiscount } from "@/components/admission/fee-edit-controls";
 import { RecordPayment } from "@/components/admission/payment-actions";
 import { StatusBadge } from "@/components/status-badge";
 import { DELIVERY_MODES, labelOf } from "@/data/labels";
 import { formatRupees, todayInPakistan } from "@/lib/format";
-import { formatSession } from "@/lib/sessions";
+import { formatSession, listSessions } from "@/lib/sessions";
 import { buttonVariants } from "@/components/ui/button";
 import { requireActiveUser } from "@/lib/auth";
 import { loadAdmissionDetail } from "@/lib/admission-detail";
@@ -127,6 +128,22 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
             {h.status === "cancelled" ? null : (
               <AddObjection admissionId={h.id} today={todayInPakistan(new Date())} />
             )}
+            <EditDetails
+              admissionId={h.id}
+              aiouStudentId={h.aiouStudentId}
+              submittedOn={h.submittedOn}
+              today={todayInPakistan(new Date())}
+            />
+            {user.role === "owner" && h.status !== "cancelled" ? (
+              <CorrectProgramme
+                admissionId={h.id}
+                programmeCode={h.programmeCode}
+                programmeName={h.programmeName}
+                campusCode={h.campusCode}
+                startSession={h.startSession}
+                sessions={listSessions({ back: 3, ahead: 4 }).map((x) => ({ code: x.code, label: x.label }))}
+              />
+            ) : null}
             <CheckControls
               admissionId={h.id}
               needsCheck={h.needsCheck}

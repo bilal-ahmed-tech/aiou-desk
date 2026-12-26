@@ -266,6 +266,21 @@ http.createServer((req, res) => {
         DB.documents.push({ id: uid(970 + DB.documents.length), student_id: a.p_student_id, category: a.p_category, storage_path: a.p_storage_path, original_name: a.p_original_name, other_name: a.p_other_name ?? null, mime_type: a.p_mime_type, size_bytes: a.p_size_bytes, created_at: new Date().toISOString(), created_by: ME, replaced_at: null });
         return send(200, null);
       }
+      if (fn === "update_admission_details" || fn === "correct_admission_programme") {
+        // Same rules as the database functions, for the browser checks.
+        let a = {}; try { a = JSON.parse(buf || "{}"); } catch {}
+        const adm = DB.admissions.find((r) => r.id === a.p_admission_id);
+        if (!adm) return send(400, { code: "P0001", message: "Admission not found." });
+        if (fn === "update_admission_details") {
+          const id = String(a.p_aiou_student_id ?? "").trim();
+          if (id.length > 40) return send(400, { code: "P0001", message: "The AIOU student ID is too long." });
+          adm.aiou_student_id = id === "" ? null : id; adm.submitted_on = a.p_submitted_on ?? null;
+        } else {
+          if (ROLE !== "owner") return send(403, { code: "42501", message: "Only the owner can correct the programme." });
+          Object.assign(adm, { programme_code: a.p_programme_code, programme_name: a.p_programme_name, delivery_mode: a.p_delivery_mode, campus_code: a.p_campus_code ?? null, start_session: a.p_start_session });
+        }
+        return send(200, adm);
+      }
       if (fn === "ledger_totals") {
         // Same rule as the database function: posted entries only, optional date range.
         let a = {}; try { a = JSON.parse(buf || "{}"); } catch {}
