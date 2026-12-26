@@ -107,14 +107,15 @@ Do these in order. The development project is for testing. Use a separate projec
    page paste the link, choose a frequency and press **Sync now**. `vercel.json` already calls
    `/backup/cron` once a day (02:00 UTC), which is all Vercel's free plan allows. "Every hour" is shown on the Backup page but switched off with a note that it needs Vercel Pro. On Pro, set `HOURLY_AVAILABLE` to `true` in `src/lib/backup-schedule.ts` and the schedule in `vercel.json` to `0 * * * *`.
 8. **Storage.** Set the allowance on the Backup page to match your Supabase plan.
-9. **Free plan warnings.** A free Supabase project pauses after about a week of no use and has no
+9. **Daily full backup (free).** The Google Sheet copy is for reading; it cannot rebuild the database. For a copy that can, the workflow `.github/workflows/backup.yml` saves every record each night, encrypts it and keeps it in GitHub for 30 days. Add the secrets `SUPABASE_SERVICE_ROLE_KEY` and `BACKUP_PASSPHRASE` (any long phrase, and keep a copy of it somewhere else, because without it the file cannot be opened) and the variable `SUPABASE_URL` in GitHub, Settings, Secrets and variables, Actions. The repository must stay private. If a run fails GitHub emails you. Run it once by hand (Actions, Daily backup, Run workflow) and check a file appears.
+10. **Free plan warnings.** A free Supabase project pauses after about a week of no use and has no
    automatic database backups. The Google Sheet copy is your safety net, so keep it running. The
    paid plan adds leaked password protection and daily backups.
-10. **Check.** Open `/api/health`, sign in, enrol a test student, record a payment, print a voucher,
+11. **Check.** Open `/api/health`, sign in, enrol a test student, record a payment, print a voucher,
    press Sync now, then delete the test. Also type a wrong password seven times for one email: the
    seventh try must say "Too many tries". If it never does, check `SUPABASE_SERVICE_ROLE_KEY` and
    the Vercel logs for "Rate limiting is not active".
-11. Replace `public/images/campus.jpg` with a real photo you may use, if you have one.
+12. Replace `public/images/campus.jpg` with a real photo you may use, if you have one.
 
 ## Looking after it
 
@@ -124,6 +125,18 @@ Do these in order. The development project is for testing. Use a separate projec
 - **Monthly:** check storage. Free space or raise the plan before the bar reaches red.
 - **After a change to the code:** `pnpm check` and the browser checks must pass. CI runs them on
   every push.
+
+## Restoring from a full backup
+
+Use this only for a new, empty database (a new Supabase project, or after the old one was lost).
+
+1. Download the newest `backup-...` artifact from GitHub, Actions, Daily backup, and unzip it.
+2. Decrypt it: `openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in backup.json.enc -out backup.json` (it asks for the passphrase).
+3. Apply the migrations to the new project (`pnpm db:migrate`) and sign in once so the owner account exists.
+4. Check the file: `BACKUP_FILE=backup.json node scripts/restore-json.mjs --dry-run`
+5. Restore: `BACKUP_FILE=backup.json NEXT_PUBLIC_SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node scripts/restore-json.mjs`
+
+It stops if the database already has students, admissions or payments. A backup holds students, documents (the records), education, admissions, fees, payments, vouchers, refunds, objections, follow-ups, income and expenses, settings and the receipt counter. It does **not** hold sign-in accounts (add the team again), student passwords (never copied out of Vault), the uploaded files themselves (the records come back, the files do not) or the change history (it is saved in the file but not put back). Try a restore into a spare free project once, before you ever need it.
 
 ## If something looks wrong
 

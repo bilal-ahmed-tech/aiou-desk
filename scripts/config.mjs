@@ -16,3 +16,10 @@ export const MOCK_PORT = Number(process.env.MOCK_PORT || new URL(MOCK_URL).port 
 /** Sign-in used by the browser checks. Any values work against the stand-in. */
 export const LOGIN_EMAIL = process.env.SWEEP_EMAIL ?? "owner@example.com";
 export const LOGIN_PASSWORD = process.env.SWEEP_PASSWORD ?? "stand-in-password";
+
+/** The Supabase project address and the service role key. The key is a secret: never commit it. */
+export const SUPABASE_URL = trim(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "");
+export const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+
+/** Where a full backup is written, and which file a restore reads. */
+export const BACKUP_FILE = process.env.BACKUP_FILE ?? "";

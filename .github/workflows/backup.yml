@@ -1,0 +1,69 @@
+name: Daily backup
+
+# Saves every record to one encrypted file each night and keeps it in GitHub for 30 days.
+# Free: scheduled workflows and artifacts are included in GitHub Free. Supabase Free has no automatic
+# backups, so this is the copy that lets you restore after a mistake.
+#
+# Needs (Settings, Secrets and variables, Actions). Until the secrets exist the job only says so:
+#   Secrets:  SUPABASE_SERVICE_ROLE_KEY   the service role key of the production project
+#             BACKUP_PASSPHRASE           any long phrase; without it the file cannot be opened. Keep a copy elsewhere.
+#   Variable: SUPABASE_URL                the production project address, for example https://abcd.supabase.co
+# If a run fails GitHub emails the repository owner (Settings, Notifications), which is the alert.
+#
+# The repository must be PRIVATE: the backup holds students' personal details (it is encrypted, but
+# artifacts of a public repository can be downloaded by anyone).
+on:
+  schedule:
+    - cron: "30 21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Save and encrypt
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Secrets are set
+        id: ready
+        run: |
+          if [ -n "$NEXT_PUBLIC_SUPABASE_URL" ] && [ -n "$SUPABASE_SERVICE_ROLE_KEY" ] && [ -n "$PASSPHRASE" ]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Backup skipped. Add SUPABASE_SERVICE_ROLE_KEY and BACKUP_PASSPHRASE as secrets and SUPABASE_URL as a variable."
+          fi
+      - name: Refuse a public repository
+        if: steps.ready.outputs.go == 'true'
+        env:
+          PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          [ "$PRIVATE" = "true" ] || { echo "::error::Make the repository private before backing up personal data."; exit 1; }
+      - uses: actions/checkout@v4
+        if: steps.ready.outputs.go == 'true'
+      - uses: ./.github/actions/setup
+        if: steps.ready.outputs.go == 'true'
+      - name: Save every record
+        if: steps.ready.outputs.go == 'true'
+        run: BACKUP_FILE=backup.json node scripts/backup-json.mjs
+      - name: Encrypt
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:PASSPHRASE -in backup.json -out backup.json.enc
+          rm backup.json
+      - uses: actions/upload-artifact@v4
+        if: steps.ready.outputs.go == 'true'
+        with:
+          name: backup-${{ github.run_id }}
+          path: backup.json.enc
+          retention-days: 30
+          if-no-files-found: error
