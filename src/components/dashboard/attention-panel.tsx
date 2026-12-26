@@ -7,6 +7,7 @@ import {
   MailWarning,
   MessageSquareWarning,
   ReceiptText,
+  NotebookPen,
   Rocket,
   Wallet,
   type LucideIcon,
@@ -60,6 +61,11 @@ const ATTENTION_META: Record<
   aiou_fees: {
     label: "AIOU fees to confirm",
     icon: ReceiptText,
+    color: "text-warning-700 dark:text-warning-300",
+  },
+  followups: {
+    label: "Follow-ups due",
+    icon: NotebookPen,
     color: "text-warning-700 dark:text-warning-300",
   },
 };

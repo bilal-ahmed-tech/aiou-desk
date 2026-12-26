@@ -398,6 +398,33 @@ export type Database = {
           },
         ]
       }
+      follow_ups: {
+        Row: {
+          admission_id: string
+          created_at: string
+          created_by: string | null
+          done_at: string | null
+          done_by: string | null
+          due_on: string | null
+          id: string
+          note: string
+        }
+        Insert: {
+          admission_id: string
+          created_at?: string
+          created_by?: string | null
+          done_at?: string | null
+          done_by?: string | null
+          due_on?: string | null
+          id?: string
+          note: string
+        }
+        Update: {
+          done_at?: string | null
+          done_by?: string | null
+        }
+        Relationships: []
+      }
       ledger_categories: {
         Row: {
           created_at: string
@@ -1525,6 +1552,20 @@ export type Database = {
           },
         ]
       }
+      attention_followups: {
+        Row: {
+          admission_id: string | null
+          days_late: number | null
+          due_on: string | null
+          follow_up_id: string | null
+          note: string | null
+          phone: string | null
+          programme_name: string | null
+          student_id: string | null
+          student_name: string | null
+        }
+        Relationships: []
+      }
       attention_next_year: {
         Row: {
           admission_id: string | null
@@ -2373,6 +2414,51 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      add_follow_up: {
+        Args: { p_admission_id: string; p_due_on?: string; p_note: string }
+        Returns: {
+          admission_id: string
+          created_at: string
+          created_by: string | null
+          done_at: string | null
+          done_by: string | null
+          due_on: string | null
+          id: string
+          note: string
+        }
+        SetofOptions: { from: "*"; to: "follow_ups"; isOneToOne: true; isSetofReturn: false }
+      }
+      complete_follow_up: {
+        Args: { p_follow_up_id: string }
+        Returns: {
+          admission_id: string
+          created_at: string
+          created_by: string | null
+          done_at: string | null
+          done_by: string | null
+          due_on: string | null
+          id: string
+          note: string
+        }
+        SetofOptions: { from: "*"; to: "follow_ups"; isOneToOne: true; isSetofReturn: false }
+      }
+      remove_document: {
+        Args: { p_document_id: string }
+        Returns: {
+          category: Database["public"]["Enums"]["document_category"]
+          created_at: string
+          created_by: string | null
+          id: string
+          mime_type: string
+          original_name: string | null
+          other_name: string | null
+          replaced_at: string | null
+          size_bytes: number
+          storage_path: string
+          student_id: string
+        }
+        SetofOptions: { from: "*"; to: "documents"; isOneToOne: true; isSetofReturn: false }
       }
       correct_admission_programme: {
         Args: {

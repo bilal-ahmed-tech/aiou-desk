@@ -126,6 +126,7 @@ const attention = {
   attention_unchecked: [{ admission_id: admissions[1].id, student_id: admissions[1].student_id, student_name: "Bilal Ahmed", programme_name: "Intermediate (FA)", confirmed_on: ago(13) }],
   attention_no_news: [{ admission_id: admissions[0].id, student_id: admissions[0].student_id, student_name: "Ayesha Khan", programme_name: "Matric", waiting_since: ago(12), days_waiting: 12 }],
   attention_advance: [{ admission_id: admissions[5].id, student_id: admissions[5].student_id, student_name: "Usman Ali", programme_name: "Associate Degree in Education", start_session: "2027-spring" }],
+  attention_followups: [{ follow_up_id: uid(980), admission_id: admissions[0].id, student_id: admissions[0].student_id, student_name: "Ayesha Khan", programme_name: "Matric", note: "Called, will pay on Friday", due_on: ago(1), days_late: 1, phone: students[0].phone }],
   attention_aiou_fees: ROLE === "owner" ? [{ admission_id: admissions[3].id, student_id: admissions[3].student_id, student_name: "Hamza Tariq", programme_name: "BS Computer Science", aiou_fee_missing: 0, aiou_fee_unconfirmed: 2 }] : [],
 };
 if (ROWS) {
@@ -158,7 +159,7 @@ const DB = {
   // One row per admission and month, like the real view: the whole commission lands in the confirmation month here.
   admission_commission_by_month: admissions.filter((a) => a.status === "confirmed" && a.confirmed_on).map((a) => { const m = money.find((x) => x.admission_id === a.id); return { admission_id: a.id, month: String(a.confirmed_on).slice(0, 7) + "-01", counted_on: a.confirmed_on, student_total: m?.total_due ?? 0, aiou_total: m?.aiou_total ?? 0, fees_missing: 0, commission: m?.commission ?? null }; }),
   semester_costs: costs.map(({ _desc, _sess, _aid, _fid, ...c }) => c), objections: [{ id: uid(900), admission_id: admissions[2].id, objected_on: ago(4), note: "CNIC copy unclear", resolved_at: null, resolved_by: null, previous_status: "in_process", created_at: ts(4), created_by: ME }],
-  student_education: [{ id: uid(960), student_id: students[0].id, level: "matric", degree_name: "Science", institute: "BISE Lahore", roll_no: "123456", passing_year: 2022, obtained_marks: 850, total_marks: 1100, grade: "A", document_id: uid(951), created_at: ts(18), updated_at: ts(18), created_by: ME }], refunds: [], ledger_categories: cats, ledger_entries: entries, audit_log: audit, documents: docs, voucher_snapshots: [], student_credentials: [], ...attention,
+  student_education: [{ id: uid(960), student_id: students[0].id, level: "matric", degree_name: "Science", institute: "BISE Lahore", roll_no: "123456", passing_year: 2022, obtained_marks: 850, total_marks: 1100, grade: "A", document_id: uid(951), created_at: ts(18), updated_at: ts(18), created_by: ME }], refunds: [], ledger_categories: cats, ledger_entries: entries, audit_log: audit, documents: docs, voucher_snapshots: [], student_credentials: [], follow_ups: [], ...attention,
 };
 // fee_items embedded semester_costs for the AIOU fee section
 DB.fee_items = DB.fee_items.map((f) => ({ ...f, semester_costs: costs.filter((c) => c._fid === f.id).map(({ _desc, _sess, _aid, _fid, ...c }) => c) }));
@@ -280,6 +281,23 @@ http.createServer((req, res) => {
           Object.assign(adm, { programme_code: a.p_programme_code, programme_name: a.p_programme_name, delivery_mode: a.p_delivery_mode, campus_code: a.p_campus_code ?? null, start_session: a.p_start_session });
         }
         return send(200, adm);
+      }
+      if (fn === "add_follow_up" || fn === "complete_follow_up" || fn === "remove_document") {
+        let a = {}; try { a = JSON.parse(buf || "{}"); } catch {}
+        if (fn === "add_follow_up") {
+          const note = String(a.p_note ?? "").trim();
+          if (note === "") return send(400, { code: "P0001", message: "Write a short note." });
+          const row = { id: uid(990 + DB.follow_ups.length), admission_id: a.p_admission_id, note, due_on: a.p_due_on ?? null, done_at: null, done_by: null, created_by: ME, created_at: new Date().toISOString() };
+          DB.follow_ups.push(row); return send(200, row);
+        }
+        if (fn === "complete_follow_up") {
+          const row = DB.follow_ups.find((r) => r.id === a.p_follow_up_id && r.done_at === null);
+          if (!row) return send(400, { code: "P0001", message: "This follow-up is already done or does not exist." });
+          row.done_at = new Date().toISOString(); row.done_by = ME; return send(200, row);
+        }
+        const doc = DB.documents.find((r) => r.id === a.p_document_id && r.replaced_at === null);
+        if (!doc) return send(400, { code: "P0001", message: "This document was already removed or does not exist." });
+        doc.replaced_at = new Date().toISOString(); return send(200, doc);
       }
       if (fn === "ledger_totals") {
         // Same rule as the database function: posted entries only, optional date range.

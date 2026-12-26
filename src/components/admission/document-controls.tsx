@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { uploadDocument } from "@/app/(app)/admissions/[id]/document-actions";
+import { removeDocument, uploadDocument } from "@/app/(app)/admissions/[id]/document-actions";
 import { Field, controlProps } from "@/components/ui/field";
 import { FileDropzone } from "@/components/media/file-dropzone";
 import { Button } from "@/components/ui/button";
@@ -140,6 +140,58 @@ export function DocumentUpload({ admissionId, studentId }: { admissionId?: strin
             </Button>
           </DialogFooter>
         </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Takes a document off the lists. The file is kept, nothing is deleted. */
+export function RemoveDocument({ documentId, label }: { documentId: string; label: string }) {
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+
+  function confirm() {
+    setError(null);
+    start(async () => {
+      const result = await removeDocument({ documentId });
+      if (result.ok) setOpen(false);
+      else setError(result.error);
+    });
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (next) setError(null);
+      }}
+    >
+      <DialogTrigger render={<Button variant="ghost" size="sm" />}>
+        Remove<span className="sr-only"> {label}</span>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Remove this document?</DialogTitle>
+          <DialogDescription>
+            {label} will no longer show in the list. The file is kept safely and nothing is deleted. You can upload
+            a correct one any time.
+          </DialogDescription>
+        </DialogHeader>
+        {error ? (
+          <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+            {error}
+          </p>
+        ) : null}
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+            Keep it
+          </Button>
+          <Button type="button" disabled={pending} onClick={confirm}>
+            {pending ? "Removing…" : "Remove"}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

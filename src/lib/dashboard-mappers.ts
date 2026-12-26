@@ -14,7 +14,7 @@ export interface AttentionItem {
 }
 
 export type AttentionKey =
-  "objections" | "unchecked" | "no_news" | "balances" | "next_year" | "advance" | "aiou_fees";
+  "objections" | "unchecked" | "no_news" | "balances" | "next_year" | "advance" | "aiou_fees" | "followups";
 
 export const ATTENTION_TEXT: Record<AttentionKey, { title: string; empty: string }> = {
   objections: { title: "Objections not resolved", empty: "No objections outstanding." },
@@ -24,6 +24,7 @@ export const ATTENTION_TEXT: Record<AttentionKey, { title: string; empty: string
   next_year: { title: "Next year's fee not entered", empty: "No next-year fees are pending." },
   advance: { title: "Advance admissions opening soon", empty: "No advance admissions are close." },
   aiou_fees: { title: "AIOU fees to confirm", empty: "All AIOU fees are confirmed." },
+  followups: { title: "Follow-ups due", empty: "No follow-ups are due." },
 };
 
 /** The month summary as the database returns it. Commission and net are null for an assistant. */
@@ -172,6 +173,28 @@ export function balanceMeta(dueNow: number, overdue: number, overdueSince: strin
   const due = `${formatRupees(dueNow)} due`;
   if (overdue <= 0 || overdueSince === null) return due;
   return `${due}, ${formatRupees(overdue)} overdue since ${formatDate(overdueSince)}`;
+}
+
+export interface FollowUpRow {
+  follow_up_id: string | null;
+  admission_id: string | null;
+  student_name: string | null;
+  programme_name: string | null;
+  note: string | null;
+  due_on: string | null;
+  days_late: number | null;
+  phone: string | null;
+}
+
+export function mapFollowUps(rows: readonly FollowUpRow[]): AttentionItem[] {
+  return rows.map((row, index) => ({
+    id: key(row.follow_up_id, index),
+    href: admissionHref(row.admission_id),
+    name: text(row.student_name),
+    detail: text(row.note),
+    meta: Number(row.days_late ?? 0) > 0 ? `${plural(Number(row.days_late), "day")} late` : "Due today",
+    phone: row.phone ?? undefined,
+  }));
 }
 
 export function mapBalances(rows: readonly BalanceRow[]): AttentionItem[] {
