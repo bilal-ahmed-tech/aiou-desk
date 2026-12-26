@@ -20,6 +20,7 @@ import {
 import { Suspense } from "react";
 import { CredentialsSection } from "@/components/admission/credentials-section";
 import { AiouFeesSection } from "@/components/admission/aiou-fees-section";
+import { ReopenAdmission } from "@/components/admission/reopen-admission";
 import { FollowUpsSection } from "@/components/admission/follow-ups-section";
 import { DocumentsSection } from "@/components/admission/documents-section";
 import { CorrectProgramme, EditDetails } from "@/components/admission/edit-admission";
@@ -148,6 +149,7 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
               submittedOn={h.submittedOn}
               today={todayInPakistan(new Date())}
             />
+            {user.role === "owner" && h.status === "cancelled" ? <ReopenAdmission admissionId={h.id} /> : null}
             {user.role === "owner" && h.status !== "cancelled" ? (
               <CorrectProgramme
                 admissionId={h.id}

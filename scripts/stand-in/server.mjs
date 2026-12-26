@@ -159,7 +159,7 @@ const DB = {
   // One row per admission and month, like the real view: the whole commission lands in the confirmation month here.
   admission_commission_by_month: admissions.filter((a) => a.status === "confirmed" && a.confirmed_on).map((a) => { const m = money.find((x) => x.admission_id === a.id); return { admission_id: a.id, month: String(a.confirmed_on).slice(0, 7) + "-01", counted_on: a.confirmed_on, student_total: m?.total_due ?? 0, aiou_total: m?.aiou_total ?? 0, fees_missing: 0, commission: m?.commission ?? null }; }),
   semester_costs: costs.map(({ _desc, _sess, _aid, _fid, ...c }) => c), objections: [{ id: uid(900), admission_id: admissions[2].id, objected_on: ago(4), note: "CNIC copy unclear", resolved_at: null, resolved_by: null, previous_status: "in_process", created_at: ts(4), created_by: ME }],
-  student_education: [{ id: uid(960), student_id: students[0].id, level: "matric", degree_name: "Science", institute: "BISE Lahore", roll_no: "123456", passing_year: 2022, obtained_marks: 850, total_marks: 1100, grade: "A", document_id: uid(951), created_at: ts(18), updated_at: ts(18), created_by: ME }], refunds: [], ledger_categories: cats, ledger_entries: entries, audit_log: audit, documents: docs, voucher_snapshots: [], student_credentials: [], follow_ups: [], app_errors: [{ id: 1, occurred_at: new Date(Date.now() - 3600e3).toISOString(), route: "/admissions/[id]", kind: "render", message: "TypeError: Cannot read properties of undefined", digest: "1234567890" }], ...attention,
+  student_education: [{ id: uid(960), student_id: students[0].id, level: "matric", degree_name: "Science", institute: "BISE Lahore", roll_no: "123456", passing_year: 2022, obtained_marks: 850, total_marks: 1100, grade: "A", document_id: uid(951), created_at: ts(18), updated_at: ts(18), created_by: ME }], refunds: [], ledger_categories: cats, ledger_entries: entries, audit_log: audit, documents: docs, voucher_snapshots: [], student_credentials: [], follow_ups: [], session_deadlines: [{ id: uid(970), session_code: "2027-spring", admissions_close_on: new Date(Date.now() + 9 * 86400e3).toISOString().slice(0, 10), fees_close_on: null }], app_errors: [{ id: 1, occurred_at: new Date(Date.now() - 3600e3).toISOString(), route: "/admissions/[id]", kind: "render", message: "TypeError: Cannot read properties of undefined", digest: "1234567890" }], ...attention,
 };
 // fee_items embedded semester_costs for the AIOU fee section
 DB.fee_items = DB.fee_items.map((f) => ({ ...f, semester_costs: costs.filter((c) => c._fid === f.id).map(({ _desc, _sess, _aid, _fid, ...c }) => c) }));
@@ -281,6 +281,12 @@ http.createServer((req, res) => {
           Object.assign(adm, { programme_code: a.p_programme_code, programme_name: a.p_programme_name, delivery_mode: a.p_delivery_mode, campus_code: a.p_campus_code ?? null, start_session: a.p_start_session });
         }
         return send(200, adm);
+      }
+      if (fn === "set_session_deadlines") {
+        let a = {}; try { a = JSON.parse(buf || "{}"); } catch {}
+        const row = { id: uid(970), session_code: a.p_session, admissions_close_on: a.p_admissions_close_on ?? null, fees_close_on: a.p_fees_close_on ?? null };
+        DB.session_deadlines = DB.session_deadlines.filter((r) => r.session_code !== row.session_code).concat(row);
+        return send(200, row);
       }
       if (fn === "report_collections") {
         return send(200, [
