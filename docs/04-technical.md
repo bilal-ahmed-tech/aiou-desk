@@ -30,7 +30,7 @@ src/components/           Parts of each screen, one folder per area
 src/lib/                  Rules and data loading (money, voucher, drafts, backup, status wording)
 src/lib/supabase/         Server, admin (service role) and proxy clients, and generated types
 src/data/                 Lists: programmes, campuses, districts, tehsils, payment methods, labels
-db/migrations/            The whole database, numbered 0001 to 0035
+db/migrations/            The whole database, numbered 0001 to 0036
 db/tests/                 SQL tests that roll themselves back
 scripts/                  Stand-in backend, layout sweep, accessibility check, tours, seed, migrate
 e2e/                      Playwright tests for public pages and the signed in journey
@@ -304,3 +304,7 @@ Records are never deleted, so mistakes are fixed by editing safe fields or by ca
 ## Two-step sign-in
 
 Uses Supabase's built-in TOTP factors (free on every plan; nothing to switch on for TOTP). `requireActiveUser` sends an owner whose session is `aal1` but who has a verified factor (`nextLevel` is `aal2`) to `/two-step`, so every page and every server action refuses until the code is entered. Assistants are not asked. The lookup happens once per request and a failed lookup counts as "no second step needed" so a sign-in service hiccup cannot lock the owner out of the app (row level security is unchanged and is not tied to the assurance level). Setting up, switching off and signing out everywhere are in `src/app/(app)/settings/two-step-actions.ts`; the code entry page is `src/app/two-step`. Entry is limited by the `twoStep` rate rule per user. Not run against real Supabase from the build environment: the stand-in has no factors, so the checks cover the owner without a second step and the pages' layout and accessibility only. Try it once on the real project before relying on it.
+
+## Money collected by team member and programme (migration 0036)
+
+`public.report_collections(year)` (owner only, security definer) sums posted payments by `paid_on` year grouped by the profile that created them and by the admission's programme. `loadCollections` in `src/lib/reports.ts` returns an empty list on any error so the rest of the report never depends on it.

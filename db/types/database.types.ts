@@ -2442,6 +2442,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      report_collections: {
+        Args: { p_year: number }
+        Returns: { collected: number; kind: string; label: string; payments: number }[]
+      }
       log_app_error: {
         Args: { p_digest?: string; p_kind: string; p_message: string; p_route: string }
         Returns: undefined

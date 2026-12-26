@@ -20,7 +20,7 @@ import {
 import { requireActiveUser } from "@/lib/auth";
 import { formatDate, formatRupees } from "@/lib/format";
 import { formatMonth } from "@/lib/months";
-import { loadYearReport } from "@/lib/reports";
+import { loadCollections, loadYearReport } from "@/lib/reports";
 
 export const metadata: Metadata = { title: "Reports" };
 
@@ -39,7 +39,7 @@ export default async function ReportsPage({
   const thisYear = Number(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" }).slice(0, 4));
   const asked = Number(typeof params.year === "string" ? params.year : thisYear);
   const year = Number.isInteger(asked) && asked >= FIRST_YEAR && asked <= thisYear ? asked : thisYear;
-  const result = await loadYearReport(year);
+  const [result, collections] = await Promise.all([loadYearReport(year), loadCollections(year)]);
 
   return (
     <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300">
@@ -145,6 +145,44 @@ export default async function ReportsPage({
               </div>
             </div>
           </section>
+
+          {collections.length > 0 ? (
+            <section aria-labelledby="collections-heading" className="space-y-3">
+              <h2 id="collections-heading" className="text-sm font-semibold">
+                Money collected
+              </h2>
+              <div className="grid gap-4 md:grid-cols-2">
+                {(
+                  [
+                    ["assistant", "By team member"],
+                    ["programme", "By programme"],
+                  ] as const
+                ).map(([kind, title]) => (
+                  <div key={kind} className="rounded-lg border border-border bg-card">
+                    <h3 className="border-b border-border px-4 py-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                      {title}
+                    </h3>
+                    <ul className="divide-y divide-border">
+                      {collections
+                        .filter((c) => c.kind === kind)
+                        .map((c) => (
+                          <li key={c.label} className="flex items-baseline justify-between gap-3 px-4 py-2 text-sm">
+                            <span className="min-w-0 break-words">
+                              {c.label}
+                              <span className="text-xs text-muted-foreground">
+                                {" "}
+                                · {c.payments} {c.payments === 1 ? "payment" : "payments"}
+                              </span>
+                            </span>
+                            <span className="font-mono font-medium tabular-nums">{formatRupees(c.collected)}</span>
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
 
           <section aria-labelledby="commission-heading" className="space-y-3">
             <h2 id="commission-heading" className="text-sm font-semibold">Commission by admission</h2>
