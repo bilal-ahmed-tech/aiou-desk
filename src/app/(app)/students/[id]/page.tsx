@@ -241,7 +241,7 @@ export default async function StudentPage({
                 key={t.key}
                 href={t.key === "information" ? `/students/${id}` : `/students/${id}?tab=${t.key}`}
                 aria-current={active ? "page" : undefined}
-                className={`-mb-px shrink-0 border-b-2 px-1.5 py-3 text-center text-[13px] font-medium transition-colors duration-150 ease-out sm:px-3 sm:text-sm md:px-1 md:text-[13px] lg:px-3 lg:text-sm ${
+                className={`-mb-px shrink-0 border-b-2 px-1.5 py-3 text-center text-[13px] font-medium transition-colors duration-150 ease-out-quint sm:px-3 sm:text-sm md:px-1 md:text-[13px] lg:px-3 lg:text-sm ${
                   active
                     ? "border-primary text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground"

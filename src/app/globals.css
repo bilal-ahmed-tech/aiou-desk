@@ -8,6 +8,10 @@
    `static` keeps every token in the CSS, so the dark theme below can
    replace them and other tokens can point at them. */
 @theme static {
+  /* Motion: things arriving slow down gently, things leaving speed up and are quicker. */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-quad: cubic-bezier(0.11, 0, 0.5, 0);
+
   /* Brand */
   --color-brand-50: #f0f4ff;
   --color-brand-100: #dde6ff;
@@ -317,7 +321,7 @@
 }
 
 .landing-rise {
-  animation: landing-rise 420ms ease-out both;
+  animation: landing-rise 480ms var(--ease-out-quint) both;
   animation-delay: var(--d, 0ms);
 }
 
