@@ -188,6 +188,10 @@ who, what and date.
 - **Import students** from a CSV: bad lines are listed and skipped, an existing CNIC is skipped and
   never changed, up to 500 students per file.
 
+### Full backup (owner, one time set-up)
+
+The Backup page copy is for reading. A separate nightly encrypted copy that can rebuild everything is set up in GitHub (see "Daily full backup" and "Restoring from a full backup" in [Running it](05-running-it.md)).
+
 ## Team (owner)
 
 - **Add member:** full name, email and a password of at least 8 characters. Creates an assistant who
