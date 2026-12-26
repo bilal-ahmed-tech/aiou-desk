@@ -95,13 +95,13 @@ export function BottomTabBar({ items }: { items: readonly Item[] }) {
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors duration-150 ease-out",
+                    "flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors duration-150 ease-out-quint",
                     active ? "text-brand-700 dark:text-brand-200" : "text-muted-foreground",
                   )}
                 >
                   <span
                     className={cn(
-                      "flex items-center justify-center rounded-full transition-colors duration-150 ease-out",
+                      "flex items-center justify-center rounded-full transition-colors duration-150 ease-out-quint",
                       primary
                         ? "size-9 bg-primary text-primary-foreground"
                         : cn("h-7 w-12", active && "bg-brand-50 dark:bg-brand-500/10"),
@@ -123,7 +123,7 @@ export function BottomTabBar({ items }: { items: readonly Item[] }) {
                 aria-expanded={open}
                 aria-controls="more-sheet"
                 className={cn(
-                  "flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors duration-150 ease-out",
+                  "flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors duration-150 ease-out-quint",
                   moreActive ? "text-brand-700 dark:text-brand-200" : "text-muted-foreground",
                 )}
               >
@@ -185,7 +185,7 @@ export function BottomTabBar({ items }: { items: readonly Item[] }) {
                           onClick={() => setOpen(false)}
                           aria-current={active ? "page" : undefined}
                           className={cn(
-                            "flex min-h-14 items-center gap-3 rounded-lg border px-3 text-sm font-medium transition-colors duration-150 ease-out",
+                            "flex min-h-14 items-center gap-3 rounded-lg border px-3 text-sm font-medium transition-colors duration-150 ease-out-quint",
                             active
                               ? "border-brand-200 bg-brand-50 text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-200"
                               : "border-border bg-background text-foreground hover:bg-accent",
@@ -207,7 +207,7 @@ export function BottomTabBar({ items }: { items: readonly Item[] }) {
               <Link
                 href="/change-password"
                 onClick={() => setOpen(false)}
-                className="flex min-h-14 items-center gap-3 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:bg-accent"
+                className="flex min-h-14 items-center gap-3 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors duration-150 ease-out-quint hover:bg-accent"
               >
                 <KeyRound className="size-5 shrink-0" aria-hidden="true" />
                 <span className="leading-tight">Change password</span>

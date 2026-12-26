@@ -31,7 +31,7 @@ export const metadata: Metadata = { title: "Change history" };
 
 const HEAD = "text-xs font-medium tracking-wide text-muted-foreground uppercase";
 const SELECT_CLASS =
-  "h-9 w-full min-w-0 max-w-64 cursor-pointer sm:w-auto sm:min-w-40 rounded-md border border-input bg-card px-3 text-sm transition-[color,background-color,border-color,box-shadow] duration-150 ease-out outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  "h-9 w-full min-w-0 max-w-64 cursor-pointer sm:w-auto sm:min-w-40 rounded-md border border-input bg-card px-3 text-sm transition-[color,background-color,border-color,box-shadow] duration-150 ease-out-quint outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 function pageLink(table: AuditTable | "", order: AuditOrder, page: number): string {
   const params = new URLSearchParams();
@@ -60,7 +60,7 @@ export default async function AuditPage({
   const pages = result.ok ? Math.max(1, Math.ceil(result.total / AUDIT_PER_PAGE)) : 1;
 
   return (
-    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300">
+    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out-quint">
       <header>
         <h1 className="text-xl font-semibold tracking-tight">Change history</h1>
         <p className="mt-1 max-w-xl text-sm text-muted-foreground">

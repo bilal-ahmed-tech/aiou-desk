@@ -1,3 +1,4 @@
+import { BulkCheck } from "@/components/admission/bulk-check";
 import type { Metadata } from "next";
 import { PhoneList, PhoneRow } from "@/components/phone-rows";
 import Link from "next/link";
@@ -168,6 +169,9 @@ async function AdmissionsContent({ searchParams }: { searchParams: Promise<Param
         </EmptyState>
       ) : (
         <>
+          {user.role === "owner" && check === "check" ? (
+            <BulkCheck admissionIds={result.rows.map((row) => row.admissionId)} />
+          ) : null}
           <div className="overflow-hidden rounded-lg border border-border bg-card">
             <PhoneList label="Admissions" until="xl">
               {result.rows.map((row) => (

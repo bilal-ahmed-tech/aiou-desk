@@ -28,7 +28,7 @@ export default async function ProblemsPage() {
   const error = list.error ?? recent.error;
 
   return (
-    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300">
+    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out-quint">
       <header>
         <h1 className="text-xl font-semibold tracking-tight">Problems</h1>
         <p className="mt-1 max-w-xl text-sm text-muted-foreground">

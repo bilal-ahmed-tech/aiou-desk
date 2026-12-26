@@ -18,15 +18,15 @@ export function ThemeToggle() {
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       aria-label="Switch colour theme"
       title="Switch colour theme"
-      className="relative flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      className="relative flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 ease-out-quint hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
     >
       <Sun
         aria-hidden="true"
-        className="size-[18px] scale-100 rotate-0 transition-transform duration-200 ease-out motion-reduce:transition-none dark:scale-0 dark:-rotate-90"
+        className="size-[18px] scale-100 rotate-0 transition-transform duration-200 ease-out-quint motion-reduce:transition-none dark:scale-0 dark:-rotate-90"
       />
       <Moon
         aria-hidden="true"
-        className="absolute size-[18px] scale-0 rotate-90 transition-transform duration-200 ease-out motion-reduce:transition-none dark:scale-100 dark:rotate-0"
+        className="absolute size-[18px] scale-0 rotate-90 transition-transform duration-200 ease-out-quint motion-reduce:transition-none dark:scale-100 dark:rotate-0"
       />
     </button>
   );

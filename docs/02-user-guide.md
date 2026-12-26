@@ -259,6 +259,8 @@ Nothing is ever deleted, so a wrong entry is fixed or cancelled instead.
 
 - **Reopen** (owner) appears on a cancelled admission and puts it back to In process. Fees, payments and notes are unchanged. It is refused if another active admission for the same student, programme and session exists.
 
+- **Mark these as checked** (owner): on Admissions, choose **Checks: Needs a check**. A button above the list marks every admission on that page as checked after you confirm. Do it only after you looked at them. Ones no longer waiting are skipped and counted.
+
 ### Follow-ups and WhatsApp
 
 The **Follow-ups** box on an admission holds short notes such as "called, will pay on Friday". Add a day under **Remind on** and the note shows on the dashboard under **Follow-ups due** from that day until you press **Mark done**. Notes are kept as history.
