@@ -107,6 +107,33 @@ export type Database = {
           },
         ]
       }
+      app_errors: {
+        Row: {
+          digest: string | null
+          id: number
+          kind: string
+          message: string
+          occurred_at: string
+          route: string
+        }
+        Insert: {
+          digest?: string | null
+          id?: never
+          kind: string
+          message: string
+          occurred_at?: string
+          route: string
+        }
+        Update: {
+          digest?: string | null
+          id?: never
+          kind?: string
+          message?: string
+          occurred_at?: string
+          route?: string
+        }
+        Relationships: []
+      }
       app_migrations: {
         Row: {
           applied_at: string
@@ -2414,6 +2441,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      log_app_error: {
+        Args: { p_digest?: string; p_kind: string; p_message: string; p_route: string }
+        Returns: undefined
       }
       add_follow_up: {
         Args: { p_admission_id: string; p_due_on?: string; p_note: string }
