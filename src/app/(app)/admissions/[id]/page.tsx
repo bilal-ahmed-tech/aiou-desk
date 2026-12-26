@@ -20,16 +20,21 @@ import {
 import { Suspense } from "react";
 import { CredentialsSection } from "@/components/admission/credentials-section";
 import { AiouFeesSection } from "@/components/admission/aiou-fees-section";
+import { FollowUpsSection } from "@/components/admission/follow-ups-section";
 import { DocumentsSection } from "@/components/admission/documents-section";
+import { CorrectProgramme, EditDetails } from "@/components/admission/edit-admission";
 import { EditDiscount } from "@/components/admission/fee-edit-controls";
 import { RecordPayment } from "@/components/admission/payment-actions";
 import { StatusBadge } from "@/components/status-badge";
 import { DELIVERY_MODES, labelOf } from "@/data/labels";
 import { formatRupees, todayInPakistan } from "@/lib/format";
-import { formatSession } from "@/lib/sessions";
+import { formatSession, listSessions } from "@/lib/sessions";
 import { buttonVariants } from "@/components/ui/button";
 import { requireActiveUser } from "@/lib/auth";
 import { loadAdmissionDetail } from "@/lib/admission-detail";
+import { resolveWhatsapp } from "@/lib/identity";
+import { createClient } from "@/lib/supabase/server";
+import { receivedMessage, reminderMessage } from "@/lib/whatsapp-messages";
 
 export const metadata: Metadata = { title: "Admission" };
 
@@ -48,6 +53,16 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
   }
   const detail = result.data;
   const h = detail.header;
+  const supabase = await createClient();
+  const { data: contact } = await supabase
+    .from("students")
+    .select("phone, whatsapp_mode, whatsapp_number")
+    .eq("id", h.studentId)
+    .maybeSingle();
+  const whatsappNumber = contact
+    ? resolveWhatsapp(contact.whatsapp_mode, contact.phone, contact.whatsapp_number)
+    : null;
+  const latestPayment = detail.payments.find((p) => p.status === "posted") ?? null;
   const recordPayment = (
     <RecordPayment
       admissionId={h.id}
@@ -127,6 +142,22 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
             {h.status === "cancelled" ? null : (
               <AddObjection admissionId={h.id} today={todayInPakistan(new Date())} />
             )}
+            <EditDetails
+              admissionId={h.id}
+              aiouStudentId={h.aiouStudentId}
+              submittedOn={h.submittedOn}
+              today={todayInPakistan(new Date())}
+            />
+            {user.role === "owner" && h.status !== "cancelled" ? (
+              <CorrectProgramme
+                admissionId={h.id}
+                programmeCode={h.programmeCode}
+                programmeName={h.programmeName}
+                campusCode={h.campusCode}
+                startSession={h.startSession}
+                sessions={listSessions({ back: 3, ahead: 4 }).map((x) => ({ code: x.code, label: x.label }))}
+              />
+            ) : null}
             <CheckControls
               admissionId={h.id}
               needsCheck={h.needsCheck}
@@ -156,6 +187,33 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
             <CredentialsSection admissionId={h.id} studentId={h.studentId} role={user.role} />
           </Suspense>
           <ObjectionsList detail={detail} canEdit={h.status !== "cancelled"} />
+          <Suspense fallback={null}>
+            <FollowUpsSection
+              admissionId={h.id}
+              today={todayInPakistan(new Date())}
+              whatsapp={whatsappNumber}
+              reminder={
+                detail.money.balance > 0 && h.status !== "cancelled"
+                  ? reminderMessage({
+                      studentName: h.studentName,
+                      programmeName: h.programmeName,
+                      amountDue: detail.money.balance,
+                    })
+                  : null
+              }
+              received={
+                latestPayment
+                  ? receivedMessage({
+                      studentName: h.studentName,
+                      programmeName: h.programmeName,
+                      amount: latestPayment.amount,
+                      receiptNo: latestPayment.receiptNo,
+                      balance: detail.money.balance,
+                    })
+                  : null
+              }
+            />
+          </Suspense>
         </div>
         <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 motion-safe:delay-75">
           <FeesTable

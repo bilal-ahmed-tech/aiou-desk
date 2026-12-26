@@ -61,6 +61,7 @@ const appPages = [
   { name: "payments", url: "/payments" },
   { name: "reports", url: "/reports" },
   { name: "audit", url: "/audit" },
+  { name: "problems", url: "/problems" },
   { name: "admission form", url: "/admission-form?admission=00000000-0000-4000-8000-000000000200" },
   { name: "backup", url: "/backup" },
   { name: "settings", url: "/settings" },

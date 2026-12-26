@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { RecoveryCodes } from "@/components/settings/recovery-codes";
+import { TwoStep } from "@/components/settings/two-step";
 import { SettingsForm } from "@/components/settings/settings-form";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -12,10 +13,11 @@ export default async function SettingsPage() {
   if (user.role !== "owner") redirect("/dashboard");
 
   const supabase = await createClient();
-  const [settingsResult, profileResult, codesResult] = await Promise.all([
+  const [settingsResult, profileResult, codesResult, factors] = await Promise.all([
     supabase.from("settings").select("*").eq("id", true).maybeSingle(),
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
     supabase.rpc("my_recovery_codes_left"),
+    supabase.auth.mfa.listFactors(),
   ]);
   const { data, error } = settingsResult;
 
@@ -40,6 +42,7 @@ export default async function SettingsPage() {
           }}
         />
       )}
+      <TwoStep enabled={(factors.data?.totp.length ?? 0) > 0} />
       <RecoveryCodes left={codesResult.data ?? 0} />
     </div>
   );

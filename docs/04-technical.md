@@ -30,7 +30,7 @@ src/components/           Parts of each screen, one folder per area
 src/lib/                  Rules and data loading (money, voucher, drafts, backup, status wording)
 src/lib/supabase/         Server, admin (service role) and proxy clients, and generated types
 src/data/                 Lists: programmes, campuses, districts, tehsils, payment methods, labels
-db/migrations/            The whole database, numbered 0001 to 0032
+db/migrations/            The whole database, numbered 0001 to 0036
 db/tests/                 SQL tests that roll themselves back
 scripts/                  Stand-in backend, layout sweep, accessibility check, tours, seed, migrate
 e2e/                      Playwright tests for public pages and the signed in journey
@@ -282,3 +282,29 @@ so it adds no database query. Colours come from the `--chart-1` and `--chart-2` 
 `globals.css`, which differ in the dark theme. The drawing is hidden from screen readers and a
 visually hidden table carries the same numbers. Recharts' own keyboard layer is turned off because
 it made a focusable element inside a hidden one.
+
+## Fixing mistakes, follow-ups (migrations 0033 and 0034)
+
+Records are never deleted, so mistakes are fixed by editing safe fields or by cancelling.
+
+- `update_admission_details` (staff) sets the AIOU student ID and form date. `correct_admission_programme` (owner) changes programme, mode, campus and starting session, refuses cancelled admissions and a duplicate active programme and session. Cancel reason `entered_by_mistake` was added.
+- `remove_document` (staff) sets `replaced_at` on a document, which hides it. The row and the stored file stay.
+- `follow_ups` holds notes per admission. Writes go through `add_follow_up` and `complete_follow_up`; direct insert, update and delete are not granted, and a trigger refuses deletes and edits other than marking done. The view `attention_followups` (security invoker) feeds the dashboard list "Follow-ups due".
+- WhatsApp messages are built in `src/lib/whatsapp-messages.ts` and opened as `wa.me` links. Nothing is sent by the app.
+- Tests: `db/tests/edit_admission.sql` and `db/tests/followups_documents.sql` (run in the SQL editor, each ends in a rollback and reports how many checks passed), `tests/unit/edit-actions.test.ts`, `tests/unit/whatsapp-messages.test.ts`.
+
+## Full backup and restore
+
+`scripts/backup-json.mjs` reads every table the business needs with the service role and writes one JSON file (`format: 1`). `scripts/restore-json.mjs` checks the file (`--dry-run`), refuses a database that already has students, admissions or payments, inserts the tables in the order listed in `scripts/backup-core.mjs` (a table after the tables it points to), clears created_by style columns for accounts that do not exist, adds missing ledger categories and updates the single settings and receipt counter rows. The change history is archived but not restored, because the database numbers it itself. `.github/workflows/backup.yml` runs the backup nightly, encrypts it with AES-256 (`openssl`, passphrase secret) and keeps it as a 30 day artifact. `tests/unit/backup-core.test.ts` covers the ordering and file checks. The insert step has not been run against a real Supabase database from the build environment, so do a trial restore into a spare project first.
+
+## Error log (migration 0035)
+
+`src/instrumentation.ts` still prints one JSON line per error and now also calls `recordError` (`src/lib/error-log.ts`), which writes route, kind, a scrubbed message (CNIC, phone and email patterns removed, 300 letters) and the Next.js digest through `public.log_app_error` with the service role. It is best effort, never throws, and writes at most 20 a minute per server instance. `public.app_errors` is readable by the owner only and trims itself to 90 days. The owner sees it on `/problems`. `tests/unit/error-log.test.ts` covers scrubbing and the limit. Not run end to end against real Supabase from the build environment (the stand-in cannot execute the function); the function itself was tested in the database.
+
+## Two-step sign-in
+
+Uses Supabase's built-in TOTP factors (free on every plan; nothing to switch on for TOTP). `requireActiveUser` sends an owner whose session is `aal1` but who has a verified factor (`nextLevel` is `aal2`) to `/two-step`, so every page and every server action refuses until the code is entered. Assistants are not asked. The lookup happens once per request and a failed lookup counts as "no second step needed" so a sign-in service hiccup cannot lock the owner out of the app (row level security is unchanged and is not tied to the assurance level). Setting up, switching off and signing out everywhere are in `src/app/(app)/settings/two-step-actions.ts`; the code entry page is `src/app/two-step`. Entry is limited by the `twoStep` rate rule per user. Not run against real Supabase from the build environment: the stand-in has no factors, so the checks cover the owner without a second step and the pages' layout and accessibility only. Try it once on the real project before relying on it.
+
+## Money collected by team member and programme (migration 0036)
+
+`public.report_collections(year)` (owner only, security definer) sums posted payments by `paid_on` year grouped by the profile that created them and by the admission's programme. `loadCollections` in `src/lib/reports.ts` returns an empty list on any error so the rest of the report never depends on it.
