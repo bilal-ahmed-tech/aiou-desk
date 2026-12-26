@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import type { UserRole } from "@/data/labels";
 import { createClient } from "@/lib/supabase/server";
+import { needsSecondStep } from "@/lib/two-step";
 
 export interface CurrentUser {
   id: string;
@@ -68,5 +69,7 @@ export async function requireActiveUser(): Promise<ActiveUser> {
   if (user.role === null || !user.isActive) redirect("/no-access");
   // A reset password is only good for choosing a new one.
   if (user.mustChangePassword) redirect("/change-password");
+  // The owner may have two-step sign-in on. A password alone is then not enough to do anything.
+  if (user.role === "owner" && (await needsSecondStep())) redirect("/two-step");
   return { ...user, role: user.role, isActive: true };
 }

@@ -209,6 +209,12 @@ The Backup page copy is for reading. A separate nightly encrypted copy that can 
 Your name, the name for the **Paid to** line, phone, **Days without news from AIOU** (default 21),
 whether assistants may see commission, and **recovery codes**.
 
+## Two-step sign-in (owner)
+
+Settings, **Two-step sign-in**, **Set up**. Scan the picture with Google Authenticator, Microsoft Authenticator or a similar free app, type the six digits it shows and press **Turn on**. From then on the owner types a code after the password. Assistants are not asked. **Sign out everywhere** ends every sign-in of your account on all devices.
+
+If you lose the phone, you cannot get in until the second step is removed. Do this in Supabase, SQL editor (replace the address with yours): `delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'you@example.com');` Then sign in with the password and set it up again. Set it up on two phones, or save the key text somewhere safe, to avoid this.
+
 ## Passwords and recovery
 
 - **Change your own password** from the menu. Your other sessions end.

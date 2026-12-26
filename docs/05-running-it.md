@@ -99,7 +99,7 @@ Do these in order. The development project is for testing. Use a separate projec
    "Allow new users to sign up". The owner and team members are made through the admin API, so
    nothing breaks. Without this, anyone who knows your project URL could create an account (it would
    have no role and see nothing, but it is better closed).
-5. **Add assistants** from the Team page.
+5. **Turn on two-step sign-in** for the owner (Settings, Two-step sign-in) and read how to recover if the phone is lost. **Add assistants** from the Team page.
 6. **Deploy to Vercel.** Follow "Releases (fully automatic)" below. Set every variable above, including `SUPABASE_SERVICE_ROLE_KEY` (the rate
    limits need it) and `CRON_SECRET`. Leave `RATE_LIMIT_DISABLED` empty. Set `NEXT_PUBLIC_SITE_URL` to your real address.
 7. **Backup.** Make a Google service account, copy its JSON into `GOOGLE_SERVICE_ACCOUNT_JSON`,

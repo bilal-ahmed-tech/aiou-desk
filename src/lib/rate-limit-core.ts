@@ -27,6 +27,8 @@ export const RULES = {
   syncNow: { limit: 6, windowSeconds: 600 },
   /** Adding, switching off or resetting a team member. */
   teamChange: { limit: 15, windowSeconds: 600 },
+  /** Entering or setting up the six-digit code for two-step sign-in. */
+  twoStep: { limit: 10, windowSeconds: 600 },
   /** Opening a stored document or photo. */
   fileView: { limit: 120, windowSeconds: 60 },
 } as const;
