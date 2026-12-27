@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cache, Suspense } from "react";
 import { Paperclip, ReceiptText } from "lucide-react";
 import { PhoneList, PhoneRow } from "@/components/phone-rows";
 import { Pagination } from "@/components/search/pagination";
 import { EmptyState } from "@/components/empty-state";
 import { LiveSearch } from "@/components/search/live-search";
 import { PaymentFilterNav } from "@/components/payments/payment-filter-nav";
+import { InlineBlock, TableCardSkeleton } from "@/components/skeletons";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -46,6 +48,11 @@ function pageLink(q: string, page: number, filter: PaymentFilter): string {
   return text === "" ? "/payments" : `/payments?${text}`;
 }
 
+/** The same search is asked for by the count and by the list; this makes it one database call per request. */
+const loadPayments = cache(searchPayments);
+
+type Query = { q: string; filter: PaymentFilter; page: number };
+
 export default async function PaymentsPage({
   searchParams,
 }: {
@@ -57,19 +64,18 @@ export default async function PaymentsPage({
   const filter = paymentFilter(typeof params.status === "string" ? params.status : undefined);
   const asked = Number(typeof params.page === "string" ? params.page : "1");
   const page = Number.isInteger(asked) && asked >= 1 && asked <= 10_000 ? asked : 1;
+  const query: Query = { q, filter, page };
 
-  const result = await searchPayments(q, page, filter);
-  const pages = result.ok ? Math.max(1, Math.ceil(result.total / PAYMENTS_PER_PAGE)) : 1;
-
+  // The title, the filter and the search box are ready at once; the count and the table fill in when the data is.
   return (
     <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out-quint">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 flex-1 basis-60">
           <h1 className="text-xl font-semibold tracking-tight">Payments</h1>
           <p className="mt-1 min-h-5 truncate text-sm text-muted-foreground" aria-live="polite">
-            {result.ok
-              ? `${result.total} ${result.total === 1 ? "payment" : "payments"}${FILTER_WORDS[filter] === "" ? "" : ` ${FILTER_WORDS[filter]}`}${q === "" ? "" : ` matching "${q}"`}.`
-              : ""}
+            <Suspense fallback={<InlineBlock className="h-4 w-48" />}>
+              <PaymentsCount {...query} />
+            </Suspense>
           </p>
         </div>
         <PaymentFilterNav current={filter} q={q} />
@@ -77,6 +83,25 @@ export default async function PaymentsPage({
 
       <LiveSearch label="Search payments" placeholder="Student, receipt no or note" initial={q} />
 
+      <Suspense fallback={<TableCardSkeleton rows={10} label="Loading payments" />}>
+        <PaymentsList {...query} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function PaymentsCount({ q, filter, page }: Query) {
+  const result = await loadPayments(q, page, filter);
+  if (!result.ok) return null;
+  return `${result.total} ${result.total === 1 ? "payment" : "payments"}${FILTER_WORDS[filter] === "" ? "" : ` ${FILTER_WORDS[filter]}`}${q === "" ? "" : ` matching "${q}"`}.`;
+}
+
+async function PaymentsList({ q, filter, page }: Query) {
+  const result = await loadPayments(q, page, filter);
+  const pages = result.ok ? Math.max(1, Math.ceil(result.total / PAYMENTS_PER_PAGE)) : 1;
+
+  return (
+    <>
       {!result.ok ? (
         <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
           {result.error}
@@ -189,6 +214,6 @@ export default async function PaymentsPage({
           />
         </>
       )}
-    </div>
+    </>
   );
 }
