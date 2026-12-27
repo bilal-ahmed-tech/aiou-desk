@@ -37,7 +37,7 @@ export function SidebarUserMenu({ name, email, role }: SidebarUserMenuProps) {
               <Link
                 href="/change-password"
                 aria-label="Change password"
-                className="flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 ease-out hover:bg-accent hover:text-foreground"
+                className="flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 ease-out-quint hover:bg-accent hover:text-foreground"
               />
             }
           >
@@ -54,7 +54,7 @@ export function SidebarUserMenu({ name, email, role }: SidebarUserMenuProps) {
                 <button
                   type="submit"
                   aria-label={`Sign out (${name})`}
-                  className="flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 ease-out hover:bg-accent hover:text-foreground"
+                  className="flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 ease-out-quint hover:bg-accent hover:text-foreground"
                 />
               }
             >
@@ -83,7 +83,7 @@ export function SidebarUserMenu({ name, email, role }: SidebarUserMenuProps) {
       </div>
       <Link
         href="/change-password"
-        className="mt-1 flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-accent hover:text-foreground"
+        className="mt-1 flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out-quint hover:bg-accent hover:text-foreground"
       >
         <KeyRound className="size-4" aria-hidden="true" />
         Change password
@@ -91,7 +91,7 @@ export function SidebarUserMenu({ name, email, role }: SidebarUserMenuProps) {
       <form action={handleLogout}>
         <button
           type="submit"
-          className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-accent hover:text-foreground"
+          className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out-quint hover:bg-accent hover:text-foreground"
         >
           <LogOut className="size-4" aria-hidden="true" />
           Sign out

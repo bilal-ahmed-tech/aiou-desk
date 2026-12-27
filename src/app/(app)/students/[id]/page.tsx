@@ -5,7 +5,7 @@ import { isEducationLevel } from "@/lib/education";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, GraduationCap, MessageCircle, Phone, Plus } from "lucide-react";
+import { Check, FileDown, GraduationCap, MessageCircle, Phone, Plus } from "lucide-react";
 import { z } from "zod";
 import { DocumentUpload } from "@/components/admission/document-controls";
 import { DocumentActions, DocumentThumb, PhotoPreview } from "@/components/documents/document-viewer";
@@ -29,6 +29,7 @@ import { DOCUMENT_CATEGORIES } from "@/data/labels";
 import { getDistrict, getProvince } from "@/data/districts";
 import { requireActiveUser } from "@/lib/auth";
 import { formatBytes } from "@/lib/documents";
+import { DownloadButton } from "@/components/reports/download-button";
 import { formatDate, formatRupees } from "@/lib/format";
 import { formatCnic, formatPhone, resolveWhatsapp, whatsappUrl } from "@/lib/identity";
 import { formatSession } from "@/lib/sessions";
@@ -222,6 +223,12 @@ export default async function StudentPage({
                 referralPhone: s.referral_phone ? formatPhone(s.referral_phone) : "",
               }}
             />
+            {owner ? (
+              <DownloadButton href={`/students/${s.id}/export`} filename={`student-${s.id.slice(0, 8)}.json`}>
+                <FileDown aria-hidden="true" />
+                Download data
+              </DownloadButton>
+            ) : null}
           </div>
         </div>
 
@@ -234,7 +241,7 @@ export default async function StudentPage({
                 key={t.key}
                 href={t.key === "information" ? `/students/${id}` : `/students/${id}?tab=${t.key}`}
                 aria-current={active ? "page" : undefined}
-                className={`-mb-px shrink-0 border-b-2 px-1.5 py-3 text-center text-[13px] font-medium transition-colors duration-150 ease-out sm:px-3 sm:text-sm md:px-1 md:text-[13px] lg:px-3 lg:text-sm ${
+                className={`-mb-px shrink-0 border-b-2 px-1.5 py-3 text-center text-[13px] font-medium transition-colors duration-150 ease-out-quint sm:px-3 sm:text-sm md:px-1 md:text-[13px] lg:px-3 lg:text-sm ${
                   active
                     ? "border-primary text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground"

@@ -177,6 +177,14 @@ against spreadsheet formulas).
 Who changed fees, discounts, status and payments, and when, with the old and new values. Filter by
 who, what and date.
 
+## AIOU last dates (owner)
+
+In Settings, **AIOU last dates**, type the admission and fee last dates from the AIOU notice for the current and next two sessions. When a date is 30 days away or less, every team member sees it at the top of the dashboard. Leave a date empty to clear it.
+
+## One student's data (owner)
+
+On a student's page, **Download data** saves everything held about that student as one file: details, education, admissions, fees, payments, refunds, objections, follow-ups and the list of uploaded file names. Saved portal passwords are never included. Use it when a student asks what is kept about them.
+
 ## Money collected (owner)
 
 At the end of **Reports**, **Money collected** shows what was paid in the chosen year, once by team member (who recorded the payment) and once by programme. Cancelled payments are not counted.
@@ -248,6 +256,10 @@ Nothing is ever deleted, so a wrong entry is fixed or cancelled instead.
 - **Correct programme** (owner) changes the programme, campus or starting session of an admission entered wrongly. Fees and payments are not touched.
 - An admission entered by mistake is cancelled with the reason **Entered by mistake**.
 - **Remove** next to a document takes it off the list. The file itself is kept safely. Upload the correct one afterwards.
+
+- **Reopen** (owner) appears on a cancelled admission and puts it back to In process. Fees, payments and notes are unchanged. It is refused if another active admission for the same student, programme and session exists.
+
+- **Mark these as checked** (owner): on Admissions, choose **Checks: Needs a check**. A button above the list marks every admission on that page as checked after you confirm. Do it only after you looked at them. Ones no longer waiting are skipped and counted.
 
 ### Follow-ups and WhatsApp
 

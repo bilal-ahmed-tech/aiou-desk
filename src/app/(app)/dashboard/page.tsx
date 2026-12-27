@@ -4,6 +4,7 @@ import { Plus, Printer } from "lucide-react";
 import { Suspense } from "react";
 import DashboardLoading from "../loading";
 import { AttentionPanel } from "@/components/dashboard/attention-panel";
+import { DeadlineBanner } from "@/components/dashboard/deadline-banner";
 import { StatusStrip } from "@/components/dashboard/status-strip";
 import { EmptyDashboard } from "@/components/dashboard/empty-state";
 import { MoneyChart } from "@/components/dashboard/money-chart";
@@ -105,6 +106,10 @@ async function DashboardContent({ searchParams }: DashboardProps) {
           </Link>
         </div>
       </header>
+
+      <Suspense fallback={null}>
+        <DeadlineBanner />
+      </Suspense>
 
       {user.role === "owner" ? (
         <Suspense fallback={<div className="h-28 rounded-lg border border-border bg-card" aria-hidden="true" />}>

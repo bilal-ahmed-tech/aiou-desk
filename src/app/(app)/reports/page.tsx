@@ -42,7 +42,7 @@ export default async function ReportsPage({
   const [result, collections] = await Promise.all([loadYearReport(year), loadCollections(year)]);
 
   return (
-    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300">
+    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out-quint">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 print:block">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Report for {year}</h1>

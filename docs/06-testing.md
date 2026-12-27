@@ -80,3 +80,13 @@ Nothing is hard-coded to one person's computer, project or user id.
   as expected has to be confirmed on the live site.
 - Automated accessibility checks find about a third of real problems. Keyboard and screen reader
   use still need a person now and then.
+
+## Layout shift on filter pages
+
+`node scripts/filter-shift.mjs` (app and stand-in running, see above) opens Admissions, Students, Payments and Income and expenses at 13 widths from 280 to 2500, presses every filter option, types in the search box and clears it, and records the heading, the count line, the search box and every filter row on every frame. It fails when any of them moves or changes size, or when the page scrolls sideways. `--pages admissions` limits it, `--shots DIR` saves a picture per page and width. The count line under each heading is kept to one line with a fixed minimum height, and the heading block has a fixed width, so text such as "12 admissions match." can no longer move anything.
+
+## Smooth pop-ups on phones
+
+`node scripts/popup-smooth.mjs` (app and stand-in running) emulates an iPhone with the processor slowed 4 times, opens and closes a dialog and a drop-down list six times each, and records the time between frames. It fails on any frame over 34 ms after the first open (which builds the dialog once and is reported separately), when a list moves after its first visible frame, or when the dark layer and the dialog are removed more than 60 ms apart. What made it hitch: blurred layers (the dialog backdrop and the two phone bars) repaint every frame, and a list that aligned itself over its button jumped after opening. Blur is gone on phones, lists open below the button, popups are promoted to their own layer while they animate, and taps no longer wait for a double-tap check.
+
+`node scripts/popup-layout.mjs` checks the other half: that the page does not move at all while a dialog opens and closes. At seven widths from 360 to 2500 px (desktop ones with visible scrollbars, where locking the page's scrolling can make it jump sideways) it records every frame and fails on any change over half a pixel in scroll position, page width, content width, the title position or the right edge of the header. Note that the browser's reported viewport width does change by the scrollbar's width while a dialog is open; the page layout does not, because the dialog library keeps that space reserved. Do not add a compensation for it: it was tried and made content shift by 5 px.
