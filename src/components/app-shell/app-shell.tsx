@@ -105,7 +105,7 @@ export function AppShell({
           </a>
 
           {/* Phone/tablet top bar */}
-          <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-2 border-b border-border bg-card/80 px-3 backdrop-blur-md md:hidden print:hidden">
+          <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-2 border-b border-border bg-card px-3 md:hidden print:hidden">
             <div className="flex min-w-0 items-center gap-1">
               <Brand />
             </div>
