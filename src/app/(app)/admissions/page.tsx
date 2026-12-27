@@ -92,9 +92,9 @@ async function AdmissionsContent({ searchParams }: { searchParams: Promise<Param
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div>
+        <div className="min-w-0 flex-1 basis-60">
           <h1 className="text-xl font-semibold tracking-tight">Admissions</h1>
-          <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">
+          <p className="mt-1 min-h-5 truncate text-sm text-muted-foreground" aria-live="polite">
             {result.ok ? `${result.total} ${result.total === 1 ? "admission" : "admissions"}${filtered ? " match" : ""}.` : ""}
           </p>
         </div>

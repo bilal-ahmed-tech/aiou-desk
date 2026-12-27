@@ -64,9 +64,9 @@ export default async function PaymentsPage({
   return (
     <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out-quint">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div>
+        <div className="min-w-0 flex-1 basis-60">
           <h1 className="text-xl font-semibold tracking-tight">Payments</h1>
-          <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">
+          <p className="mt-1 min-h-5 truncate text-sm text-muted-foreground" aria-live="polite">
             {result.ok
               ? `${result.total} ${result.total === 1 ? "payment" : "payments"}${FILTER_WORDS[filter] === "" ? "" : ` ${FILTER_WORDS[filter]}`}${q === "" ? "" : ` matching "${q}"`}.`
               : ""}

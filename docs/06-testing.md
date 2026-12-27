@@ -80,3 +80,7 @@ Nothing is hard-coded to one person's computer, project or user id.
   as expected has to be confirmed on the live site.
 - Automated accessibility checks find about a third of real problems. Keyboard and screen reader
   use still need a person now and then.
+
+## Layout shift on filter pages
+
+`node scripts/filter-shift.mjs` (app and stand-in running, see above) opens Admissions, Students, Payments and Income and expenses at 13 widths from 280 to 2500, presses every filter option, types in the search box and clears it, and records the heading, the count line, the search box and every filter row on every frame. It fails when any of them moves or changes size, or when the page scrolls sideways. `--pages admissions` limits it, `--shots DIR` saves a picture per page and width. The count line under each heading is kept to one line with a fixed minimum height, and the heading block has a fixed width, so text such as "12 admissions match." can no longer move anything.
