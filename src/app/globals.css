@@ -222,6 +222,9 @@
   }
 
   html {
+    /* No double-tap zoom wait and no grey flash on tap: taps feel immediate on phones. */
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     font-feature-settings:
       "cv11",
       "ss01";
