@@ -30,7 +30,6 @@ for (const [w, h] of [[360,740],[390,844],[768,1024],[1024,420],[1280,420],[1920
   await page.evaluate(() => {
     window.__s = [];
     const snap = () => {
-      const q = (s) => document.querySelector(s)?.getBoundingClientRect();
       const m = document.querySelector("main h1")?.getBoundingClientRect();
       const hd = document.querySelector("header")?.getBoundingClientRect();
       window.__s.push({ y: scrollY, h1x: m?.x, h1y: m?.top, hx: hd?.x, hw: hd?.width, cw: document.documentElement.getBoundingClientRect().width, mw: document.querySelector('main').getBoundingClientRect().width, rx: [...document.querySelectorAll('header button, header a')].reduce((m,e)=>Math.max(m,e.getBoundingClientRect().right),0) });
