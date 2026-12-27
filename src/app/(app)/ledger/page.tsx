@@ -89,9 +89,9 @@ export default async function LedgerPage({
   }
 
   return (
-    <div className="space-y-6 motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in-0">
+    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out-quint">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div>
+        <div className="min-w-0 flex-1 basis-60">
           <h1 className="text-xl font-semibold tracking-tight">Income and expenses</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Money in or out that is not a student payment

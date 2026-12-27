@@ -30,7 +30,7 @@ export default async function BackupPage() {
   const frequency = settings && isFrequency(settings.backup_frequency) ? settings.backup_frequency : "off";
 
   return (
-    <div className="max-w-2xl space-y-8 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300">
+    <div className="max-w-2xl space-y-8 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out-quint">
       <header>
         <h1 className="text-xl font-semibold tracking-tight">Backup and import</h1>
         <p className="mt-1 text-sm text-muted-foreground">

@@ -105,7 +105,7 @@ export function AppShell({
           </a>
 
           {/* Phone/tablet top bar */}
-          <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-2 border-b border-border bg-card/80 px-3 backdrop-blur-md md:hidden print:hidden">
+          <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-2 border-b border-border bg-card px-3 md:hidden print:hidden">
             <div className="flex min-w-0 items-center gap-1">
               <Brand />
             </div>
@@ -116,7 +116,7 @@ export function AppShell({
             {state === "hidden" ? null : (
               <aside aria-label="Main menu"
                 className={cn(
-                  "print:hidden hidden transition-[width] duration-200 ease-out",
+                  "print:hidden hidden transition-[width] duration-200 ease-out-quint",
                   "md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:self-start",
                   "md:border-r md:border-sidebar-border md:bg-sidebar md:text-sidebar-foreground",
                   rail && "md:w-16",
@@ -155,7 +155,7 @@ export function AppShell({
                           type="button"
                           onClick={cycleSidebar}
                           aria-label={next.label}
-                          className="flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 ease-out hover:bg-accent hover:text-foreground"
+                          className="flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 ease-out-quint hover:bg-accent hover:text-foreground"
                         />
                       }
                     >

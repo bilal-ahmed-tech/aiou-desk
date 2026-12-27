@@ -55,7 +55,7 @@ export function NavLink({ href, label }: { href: string; label: string }) {
   const Icon = NAV_ICONS[href] ?? FALLBACK_ICON;
 
   const className = cn(
-    "inline-flex items-center rounded-md text-sm font-medium whitespace-nowrap transition-colors duration-150 ease-out",
+    "inline-flex items-center rounded-md text-sm font-medium whitespace-nowrap transition-colors duration-150 ease-out-quint",
     collapsed ? "mx-auto size-10 justify-center" : "min-h-11 gap-2.5 px-3 py-2 md:min-h-0",
     active
       ? "bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-200"

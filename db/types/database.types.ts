@@ -1083,6 +1083,33 @@ export type Database = {
           },
         ]
       }
+      session_deadlines: {
+        Row: {
+          admissions_close_on: string | null
+          fees_close_on: string | null
+          id: string
+          session_code: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          admissions_close_on?: string | null
+          fees_close_on?: string | null
+          id?: string
+          session_code: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          admissions_close_on?: string | null
+          fees_close_on?: string | null
+          id?: string
+          session_code?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       settings: {
         Row: {
           assistant_can_see_commission: boolean
@@ -2441,6 +2468,18 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      set_session_deadlines: {
+        Args: { p_admissions_close_on: string; p_fees_close_on: string; p_session: string }
+        Returns: {
+          admissions_close_on: string | null
+          fees_close_on: string | null
+          id: string
+          session_code: string
+          updated_at: string
+          updated_by: string | null
+        }
+        SetofOptions: { from: "*"; to: "session_deadlines"; isOneToOne: true; isSetofReturn: false }
       }
       report_collections: {
         Args: { p_year: number }
