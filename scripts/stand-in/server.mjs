@@ -174,7 +174,7 @@ const session = () => ({ access_token: jwt(), token_type: "bearer", expires_in: 
 // It mirrors the table's rules: no secrets, at most 20 live drafts, version goes up on every change,
 // and a change that quotes an old version matches nothing. Test switches live under /__control.
 DB.enrolment_drafts = [];
-const control = { fail: false, limiter: false };
+const control = { fail: false, limiter: false, delay: 0 };
 // Rate limit counter (the real one is public.hit_rate_limit). Off by default so the other scripts,
 // which sign in many times from one address, are not throttled; scripts/rate-limit-e2e.mjs turns it on.
 const rateBuckets = new Map();
@@ -198,7 +198,7 @@ function match(row, key, expr) {
   if (op === "ilike" || op === "like") return String(cell ?? "").toLowerCase().includes(val.replace(/%/g, "").toLowerCase());
   return true;
 }
-http.createServer((req, res) => {
+const handle = (req, res) => {
   const url = new URL(req.url, "http://x"); const path = url.pathname;
   const send = (code, body, headers = {}) => { res.writeHead(code, { "content-type": "application/json", ...headers }); res.end(body === undefined ? "" : JSON.stringify(body)); };
   let buf = ""; req.on("data", (c) => (buf += c)); req.on("end", () => {
@@ -208,6 +208,7 @@ http.createServer((req, res) => {
       if (what === "bump") { const d = DB.enrolment_drafts.find((x) => x.id === arg); if (d) { d.version += 1; d.updated_at = new Date().toISOString(); d.title = d.title + " (other tab)"; } return send(200, d ?? null); }
       if (what === "drafts") return send(200, DB.enrolment_drafts);
       if (what === "fill") { const n = Number(arg) || 0; for (let i = 0; i < n; i++) DB.enrolment_drafts.push({ id: crypto.randomUUID(), owner_id: ME, student_id: null, title: "Filler " + i, step: 0, data: { fullName: "Filler " + i }, version: 1, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), expires_at: new Date(Date.now() + 30 * 864e5).toISOString() }); return send(200, { count: DB.enrolment_drafts.length }); }
+      if (what === "delay") { control.delay = Math.min(Math.max(Number(arg) || 0, 0), 10000); return send(200, control); }
       if (what === "limiter") { control.limiter = arg === "on"; if (arg === "reset") rateBuckets.clear(); return send(200, control); }
       if (what === "reset") { DB.enrolment_drafts.length = 0; control.fail = false; return send(200, {}); }
       return send(404, {});
@@ -333,4 +334,9 @@ http.createServer((req, res) => {
     }
     send(404, { message: "not mocked" });
   });
+};
+// /__control/delay/<ms> slows every data request, to see how pages behave while data is still on its way.
+http.createServer((req, res) => {
+  if (control.delay > 0 && req.url.startsWith("/rest/")) setTimeout(() => handle(req, res), control.delay);
+  else handle(req, res);
 }).listen(PORT, () => console.log(`stand-in Supabase on ${PORT} as ${ROLE}, ${students.length} students`));

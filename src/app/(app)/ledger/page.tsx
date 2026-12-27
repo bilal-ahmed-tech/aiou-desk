@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache, Suspense } from "react";
 import { PhoneList, PhoneRow } from "@/components/phone-rows";
 import { Wallet } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
@@ -9,6 +10,7 @@ import { FilterChips } from "@/components/search/filter-chips";
 import { LiveSearch } from "@/components/search/live-search";
 import { Pagination } from "@/components/search/pagination";
 import { StatTile } from "@/components/dashboard/stat-tile";
+import { Block, TableCardSkeleton } from "@/components/skeletons";
 import {
   Table,
   TableBody,
@@ -17,7 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { requireActiveUser } from "@/lib/auth";
+import { requireActiveUser, type ActiveUser } from "@/lib/auth";
 import { formatDate, formatRupees, todayInPakistan } from "@/lib/format";
 import { LEDGER_PER_PAGE, loadLedger } from "@/lib/ledger";
 import { currentMonthKey, formatMonth, parseMonthKey } from "@/lib/months";
@@ -33,6 +35,14 @@ const KIND_OPTIONS = [
 export const metadata: Metadata = { title: "Income and expenses" };
 
 const HEAD = "text-xs font-medium tracking-wide text-muted-foreground uppercase";
+
+/** Asked for by the figures, the table and the buttons; this makes it one database call per request. */
+const loadLedgerOnce = cache((monthKey: string | null, page: number, q: string, kind: Kind) =>
+  loadLedger(monthKey, { page, q, kind }),
+);
+
+type Kind = (typeof KIND_OPTIONS)[number]["value"];
+type Ask = { monthKey: string | null; rawMonth: string; q: string; kind: Kind; page: number };
 
 export default async function LedgerPage({
   searchParams,
@@ -53,27 +63,53 @@ export default async function LedgerPage({
   const monthKey = parsed !== null && parsed > currentKey ? currentKey : parsed;
 
   const q = cleanSearch(typeof params.q === "string" ? params.q : "");
-  const kind = KIND_OPTIONS.find((o) => o.value === params.kind)?.value ?? "all";
+  const kind: Kind = KIND_OPTIONS.find((o) => o.value === params.kind)?.value ?? "all";
   const askedPage = Number(typeof params.page === "string" ? params.page : "1");
   const page = Number.isInteger(askedPage) && askedPage >= 1 && askedPage <= 10_000 ? askedPage : 1;
+  const ask: Ask = { monthKey, rawMonth: typeof params.month === "string" ? params.month : "", q, kind, page };
 
-  const result = await loadLedger(monthKey, { page, q, kind });
-  const shownEntries = result.ok ? result.data.entries : [];
-  const pages = result.ok ? Math.max(1, Math.ceil(result.data.matching / LEDGER_PER_PAGE)) : 1;
-  const pageLink = (target: number) => {
-    const next = new URLSearchParams();
-    if (typeof params.month === "string" && params.month !== "") next.set("month", params.month);
-    if (q !== "") next.set("q", q);
-    if (kind !== "all") next.set("kind", kind);
-    if (target > 1) next.set("page", String(target));
-    const text = next.toString();
-    return text === "" ? "/ledger" : `/ledger?${text}`;
-  };
-  const filtering = q !== "" || kind !== "all";
+  // The title, the month and the buttons' places are ready at once; the figures, the buttons and the table fill in when the data is.
+  return (
+    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out-quint">
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0 flex-1 basis-60">
+          <h1 className="text-xl font-semibold tracking-tight">Income and expenses</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Money in or out that is not a student payment
+            {monthKey === null ? ", for all time." : `, for ${formatMonth(monthKey)}.`}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <LedgerMonthSelect monthKey={monthKey} currentKey={currentKey} />
+          <Suspense fallback={<Block className="h-9 w-32" />}>
+            <LedgerActions ask={ask} role={user.role} today={todayInPakistan(now)} />
+          </Suspense>
+        </div>
+      </header>
 
-  // The owner also sees switched-off categories so they can manage the list.
+      <Suspense
+        fallback={
+          <>
+            <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+              <Block className="h-20" />
+              <Block className="h-20" />
+              <Block className="h-20 max-[379px]:hidden lg:block" />
+            </div>
+            <TableCardSkeleton rows={8} label="Loading entries" />
+          </>
+        }
+      >
+        <LedgerBody ask={ask} role={user.role} today={todayInPakistan(now)} />
+      </Suspense>
+    </div>
+  );
+}
+
+/** The buttons that need the categories (the owner also sees switched-off ones, to manage the list). */
+async function LedgerActions({ ask, role, today }: { ask: Ask; role: ActiveUser["role"]; today: string }) {
+  const result = await loadLedgerOnce(ask.monthKey, ask.page, ask.q, ask.kind);
   let managedCategories: ManagedCategory[] = [];
-  if (user.role === "owner") {
+  if (role === "owner") {
     const supabase = await createClient();
     const { data } = await supabase
       .from("ledger_categories")
@@ -87,26 +123,32 @@ export default async function LedgerPage({
       isActive: c.is_active,
     }));
   }
+  return (
+    <>
+      {result.ok ? <AddEntry categories={result.data.categories} today={today} /> : null}
+      {role === "owner" ? <ManageCategories categories={managedCategories} /> : null}
+    </>
+  );
+}
+
+async function LedgerBody({ ask, role, today }: { ask: Ask; role: ActiveUser["role"]; today: string }) {
+  const { monthKey, rawMonth, q, kind, page } = ask;
+  const result = await loadLedgerOnce(monthKey, page, q, kind);
+  const shownEntries = result.ok ? result.data.entries : [];
+  const pages = result.ok ? Math.max(1, Math.ceil(result.data.matching / LEDGER_PER_PAGE)) : 1;
+  const pageLink = (target: number) => {
+    const next = new URLSearchParams();
+    if (rawMonth !== "") next.set("month", rawMonth);
+    if (q !== "") next.set("q", q);
+    if (kind !== "all") next.set("kind", kind);
+    if (target > 1) next.set("page", String(target));
+    const text = next.toString();
+    return text === "" ? "/ledger" : `/ledger?${text}`;
+  };
+  const filtering = q !== "" || kind !== "all";
 
   return (
-    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out-quint">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0 flex-1 basis-60">
-          <h1 className="text-xl font-semibold tracking-tight">Income and expenses</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Money in or out that is not a student payment
-            {monthKey === null ? ", for all time." : `, for ${formatMonth(monthKey)}.`}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <LedgerMonthSelect monthKey={monthKey} currentKey={currentKey} />
-          {result.ok ? (
-            <AddEntry categories={result.data.categories} today={todayInPakistan(now)} />
-          ) : null}
-          {user.role === "owner" ? <ManageCategories categories={managedCategories} /> : null}
-        </div>
-      </header>
-
+    <>
       {!result.ok ? (
         <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
           {result.error}
@@ -132,7 +174,7 @@ export default async function LedgerPage({
                 options={KIND_OPTIONS}
                 current={kind}
                 basePath="/ledger"
-                keep={{ month: typeof params.month === "string" ? params.month : "", q, kind: "" }}
+                keep={{ month: rawMonth, q, kind: "" }}
               />
             </div>
           ) : null}
@@ -149,7 +191,7 @@ export default async function LedgerPage({
               }
               action={
                 filtering ? null : (
-                  <AddEntry categories={result.data.categories} today={todayInPakistan(now)} />
+                  <AddEntry categories={result.data.categories} today={today} />
                 )
               }
             >
@@ -194,7 +236,7 @@ export default async function LedgerPage({
                           </>
                         }
                       >
-                        {user.role === "owner" && !voided ? (
+                        {role === "owner" && !voided ? (
                           <div className="mt-1">
                             <VoidEntry
                               entryId={entry.id}
@@ -214,7 +256,7 @@ export default async function LedgerPage({
                       <TableHead className={HEAD}>Category</TableHead>
                       <TableHead className={HEAD}>Note</TableHead>
                       <TableHead className={`${HEAD} text-right`}>Amount</TableHead>
-                      {user.role === "owner" ? (
+                      {role === "owner" ? (
                         <TableHead className="w-16 pr-4">
                           <span className="sr-only">Actions</span>
                         </TableHead>
@@ -250,7 +292,7 @@ export default async function LedgerPage({
                             {entry.kind === "expense" ? "−" : ""}
                             {formatRupees(entry.amount)}
                           </TableCell>
-                          {user.role === "owner" ? (
+                          {role === "owner" ? (
                             <TableCell className="pr-4 text-right">
                               {voided ? null : (
                                 <VoidEntry
@@ -279,6 +321,6 @@ export default async function LedgerPage({
           )}
         </>
       )}
-    </div>
+    </>
   );
 }

@@ -6,6 +6,11 @@ export function Block({ className }: { className: string }) {
   );
 }
 
+/** A grey placeholder that can sit inside a sentence or a paragraph (a div cannot, and breaks the page). */
+export function InlineBlock({ className }: { className: string }) {
+  return <span aria-hidden="true" className={`inline-block animate-pulse rounded-md bg-neutral-200 align-middle ${className}`} />;
+}
+
 export function NavSkeleton() {
   return (
     <div className="flex flex-col gap-1" role="status" aria-label="Loading menu">

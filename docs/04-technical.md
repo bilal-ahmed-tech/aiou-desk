@@ -316,3 +316,17 @@ Uses Supabase's built-in TOTP factors (free on every plan; nothing to switch on 
 ## Motion
 
 Two easing curves are defined once in `globals.css`: `--ease-out-quint` (things arriving start fast and settle gently) and `--ease-in-quad` (things leaving speed up). Utilities `ease-out-quint` and `ease-in-quad` use them. Enter animations of dialogs, popovers, menus and tooltips run 200 ms (menus 100 ms) with the first curve and leave in 100 to 150 ms with the second; the default CSS `ease` is no longer used for them. Pages fade in and rise 4 px over 300 ms. Hover and focus colour changes keep 150 ms with the first curve. `prefers-reduced-motion` still cuts every animation to near zero. Bulk "Mark these as checked" is `src/app/(app)/admissions/bulk-actions.ts`, owner only, at most 50 at a time, tested in `tests/unit/bulk-actions.test.ts`.
+
+## How pages load (streaming)
+
+Signed-in pages do not wait for all of their data before showing anything. Each page renders its title, buttons, month or filter pickers and search box at once (these need only the address, not the database) and puts every block that needs data behind its own `<Suspense>` with a grey placeholder of the same size, so each block appears when it is ready and nothing waits for a slower neighbour. The pattern, as used on Payments, Students, Admissions, Income and expenses and Change history:
+
+- The page awaits only the address (`searchParams`), which takes no time, and reads the filters from it.
+- The count line (`PaymentsCount`) and the table (`PaymentsList`) are separate async components, each in its own `Suspense`. The count line keeps `min-h-5`, so it does not move the page when the number arrives.
+- Both ask the same question, so the loader is wrapped in React's `cache()` (`const loadPayments = cache(searchPayments)`), which makes it one database call per request. The arguments must be plain values for the cache to match them.
+- A placeholder inside a sentence or paragraph must be `InlineBlock` (a span). A `div` inside a `p` is not valid HTML and makes the browser break the page during streaming (the app tour reported it as a hydration error).
+- Changing a filter does not remount the `Suspense`, so the old table stays until the new one is ready instead of flashing a placeholder.
+
+The dashboard is split into the figures, the chart, the work list and the recent activity, each on its own. Reports has the month table, then money collected and commission together in one boundary (so the page does not jump when one arrives before the other). Settings has three blocks (general, last dates, security), the student page loads the photo and the payments tab on their own, and Team, Problems and Drafts load their list behind the title. Pages that cannot show anything useful without all of their data (the enrolment form, the receipt, voucher and statement) still use the route's `loading.tsx`.
+
+`node scripts/stream-check.mjs` checks this (see the testing notes).

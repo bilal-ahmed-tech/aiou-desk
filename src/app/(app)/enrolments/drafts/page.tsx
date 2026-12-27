@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Plus } from "lucide-react";
 import { DeleteDraftButton } from "@/components/enrolment/delete-draft-button";
+import { Block } from "@/components/skeletons";
 import { buttonVariants } from "@/components/ui/button";
 import { requireActiveUser } from "@/lib/auth";
 import { listDrafts } from "@/lib/draft-queries";
@@ -13,7 +15,6 @@ const WHEN = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: 
 
 export default async function DraftsPage() {
   await requireActiveUser();
-  const drafts = await listDrafts();
 
   return (
     <div className="space-y-6">
@@ -31,6 +32,17 @@ export default async function DraftsPage() {
         </Link>
       </header>
 
+      <Suspense fallback={<Block className="h-40 rounded-xl" />}>
+        <DraftList />
+      </Suspense>
+    </div>
+  );
+}
+
+async function DraftList() {
+  const drafts = await listDrafts();
+  return (
+    <>
       {drafts.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
           No drafts. When you start an enrolment and leave it unfinished, it shows up here.
@@ -61,6 +73,6 @@ export default async function DraftsPage() {
           ))}
         </ul>
       )}
-    </div>
+    </>
   );
 }
