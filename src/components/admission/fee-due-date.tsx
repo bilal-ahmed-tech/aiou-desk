@@ -101,8 +101,8 @@ export function FeeDueDate({
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? "Saving…" : "Save date"}
+            <Button type="submit" pending={pending}>
+              Save date
             </Button>
           </DialogFooter>
         </form>

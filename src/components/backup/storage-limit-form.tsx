@@ -40,8 +40,8 @@ export function StorageLimitForm({ initialGb }: { initialGb: number }) {
           className="tabular-nums"
         />
       </div>
-      <Button type="submit" disabled={pending}>
-        {pending ? "Saving…" : "Save"}
+      <Button type="submit" pending={pending}>
+        Save
       </Button>
       <p id="storage-gb-help" className="basis-full text-xs text-muted-foreground">
         The free Supabase plan includes 1 GB of file storage. The Pro plan includes 100 GB.

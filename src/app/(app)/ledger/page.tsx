@@ -81,7 +81,14 @@ export default async function LedgerPage({
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <LedgerMonthSelect monthKey={monthKey} currentKey={currentKey} />
-          <Suspense fallback={<Block className="h-9 w-32" />}>
+          <Suspense
+            fallback={
+              <>
+                <Block className="h-9 w-[114px]" />
+                {user.role === "owner" ? <Block className="h-9 w-[155px]" /> : null}
+              </>
+            }
+          >
             <LedgerActions ask={ask} role={user.role} today={todayInPakistan(now)} />
           </Suspense>
         </div>

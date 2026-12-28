@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { LoaderCircle } from "lucide-react";
 import { updateStudent } from "@/app/(app)/students/[id]/actions";
 import { Field, controlProps } from "@/components/ui/field";
 import { LocationFields } from "@/components/enrolment/location-fields";
@@ -219,15 +218,8 @@ export function EditStudent({ student, canEditCnic }: { student: EditableStudent
             <Button type="button" variant="outline" disabled={pending} onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? (
-                <>
-                  <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" />
-                  Saving…
-                </>
-              ) : (
-                "Save details"
-              )}
+            <Button type="submit" pending={pending}>
+              Save details
             </Button>
           </DialogFooter>
         </form>

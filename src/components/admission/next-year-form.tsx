@@ -182,8 +182,8 @@ export function NextYearForm({
       ) : null}
 
       <div className="flex gap-2">
-        <Button type="submit" disabled={pending}>
-          {pending ? "Saving…" : "Add next year"}
+        <Button type="submit" pending={pending}>
+          Add next year
         </Button>
         <Button variant="outline" render={<Link href="/dashboard" />} nativeButton={false}>
           Cancel

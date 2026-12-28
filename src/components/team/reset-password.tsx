@@ -92,8 +92,8 @@ export function ResetPassword({ userId, name }: { userId: string; name: string }
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>
-              <Button type="button" onClick={reset} disabled={pending}>
-                {pending ? "Resetting…" : "Reset password"}
+              <Button type="button" onClick={reset} pending={pending}>
+                Reset password
               </Button>
             </>
           )}

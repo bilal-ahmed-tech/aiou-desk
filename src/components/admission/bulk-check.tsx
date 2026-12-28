@@ -69,8 +69,8 @@ export function BulkCheck({ admissionIds }: { admissionIds: string[] }) {
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Not yet
             </Button>
-            <Button type="button" disabled={pending} onClick={run}>
-              {pending ? "Saving…" : "Mark as checked"}
+            <Button type="button" onClick={run} pending={pending}>
+              Mark as checked
             </Button>
           </DialogFooter>
         </DialogContent>

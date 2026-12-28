@@ -32,8 +32,8 @@ export function DeleteDraftButton({ id, title }: { id: string; title: string }) 
   return (
     <span className="flex flex-wrap items-center gap-2">
       <span className="text-sm">Delete this draft?</span>
-      <Button type="button" variant="destructive" size="sm" disabled={pending} onClick={remove}>
-        {pending ? "Deleting…" : "Yes, delete"}
+      <Button type="button" variant="destructive" size="sm" onClick={remove} pending={pending}>
+        Yes, delete
       </Button>
       <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => setConfirming(false)}>
         Keep it

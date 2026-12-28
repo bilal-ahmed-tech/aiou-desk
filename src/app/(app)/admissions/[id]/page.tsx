@@ -39,6 +39,14 @@ import { receivedMessage, reminderMessage } from "@/lib/whatsapp-messages";
 
 export const metadata: Metadata = { title: "Admission" };
 
+/**
+ * Holds the place of a section that is still loading, at the height it usually ends up. The buttons
+ * below it then stay where they are when the section arrives, instead of being pushed down.
+ */
+function SectionPlaceholder({ className }: { className: string }) {
+  return <div aria-hidden="true" className={`animate-pulse rounded-xl border border-border bg-muted/60 ${className}`} />;
+}
+
 export default async function AdmissionPage({ params }: { params: Promise<{ id: string }> }) {
   const [user, { id }] = await Promise.all([requireActiveUser(), params]);
   if (!z.uuid().safeParse(id).success) notFound();
@@ -175,21 +183,14 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
           <AdmissionFacts detail={detail} />
-          <Suspense
-            fallback={
-              <div
-                aria-hidden="true"
-                className="h-28 animate-pulse rounded-xl border border-border bg-muted/60"
-              />
-            }
-          >
+          <Suspense fallback={<SectionPlaceholder className="h-[277px]" />}>
             <DocumentsSection admissionId={h.id} studentId={h.studentId} />
           </Suspense>
-          <Suspense fallback={null}>
+          <Suspense fallback={<SectionPlaceholder className="h-40" />}>
             <CredentialsSection admissionId={h.id} studentId={h.studentId} role={user.role} />
           </Suspense>
           <ObjectionsList detail={detail} canEdit={h.status !== "cancelled"} />
-          <Suspense fallback={null}>
+          <Suspense fallback={<SectionPlaceholder className="h-[238px] max-sm:h-[278px]" />}>
             <FollowUpsSection
               admissionId={h.id}
               today={todayInPakistan(new Date())}
@@ -250,7 +251,7 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
             }
           />
           {user.role === "owner" ? (
-            <Suspense fallback={null}>
+            <Suspense fallback={<SectionPlaceholder className="h-[245px] max-sm:h-[373px]" />}>
               <AiouFeesSection admissionId={h.id} />
             </Suspense>
           ) : null}

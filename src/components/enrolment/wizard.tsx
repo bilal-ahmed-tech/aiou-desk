@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CircleCheck, LoaderCircle, Printer } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleCheck, Printer } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DraftStatusBar } from "@/components/enrolment/draft-status";
 import { useEnrolmentDraft } from "@/components/enrolment/use-enrolment-draft";
@@ -480,19 +480,8 @@ export function EnrolmentWizard({
         ) : (
           <span />
         )}
-        <Button type="button" size="lg" disabled={pending} onClick={next}>
-          {pending ? (
-            <>
-              <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" />
-              {step === 0
-                ? "Checking CNIC…"
-                : step === 1
-                  ? "Loading fees…"
-                  : step === 3
-                    ? "Saving enrolment…"
-                    : "Next"}
-            </>
-          ) : step === 3 ? (
+        <Button type="button" size="lg" onClick={next} pending={pending}>
+          {step === 3 ? (
             "Save enrolment"
           ) : (
             <>

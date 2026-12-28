@@ -94,3 +94,5 @@ Nothing is hard-coded to one person's computer, project or user id.
 ## Pages that fill in as data arrives
 
 `node scripts/stream-check.mjs` (app and stand-in running) slows every data request of the stand-in by 1.5 seconds (`/__control/delay/<ms>`, 0 turns it off), opens each signed-in page, and prints when the page title appeared, when the last grey placeholder went away, and how far the page moved while filling in (the browser's layout shift score; under 0.1 is good and the line says MOVED over it). The title shows after the sign-in lookup, which is the first delayed request, and the data about one delay later. If both times were close together, the page would be waiting for all its data before showing anything.
+
+`node scripts/button-shift.mjs` slows the stand-in's data, opens ten pages at 360, 768 and 1280 px, writes down where every button and link is the moment the title shows, waits until everything has loaded and reports each one that moved by more than a pixel. A notice that opens above (the AIOU last dates) slides everything below it down by one amount; that is reported as "glided", not as a jump. It fails if any other button moved.

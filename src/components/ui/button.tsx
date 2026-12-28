@@ -1,4 +1,5 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import { Loader2 } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
@@ -40,23 +41,53 @@ const buttonVariants = cva(
   },
 );
 
+/**
+ * `pending` is for a button whose action is running. The label stays exactly as it is, so the button keeps its
+ * width and nothing beside it moves; a small spinner is drawn over it, the colour stays, and pressing it again does
+ * nothing until the action is done. Anything that reads the screen is told the button is busy.
+ */
 function Button({
   className,
   variant = "default",
   size = "default",
   nativeButton,
+  pending = false,
+  children,
+  onClick,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants> & { pending?: boolean }) {
   // A button drawn as a link (nativeButton={false}) must still be announced as a link.
   const asLink = nativeButton === false;
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn(buttonVariants({ variant, size, className }), pending && "relative cursor-progress")}
       {...(nativeButton === undefined ? {} : { nativeButton })}
       {...(asLink ? { role: "link" } : {})}
+      {...(pending ? { "aria-busy": true } : {})}
       {...props}
-    />
+      onClick={
+        pending
+          ? (event) => {
+              event.preventDefault();
+            }
+          : onClick
+      }
+    >
+      {pending ? (
+        <>
+          <span className="contents invisible">{children}</span>
+          <span aria-hidden="true" className="absolute inset-0 grid place-items-center">
+            <Loader2 className="size-4 animate-spin" />
+          </span>
+          <span className="sr-only" role="status">
+            Working
+          </span>
+        </>
+      ) : (
+        children
+      )}
+    </ButtonPrimitive>
   );
 }
 

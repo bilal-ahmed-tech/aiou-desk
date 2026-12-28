@@ -46,8 +46,8 @@ export function AddFollowUp({ admissionId, today }: { admissionId: string; today
             onChange={(e) => setDueOn(e.target.value)}
           />
         </Field>
-        <Button type="submit" size="sm" disabled={pending}>
-          {pending ? "Saving…" : "Add note"}
+        <Button type="submit" size="sm" pending={pending}>
+          Add note
         </Button>
       </div>
     </form>
@@ -63,7 +63,6 @@ export function DoneFollowUp({ admissionId, followUpId }: { admissionId: string;
         type="button"
         variant="outline"
         size="sm"
-        disabled={pending}
         onClick={() =>
           start(async () => {
             setError(null);
@@ -71,8 +70,9 @@ export function DoneFollowUp({ admissionId, followUpId }: { admissionId: string;
             if (!result.ok) setError(result.error);
           })
         }
+        pending={pending}
       >
-        {pending ? "Saving…" : "Mark done"}
+        Mark done
       </Button>
       {error ? (
         <span role="alert" className="text-xs text-danger-700 dark:text-danger-300">
