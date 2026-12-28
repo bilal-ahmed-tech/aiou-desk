@@ -116,7 +116,7 @@ export type AdmissionDetailResult =
 export async function loadAdmissionDetail(id: string): Promise<AdmissionDetailResult> {
   const supabase = await createClient();
 
-  const [admission, money, fees, payments, objections, refunds] = await Promise.all([
+  const [admission, money, fees, payments, objections, refunds, balances] = await Promise.all([
     supabase
       .from("admissions")
       .select("*, students(full_name, father_name, phone)")
@@ -145,20 +145,14 @@ export async function loadAdmissionDetail(id: string): Promise<AdmissionDetailRe
       .select("id, returned_on, method, amount, note, status, void_reason")
       .eq("admission_id", id)
       .order("returned_on", { ascending: false }),
+    supabase.from("admission_balances").select("paid_total, balance_due, credit").eq("admission_id", id).maybeSingle(),
   ]);
 
-  const failure = [admission, money, fees, payments, objections, refunds].find((r) => r.error !== null);
+  const failure = [admission, money, fees, payments, objections, refunds, balances].find((r) => r.error !== null);
   if (failure?.error) return { ok: false, error: friendlyError(failure.error).message };
   if (admission.data === null) return { ok: false, notFound: true };
 
   const a = admission.data;
-  const balances = await supabase
-    .from("admission_balances")
-    .select("paid_total, balance_due, credit")
-    .eq("admission_id", id)
-    .maybeSingle();
-  if (balances.error) return { ok: false, error: friendlyError(balances.error).message };
-
   const feeLines: FeeLine[] = (fees.data ?? []).map((row, index) => ({
     id: row.fee_item_id ?? `fee-${index}`,
     kind: row.kind === "extra" ? "extra" : "semester",
