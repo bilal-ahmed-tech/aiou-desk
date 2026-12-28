@@ -144,8 +144,8 @@ export function ReceiptView({
         ) : null}
         {error ? <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">{error}</p> : null}
         <div className="space-y-2 border-t border-border pt-3">
-          <Button onClick={print} disabled={pending} className="w-full">
-            {pending ? "Preparing…" : isDuplicate ? "Print another copy" : "Print receipt"}
+          <Button onClick={print} className="w-full" pending={pending}>
+            {isDuplicate ? "Print another copy" : "Print receipt"}
           </Button>
           <div className="grid grid-cols-2 gap-2">
             <Button variant="outline" onClick={saveImage} disabled={exporting !== null || pending}>

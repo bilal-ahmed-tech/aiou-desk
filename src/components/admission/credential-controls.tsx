@@ -83,8 +83,8 @@ export function CredentialRow({
         <div className="flex shrink-0 items-center gap-1">
           {saved && canReveal ? (
             shown === null ? (
-              <Button variant="ghost" size="sm" disabled={pending} onClick={reveal}>
-                {pending ? "Opening…" : "Show password"}
+              <Button variant="ghost" size="sm" onClick={reveal} pending={pending}>
+                Show password
               </Button>
             ) : (
               <Button variant="ghost" size="sm" onClick={() => setShown(null)}>
@@ -113,8 +113,8 @@ export function CredentialRow({
           <span className="text-xs text-foreground">
             Remove the {systemLabel} login for good? The saved password is deleted.
           </span>
-          <Button variant="destructive" size="sm" disabled={pending} onClick={remove}>
-            {pending ? "Removing…" : "Yes, remove it"}
+          <Button variant="destructive" size="sm" onClick={remove} pending={pending}>
+            Yes, remove it
           </Button>
           <Button variant="ghost" size="sm" onClick={() => setConfirmRemove(false)}>
             Keep it
@@ -213,8 +213,8 @@ function SaveCredential({
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? "Saving…" : "Save login"}
+            <Button type="submit" pending={pending}>
+              Save login
             </Button>
           </DialogFooter>
         </form>

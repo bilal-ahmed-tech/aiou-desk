@@ -88,7 +88,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
       </Suspense>
 
       {owner ? (
-        <Suspense fallback={<div className="h-28 rounded-lg border border-border bg-card" aria-hidden="true" />}>
+        <Suspense fallback={<div className="h-[118px] rounded-lg border border-border bg-card max-md:h-[220px]" aria-hidden="true" />}>
           <StatusStrip />
         </Suspense>
       ) : null}
@@ -133,7 +133,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
       </section>
 
       {owner ? (
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="h-[326px] rounded-xl border border-border bg-card" aria-hidden="true" />}>
           <MoneyByMonth currentKey={currentKey} />
         </Suspense>
       ) : null}

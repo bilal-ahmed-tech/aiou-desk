@@ -80,8 +80,8 @@ export function ConfirmAiouFee({
             value={value}
             onChange={(e) => setValue(e.target.value)}
           />
-          <Button variant="outline" disabled={pending || (confirmed && !changed)} onClick={save}>
-            {pending ? "Saving…" : changed ? "Save and confirm" : "Confirm"}
+          <Button variant="outline" disabled={(confirmed && !changed)} onClick={save} pending={pending}>
+            {changed ? "Save and confirm" : "Confirm"}
           </Button>
         </div>
       </div>
@@ -254,8 +254,8 @@ function AiouPaidControl({
                 <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={pending}>
-                  {pending ? "Saving…" : "Save"}
+                <Button type="submit" pending={pending}>
+                  Save
                 </Button>
               </DialogFooter>
             </form>
@@ -267,10 +267,10 @@ function AiouPaidControl({
             variant="ghost"
             size="sm"
             onClick={clear}
-            disabled={pending}
             className="text-danger-700 hover:text-danger-700 dark:text-danger-300 dark:hover:text-danger-300"
+            pending={pending}
           >
-            {pending ? "Clearing…" : "Clear"}
+            Clear
           </Button>
         ) : null}
       </span>

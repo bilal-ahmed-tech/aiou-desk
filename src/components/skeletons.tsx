@@ -22,7 +22,7 @@ export function NavSkeleton() {
 }
 
 export function UserMenuSkeleton() {
-  return <Block className="h-9 w-28 md:h-20 md:w-full" />;
+  return <Block className="h-7 w-[72px] md:h-20 md:w-full" />;
 }
 
 /** Placeholder for the account card pinned to the bottom of the sidebar. */

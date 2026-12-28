@@ -127,8 +127,8 @@ export function AddEntry({ categories, today }: { categories: LedgerCategory[]; 
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? "Saving…" : "Add entry"}
+            <Button type="submit" pending={pending}>
+              Add entry
             </Button>
           </DialogFooter>
         </form>
@@ -174,8 +174,8 @@ export function VoidEntry({ entryId, label }: { entryId: string; label: string }
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Keep entry
             </Button>
-            <Button type="submit" variant="destructive" disabled={pending}>
-              {pending ? "Cancelling…" : "Cancel entry"}
+            <Button type="submit" variant="destructive" pending={pending}>
+              Cancel entry
             </Button>
           </DialogFooter>
         </form>

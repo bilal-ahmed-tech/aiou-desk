@@ -330,3 +330,9 @@ Signed-in pages do not wait for all of their data before showing anything. Each 
 The dashboard is split into the figures, the chart, the work list and the recent activity, each on its own. Reports has the month table, then money collected and commission together in one boundary (so the page does not jump when one arrives before the other). Settings has three blocks (general, last dates, security), the student page loads the photo and the payments tab on their own, and Team, Problems and Drafts load their list behind the title. Pages that cannot show anything useful without all of their data (the enrolment form, the receipt, voucher and statement) still use the route's `loading.tsx`.
 
 `node scripts/stream-check.mjs` checks this (see the testing notes).
+
+### Buttons that stay put
+
+- **Running an action:** `<Button pending={pending}>` keeps the label exactly as it is (so the button keeps its width and nothing beside it moves), draws a small spinner over it, keeps the colour, ignores presses until the action is done and sets `aria-busy`. Do not swap the label for "Saving…": a longer or shorter word changes the width and moves the buttons next to it. The spinner shows about 50 ms after the press.
+- **Sections that arrive late:** the placeholder in `<Suspense fallback=…>` has the height the section usually ends up at (`SectionPlaceholder` on the admission page, the status strip and chart on the dashboard, the two buttons on Income and expenses, the account button in the phone header), so the buttons below do not get pushed down. A block that only exists sometimes (the AIOU last dates notice) opens up smoothly with the `grow-in` class instead of jumping.
+- If you change the height of one of these sections, change its placeholder too. `node scripts/button-shift.mjs` tells you if you forgot.

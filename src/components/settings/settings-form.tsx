@@ -84,8 +84,8 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
       </section>
 
       <div className="flex items-center gap-3 pt-2">
-        <Button type="submit" disabled={pending}>
-          {pending ? "Saving…" : "Save settings"}
+        <Button type="submit" pending={pending}>
+          Save settings
         </Button>
         {message ? (
           <p

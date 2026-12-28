@@ -191,8 +191,8 @@ export function VoucherBuilder({
           </p>
         ) : null}
         <div className="space-y-2 border-t border-border pt-3">
-          <Button onClick={print} disabled={pending} className="w-full">
-            {pending ? "Preparing…" : isDuplicate ? "Print another copy" : "Print voucher"}
+          <Button onClick={print} className="w-full" pending={pending}>
+            {isDuplicate ? "Print another copy" : "Print voucher"}
           </Button>
           <Button variant="outline" onClick={copyImage} disabled={exporting !== null || pending} className="w-full">
             {exporting === "copy" ? "Copying…" : copied ? "Picture copied" : "Copy as picture"}

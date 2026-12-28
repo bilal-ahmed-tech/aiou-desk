@@ -54,8 +54,8 @@ export function ReopenAdmission({ admissionId }: { admissionId: string }) {
           <Button type="button" variant="outline" onClick={() => setOpen(false)}>
             Keep it cancelled
           </Button>
-          <Button type="button" disabled={pending} onClick={reopen}>
-            {pending ? "Reopening…" : "Reopen"}
+          <Button type="button" onClick={reopen} pending={pending}>
+            Reopen
           </Button>
         </DialogFooter>
       </DialogContent>

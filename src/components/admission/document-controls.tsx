@@ -135,8 +135,8 @@ export function DocumentUpload({ admissionId, studentId }: { admissionId?: strin
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? "Uploading…" : "Upload"}
+            <Button type="submit" pending={pending}>
+              Upload
             </Button>
           </DialogFooter>
         </form>
@@ -188,8 +188,8 @@ export function RemoveDocument({ documentId, label }: { documentId: string; labe
           <Button type="button" variant="outline" onClick={() => setOpen(false)}>
             Keep it
           </Button>
-          <Button type="button" disabled={pending} onClick={confirm}>
-            {pending ? "Removing…" : "Remove"}
+          <Button type="button" onClick={confirm} pending={pending}>
+            Remove
           </Button>
         </DialogFooter>
       </DialogContent>

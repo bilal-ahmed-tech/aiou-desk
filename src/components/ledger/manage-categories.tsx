@@ -169,8 +169,8 @@ function AddCategoryForm() {
           onChange={(e) => setName(e.target.value)}
         />
       </div>
-      <Button type="submit" disabled={pending}>
-        {pending ? "Adding…" : "Add"}
+      <Button type="submit" pending={pending}>
+        Add
       </Button>
       {error ? (
         <p role="alert" className="w-full text-xs text-danger-700 dark:text-danger-300">
