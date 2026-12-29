@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { Users } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
+import { Block } from "@/components/skeletons";
 import { AddMember } from "@/components/team/add-member";
 import { ResetPassword } from "@/components/team/reset-password";
 import { MemberToggle } from "@/components/team/member-toggle";
@@ -16,13 +18,6 @@ export default async function TeamPage() {
   const user = await requireActiveUser();
   if (user.role !== "owner") redirect("/dashboard");
 
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("id, full_name, phone, role, is_active")
-    .order("role", { ascending: true })
-    .order("full_name", { ascending: true });
-
   return (
     <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out-quint">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
@@ -34,6 +29,23 @@ export default async function TeamPage() {
         </div>
         <AddMember />
       </header>
+      <Suspense fallback={<Block className="h-48 rounded-lg" />}>
+        <TeamList currentUserId={user.id} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function TeamList({ currentUserId }: { currentUserId: string }) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, full_name, phone, role, is_active")
+    .order("role", { ascending: true })
+    .order("full_name", { ascending: true });
+
+  return (
+    <>
       {error ? (
         <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
           The team could not be loaded.
@@ -49,7 +61,7 @@ export default async function TeamPage() {
               <div className="min-w-0">
                 <p className="font-medium">
                   {member.full_name || "No name yet"}
-                  {member.id === user.id ? <span className="ml-2 text-xs text-muted-foreground">you</span> : null}
+                  {member.id === currentUserId ? <span className="ml-2 text-xs text-muted-foreground">you</span> : null}
                 </p>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5">
                   <Badge variant={member.role === "owner" ? "secondary" : "outline"}>
@@ -84,6 +96,6 @@ export default async function TeamPage() {
           ))}
         </ul>
       )}
-    </div>
+    </>
   );
 }

@@ -129,8 +129,8 @@ function EducationDialog({
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? "Saving…" : "Save degree"}
+            <Button type="submit" pending={pending}>
+              Save degree
             </Button>
           </DialogFooter>
         </form>
@@ -157,15 +157,15 @@ function RemoveEducation({ studentId, educationId, label }: { studentId: string;
       <Button
         variant="destructive"
         size="sm"
-        disabled={pending}
         onClick={() =>
           start(async () => {
             const result = await removeEducation({ studentId, educationId });
             if (!result.ok) setError(result.error);
           })
         }
+        pending={pending}
       >
-        {pending ? "Removing…" : "Yes, remove it"}
+        Yes, remove it
       </Button>
       <Button variant="ghost" size="sm" onClick={() => setAsking(false)}>
         Keep it

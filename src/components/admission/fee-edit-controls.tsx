@@ -60,7 +60,7 @@ export function EditFee({
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Save fee"}</Button>
+            <Button type="submit" pending={pending}>Save fee</Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -123,7 +123,7 @@ export function EditDiscount({
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Save discount"}</Button>
+            <Button type="submit" pending={pending}>Save discount</Button>
           </DialogFooter>
         </form>
       </DialogContent>

@@ -66,8 +66,8 @@ function Footer({
       <Button type="button" variant="outline" onClick={onCancel}>
         Cancel
       </Button>
-      <Button type="submit" variant={danger ? "destructive" : "default"} disabled={pending}>
-        {pending ? "Saving…" : label}
+      <Button type="submit" variant={danger ? "destructive" : "default"} pending={pending}>
+        {label}
       </Button>
     </DialogFooter>
   );

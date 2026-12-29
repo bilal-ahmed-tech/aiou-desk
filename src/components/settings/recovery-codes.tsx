@@ -83,8 +83,8 @@ export function RecoveryCodes({ left }: { left: number }) {
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
-          <Button type="submit" disabled={pending || password === ""}>
-            {pending ? "Making codes…" : remaining === 0 ? "Make recovery codes" : "Make a new set"}
+          <Button type="submit" disabled={password === ""} pending={pending}>
+            {remaining === 0 ? "Make recovery codes" : "Make a new set"}
           </Button>
         </form>
       )}

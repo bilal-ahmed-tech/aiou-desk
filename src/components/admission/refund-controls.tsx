@@ -96,8 +96,8 @@ export function RecordRefund({ admissionId, today }: { admissionId: string; toda
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? "Saving…" : "Record refund"}
+            <Button type="submit" pending={pending}>
+              Record refund
             </Button>
           </DialogFooter>
         </form>
@@ -141,8 +141,8 @@ export function VoidRefund({ admissionId, refundId }: { admissionId: string; ref
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Keep refund
             </Button>
-            <Button type="submit" variant="destructive" disabled={pending}>
-              {pending ? "Cancelling…" : "Cancel refund"}
+            <Button type="submit" variant="destructive" pending={pending}>
+              Cancel refund
             </Button>
           </DialogFooter>
         </form>

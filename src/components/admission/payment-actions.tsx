@@ -228,8 +228,8 @@ export function RecordPayment({
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={pending}>
-                {pending ? "Saving…" : "Record payment"}
+              <Button type="submit" pending={pending}>
+                Record payment
               </Button>
             </DialogFooter>
           </form>
@@ -365,8 +365,8 @@ export function MovePayment({
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={pending || target === ""}>
-              {pending ? "Moving…" : "Move payment"}
+            <Button type="submit" disabled={target === ""} pending={pending}>
+              Move payment
             </Button>
           </DialogFooter>
         </form>
@@ -432,8 +432,8 @@ export function VoidPayment({
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Keep payment
             </Button>
-            <Button type="submit" variant="destructive" disabled={pending}>
-              {pending ? "Cancelling…" : "Cancel payment"}
+            <Button type="submit" variant="destructive" pending={pending}>
+              Cancel payment
             </Button>
           </DialogFooter>
         </form>

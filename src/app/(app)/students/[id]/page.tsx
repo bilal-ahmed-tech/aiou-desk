@@ -5,6 +5,7 @@ import { isEducationLevel } from "@/lib/education";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { Check, FileDown, GraduationCap, MessageCircle, Phone, Plus } from "lucide-react";
 import { z } from "zod";
 import { DocumentUpload } from "@/components/admission/document-controls";
@@ -12,6 +13,7 @@ import { DocumentActions, DocumentThumb, PhotoPreview } from "@/components/docum
 import { Avatar } from "@/components/media/avatar";
 import { EditStudent } from "@/components/students/edit-student";
 import { getStudentPhotoUrls } from "@/components/students/student-photos";
+import { Block, TableCardSkeleton } from "@/components/skeletons";
 import { StatusBadge } from "@/components/status-badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
@@ -82,6 +84,75 @@ export default async function StudentPage({
   const tab: TabKey = TABS.some((t) => t.key === asked) ? (asked as TabKey) : "information";
   if (!z.uuid().safeParse(id).success) notFound();
 
+  // The way back is ready at once; the student's record fills in behind a skeleton.
+  return (
+    <div className="space-y-5">
+      <nav aria-label="Breadcrumb">
+        <Link
+          href="/students"
+          className="text-sm text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
+        >
+          ← All students
+        </Link>
+      </nav>
+      <Suspense fallback={<StudentSkeleton />}>
+        <StudentContent id={id} tab={tab} owner={user.role === "owner"} />
+      </Suspense>
+    </div>
+  );
+}
+
+function StudentSkeleton() {
+  return (
+    <div className="space-y-5" role="status" aria-label="Loading student">
+      <div className="rounded-xl border border-border bg-card p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-4">
+            <Block className="size-14 rounded-full sm:size-16" />
+            <div className="space-y-2">
+              <Block className="h-6 w-48" />
+              <Block className="h-4 w-36" />
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <Block className="h-9 w-24" />
+            <Block className="h-9 w-20" />
+          </div>
+        </div>
+      </div>
+      <Block className="h-10 w-full max-w-xl" />
+      <TableCardSkeleton rows={6} label="Loading student" />
+    </div>
+  );
+}
+
+/** The photo is signed separately, so it never holds up the rest of the page: initials first, then the picture. */
+async function StudentAvatar({ id, name }: { id: string; name: string }) {
+  const photoUrl = (await getStudentPhotoUrls([id])).get(id) ?? null;
+  return photoUrl ? (
+    <PhotoPreview src={photoUrl} name={name}>
+      <Avatar name={name} src={photoUrl} className="size-14 text-lg sm:size-16" />
+    </PhotoPreview>
+  ) : (
+    <Avatar name={name} src={null} className="size-14 text-lg sm:size-16" />
+  );
+}
+
+/** The payments tab is the slowest, so it fills in on its own. */
+async function PaymentsTab({
+  admissionIds,
+  programmeByAdmission,
+  balanceTotal,
+}: {
+  admissionIds: string[];
+  programmeByAdmission: Map<string, string>;
+  balanceTotal: number;
+}) {
+  const payments = await getPaymentsForAdmissions(admissionIds);
+  return <StudentPayments payments={payments} programmeByAdmission={programmeByAdmission} balanceTotal={balanceTotal} />;
+}
+
+async function StudentContent({ id, tab, owner }: { id: string; tab: TabKey; owner: boolean }) {
   const supabase = await createClient();
   const [student, admissions, documents, education] = await Promise.all([
     supabase.from("students").select("*").eq("id", id).maybeSingle(),
@@ -125,21 +196,14 @@ export default async function StudentPage({
       : await supabase.from("documents").select("id, mime_type").in("id", certificateIds);
   const certificateMime = new Map((certificateDocs?.data ?? []).map((d) => [d.id, d.mime_type]));
 
-  const payments =
-    tab === "payments"
-      ? await getPaymentsForAdmissions(admissions.data.flatMap((a) => (a.admission_id ? [a.admission_id] : [])))
-      : [];
+  const admissionIds = admissions.data.flatMap((a) => (a.admission_id ? [a.admission_id] : []));
   const programmeByAdmission = new Map(
     admissions.data.flatMap((a) => (a.admission_id ? [[a.admission_id, a.programme_name ?? "Admission"] as const] : [])),
   );
 
-  const photos = await getStudentPhotoUrls([id]);
-  const photoUrl = photos.get(id) ?? null;
-
   // Which document kinds are on file — same tick row as the admission page.
   const docCategories = new Set(documents.data.map((d) => d.category));
 
-  const owner = user.role === "owner";
   const balanceTotal = admissions.data.reduce((sum, a) => sum + Number(a.balance_due ?? 0), 0);
   const location = [
                     s.tehsil,
@@ -153,25 +217,12 @@ export default async function StudentPage({
 
   return (
     <div className="space-y-5">
-      <nav aria-label="Breadcrumb">
-        <Link
-          href="/students"
-          className="text-sm text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
-        >
-          ← All students
-        </Link>
-      </nav>
-
       <header className="rounded-xl border border-border bg-card p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
-            {photoUrl ? (
-              <PhotoPreview src={photoUrl} name={s.full_name}>
-                <Avatar name={s.full_name} src={photoUrl} className="size-14 text-lg sm:size-16" />
-              </PhotoPreview>
-            ) : (
-              <Avatar name={s.full_name} src={photoUrl} className="size-14 text-lg sm:size-16" />
-            )}
+            <Suspense fallback={<Avatar name={s.full_name} src={null} className="size-14 text-lg sm:size-16" />}>
+              <StudentAvatar id={id} name={s.full_name} />
+            </Suspense>
             <div className="min-w-0">
               <h1 className="text-xl font-semibold tracking-tight break-words">{s.full_name}</h1>
               <p className="text-sm text-muted-foreground">
@@ -401,7 +452,13 @@ export default async function StudentPage({
       ) : null}
 
       {tab === "payments" ? (
-        <StudentPayments payments={payments} programmeByAdmission={programmeByAdmission} balanceTotal={balanceTotal} />
+        <Suspense fallback={<TableCardSkeleton rows={5} label="Loading payments" />}>
+          <PaymentsTab
+            admissionIds={admissionIds}
+            programmeByAdmission={programmeByAdmission}
+            balanceTotal={balanceTotal}
+          />
+        </Suspense>
       ) : null}
 
       {tab === "education" ? (

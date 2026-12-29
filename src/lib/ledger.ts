@@ -51,36 +51,47 @@ export async function loadLedger(monthKey: string | null, options: LedgerOptions
       ? query
       : query.gte("entry_date", monthStart(monthKey)).lt("entry_date", monthStart(shiftMonth(monthKey, 1)));
 
+  // The three questions do not depend on each other (only a text search needs the category names first), so they
+  // are asked together: one wait instead of three.
+  const from = (options.page - 1) * LEDGER_PER_PAGE;
+  const buildEntries = (matchingCategoryIds: string[]) => {
+    let query = inRange(
+      supabase
+        .from("ledger_entries")
+        .select("id, kind, category_id, amount, entry_date, note, status, void_reason", { count: "exact" }),
+    )
+      .order("entry_date", { ascending: false })
+      .order("created_at", { ascending: false })
+      .range(from, from + LEDGER_PER_PAGE - 1);
+    if (options.kind !== "all") query = query.eq("kind", options.kind);
+    if (options.q !== "") {
+      query = query.or(
+        matchingCategoryIds.length > 0
+          ? `note.ilike.%${options.q}%,category_id.in.(${matchingCategoryIds.join(",")})`
+          : `note.ilike.%${options.q}%`,
+      );
+    }
+    return query;
+  };
+
   // Names of every category, switched off ones too, so old entries keep their name.
-  const categoryRows = await supabase.from("ledger_categories").select("id, kind, name, is_active").order("name");
+  const categoriesQuery = supabase.from("ledger_categories").select("id, kind, name, is_active").order("name");
+  const needle = options.q.toLowerCase();
+  const [categoryRows, entries, totals] = await Promise.all([
+    categoriesQuery,
+    options.q === ""
+      ? buildEntries([])
+      : Promise.resolve(categoriesQuery).then((c) =>
+          buildEntries((c.data ?? []).filter((x) => x.name.toLowerCase().includes(needle)).map((x) => x.id)),
+        ),
+    // Totals come from one database query, however many entries there are.
+    supabase.rpc("ledger_totals", {
+      ...(monthKey === null ? {} : { p_from: monthStart(monthKey), p_to: monthStart(shiftMonth(monthKey, 1)) }),
+    }),
+  ]);
   if (categoryRows.error) return { ok: false, error: friendlyError(categoryRows.error).message };
   const names = new Map(categoryRows.data.map((c) => [c.id, c.name]));
-
-  // One page of entries.
-  const from = (options.page - 1) * LEDGER_PER_PAGE;
-  let entriesQuery = inRange(
-    supabase
-      .from("ledger_entries")
-      .select("id, kind, category_id, amount, entry_date, note, status, void_reason", { count: "exact" }),
-  )
-    .order("entry_date", { ascending: false })
-    .order("created_at", { ascending: false })
-    .range(from, from + LEDGER_PER_PAGE - 1);
-  if (options.kind !== "all") entriesQuery = entriesQuery.eq("kind", options.kind);
-  if (options.q !== "") {
-    const needle = options.q.toLowerCase();
-    const ids = categoryRows.data.filter((c) => c.name.toLowerCase().includes(needle)).map((c) => c.id);
-    entriesQuery = entriesQuery.or(
-      ids.length > 0 ? `note.ilike.%${options.q}%,category_id.in.(${ids.join(",")})` : `note.ilike.%${options.q}%`,
-    );
-  }
-  const entries = await entriesQuery;
   if (entries.error) return { ok: false, error: friendlyError(entries.error).message };
-
-  // Totals come from one database query, however many entries there are.
-  const totals = await supabase.rpc("ledger_totals", {
-    ...(monthKey === null ? {} : { p_from: monthStart(monthKey), p_to: monthStart(shiftMonth(monthKey, 1)) }),
-  });
   if (totals.error) return { ok: false, error: friendlyError(totals.error).message };
   const income = Number(totals.data[0]?.income ?? 0);
   const expense = Number(totals.data[0]?.expense ?? 0);

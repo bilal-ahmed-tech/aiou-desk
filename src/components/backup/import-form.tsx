@@ -57,8 +57,8 @@ export function ImportForm() {
           }}
         />
       </Field>
-      <Button type="submit" disabled={pending || file === null}>
-        {pending ? "Importing…" : "Import students"}
+      <Button type="submit" disabled={file === null} pending={pending}>
+        Import students
       </Button>
       {error ? (
         <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">

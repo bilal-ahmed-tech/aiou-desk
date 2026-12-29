@@ -3,12 +3,12 @@ import type { Metadata } from "next";
 import { PhoneList, PhoneRow } from "@/components/phone-rows";
 import Link from "next/link";
 import { ClipboardList } from "lucide-react";
-import { Suspense } from "react";
-import PageLoading from "../loading";
+import { cache, Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { FilterChips } from "@/components/search/filter-chips";
 import { LiveSearch } from "@/components/search/live-search";
 import { Pagination } from "@/components/search/pagination";
+import { InlineBlock, TableCardSkeleton } from "@/components/skeletons";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -46,16 +46,19 @@ function first(value: string | string[] | undefined): string {
   return typeof value === "string" ? value : "";
 }
 
-/** The shell is ready at once; the list streams in behind a skeleton. */
-export default function AdmissionsPage(props: { searchParams: Promise<Params> }) {
-  return (
-    <Suspense fallback={<PageLoading />}>
-      <AdmissionsContent {...props} />
-    </Suspense>
-  );
-}
+/** The count and the list ask the same question; this makes it one database call per request. */
+const loadAdmissions = cache(searchAdmissions);
 
-async function AdmissionsContent({ searchParams }: { searchParams: Promise<Params> }) {
+type Ask = {
+  q: string;
+  status: ReturnType<typeof statusFilter>;
+  money: ReturnType<typeof moneyFilter>;
+  check: ReturnType<typeof checkFilter>;
+  list: ReturnType<typeof listFilter>;
+  page: number;
+};
+
+export default async function AdmissionsPage({ searchParams }: { searchParams: Promise<Params> }) {
   const [user, params] = await Promise.all([requireActiveUser(), searchParams]);
   const q = cleanSearch(first(params.q));
   const status = statusFilter(first(params.status));
@@ -64,9 +67,6 @@ async function AdmissionsContent({ searchParams }: { searchParams: Promise<Param
   const list = listFilter(first(params.list));
   const asked = Number(first(params.page) || "1");
   const page = Number.isInteger(asked) && asked >= 1 && asked <= 10_000 ? asked : 1;
-
-  const result = await searchAdmissions(q, status, money, check, list, page);
-  const pages = result.ok ? Math.max(1, Math.ceil(result.total / ADMISSIONS_PER_PAGE)) : 1;
 
   const keep = {
     q,
@@ -89,13 +89,18 @@ async function AdmissionsContent({ searchParams }: { searchParams: Promise<Param
   };
   const filtered = q !== "" || status !== "open" || money !== "any" || check !== "any" || list !== "any";
 
+  const ask: Ask = { q, status, money, check, list, page };
+
+  // The title, the button, the search and the filters are ready at once; the count and the table fill in when the data is.
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 flex-1 basis-60">
           <h1 className="text-xl font-semibold tracking-tight">Admissions</h1>
           <p className="mt-1 min-h-5 truncate text-sm text-muted-foreground" aria-live="polite">
-            {result.ok ? `${result.total} ${result.total === 1 ? "admission" : "admissions"}${filtered ? " match" : ""}.` : ""}
+            <Suspense fallback={<InlineBlock className="h-4 w-44" />}>
+              <AdmissionsCount ask={ask} filtered={filtered} />
+            </Suspense>
           </p>
         </div>
         <Button render={<Link href="/enrolments/new" />} nativeButton={false}>
@@ -145,6 +150,36 @@ async function AdmissionsContent({ searchParams }: { searchParams: Promise<Param
         </div>
       </div>
 
+      <Suspense fallback={<TableCardSkeleton rows={10} label="Loading admissions" />}>
+        <AdmissionsList ask={ask} owner={user.role === "owner"} filtered={filtered} pageLink={pageLink} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function AdmissionsCount({ ask, filtered }: { ask: Ask; filtered: boolean }) {
+  const result = await loadAdmissions(ask.q, ask.status, ask.money, ask.check, ask.list, ask.page);
+  if (!result.ok) return null;
+  return `${result.total} ${result.total === 1 ? "admission" : "admissions"}${filtered ? " match" : ""}.`;
+}
+
+async function AdmissionsList({
+  ask,
+  owner,
+  filtered,
+  pageLink,
+}: {
+  ask: Ask;
+  owner: boolean;
+  filtered: boolean;
+  pageLink: (target: number) => string;
+}) {
+  const { q, status, money, check, list, page } = ask;
+  const result = await loadAdmissions(q, status, money, check, list, page);
+  const pages = result.ok ? Math.max(1, Math.ceil(result.total / ADMISSIONS_PER_PAGE)) : 1;
+
+  return (
+    <>
       {!result.ok ? (
         <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
           {result.error}
@@ -169,7 +204,7 @@ async function AdmissionsContent({ searchParams }: { searchParams: Promise<Param
         </EmptyState>
       ) : (
         <>
-          {user.role === "owner" && check === "check" ? (
+          {owner && check === "check" ? (
             <BulkCheck admissionIds={result.rows.map((row) => row.admissionId)} />
           ) : null}
           <div className="overflow-hidden rounded-lg border border-border bg-card">
@@ -272,6 +307,6 @@ async function AdmissionsContent({ searchParams }: { searchParams: Promise<Param
           />
         </>
       )}
-    </div>
+    </>
   );
 }

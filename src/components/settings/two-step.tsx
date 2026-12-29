@@ -91,8 +91,8 @@ export function TwoStep({ enabled }: { enabled: boolean }) {
             />
           </Field>
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" size="sm" disabled={pending}>
-              {pending ? "Checking…" : "Turn on"}
+            <Button type="submit" size="sm" pending={pending}>
+              Turn on
             </Button>
             <Button type="button" variant="outline" size="sm" onClick={() => setSetup(null)}>
               Cancel

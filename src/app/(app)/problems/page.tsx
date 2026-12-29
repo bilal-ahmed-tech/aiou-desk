@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { ShieldCheck } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
+import { Block } from "@/components/skeletons";
 import { requireActiveUser } from "@/lib/auth";
 import { hoursAgo } from "@/lib/error-log";
 import { friendlyError } from "@/lib/errors";
@@ -10,11 +12,33 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Problems" };
 
+const COPY = "Pages or buttons that failed, newest first. Kept for 90 days. Names, ID card numbers and phone numbers are never saved here.";
+
 /** The errors the app hit, newest first. Only the owner can read them. */
 export default async function ProblemsPage() {
   const user = await requireActiveUser();
   if (user.role !== "owner") redirect("/dashboard");
 
+  return (
+    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out-quint">
+      <Suspense
+        fallback={
+          <>
+            <header>
+              <h1 className="text-xl font-semibold tracking-tight">Problems</h1>
+              <p className="mt-1 max-w-xl text-sm text-muted-foreground">{COPY}</p>
+            </header>
+            <Block className="h-48 rounded-lg" />
+          </>
+        }
+      >
+        <ProblemsContent />
+      </Suspense>
+    </div>
+  );
+}
+
+async function ProblemsContent() {
   const supabase = await createClient();
   const dayAgo = hoursAgo(24);
   const [list, recent] = await Promise.all([
@@ -28,14 +52,12 @@ export default async function ProblemsPage() {
   const error = list.error ?? recent.error;
 
   return (
-    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out-quint">
+    <>
       <header>
         <h1 className="text-xl font-semibold tracking-tight">Problems</h1>
         <p className="mt-1 max-w-xl text-sm text-muted-foreground">
-          {error
-            ? ""
-            : `${recent.count ?? 0} in the last 24 hours. `}
-          Pages or buttons that failed, newest first. Kept for 90 days. Names, ID card numbers and phone numbers are never saved here.
+          {error ? "" : `${recent.count ?? 0} in the last 24 hours. `}
+          {COPY}
         </p>
       </header>
 
@@ -64,6 +86,6 @@ export default async function ProblemsPage() {
           ))}
         </ul>
       )}
-    </div>
+    </>
   );
 }

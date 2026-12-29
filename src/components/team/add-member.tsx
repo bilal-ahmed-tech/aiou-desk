@@ -82,8 +82,8 @@ export function AddMember() {
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? "Adding…" : "Add member"}
+            <Button type="submit" pending={pending}>
+              Add member
             </Button>
           </DialogFooter>
         </form>

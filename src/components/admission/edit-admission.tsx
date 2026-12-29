@@ -108,8 +108,8 @@ export function EditDetails({
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? "Saving…" : "Save"}
+            <Button type="submit" pending={pending}>
+              Save
             </Button>
           </DialogFooter>
         </form>
@@ -265,8 +265,8 @@ export function CorrectProgramme({
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? "Saving…" : "Save correction"}
+            <Button type="submit" pending={pending}>
+              Save correction
             </Button>
           </DialogFooter>
         </form>
