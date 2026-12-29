@@ -30,7 +30,7 @@ src/components/           Parts of each screen, one folder per area
 src/lib/                  Rules and data loading (money, voucher, drafts, backup, status wording)
 src/lib/supabase/         Server, admin (service role) and proxy clients, and generated types
 src/data/                 Lists: programmes, campuses, districts, tehsils, payment methods, labels
-db/migrations/            The whole database, numbered 0001 to 0037
+db/migrations/            The whole database, numbered 0001 to 0038
 db/tests/                 SQL tests that roll themselves back
 scripts/                  Stand-in backend, layout sweep, accessibility check, tours, seed, migrate
 e2e/                      Playwright tests for public pages and the signed in journey
@@ -316,3 +316,31 @@ Uses Supabase's built-in TOTP factors (free on every plan; nothing to switch on 
 ## Motion
 
 Two easing curves are defined once in `globals.css`: `--ease-out-quint` (things arriving start fast and settle gently) and `--ease-in-quad` (things leaving speed up). Utilities `ease-out-quint` and `ease-in-quad` use them. Enter animations of dialogs, popovers, menus and tooltips run 200 ms (menus 100 ms) with the first curve and leave in 100 to 150 ms with the second; the default CSS `ease` is no longer used for them. Pages fade in and rise 4 px over 300 ms. Hover and focus colour changes keep 150 ms with the first curve. `prefers-reduced-motion` still cuts every animation to near zero. Bulk "Mark these as checked" is `src/app/(app)/admissions/bulk-actions.ts`, owner only, at most 50 at a time, tested in `tests/unit/bulk-actions.test.ts`.
+
+## How pages load (streaming)
+
+Signed-in pages do not wait for all of their data before showing anything. Each page renders its title, buttons, month or filter pickers and search box at once (these need only the address, not the database) and puts every block that needs data behind its own `<Suspense>` with a grey placeholder of the same size, so each block appears when it is ready and nothing waits for a slower neighbour. The pattern, as used on Payments, Students, Admissions, Income and expenses and Change history:
+
+- The page awaits only the address (`searchParams`), which takes no time, and reads the filters from it.
+- The count line (`PaymentsCount`) and the table (`PaymentsList`) are separate async components, each in its own `Suspense`. The count line keeps `min-h-5`, so it does not move the page when the number arrives.
+- Both ask the same question, so the loader is wrapped in React's `cache()` (`const loadPayments = cache(searchPayments)`), which makes it one database call per request. The arguments must be plain values for the cache to match them.
+- A placeholder inside a sentence or paragraph must be `InlineBlock` (a span). A `div` inside a `p` is not valid HTML and makes the browser break the page during streaming (the app tour reported it as a hydration error).
+- Changing a filter does not remount the `Suspense`, so the old table stays until the new one is ready instead of flashing a placeholder.
+
+The dashboard is split into the figures, the chart, the work list and the recent activity, each on its own. Reports has the month table, then money collected and commission together in one boundary (so the page does not jump when one arrives before the other). Settings has three blocks (general, last dates, security), the student page loads the photo and the payments tab on their own, and Team, Problems and Drafts load their list behind the title. Pages that cannot show anything useful without all of their data (the enrolment form, the receipt, voucher and statement) still use the route's `loading.tsx`.
+
+`node scripts/stream-check.mjs` checks this (see the testing notes).
+
+### Buttons that stay put
+
+- **Running an action:** `<Button pending={pending}>` keeps the label exactly as it is (so the button keeps its width and nothing beside it moves), draws a small spinner over it, keeps the colour, ignores presses until the action is done and sets `aria-busy`. Do not swap the label for "Saving…": a longer or shorter word changes the width and moves the buttons next to it. The spinner shows about 50 ms after the press.
+- **Sections that arrive late:** the placeholder in `<Suspense fallback=…>` has the height the section usually ends up at (`SectionPlaceholder` on the admission page, the status strip and chart on the dashboard, the two buttons on Income and expenses, the account button in the phone header), so the buttons below do not get pushed down. A block that only exists sometimes (the AIOU last dates notice) opens up smoothly with the `grow-in` class instead of jumping.
+- If you change the height of one of these sections, change its placeholder too. `node scripts/button-shift.mjs` tells you if you forgot.
+
+## Faster lists (migration 0038)
+
+Three views (`admission_money`, `attention_aiou_fees`, `admission_commission_by_month`) asked "may this person see
+commission?" once per row. They now ask once per query by writing `(select private.can_see_commission())`. The
+columns and rows are identical. Measured on the dev database with 800 admissions (owner): AIOU fees list 186 ms to
+12 ms, admissions list 193 ms to 25 ms. Assistants were already fast and are unchanged. The balances list
+(`attention_balances`, about 109 ms at 800) is not changed yet.

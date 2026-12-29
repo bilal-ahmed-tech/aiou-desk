@@ -312,6 +312,23 @@
 }
 
 /* Landing page: parts of a demo rise into place, one after another. */
+/* A block that arrives after the page is drawn opens up to its height instead of pushing everything down at once. */
+@keyframes grow-in {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+.grow-in {
+  display: grid;
+  animation: grow-in 320ms var(--ease-out-quint) both;
+}
+
 @keyframes landing-rise {
   from {
     opacity: 0;

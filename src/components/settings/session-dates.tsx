@@ -41,8 +41,8 @@ function Row({ value }: { value: SessionDatesValue }) {
         </Field>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" size="sm" disabled={pending}>
-          {pending ? "Saving…" : "Save dates"}
+        <Button type="submit" size="sm" pending={pending}>
+          Save dates
         </Button>
         {message ? (
           <span role={message.ok ? "status" : "alert"} className={message.ok ? "text-sm text-muted-foreground" : "text-sm text-danger-700 dark:text-danger-300"}>

@@ -47,12 +47,12 @@ export function PaymentProof({
           variant="outline"
           size="sm"
           onClick={open}
-          disabled={pending}
           className="gap-1.5"
           aria-label={`View proof for ${receiptNo}`}
+          pending={pending}
         >
           <ImageIcon aria-hidden="true" />
-          {pending ? "Opening…" : "Proof"}
+          Proof
         </Button>
       ) : null}
       <AttachProof admissionId={admissionId} paymentId={paymentId} receiptNo={receiptNo} hasProof={hasProof} />

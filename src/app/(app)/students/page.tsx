@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PhoneList, PhoneRow } from "@/components/phone-rows";
 import Link from "next/link";
+import { cache, Suspense } from "react";
 import { Users } from "lucide-react";
 import { Avatar } from "@/components/media/avatar";
 import { LiveSearch } from "@/components/search/live-search";
@@ -8,6 +9,7 @@ import { getStudentPhotoUrls } from "@/components/students/student-photos";
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/search/pagination";
 import { EmptyState } from "@/components/empty-state";
+import { InlineBlock, TableCardSkeleton } from "@/components/skeletons";
 import {
   Table,
   TableBody,
@@ -39,6 +41,9 @@ interface AdmissionSummary {
   balanceDue: number;
 }
 
+/** The count and the list ask the same question; this makes it one database call per request. */
+const loadStudents = cache(searchStudents);
+
 export default async function StudentsPage({
   searchParams,
 }: {
@@ -49,8 +54,43 @@ export default async function StudentsPage({
   const asked = Number(typeof params.page === "string" ? params.page : "1");
   const page = Number.isInteger(asked) && asked >= 1 && asked <= 10_000 ? asked : 1;
 
-  const result = await searchStudents(q, page);
+
+  // The title, the button and the search box are ready at once; the count and the table fill in when the data is.
+  return (
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0 flex-1 basis-60">
+          <h1 className="text-xl font-semibold tracking-tight">Students</h1>
+          <p className="mt-1 min-h-5 truncate text-sm text-muted-foreground" aria-live="polite">
+            <Suspense fallback={<InlineBlock className="h-4 w-40" />}>
+              <StudentsCount q={q} page={page} />
+            </Suspense>
+          </p>
+        </div>
+        <Button render={<Link href="/enrolments/new" />} nativeButton={false}>
+          New enrolment
+        </Button>
+      </header>
+
+      <LiveSearch label="Search students" placeholder="Name, CNIC or phone" initial={q} />
+
+      <Suspense fallback={<TableCardSkeleton rows={10} label="Loading students" />}>
+        <StudentsList q={q} page={page} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function StudentsCount({ q, page }: { q: string; page: number }) {
+  const result = await loadStudents(q, page);
+  if (!result.ok) return null;
+  return `${result.total} ${result.total === 1 ? "student" : "students"}${q === "" ? "" : ` matching “${q}”`}.`;
+}
+
+async function StudentsList({ q, page }: { q: string; page: number }) {
+  const result = await loadStudents(q, page);
   const pages = result.ok ? Math.max(1, Math.ceil(result.total / STUDENTS_PER_PAGE)) : 1;
+
 
   // One extra query each: every photo path and every admission for this page of
   // students, signed/bucketed once. Keeps the list fast no matter the page size.
@@ -78,23 +118,7 @@ export default async function StudentsPage({
   }
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0 flex-1 basis-60">
-          <h1 className="text-xl font-semibold tracking-tight">Students</h1>
-          <p className="mt-1 min-h-5 truncate text-sm text-muted-foreground" aria-live="polite">
-            {result.ok
-              ? `${result.total} ${result.total === 1 ? "student" : "students"}${q === "" ? "" : ` matching “${q}”`}.`
-              : ""}
-          </p>
-        </div>
-        <Button render={<Link href="/enrolments/new" />} nativeButton={false}>
-          New enrolment
-        </Button>
-      </header>
-
-      <LiveSearch label="Search students" placeholder="Name, CNIC or phone" initial={q} />
-
+    <>
       {!result.ok ? (
         <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
           {result.error}
@@ -229,6 +253,6 @@ export default async function StudentsPage({
           />
         </>
       )}
-    </div>
+    </>
   );
 }

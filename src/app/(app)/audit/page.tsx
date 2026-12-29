@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { PhoneList, PhoneRow } from "@/components/phone-rows";
 import { redirect } from "next/navigation";
+import { cache, Suspense } from "react";
 import { History } from "lucide-react";
 import { AuditChanges } from "@/components/audit/audit-changes";
 import { Pagination } from "@/components/search/pagination";
 import { EmptyState } from "@/components/empty-state";
+import { InlineBlock, TableCardSkeleton } from "@/components/skeletons";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -42,6 +44,11 @@ function pageLink(table: AuditTable | "", order: AuditOrder, page: number): stri
   return text === "" ? "/audit" : `/audit?${text}`;
 }
 
+/** The count and the table ask the same question; this makes it one database call per request. */
+const loadAudit = cache((table: ReturnType<typeof cleanAuditTable>, order: ReturnType<typeof cleanAuditOrder>, page: number) =>
+  loadAuditLog({ table, order, page }),
+);
+
 export default async function AuditPage({
   searchParams,
 }: {
@@ -56,17 +63,14 @@ export default async function AuditPage({
   const asked = Number(typeof params.page === "string" ? params.page : "1");
   const page = Number.isInteger(asked) && asked >= 1 && asked <= 10_000 ? asked : 1;
 
-  const result = await loadAuditLog({ table, order, page });
-  const pages = result.ok ? Math.max(1, Math.ceil(result.total / AUDIT_PER_PAGE)) : 1;
-
   return (
     <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out-quint">
       <header>
         <h1 className="text-xl font-semibold tracking-tight">Change history</h1>
         <p className="mt-1 max-w-xl text-sm text-muted-foreground">
-          {result.ok
-            ? `${result.total} ${result.total === 1 ? "change" : "changes"} recorded, ${order === "oldest" ? "oldest" : "newest"} first. `
-            : ""}
+          <Suspense fallback={<InlineBlock className="mr-1 h-4 w-52" />}>
+            <AuditCount table={table} order={order} page={page} />
+          </Suspense>{" "}
           Only the owner can see this page.
         </p>
       </header>
@@ -99,6 +103,27 @@ export default async function AuditPage({
         </Button>
       </form>
 
+      <Suspense fallback={<TableCardSkeleton rows={10} label="Loading change history" />}>
+        <AuditList table={table} order={order} page={page} />
+      </Suspense>
+    </div>
+  );
+}
+
+type Ask = { table: ReturnType<typeof cleanAuditTable>; order: ReturnType<typeof cleanAuditOrder>; page: number };
+
+async function AuditCount({ table, order, page }: Ask) {
+  const result = await loadAudit(table, order, page);
+  if (!result.ok) return null;
+  return `${result.total} ${result.total === 1 ? "change" : "changes"} recorded, ${order === "oldest" ? "oldest" : "newest"} first.`;
+}
+
+async function AuditList({ table, order, page }: Ask) {
+  const result = await loadAudit(table, order, page);
+  const pages = result.ok ? Math.max(1, Math.ceil(result.total / AUDIT_PER_PAGE)) : 1;
+
+  return (
+    <>
       {!result.ok ? (
         <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
           {result.error}
@@ -168,6 +193,6 @@ export default async function AuditPage({
           />
         </>
       )}
-    </div>
+    </>
   );
 }
