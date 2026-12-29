@@ -30,7 +30,7 @@ src/components/           Parts of each screen, one folder per area
 src/lib/                  Rules and data loading (money, voucher, drafts, backup, status wording)
 src/lib/supabase/         Server, admin (service role) and proxy clients, and generated types
 src/data/                 Lists: programmes, campuses, districts, tehsils, payment methods, labels
-db/migrations/            The whole database, numbered 0001 to 0037
+db/migrations/            The whole database, numbered 0001 to 0038
 db/tests/                 SQL tests that roll themselves back
 scripts/                  Stand-in backend, layout sweep, accessibility check, tours, seed, migrate
 e2e/                      Playwright tests for public pages and the signed in journey
@@ -336,3 +336,11 @@ The dashboard is split into the figures, the chart, the work list and the recent
 - **Running an action:** `<Button pending={pending}>` keeps the label exactly as it is (so the button keeps its width and nothing beside it moves), draws a small spinner over it, keeps the colour, ignores presses until the action is done and sets `aria-busy`. Do not swap the label for "Saving…": a longer or shorter word changes the width and moves the buttons next to it. The spinner shows about 50 ms after the press.
 - **Sections that arrive late:** the placeholder in `<Suspense fallback=…>` has the height the section usually ends up at (`SectionPlaceholder` on the admission page, the status strip and chart on the dashboard, the two buttons on Income and expenses, the account button in the phone header), so the buttons below do not get pushed down. A block that only exists sometimes (the AIOU last dates notice) opens up smoothly with the `grow-in` class instead of jumping.
 - If you change the height of one of these sections, change its placeholder too. `node scripts/button-shift.mjs` tells you if you forgot.
+
+## Faster lists (migration 0038)
+
+Three views (`admission_money`, `attention_aiou_fees`, `admission_commission_by_month`) asked "may this person see
+commission?" once per row. They now ask once per query by writing `(select private.can_see_commission())`. The
+columns and rows are identical. Measured on the dev database with 800 admissions (owner): AIOU fees list 186 ms to
+12 ms, admissions list 193 ms to 25 ms. Assistants were already fast and are unchanged. The balances list
+(`attention_balances`, about 109 ms at 800) is not changed yet.
