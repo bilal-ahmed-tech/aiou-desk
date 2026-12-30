@@ -284,7 +284,7 @@ async function StudentContent({ id, tab, owner }: { id: string; tab: TabKey; own
         </div>
 
         {/* Sections of this one student. Plain links, so the address says which one is open. */}
-        <nav aria-label="Student sections" className="relative -mb-4 mt-5 flex gap-0.5 overflow-x-auto sm:-mb-6 sm:gap-1 md:gap-0 lg:gap-1">
+        <nav aria-label="Student sections" className="relative -mb-4 mt-5 flex gap-0.5 overflow-x-auto scroll-x snap-strip sm:-mb-6 sm:gap-1 md:gap-0 lg:gap-1">
           {TABS.map((t) => {
             const active = t.key === tab;
             return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { ElasticEdge } from "@/components/elastic-edge";
 import { DeskSymbol } from "@/components/brand/desk-logo";
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
@@ -97,6 +98,7 @@ export function AppShell({
     <TooltipProvider>
       <NavCollapsedContext.Provider value={rail}>
         <div className="min-h-screen bg-background text-foreground">
+          <ElasticEdge />
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:text-sm focus:shadow-card"

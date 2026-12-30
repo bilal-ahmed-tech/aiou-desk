@@ -24,7 +24,7 @@ export function levelLabel(level: string): string {
   return EDUCATION_LEVELS.find((l) => l.value === level)?.label ?? level;
 }
 
-export const EARLIEST_YEAR = 1960;
+const EARLIEST_YEAR = 1960;
 
 /** What the person types for one degree. */
 export interface EducationFields {

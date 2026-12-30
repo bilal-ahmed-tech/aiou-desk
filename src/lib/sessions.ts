@@ -39,12 +39,12 @@ export function sessionRank(code: string): number {
   return session.year * 2 + (session.term === "spring" ? 0 : 1);
 }
 
-export function sessionFromRank(rank: number): Session {
+function sessionFromRank(rank: number): Session {
   return makeSession(Math.floor(rank / 2), rank % 2 === 0 ? "spring" : "autumn");
 }
 
 /** The session `count` sessions after `code` (negative counts go back). */
-export function addSessions(code: string, count: number): Session {
+function addSessions(code: string, count: number): Session {
   return sessionFromRank(sessionRank(code) + count);
 }
 

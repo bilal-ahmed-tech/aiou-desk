@@ -16,7 +16,7 @@ export const SECRET_KEYS = ["lmsPassword", "cmsPassword", "firstPaymentProof", "
 /** A draft bigger than this is refused. The database column allows a little more. */
 export const DRAFT_MAX_BYTES = 28_000;
 export const MAX_DRAFTS_PER_PERSON = 20;
-export const DRAFT_TITLE_MAX = 120;
+const DRAFT_TITLE_MAX = 120;
 const MAX_EDUCATION = 8;
 const MAX_FEES = 12;
 

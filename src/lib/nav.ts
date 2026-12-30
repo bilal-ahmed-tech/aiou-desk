@@ -18,7 +18,7 @@ export interface NavItem {
   ready: boolean;
 }
 
-export const NAV_ITEMS: readonly NavItem[] = [
+const NAV_ITEMS: readonly NavItem[] = [
   { href: "/dashboard", group: "work", label: "Dashboard", roles: ["owner", "assistant"], ready: true },
   { href: "/enrolments/new", group: "work", label: "New enrolment", roles: ["owner", "assistant"], ready: true },
   { href: "/ledger", group: "money", label: "Income and expenses", roles: ["owner", "assistant"], ready: true },

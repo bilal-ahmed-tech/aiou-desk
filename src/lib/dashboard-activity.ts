@@ -3,7 +3,7 @@ import { friendlyError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 
 /** How many rows the merged "recent activity" feed shows. */
-export const ACTIVITY_FEED_LIMIT = 10;
+const ACTIVITY_FEED_LIMIT = 10;
 /** How many payments and objections are read before they are merged. */
 const PAYMENT_LIMIT = 8;
 const OBJECTION_LIMIT = 8;
