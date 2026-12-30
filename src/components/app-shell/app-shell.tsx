@@ -1,6 +1,7 @@
 "use client";
 
 import { ElasticEdge } from "@/components/elastic-edge";
+import { CommandPalette, PaletteTrigger } from "@/components/app-shell/command-palette";
 import { DeskSymbol } from "@/components/brand/desk-logo";
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
@@ -99,6 +100,7 @@ export function AppShell({
       <NavCollapsedContext.Provider value={rail}>
         <div className="min-h-screen bg-background text-foreground">
           <ElasticEdge />
+          <CommandPalette items={items} />
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:text-sm focus:shadow-card"
@@ -111,7 +113,10 @@ export function AppShell({
             <div className="flex min-w-0 items-center gap-1">
               <Brand />
             </div>
-            <div className="flex items-center gap-1">{mobileActions}</div>
+            <div className="flex items-center gap-1">
+              <PaletteTrigger compact />
+              {mobileActions}
+            </div>
           </header>
 
           <div className="md:flex md:items-start">
@@ -169,7 +174,10 @@ export function AppShell({
                     {current?.label ?? "AIOU Desk"}
                   </span>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">{actions}</div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <PaletteTrigger />
+                  {actions}
+                </div>
               </header>
 
               <main
