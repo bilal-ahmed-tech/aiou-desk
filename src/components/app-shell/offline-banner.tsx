@@ -1,6 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { toast } from "@/lib/toast";
 import { WifiOff } from "lucide-react";
 
 function subscribe(callback: () => void) {
@@ -22,6 +23,14 @@ export function OfflineBanner() {
     () => navigator.onLine,
     () => true,
   );
+  const wasOffline = useRef(false);
+  useEffect(() => {
+    if (!online) wasOffline.current = true;
+    else if (wasOffline.current) {
+      wasOffline.current = false;
+      toast.info("You are back online.");
+    }
+  }, [online]);
   if (online) return null;
   return (
     <div

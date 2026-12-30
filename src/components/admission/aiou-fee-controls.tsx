@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useState, useTransition } from "react";
 import {
   clearAiouFeePaid,
@@ -170,6 +171,7 @@ function AiouPaidControl({
       const result = await markAiouFeePaid(data);
       if (result.ok) {
         setOpen(false);
+        toast.success("AIOU fee marked as paid.");
         setChallan("");
         setFile(null);
         setFileName("");

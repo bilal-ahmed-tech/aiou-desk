@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useRef, useState, useTransition } from "react";
 import { attachPaymentProof } from "@/app/(app)/admissions/[id]/proof-actions";
 import { FileDropzone } from "@/components/media/file-dropzone";
@@ -290,8 +291,10 @@ export function MovePayment({
     }
     startTransition(async () => {
       const result = await movePayment({ paymentId, fromAdmissionId: admissionId, toAdmissionId: target });
-      if (result.ok) setOpen(false);
-      else setError(result.error);
+      if (result.ok) {
+        setOpen(false);
+        toast.success("Payment moved.");
+      } else setError(result.error);
     });
   }
 
@@ -398,8 +401,10 @@ export function VoidPayment({
     }
     startTransition(async () => {
       const result = await voidPayment({ admissionId, paymentId, reason });
-      if (result.ok) setOpen(false);
-      else setError(result.error);
+      if (result.ok) {
+        setOpen(false);
+        toast.success("Payment cancelled.");
+      } else setError(result.error);
     });
   }
 

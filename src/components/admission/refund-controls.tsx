@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useState, useTransition } from "react";
 import { recordRefund, voidRefund } from "@/app/(app)/admissions/[id]/refund-actions";
 import { Field, MONEY_INPUT, controlProps } from "@/components/ui/field";
@@ -49,6 +50,7 @@ export function RecordRefund({ admissionId, today }: { admissionId: string; toda
       const result = await recordRefund({ admissionId, amount: value, method, returnedOn: date, note });
       if (result.ok) {
         setOpen(false);
+        toast.success("Refund recorded.");
         setAmount("");
         setNote("");
       } else setSubmitError(result.error);
@@ -117,7 +119,10 @@ export function VoidRefund({ admissionId, refundId }: { admissionId: string; ref
     if (reason.trim().length < 3) return setError("Give a reason.");
     start(async () => {
       const result = await voidRefund({ admissionId, refundId, reason });
-      if (result.ok) setOpen(false);
+      if (result.ok) {
+        setOpen(false);
+        toast.success("Refund cancelled.");
+      }
       else setError(result.error);
     });
   }

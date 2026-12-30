@@ -360,3 +360,10 @@ The phone "More" sheet lists one item per row (icon, label, arrow) so a long lab
 ## Versions
 
 Node 26 (the current long-term-support line, set in `.nvmrc` and `package.json`; Vercel runs it too). TypeScript stays on 6.0 on purpose: version 7 builds the app fine, but `typescript-eslint` does not support it yet, which would break linting. Move to 7 once typescript-eslint says it supports it. The Supabase packages (`@supabase/supabase-js`, `@supabase/ssr`, the `supabase` command line tool) were deliberately left as they were.
+
+## Messages (toasts) and final polish
+
+- `src/lib/toast.ts` holds a small store: `toast.success`, `toast.error`, `toast.info`. Same message twice shows once; at most three show at once. `src/components/toaster.tsx` draws them (mounted in the app shell, inside a labelled "Messages" region).
+- Success and info messages close after 5 seconds (paused on hover or focus). Errors stay until closed. On a phone they sit above the bottom menu; on a wide screen, bottom right.
+- Save actions (student, education, team, fees, refunds, documents, ledger, payments, objections, status) show a short success message. The offline notice shows "You are back online." when the connection returns.
+- Base styles added: `scroll-padding-top` so the sticky header never covers a focused item, `text-wrap: balance` on headings and `pretty` on paragraphs, `text-size-adjust`, a 44 px touch area for buttons and tabs on touch screens (look unchanged), and high contrast (`forced-colors`) focus and border rules.

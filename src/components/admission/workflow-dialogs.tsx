@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useState, useTransition } from "react";
 import {
   addExtraFee,
@@ -102,7 +103,10 @@ export function ChangeStatus({ admissionId, current }: { admissionId: string; cu
           cancelReason: status === "cancelled" ? reason : null,
           cancelNote: note,
         }),
-      () => setOpen(false),
+      () => {
+        setOpen(false);
+        toast.success("Status updated.");
+      },
     );
   }
 
@@ -188,6 +192,7 @@ export function AddObjection({ admissionId, today }: { admissionId: string; toda
       () => addObjection({ admissionId, note, objectedOn: date }),
       () => {
         setOpen(false);
+        toast.success("Objection added.");
         setNote("");
       },
     );
@@ -235,6 +240,7 @@ export function ResolveObjection({ admissionId, objectionId }: { admissionId: st
       () => resolveObjection({ admissionId, objectionId, resolution, note }),
       () => {
         setOpen(false);
+        toast.success("Objection closed.");
         setNote("");
         setResolution("fixed");
       },
@@ -382,6 +388,7 @@ export function AddExtraFee({ admissionId, owner }: { admissionId: string; owner
         }),
       () => {
         setOpen(false);
+        toast.success("Fee added.");
         setDescription("");
         setFee("");
         setAiou("");
