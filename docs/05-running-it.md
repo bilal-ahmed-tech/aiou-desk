@@ -4,7 +4,7 @@ How to run AIOU Desk on your own computer, put it on the internet, and keep it h
 
 ## On your computer
 
-You need Node 22 (`.nvmrc` says which) and pnpm.
+You need Node 26 (`.nvmrc` says which) and pnpm.
 
 ```bash
 pnpm install
