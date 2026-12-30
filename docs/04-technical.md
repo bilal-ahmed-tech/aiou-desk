@@ -367,3 +367,6 @@ Node 26 (the current long-term-support line, set in `.nvmrc` and `package.json`;
 - Success and info messages close after 5 seconds (paused on hover or focus). Errors stay until closed. On a phone they sit above the bottom menu; on a wide screen, bottom right.
 - Save actions (student, education, team, fees, refunds, documents, ledger, payments, objections, status) show a short success message. The offline notice shows "You are back online." when the connection returns.
 - Base styles added: `scroll-padding-top` so the sticky header never covers a focused item, `text-wrap: balance` on headings and `pretty` on paragraphs, `text-size-adjust`, a 44 px touch area for buttons and tabs on touch screens (look unchanged), and high contrast (`forced-colors`) focus and border rules.
+
+- New page starts at the top: `<html>` has `data-scroll-behavior="smooth"`, so Next.js jumps to the top on navigation instead of gliding (a glide got cut short by the page loading and left the page partway down).
+- With a mouse or trackpad the browser's own page bounce is switched off (`overscroll-behavior-y: none`), so the sidebar and logo stay still; only the content springs. The sidebar list does not pass its scroll on to the page, and the sidebar uses `h-dvh`.
