@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useState, useTransition } from "react";
 import { removeDocument, uploadDocument } from "@/app/(app)/admissions/[id]/document-actions";
 import { Field, controlProps } from "@/components/ui/field";
@@ -60,6 +61,7 @@ export function DocumentUpload({ admissionId, studentId }: { admissionId?: strin
       const result = await uploadDocument(data);
       if (result.ok) {
         setOpen(false);
+        toast.success("Document uploaded.");
         setOtherName("");
         setCategory("");
         setFile(null);
@@ -155,7 +157,10 @@ export function RemoveDocument({ documentId, label }: { documentId: string; labe
     setError(null);
     start(async () => {
       const result = await removeDocument({ documentId });
-      if (result.ok) setOpen(false);
+      if (result.ok) {
+        setOpen(false);
+        toast.success("Document removed.");
+      }
       else setError(result.error);
     });
   }

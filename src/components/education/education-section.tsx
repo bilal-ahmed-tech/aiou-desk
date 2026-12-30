@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useState, useTransition } from "react";
 import { Plus } from "lucide-react";
 import { removeEducation, saveEducation } from "@/app/(app)/students/[id]/education-actions";
@@ -82,7 +83,10 @@ function EducationDialog({
     if (certificate) data.set("certificate", certificate);
     start(async () => {
       const result = await saveEducation(data);
-      if (result.ok) setOpen(false);
+      if (result.ok) {
+        setOpen(false);
+        toast.success("Education saved.");
+      }
       else setError(result.error);
     });
   }

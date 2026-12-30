@@ -231,6 +231,20 @@
       "cv11",
       "ss01";
     scroll-behavior: smooth;
+    /* A focused or jumped-to element never hides under the sticky header. */
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   /* Anything that can be pressed shows a hand; a disabled control does not. */
@@ -326,6 +340,38 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Small controls get a 44 px touch area on phones without changing how they look. */
+@layer base {
+@media (pointer: coarse) {
+  button:not([data-slot="no-hit"]),
+  [role="button"],
+  [role="tab"] {
+    position: relative;
+  }
+  button:not([data-slot="no-hit"])::after,
+  [role="tab"]::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+}
+
+/* Windows high contrast: keep borders and focus visible. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  button,
+  [role="button"] {
+    border: 1px solid ButtonText;
   }
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { ElasticEdge } from "@/components/elastic-edge";
+import { Toaster } from "@/components/toaster";
 import { OfflineBanner } from "@/components/app-shell/offline-banner";
 import { CommandPalette, PaletteTrigger } from "@/components/app-shell/command-palette";
 import { DeskSymbol } from "@/components/brand/desk-logo";
@@ -103,6 +104,7 @@ export function AppShell({
           <ElasticEdge />
           <CommandPalette items={items} />
           <OfflineBanner />
+          <Toaster />
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:text-sm focus:shadow-card"

@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useState, useTransition } from "react";
 import { updateStudent } from "@/app/(app)/students/[id]/actions";
 import { Field, controlProps } from "@/components/ui/field";
@@ -72,7 +73,10 @@ export function EditStudent({ student, canEditCnic }: { student: EditableStudent
         referralName: form.referralName,
         referralPhone: form.referralPhone,
       });
-      if (result.ok) setOpen(false);
+      if (result.ok) {
+        setOpen(false);
+        toast.success("Student details saved.");
+      }
       else setError(result.error);
     });
   }
