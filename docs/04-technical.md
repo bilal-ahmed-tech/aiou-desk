@@ -12,7 +12,7 @@ For whoever builds or looks after the software. Plain wording on purpose.
 | PDF              | @react-pdf/renderer for the Reports PDF                                   | 4.9                               |
 | Forms and checks | zod                                                                       | 4                                 |
 | Tests            | Vitest, Playwright, axe                                                   | 5, 1.65, 4.14                     |
-| Runtime          | Node 22 (pinned in `.nvmrc` and `package.json`), pnpm 10                  |                                   |
+| Runtime          | Node 26 (pinned in `.nvmrc` and `package.json`), pnpm 10                  |                                   |
 
 Next.js 16 differs from older versions. Before changing routing, caching or the proxy, read the
 guide in `node_modules/next/dist/docs/` (the repo's `AGENTS.md` says the same).
@@ -356,3 +356,7 @@ columns and rows are identical. Measured on the dev database with 800 admissions
 ## Phone menu, icons and offline notice
 
 The phone "More" sheet lists one item per row (icon, label, arrow) so a long label never wraps; labels are kept on one line and cut with an ellipsis only if the screen is narrower than 280 px. Every page in the menu has its own icon in `NAV_ICONS` (`nav-link.tsx`); the dot is only a fallback for a page added later. `offline-banner.tsx` floats a notice over the page while the browser reports no connection and removes it when the connection returns; it never moves the page.
+
+## Versions
+
+Node 26 (the current long-term-support line, set in `.nvmrc` and `package.json`; Vercel runs it too). TypeScript stays on 6.0 on purpose: version 7 builds the app fine, but `typescript-eslint` does not support it yet, which would break linting. Move to 7 once typescript-eslint says it supports it. The Supabase packages (`@supabase/supabase-js`, `@supabase/ssr`, the `supabase` command line tool) were deliberately left as they were.
