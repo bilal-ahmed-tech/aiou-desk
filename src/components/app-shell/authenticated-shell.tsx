@@ -31,6 +31,7 @@ export async function AuthenticatedShell({ children }: { children: React.ReactNo
   return (
     <AppShell
       initialState={parseSidebarState(store.get(SIDEBAR_COOKIE)?.value)}
+      role={user.role}
       items={items}
       mobileMenu={
         <Suspense

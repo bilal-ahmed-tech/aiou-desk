@@ -2,13 +2,13 @@
 
 export function Block({ className }: { className: string }) {
   return (
-    <div aria-hidden="true" className={`animate-pulse rounded-md bg-neutral-200 ${className}`} />
+    <div aria-hidden="true" className={`animate-pulse rounded-md bg-muted ${className}`} />
   );
 }
 
 /** A grey placeholder that can sit inside a sentence or a paragraph (a div cannot, and breaks the page). */
 export function InlineBlock({ className }: { className: string }) {
-  return <span aria-hidden="true" className={`inline-block animate-pulse rounded-md bg-neutral-200 align-middle ${className}`} />;
+  return <span aria-hidden="true" className={`inline-block animate-pulse rounded-md bg-muted align-middle ${className}`} />;
 }
 
 export function NavSkeleton() {
@@ -92,6 +92,36 @@ export function AppShellSkeleton() {
         <div className="min-w-0 flex-1 p-4 md:p-8">
           <MainSkeleton />
         </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The storage and backup strip at the top of the owner's dashboard, with the same cells, padding and text
+ * lines as the real one, so it swaps in without moving anything.
+ */
+export function StatusStripSkeleton({ className = "" }: { className?: string }) {
+  return (
+    <div
+      role="status"
+      aria-label="Loading system status"
+      className={`grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-2 ${className}`}
+    >
+      <div className="bg-card p-4">
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="text-xs font-medium text-muted-foreground">Storage</p>
+          <InlineBlock className="h-3 w-16" />
+        </div>
+        <Block className="mt-2 h-5 w-40" />
+        <Block className="mt-2.5 h-2 w-full rounded-full" />
+        <Block className="mt-2 h-4 w-56 max-w-full" />
+      </div>
+      <div className="bg-card p-4">
+        <p className="text-xs font-medium text-muted-foreground">Backup</p>
+        <Block className="mt-1.5 h-5 w-48" />
+        <Block className="mt-1 h-4 w-full max-w-sm" />
+        <Block className="mt-1 h-4 w-2/3" />
       </div>
     </div>
   );

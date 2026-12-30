@@ -34,6 +34,8 @@ const NEXT_STATE: Record<SidebarState, { state: SidebarState; label: string }> =
 export interface AppShellProps {
   /** Server-read sidebar state; the cookie keeps SSR and client in sync. */
   initialState: SidebarState;
+  /** Lets the loading placeholders show only the parts this person will really see. */
+  role: string;
   /** Ready nav items, for the topbar's current-page label. */
   items: readonly { href: string; label: string }[];
   /** Phone-only bottom tab bar, and the compact actions in the top bar. */
@@ -74,6 +76,7 @@ function Brand({ rail = false }: { rail?: boolean }) {
  */
 export function AppShell({
   initialState,
+  role,
   items,
   mobileMenu,
   mobileActions,
@@ -100,7 +103,7 @@ export function AppShell({
   return (
     <TooltipProvider>
       <NavCollapsedContext.Provider value={rail}>
-        <div className="min-h-dvh bg-background text-foreground">
+        <div data-role={role} className="group/shell min-h-dvh bg-background text-foreground">
           <ElasticEdge />
           <CommandPalette items={items} />
           <OfflineBanner />
