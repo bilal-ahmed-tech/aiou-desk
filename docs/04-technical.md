@@ -352,3 +352,7 @@ columns and rows are identical. Measured on the dev database with 800 admissions
 ## Search and shortcuts (command palette)
 
 `src/components/app-shell/command-palette.tsx` holds the Ctrl K / ⌘ K palette and the G then letter shortcuts. It gets the pages the person may open from the same list as the menu, so an assistant never sees owner pages. Typing turns into "Find students" and "Find admissions" links using the `q` parameter those pages already read. The list has a fixed height so the box never resizes while typing. The header buttons open it with a window event, so there is one palette per page. Letter shortcuts are ignored in text boxes, with Ctrl, ⌘ or Alt held, and while any dialog is open.
+
+## Phone menu, icons and offline notice
+
+The phone "More" sheet lists one item per row (icon, label, arrow) so a long label never wraps; labels are kept on one line and cut with an ellipsis only if the screen is narrower than 280 px. Every page in the menu has its own icon in `NAV_ICONS` (`nav-link.tsx`); the dot is only a fallback for a page added later. `offline-banner.tsx` floats a notice over the page while the browser reports no connection and removes it when the connection returns; it never moves the page.
