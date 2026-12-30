@@ -41,7 +41,7 @@ export function SidebarUserMenu({ name, email, role }: SidebarUserMenuProps) {
               />
             }
           >
-            <KeyRound className="size-4" aria-hidden="true" />
+            <KeyRound className="size-5" aria-hidden="true" />
           </TooltipTrigger>
           <TooltipContent side="right" sideOffset={8}>
             Change password
@@ -58,7 +58,7 @@ export function SidebarUserMenu({ name, email, role }: SidebarUserMenuProps) {
                 />
               }
             >
-              <LogOut className="size-4" aria-hidden="true" />
+              <LogOut className="size-5" aria-hidden="true" />
             </TooltipTrigger>
             <TooltipContent side="right" sideOffset={8}>
               Sign out

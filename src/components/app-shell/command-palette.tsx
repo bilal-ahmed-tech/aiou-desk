@@ -61,7 +61,7 @@ export function PaletteTrigger({ compact = false }: { compact?: boolean }) {
     <button
       type="button"
       onClick={open}
-      aria-label="Search and jump to a page"
+      aria-keyshortcuts="Control+K Meta+K"
       className="flex h-9 w-56 items-center gap-2 rounded-md border border-border bg-card px-3 text-sm text-muted-foreground transition-colors duration-150 ease-out-quint hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
     >
       <Search aria-hidden="true" className="size-4 shrink-0" />

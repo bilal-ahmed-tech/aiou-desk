@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Ellipsis, KeyRound, X } from "lucide-react";
+import { ChevronRight, Ellipsis, KeyRound, X } from "lucide-react";
 import { NAV_ICONS } from "@/components/app-shell/nav-link";
 import { NAV_GROUPS, isActivePath, type NavGroupId } from "@/lib/nav";
 import { cn } from "@/lib/utils";
@@ -174,7 +174,7 @@ export function BottomTabBar({ items }: { items: readonly Item[] }) {
                 <h3 className="pt-2 pb-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
                   {group.label}
                 </h3>
-                <ul className="grid grid-cols-2 gap-2">
+                <ul className="grid grid-cols-1 gap-2">
                   {group.items.map((item) => {
                     const Icon = NAV_ICONS[item.href];
                     const active = isActivePath(item.href, pathname);
@@ -185,14 +185,15 @@ export function BottomTabBar({ items }: { items: readonly Item[] }) {
                           onClick={() => setOpen(false)}
                           aria-current={active ? "page" : undefined}
                           className={cn(
-                            "flex min-h-14 items-center gap-3 rounded-lg border px-3 text-sm font-medium transition-colors duration-150 ease-out-quint",
+                            "flex min-h-12 items-center gap-3 rounded-lg border px-3 text-sm font-medium whitespace-nowrap transition-colors duration-150 ease-out-quint",
                             active
                               ? "border-brand-200 bg-brand-50 text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-200"
                               : "border-border bg-background text-foreground hover:bg-accent",
                           )}
                         >
                           {Icon ? <Icon className="size-5 shrink-0" aria-hidden="true" /> : null}
-                          <span className="leading-tight">{item.label}</span>
+                          <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                          <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                         </Link>
                       </li>
                     );
@@ -207,10 +208,11 @@ export function BottomTabBar({ items }: { items: readonly Item[] }) {
               <Link
                 href="/change-password"
                 onClick={() => setOpen(false)}
-                className="flex min-h-14 items-center gap-3 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors duration-150 ease-out-quint hover:bg-accent"
+                className="flex min-h-12 items-center gap-3 rounded-lg border border-border bg-background px-3 text-sm font-medium whitespace-nowrap text-foreground transition-colors duration-150 ease-out-quint hover:bg-accent"
               >
                 <KeyRound className="size-5 shrink-0" aria-hidden="true" />
-                <span className="leading-tight">Change password</span>
+                <span className="min-w-0 flex-1 truncate">Change password</span>
+                <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               </Link>
             </section>
           </div>
