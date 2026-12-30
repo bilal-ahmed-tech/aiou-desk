@@ -97,7 +97,7 @@ export function LocationFields({
             className="w-full"
           >
             <SelectValue
-              placeholder={value.provinceCode === "" ? "Choose a province first" : "Choose a district"}
+              placeholder={value.provinceCode === "" ? "Pick province first" : "Choose a district"}
             />
           </SelectTrigger>
           <SelectContent>

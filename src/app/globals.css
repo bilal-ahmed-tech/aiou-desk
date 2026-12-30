@@ -233,6 +233,8 @@
     scroll-behavior: smooth;
     /* A focused or jumped-to element never hides under the sticky header. */
     scroll-padding-top: 5rem;
+    /* Space for the scrollbar is always kept, so opening a dialog never nudges the page sideways. */
+    scrollbar-gutter: stable;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
