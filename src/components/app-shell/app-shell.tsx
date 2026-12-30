@@ -128,7 +128,7 @@ export function AppShell({
               <aside aria-label="Main menu"
                 className={cn(
                   "print:hidden hidden transition-[width] duration-200 ease-out-quint",
-                  "md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:self-start",
+                  "md:sticky md:top-0 md:flex md:h-dvh md:w-60 md:shrink-0 md:flex-col md:self-start",
                   "md:border-r md:border-sidebar-border md:bg-sidebar md:text-sidebar-foreground",
                   rail && "md:w-16",
                 )}
@@ -144,7 +144,7 @@ export function AppShell({
 
                 {/* Scrolls only when the items genuinely overflow; overflow-x
                     is pinned so a stray wide child cannot raise a phantom bar. */}
-                <div className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-3">{nav}</div>
+                <div className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-2 py-3">{nav}</div>
 
                 {/* Sits below the scroll area, so it never adds a phantom bar. */}
                 {sidebarFooter ? (

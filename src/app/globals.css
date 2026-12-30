@@ -343,6 +343,15 @@
   }
 }
 
+/* With a mouse or trackpad the browser's own page bounce would drag the fixed sidebar and logo along with it;
+   the content edge spring (elastic-edge) replaces it, and only the content moves. */
+@media (hover: hover) and (pointer: fine) {
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+}
+
 /* Small controls get a 44 px touch area on phones without changing how they look. */
 @layer base {
 @media (pointer: coarse) {
