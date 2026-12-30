@@ -3,6 +3,9 @@ import {
   certificateName,
   EDUCATION_BOARDS,
   EDUCATION_GRADES,
+  EDUCATION_SUBJECTS,
+  EDUCATION_UNIVERSITIES,
+  institutesFor,
   educationYears,
   checkEducation,
   digitsOnly,
@@ -121,5 +124,25 @@ describe("pick lists", () => {
   it("has no repeated board or grade", () => {
     expect(new Set(EDUCATION_BOARDS).size).toBe(EDUCATION_BOARDS.length);
     expect(new Set(EDUCATION_GRADES).size).toBe(EDUCATION_GRADES.length);
+  });
+
+  it("offers subjects for each kind of degree, with no repeats", () => {
+    for (const [level, list] of Object.entries(EDUCATION_SUBJECTS)) {
+      expect(new Set(list).size, level).toBe(list.length);
+    }
+    expect(EDUCATION_SUBJECTS.intermediate).toContain("FSc Pre-Medical");
+    expect(EDUCATION_SUBJECTS.other).toEqual([]);
+    expect(new Set(EDUCATION_UNIVERSITIES).size).toBe(EDUCATION_UNIVERSITIES.length);
+  });
+
+  it("offers boards for school levels and universities for degrees", () => {
+    expect(institutesFor("matric").label).toBe("Board");
+    expect(institutesFor("intermediate").list).toContain("BISE Lahore");
+    expect(institutesFor("bachelor").label).toBe("University");
+    expect(institutesFor("master").list).toContain("University of the Punjab");
+    const mixed = institutesFor("diploma").list;
+    expect(mixed).toContain("BISE Lahore");
+    expect(mixed).toContain("University of Karachi");
+    expect(new Set(mixed).size).toBe(mixed.length);
   });
 });

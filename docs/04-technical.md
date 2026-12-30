@@ -372,3 +372,8 @@ Node 26 (the current long-term-support line, set in `.nvmrc` and `package.json`;
 - With a mouse or trackpad the browser's own page bounce is switched off (`overscroll-behavior-y: none`), so the sidebar and logo stay still; only the content springs. The sidebar list does not pass its scroll on to the page, and the sidebar uses `h-dvh`.
 
 - Found by searching for common scroll and layout bugs: `scrollbar-gutter: stable` on `<html>` (a dialog locking the page no longer nudges it sideways), `min-h-dvh` and `dvh` heights instead of `vh` (phone browser bars), and the phone menu sheet no longer passes scroll to the page. The gutter made a few narrow spots tight, so the admission details stack label over value below 360 px, the review rows can shrink and wrap, and the district placeholder is shorter.
+
+## Education lists and loading placeholders
+
+- A degree's "Subject or group" is a pick list per kind of degree (`EDUCATION_SUBJECTS`: Matric groups, FSc and FA groups, BA/BSc/BS and so on, Master degrees, Diploma kinds) with an "Other" choice that opens a typing box. "Board or university" follows the kind: boards for Matric and Intermediate, universities for Bachelor and Master, both for Diploma. Changing the kind clears a choice that does not belong to the new list. What is saved is still plain text, so no database change.
+- The dashboard loading page now mirrors the real page: title, buttons, storage and backup strip, money row, chart and lists, with the owner-only parts hidden for staff (the app frame carries `data-role`). The strip has its own placeholder (`StatusStripSkeleton`), so the backup status no longer pops in. All grey blocks use the same `bg-muted` colour.
