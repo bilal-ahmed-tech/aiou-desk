@@ -100,7 +100,7 @@ export function AppShell({
   return (
     <TooltipProvider>
       <NavCollapsedContext.Provider value={rail}>
-        <div className="min-h-screen bg-background text-foreground">
+        <div className="min-h-dvh bg-background text-foreground">
           <ElasticEdge />
           <CommandPalette items={items} />
           <OfflineBanner />

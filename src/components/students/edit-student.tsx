@@ -90,7 +90,7 @@ export function EditStudent({ student, canEditCnic }: { student: EditableStudent
       }}
     >
       <DialogTrigger render={<Button variant="outline" />}>Edit details</DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
         <form onSubmit={submit} noValidate className="space-y-5">
           <DialogHeader>
             <DialogTitle>Edit details</DialogTitle>

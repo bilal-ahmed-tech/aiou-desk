@@ -78,7 +78,7 @@ export function TableCardSkeleton({ rows = 8, label = "Loading" }: { rows?: numb
  */
 export function AppShellSkeleton() {
   return (
-    <div className="min-h-screen bg-background" role="status" aria-label="Loading">
+    <div className="min-h-dvh bg-background" role="status" aria-label="Loading">
       <div aria-hidden="true" className="h-14 border-b border-border md:hidden" />
       <div className="md:flex md:items-start">
         <div className="hidden w-60 shrink-0 flex-col gap-4 border-r border-border p-4 md:flex">

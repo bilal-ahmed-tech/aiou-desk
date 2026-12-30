@@ -370,3 +370,5 @@ Node 26 (the current long-term-support line, set in `.nvmrc` and `package.json`;
 
 - New page starts at the top: `<html>` has `data-scroll-behavior="smooth"`, so Next.js jumps to the top on navigation instead of gliding (a glide got cut short by the page loading and left the page partway down).
 - With a mouse or trackpad the browser's own page bounce is switched off (`overscroll-behavior-y: none`), so the sidebar and logo stay still; only the content springs. The sidebar list does not pass its scroll on to the page, and the sidebar uses `h-dvh`.
+
+- Found by searching for common scroll and layout bugs: `scrollbar-gutter: stable` on `<html>` (a dialog locking the page no longer nudges it sideways), `min-h-dvh` and `dvh` heights instead of `vh` (phone browser bars), and the phone menu sheet no longer passes scroll to the page. The gutter made a few narrow spots tight, so the admission details stack label over value below 360 px, the review rows can shrink and wrap, and the district placeholder is shorter.
