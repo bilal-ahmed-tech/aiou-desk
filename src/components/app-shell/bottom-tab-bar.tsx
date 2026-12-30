@@ -156,7 +156,7 @@ export function BottomTabBar({ items }: { items: readonly Item[] }) {
             role="dialog"
             aria-modal="true"
             aria-label="More"
-            className="absolute inset-x-0 bottom-0 max-h-[80dvh] animate-in overflow-y-auto rounded-t-2xl border-t border-border bg-card pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-dropdown slide-in-from-bottom-4 fade-in duration-200"
+            className="absolute inset-x-0 bottom-0 max-h-[80dvh] animate-in overflow-y-auto rounded-t-2xl border-t border-border bg-card pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-dropdown slide-in-from-bottom-4 fade-in duration-300 ease-spring"
           >
             <div className="flex items-center justify-between px-4 pt-4 pb-2">
               <h2 className="text-sm font-semibold">More</h2>

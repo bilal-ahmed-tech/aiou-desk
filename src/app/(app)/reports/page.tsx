@@ -87,26 +87,23 @@ export default async function ReportsPage({
         </div>
       </header>
 
+      {/* One boundary for all three blocks: they arrive within a few milliseconds of each other, and
+          separate ones made the lower blocks hop when the first one landed. */}
       <Suspense
         fallback={
-          <div className="space-y-3">
-            <Block className="h-5 w-32" />
-            <TableCardSkeleton rows={10} label="Loading the month by month figures" />
+          <div className="space-y-6">
+            <div className="space-y-3">
+              <Block className="h-5 w-32" />
+              <TableCardSkeleton rows={10} label="Loading the month by month figures" />
+            </div>
+            <div className="space-y-3">
+              <Block className="h-5 w-44" />
+              <TableCardSkeleton rows={4} label="Loading commission by admission" />
+            </div>
           </div>
         }
       >
         <MonthsSection year={year} />
-      </Suspense>
-
-      {/* One boundary for both, so the page does not jump when the first of them arrives before the second. */}
-      <Suspense
-        fallback={
-          <div className="space-y-3">
-            <Block className="h-5 w-44" />
-            <TableCardSkeleton rows={4} label="Loading commission by admission" />
-          </div>
-        }
-      >
         <CollectionsSection year={year} />
         <CommissionSection year={year} />
       </Suspense>

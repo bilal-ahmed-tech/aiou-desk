@@ -344,3 +344,7 @@ commission?" once per row. They now ask once per query by writing `(select priva
 columns and rows are identical. Measured on the dev database with 800 admissions (owner): AIOU fees list 186 ms to
 12 ms, admissions list 193 ms to 25 ms. Assistants were already fast and are unchanged. The balances list
 (`attention_balances`, about 109 ms at 800) is not changed yet.
+
+## Spring and elastic edge
+
+`--ease-spring` (in `globals.css`) is a spring curve that goes a little past its end and settles. Dialogs and the phone bottom sheet open with it; menus keep the plain ease so they do not wobble. `src/components/elastic-edge.tsx` lets the page give a little (up to 56 px, with growing resistance) when a mouse or trackpad pushes past the top or bottom, then springs back. It only runs with a fine pointer and normal motion settings; phones already do this natively. Sideways scrollers (tables, filter chips, student tabs) use `scroll-x` so reaching their end never swipes the page back, and tab strips also use `snap-strip`.

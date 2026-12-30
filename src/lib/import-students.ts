@@ -46,8 +46,8 @@ export interface ImportProblem {
   message: string;
 }
 
-export const REQUIRED_COLUMNS = ["full_name", "father_name", "cnic", "phone"] as const;
-export const MAX_IMPORT_ROWS = 500;
+const REQUIRED_COLUMNS = ["full_name", "father_name", "cnic", "phone"] as const;
+const MAX_IMPORT_ROWS = 500;
 
 /** Checks every line of a student CSV. Lines with a problem are listed; the rest are returned ready to save. */
 export function readStudentCsv(text: string): { rows: StudentRow[]; problems: ImportProblem[] } {

@@ -14,6 +14,3 @@ export function purgeLegacyDrafts(): void {
     // Storage can be blocked. There is nothing to remove then.
   }
 }
-
-/** Kept under its old name for the sign-out button. */
-export const clearAllDrafts = purgeLegacyDrafts;
