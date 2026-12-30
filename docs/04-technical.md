@@ -348,3 +348,7 @@ columns and rows are identical. Measured on the dev database with 800 admissions
 ## Spring and elastic edge
 
 `--ease-spring` (in `globals.css`) is a spring curve that goes a little past its end and settles. Dialogs and the phone bottom sheet open with it; menus keep the plain ease so they do not wobble. `src/components/elastic-edge.tsx` lets the page give a little (up to 56 px, with growing resistance) when a mouse or trackpad pushes past the top or bottom, then springs back. It only runs with a fine pointer and normal motion settings; phones already do this natively. Sideways scrollers (tables, filter chips, student tabs) use `scroll-x` so reaching their end never swipes the page back, and tab strips also use `snap-strip`.
+
+## Search and shortcuts (command palette)
+
+`src/components/app-shell/command-palette.tsx` holds the Ctrl K / ⌘ K palette and the G then letter shortcuts. It gets the pages the person may open from the same list as the menu, so an assistant never sees owner pages. Typing turns into "Find students" and "Find admissions" links using the `q` parameter those pages already read. The list has a fixed height so the box never resizes while typing. The header buttons open it with a window event, so there is one palette per page. Letter shortcuts are ignored in text boxes, with Ctrl, ⌘ or Alt held, and while any dialog is open.
