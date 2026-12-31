@@ -9,7 +9,8 @@ import { getStudentPhotoUrls } from "@/components/students/student-photos";
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/search/pagination";
 import { EmptyState } from "@/components/empty-state";
-import { InlineBlock, TableCardSkeleton } from "@/components/skeletons";
+import { InlineBlock } from "@/components/skeletons";
+import { StudentsTableSkeleton } from "@/components/list-skeletons";
 import {
   Table,
   TableBody,
@@ -74,7 +75,7 @@ export default async function StudentsPage({
 
       <LiveSearch label="Search students" placeholder="Name, CNIC or phone" initial={q} />
 
-      <Suspense fallback={<TableCardSkeleton rows={10} label="Loading students" />}>
+      <Suspense fallback={<StudentsTableSkeleton />}>
         <StudentsList q={q} page={page} />
       </Suspense>
     </div>

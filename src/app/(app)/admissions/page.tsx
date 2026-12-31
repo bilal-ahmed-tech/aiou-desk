@@ -8,7 +8,8 @@ import { EmptyState } from "@/components/empty-state";
 import { FilterChips } from "@/components/search/filter-chips";
 import { LiveSearch } from "@/components/search/live-search";
 import { Pagination } from "@/components/search/pagination";
-import { InlineBlock, TableCardSkeleton } from "@/components/skeletons";
+import { InlineBlock } from "@/components/skeletons";
+import { AdmissionsTableSkeleton } from "@/components/list-skeletons";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -150,7 +151,7 @@ export default async function AdmissionsPage({ searchParams }: { searchParams: P
         </div>
       </div>
 
-      <Suspense fallback={<TableCardSkeleton rows={10} label="Loading admissions" />}>
+      <Suspense fallback={<AdmissionsTableSkeleton />}>
         <AdmissionsList ask={ask} owner={user.role === "owner"} filtered={filtered} pageLink={pageLink} />
       </Suspense>
     </div>

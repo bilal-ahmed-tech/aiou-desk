@@ -6,7 +6,8 @@ import { History } from "lucide-react";
 import { AuditChanges } from "@/components/audit/audit-changes";
 import { Pagination } from "@/components/search/pagination";
 import { EmptyState } from "@/components/empty-state";
-import { InlineBlock, TableCardSkeleton } from "@/components/skeletons";
+import { InlineBlock } from "@/components/skeletons";
+import { AuditTableSkeleton } from "@/components/list-skeletons";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -103,7 +104,7 @@ export default async function AuditPage({
         </Button>
       </form>
 
-      <Suspense fallback={<TableCardSkeleton rows={10} label="Loading change history" />}>
+      <Suspense fallback={<AuditTableSkeleton />}>
         <AuditList table={table} order={order} page={page} />
       </Suspense>
     </div>
