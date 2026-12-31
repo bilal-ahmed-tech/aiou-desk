@@ -318,10 +318,6 @@
   }
 }
 
-/* The page edge gives a little when pulled past its top or bottom, then springs back (see elastic-edge.tsx). */
-.elastic-release {
-  transition: transform 560ms var(--ease-spring);
-}
 
 /* Sideways scrollers stop at their ends instead of swiping the page back; strips of tabs also settle on an item. */
 .scroll-x {
