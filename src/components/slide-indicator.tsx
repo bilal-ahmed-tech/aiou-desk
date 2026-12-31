@@ -8,7 +8,7 @@ import { useEffect, useRef } from "react";
  * little springy overshoot. Put it first inside the switch, which must be `relative` and have class `chips`.
  * Without scripts, or with reduced motion, the chosen choice simply gets the pill (no sliding).
  */
-export function SlideIndicator() {
+export function SlideIndicator({ variant = "pill" }: { variant?: "pill" | "underline" }) {
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -27,8 +27,12 @@ export function SlideIndicator() {
       }
       pill.style.opacity = "1";
       pill.style.width = `${target.offsetWidth}px`;
-      pill.style.height = `${target.offsetHeight}px`;
-      pill.style.transform = `translate(${target.offsetLeft}px, ${target.offsetTop}px)`;
+      if (variant === "underline") {
+        pill.style.transform = `translate(${target.offsetLeft}px, ${target.offsetTop + target.offsetHeight - 2}px)`;
+      } else {
+        pill.style.height = `${target.offsetHeight}px`;
+        pill.style.transform = `translate(${target.offsetLeft}px, ${target.offsetTop}px)`;
+      }
       if (first) {
         // Put it in place without a slide the first time.
         first = false;
@@ -47,7 +51,7 @@ export function SlideIndicator() {
       mutations.disconnect();
       sizes.disconnect();
     };
-  }, []);
+  }, [variant]);
 
-  return <span ref={ref} aria-hidden="true" className="chips-pill" />;
+  return <span ref={ref} aria-hidden="true" className={variant === "underline" ? "chips-pill chips-underline" : "chips-pill"} />;
 }

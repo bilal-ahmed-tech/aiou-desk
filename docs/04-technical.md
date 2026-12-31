@@ -398,3 +398,14 @@ Node 26 (the current long-term-support line, set in `.nvmrc` and `package.json`;
 - List search boxes rest at a compact width on wider screens and widen smoothly when focused or filled.
 - "Details" boxes open and close by growing and shrinking (`details::details-content`, supported in current Chrome, Edge and Safari; other browsers jump as before).
 - All of it is switched off for people who asked for reduced motion (the global rule in `globals.css`).
+
+## Motion set (chosen from published micro-interaction lists)
+
+Kept short (100 to 500 ms), movement only by transform and opacity so nothing shifts, and all of it off for reduced motion:
+- Page eases in on every address change (`app/(app)/template.tsx`, `.page-in`).
+- Figures count to their new value when a month or filter changes (`CountUp`; no count on first load, so no flicker).
+- Stat tiles lift on hover (`.lift`, mouse only); dashboard tiles rise in one after another (`.stagger`).
+- Buttons press down to 97 percent. Storage bar grows from the left. Toast success tick pops in.
+- The line under the open student tab slides between tabs (`SlideIndicator variant="underline"`).
+- A field marked wrong shakes once. The top bar gets a soft shadow after scrolling (scroll timeline, where supported).
+- Already in place: sliding filter pill, results rising in, spring dialogs and sheets, elastic page edge, shimmer placeholders, theme icon turn, top progress bar.

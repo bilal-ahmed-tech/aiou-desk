@@ -61,8 +61,8 @@ export function StudentSkeleton() {
           {TABS.map((label, i) => (
             <span
               key={label}
-              className={`-mb-px shrink-0 border-b-2 px-1.5 py-3 text-center text-[13px] font-medium sm:px-3 sm:text-sm md:px-1 md:text-[13px] lg:px-3 lg:text-sm ${
-                i === 0 ? "border-primary text-foreground" : "border-transparent text-muted-foreground"
+              className={`-mb-px shrink-0 px-1.5 py-3 text-center text-[13px] font-medium sm:px-3 sm:text-sm md:px-1 md:text-[13px] lg:px-3 lg:text-sm ${
+                i === 0 ? "text-foreground shadow-[inset_0_-2px_0_var(--primary)]" : "text-muted-foreground"
               }`}
             >
               {label}

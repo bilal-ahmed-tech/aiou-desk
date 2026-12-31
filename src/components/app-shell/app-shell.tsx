@@ -120,7 +120,7 @@ export function AppShell({
           </a>
 
           {/* Phone/tablet top bar */}
-          <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-2 border-b border-border bg-card px-3 md:hidden print:hidden">
+          <header className="scroll-shadow sticky top-0 z-40 flex h-14 items-center justify-between gap-2 border-b border-border bg-card px-3 md:hidden print:hidden">
             <div className="flex min-w-0 items-center gap-1">
               <Brand />
             </div>
@@ -164,7 +164,7 @@ export function AppShell({
 
             <div className="min-w-0 flex-1">
               {/* Desktop topbar: sidebar control + current page, actions right */}
-              <header className="sticky top-0 z-30 hidden h-14 items-center justify-between gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-md md:flex md:px-6 print:hidden">
+              <header className="scroll-shadow sticky top-0 z-30 hidden h-14 items-center justify-between gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-md md:flex md:px-6 print:hidden">
                 <div className="flex min-w-0 items-center gap-3">
                   <Tooltip>
                     <TooltipTrigger
