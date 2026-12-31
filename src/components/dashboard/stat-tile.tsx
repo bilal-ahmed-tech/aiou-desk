@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import { CountUp } from "@/components/count-up";
 
 export type Tone = "default" | "positive" | "negative";
 
@@ -45,8 +46,8 @@ export function StatTile({
     <div
       className={
         large
-          ? "@container flex h-full min-w-0 flex-col rounded-xl border border-primary/30 bg-primary/5 p-5 shadow-card"
-          : "@container flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-4 shadow-card"
+          ? "lift @container flex h-full min-w-0 flex-col rounded-xl border border-primary/30 bg-primary/5 p-5 shadow-card"
+          : "lift @container flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-4 shadow-card"
       }
     >
       <div className="flex items-center justify-between gap-2">
@@ -58,7 +59,7 @@ export function StatTile({
           large ? "text-[clamp(1.125rem,12cqw,1.875rem)]" : "text-[clamp(0.9375rem,12cqw,1.5rem)]"
         } ${valueTone}`}
       >
-        {value}
+        <CountUp value={value} />
       </p>
       {delta ? (
         <p className={`mt-1 text-xs font-medium tabular-nums ${DELTA_TONE[delta.tone]}`}>

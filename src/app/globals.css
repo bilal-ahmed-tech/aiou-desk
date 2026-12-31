@@ -514,6 +514,118 @@ details[open]::details-content {
   block-size: auto;
 }
 
+/* The line under the open tab slides like the pill does. */
+.chips-underline {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--primary);
+  box-shadow: none;
+}
+
+/* A page eases in; cards lift on hover; figures rise one after another. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-in {
+  animation: page-in 300ms var(--ease-spring) both;
+}
+.lift {
+  transition:
+    transform 300ms var(--ease-spring),
+    box-shadow 300ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgb(15 23 42 / 0.1);
+  }
+}
+.stagger > * {
+  animation: result-in 520ms var(--ease-spring) both;
+}
+.stagger > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.stagger > :nth-child(3) {
+  animation-delay: 120ms;
+}
+.stagger > :nth-child(4) {
+  animation-delay: 180ms;
+}
+.stagger > :nth-child(5) {
+  animation-delay: 240ms;
+}
+.stagger > :nth-child(6) {
+  animation-delay: 300ms;
+}
+
+/* A progress bar grows from the left when it first appears. */
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.bar-grow {
+  transform-origin: left;
+  animation: bar-grow 900ms var(--ease-spring) both;
+}
+
+/* A success tick pops in with a little bounce. */
+@keyframes pop-in {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.pop-in {
+  animation: pop-in 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* A field that has just been marked wrong shakes once. */
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+input[aria-invalid="true"],
+textarea[aria-invalid="true"],
+[role="combobox"][aria-invalid="true"] {
+  animation: shake 320ms ease-in-out;
+}
+
+/* The top bar gets a soft shadow once the page has scrolled (where the browser supports scroll timelines). */
+@keyframes bar-shadow {
+  to {
+    box-shadow: 0 1px 12px rgb(15 23 42 / 0.08);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-shadow {
+    animation: bar-shadow linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 48px;
+  }
+}
+
 /* Windows high contrast: keep borders and focus visible. */
 @media (forced-colors: active) {
   :focus-visible {
