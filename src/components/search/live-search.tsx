@@ -70,7 +70,13 @@ export function LiveSearch({
   };
 
   return (
-    <div role="search" className={cn("relative max-w-lg", className)}>
+    <div
+      role="search"
+      className={cn(
+        "relative max-w-lg transition-[max-width] duration-500 ease-spring sm:max-w-xs sm:focus-within:max-w-lg sm:has-[input:not(:placeholder-shown)]:max-w-lg",
+        className,
+      )}
+    >
       <label htmlFor={`live-search-${param}`} className="sr-only">
         {label}
       </label>

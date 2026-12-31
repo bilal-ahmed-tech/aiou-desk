@@ -59,12 +59,16 @@ export function NavProgress() {
 /** Dims the results while a new list is on its way, so the old one is not mistaken for the answer. */
 export function PendingFade({ children }: { children: React.ReactNode }) {
   const pending = useNavPending();
+  // New address, new results: the key makes them rise in again instead of just swapping.
+  const key = `${usePathname()}?${useSearchParams().toString()}`;
   return (
     <div
       aria-busy={pending}
       className={`transition-opacity duration-200 ${pending ? "opacity-60 delay-100" : "opacity-100"}`}
     >
-      {children}
+      <div key={key} className="results-in">
+        {children}
+      </div>
     </div>
   );
 }

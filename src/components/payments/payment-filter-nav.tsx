@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SlideIndicator } from "@/components/slide-indicator";
 import { PAYMENT_FILTERS, type PaymentFilter } from "@/lib/payments";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +24,7 @@ export function PaymentFilterNav({ current, q }: { current: PaymentFilter; q: st
       aria-label="Payment status"
       className="chips flex items-center gap-0.5 rounded-md bg-muted p-0.5 text-sm"
     >
+      <SlideIndicator />
       {PAYMENT_FILTERS.map((filter) => (
         <Link
           key={filter}
@@ -30,9 +32,7 @@ export function PaymentFilterNav({ current, q }: { current: PaymentFilter; q: st
           aria-current={filter === current ? "page" : undefined}
           className={cn(
             "rounded-sm px-3 py-1 font-medium transition-colors",
-            filter === current
-              ? "bg-card text-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground",
+            filter === current ? "text-foreground" : "text-muted-foreground hover:text-foreground",
           )}
         >
           {LABELS[filter]}

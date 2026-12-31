@@ -143,7 +143,7 @@ export function TitleSkeleton({ title, hintWidth = "w-48" }: { title: string; hi
 /** Looks like the live search box (same size, icon and words) but does nothing. */
 export function SearchSkeleton({ placeholder }: { placeholder: string }) {
   return (
-    <div aria-hidden="true" className="relative max-w-lg">
+    <div aria-hidden="true" className="relative max-w-lg sm:max-w-xs">
       <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
       <div className="flex h-10 w-full items-center rounded-lg border border-input bg-background pr-10 pl-9 text-sm text-muted-foreground">
         {placeholder}
