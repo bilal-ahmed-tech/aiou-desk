@@ -390,3 +390,11 @@ Node 26 (the current long-term-support line, set in `.nvmrc` and `package.json`;
 - Clicking a link, a filter choice, a month or year picker, or typing in a search box switches on a "page change pending" flag (`src/lib/nav-pending.ts`). Arriving at the new address switches it off (`src/components/nav-progress.tsx`, mounted in the app shell).
 - While it is on: a thin bar runs along the top of the screen, the results on the list pages dim (`PendingFade`), and the filter choice you clicked shows as picked at once while the old one lets go. If the page never arrives, everything resets after 15 seconds.
 - This does not make the server faster; it makes the wait visible so the click never feels ignored.
+
+## Smooth motion for filters and lists
+
+- Segmented switches (filter chips, payment status): a pill (`SlideIndicator`) slides and stretches to the chosen choice with the spring curve, and moves to a clicked choice before the page arrives.
+- New results rise in one after another (`.results-in`, first 14 rows, 28 ms apart) whenever the address changes; the wrapper in `PendingFade` is keyed by the address.
+- List search boxes rest at a compact width on wider screens and widen smoothly when focused or filled.
+- "Details" boxes open and close by growing and shrinking (`details::details-content`, supported in current Chrome, Edge and Safari; other browsers jump as before).
+- All of it is switched off for people who asked for reduced motion (the global rule in `globals.css`).

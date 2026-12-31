@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SlideIndicator } from "@/components/slide-indicator";
 import { ScrollActiveIntoView } from "@/components/scroll-active";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +47,7 @@ export function FilterChips({
     <nav aria-label={label} className="max-w-full">
       {showLabel ? <p className="mb-1 text-xs font-medium text-muted-foreground">{label}</p> : null}
       <div className="chips relative flex w-fit max-w-full flex-nowrap items-center gap-0.5 overflow-x-auto rounded-md bg-muted p-0.5 text-sm sm:flex-wrap sm:overflow-visible scroll-x snap-strip">
+        <SlideIndicator />
         {options.map((option) => (
           <Link
             key={option.value}
@@ -53,9 +55,7 @@ export function FilterChips({
             aria-current={option.value === current ? "page" : undefined}
             className={cn(
               "rounded-sm px-3 py-1 font-medium whitespace-nowrap transition-colors",
-              option.value === current
-                ? "bg-card text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground",
+              option.value === current ? "text-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
             {option.label}
