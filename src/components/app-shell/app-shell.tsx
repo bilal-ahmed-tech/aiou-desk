@@ -1,11 +1,12 @@
 "use client";
 
 import { ElasticEdge } from "@/components/elastic-edge";
+import { NavProgress } from "@/components/nav-progress";
 import { Toaster } from "@/components/toaster";
 import { OfflineBanner } from "@/components/app-shell/offline-banner";
 import { CommandPalette, PaletteTrigger } from "@/components/app-shell/command-palette";
 import { DeskSymbol } from "@/components/brand/desk-logo";
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
@@ -108,6 +109,9 @@ export function AppShell({
           <CommandPalette items={items} />
           <OfflineBanner />
           <Toaster />
+        <Suspense fallback={null}>
+          <NavProgress />
+        </Suspense>
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:text-sm focus:shadow-card"

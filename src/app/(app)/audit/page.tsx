@@ -1,3 +1,4 @@
+import { PendingFade } from "@/components/nav-progress";
 import type { Metadata } from "next";
 import { PhoneList, PhoneRow } from "@/components/phone-rows";
 import { redirect } from "next/navigation";
@@ -104,9 +105,11 @@ export default async function AuditPage({
         </Button>
       </form>
 
-      <Suspense fallback={<AuditTableSkeleton />}>
-        <AuditList table={table} order={order} page={page} />
-      </Suspense>
+      <PendingFade>
+        <Suspense fallback={<AuditTableSkeleton />}>
+          <AuditList table={table} order={order} page={page} />
+        </Suspense>
+      </PendingFade>
     </div>
   );
 }

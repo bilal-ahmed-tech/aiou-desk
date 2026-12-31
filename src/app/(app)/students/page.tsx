@@ -1,3 +1,4 @@
+import { PendingFade } from "@/components/nav-progress";
 import type { Metadata } from "next";
 import { PhoneList, PhoneRow } from "@/components/phone-rows";
 import Link from "next/link";
@@ -75,9 +76,11 @@ export default async function StudentsPage({
 
       <LiveSearch label="Search students" placeholder="Name, CNIC or phone" initial={q} />
 
-      <Suspense fallback={<StudentsTableSkeleton />}>
-        <StudentsList q={q} page={page} />
-      </Suspense>
+      <PendingFade>
+        <Suspense fallback={<StudentsTableSkeleton />}>
+          <StudentsList q={q} page={page} />
+        </Suspense>
+      </PendingFade>
     </div>
   );
 }

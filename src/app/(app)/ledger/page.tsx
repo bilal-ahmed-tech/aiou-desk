@@ -1,3 +1,4 @@
+import { PendingFade } from "@/components/nav-progress";
 import type { Metadata } from "next";
 import { cache, Suspense } from "react";
 import { PhoneList, PhoneRow } from "@/components/phone-rows";
@@ -95,15 +96,17 @@ export default async function LedgerPage({
         </div>
       </header>
 
-      <Suspense
-        fallback={
-          <>
-            <LedgerBodySkeleton />
-          </>
-        }
-      >
-        <LedgerBody ask={ask} role={user.role} today={todayInPakistan(now)} />
-      </Suspense>
+      <PendingFade>
+        <Suspense
+          fallback={
+            <>
+              <LedgerBodySkeleton />
+            </>
+          }
+        >
+          <LedgerBody ask={ask} role={user.role} today={todayInPakistan(now)} />
+        </Suspense>
+      </PendingFade>
     </div>
   );
 }

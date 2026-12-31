@@ -1,3 +1,4 @@
+import { PendingFade } from "@/components/nav-progress";
 import { BulkCheck } from "@/components/admission/bulk-check";
 import type { Metadata } from "next";
 import { PhoneList, PhoneRow } from "@/components/phone-rows";
@@ -151,9 +152,11 @@ export default async function AdmissionsPage({ searchParams }: { searchParams: P
         </div>
       </div>
 
-      <Suspense fallback={<AdmissionsTableSkeleton />}>
-        <AdmissionsList ask={ask} owner={user.role === "owner"} filtered={filtered} pageLink={pageLink} />
-      </Suspense>
+      <PendingFade>
+        <Suspense fallback={<AdmissionsTableSkeleton />}>
+          <AdmissionsList ask={ask} owner={user.role === "owner"} filtered={filtered} pageLink={pageLink} />
+        </Suspense>
+      </PendingFade>
     </div>
   );
 }

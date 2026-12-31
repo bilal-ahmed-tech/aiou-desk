@@ -384,3 +384,9 @@ Node 26 (the current long-term-support line, set in `.nvmrc` and `package.json`;
 - A loading page shows everything that never changes for real (titles, hint text, button names, search box words, filter choices, tab names, card titles, row labels, table column titles) and grey only where data goes. Table placeholders use the real row heights, so nothing moves when the data arrives; layout shift measured 0.000 on every page.
 - Shared pieces: `DataTableSkeleton`, `StatTileSkeleton`, `ChipsSkeleton`, `SearchSkeleton`, `TitleSkeleton`, `StatusStripSkeleton` (`components/skeletons.tsx`), the list tables and report body (`components/list-skeletons.tsx`), the student page (`components/students/student-skeleton.tsx`), settings cards (`components/settings/settings-skeletons.tsx`) and the admission page (`components/admission/page-skeletons.tsx`). The page's own inner `Suspense` fallbacks use the same pieces as its loading page.
 - Parts only the owner sees are hidden for assistants with `group-data-[role=owner]/shell:` (the app frame carries `data-role`).
+
+## Instant feedback on filters and page changes
+
+- Clicking a link, a filter choice, a month or year picker, or typing in a search box switches on a "page change pending" flag (`src/lib/nav-pending.ts`). Arriving at the new address switches it off (`src/components/nav-progress.tsx`, mounted in the app shell).
+- While it is on: a thin bar runs along the top of the screen, the results on the list pages dim (`PendingFade`), and the filter choice you clicked shows as picked at once while the old one lets go. If the page never arrives, everything resets after 15 seconds.
+- This does not make the server faster; it makes the wait visible so the click never feels ignored.
