@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useState, useTransition } from "react";
 import { Plus } from "lucide-react";
 import { addTeamMember } from "@/app/(app)/team/actions";
@@ -43,6 +44,7 @@ export function AddMember() {
       const result = await addTeamMember({ fullName, email, password });
       if (result.ok) {
         setOpen(false);
+        toast.success("Team member added.");
         setFullName("");
         setEmail("");
         setPassword("");

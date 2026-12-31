@@ -120,7 +120,7 @@ Agent commission  = Commission - Discount
 
 ## Run it on your computer
 
-Needs Node 22 and pnpm.
+Needs Node 26 and pnpm.
 
 ```bash
 pnpm install

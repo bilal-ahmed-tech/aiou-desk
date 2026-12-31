@@ -1,3 +1,4 @@
+import { SlideIndicator } from "@/components/slide-indicator";
 import { ScrollActiveIntoView } from "@/components/scroll-active";
 import { EducationSection } from "@/components/education/education-section";
 import { PhoneList, PhoneRow } from "@/components/phone-rows";
@@ -13,7 +14,8 @@ import { DocumentActions, DocumentThumb, PhotoPreview } from "@/components/docum
 import { Avatar } from "@/components/media/avatar";
 import { EditStudent } from "@/components/students/edit-student";
 import { getStudentPhotoUrls } from "@/components/students/student-photos";
-import { Block, TableCardSkeleton } from "@/components/skeletons";
+import { TableCardSkeleton } from "@/components/skeletons";
+import { StudentSkeleton } from "@/components/students/student-skeleton";
 import { StatusBadge } from "@/components/status-badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
@@ -98,30 +100,6 @@ export default async function StudentPage({
       <Suspense fallback={<StudentSkeleton />}>
         <StudentContent id={id} tab={tab} owner={user.role === "owner"} />
       </Suspense>
-    </div>
-  );
-}
-
-function StudentSkeleton() {
-  return (
-    <div className="space-y-5" role="status" aria-label="Loading student">
-      <div className="rounded-xl border border-border bg-card p-4 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-4">
-            <Block className="size-14 rounded-full sm:size-16" />
-            <div className="space-y-2">
-              <Block className="h-6 w-48" />
-              <Block className="h-4 w-36" />
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <Block className="h-9 w-24" />
-            <Block className="h-9 w-20" />
-          </div>
-        </div>
-      </div>
-      <Block className="h-10 w-full max-w-xl" />
-      <TableCardSkeleton rows={6} label="Loading student" />
     </div>
   );
 }
@@ -284,7 +262,8 @@ async function StudentContent({ id, tab, owner }: { id: string; tab: TabKey; own
         </div>
 
         {/* Sections of this one student. Plain links, so the address says which one is open. */}
-        <nav aria-label="Student sections" className="relative -mb-4 mt-5 flex gap-0.5 overflow-x-auto sm:-mb-6 sm:gap-1 md:gap-0 lg:gap-1">
+        <nav aria-label="Student sections" className="chips relative -mb-4 mt-5 flex gap-0.5 overflow-x-auto scroll-x snap-strip sm:-mb-6 sm:gap-1 md:gap-0 lg:gap-1">
+          <SlideIndicator variant="underline" />
           {TABS.map((t) => {
             const active = t.key === tab;
             return (
@@ -292,10 +271,8 @@ async function StudentContent({ id, tab, owner }: { id: string; tab: TabKey; own
                 key={t.key}
                 href={t.key === "information" ? `/students/${id}` : `/students/${id}?tab=${t.key}`}
                 aria-current={active ? "page" : undefined}
-                className={`-mb-px shrink-0 border-b-2 px-1.5 py-3 text-center text-[13px] font-medium transition-colors duration-150 ease-out-quint sm:px-3 sm:text-sm md:px-1 md:text-[13px] lg:px-3 lg:text-sm ${
-                  active
-                    ? "border-primary text-foreground"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
+                className={`-mb-px shrink-0 px-1.5 py-3 text-center text-[13px] font-medium transition-colors duration-150 ease-out-quint sm:px-3 sm:text-sm md:px-1 md:text-[13px] lg:px-3 lg:text-sm ${
+                  active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {t.label}

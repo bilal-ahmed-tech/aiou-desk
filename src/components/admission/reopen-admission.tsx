@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useState, useTransition } from "react";
 import { changeStatus } from "@/app/(app)/admissions/[id]/workflow-actions";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,10 @@ export function ReopenAdmission({ admissionId }: { admissionId: string }) {
     setError(null);
     start(async () => {
       const result = await changeStatus({ admissionId, status: "in_process", cancelReason: null, cancelNote: "" });
-      if (result.ok) setOpen(false);
+      if (result.ok) {
+        setOpen(false);
+        toast.success("Admission reopened.");
+      }
       else setError(result.error);
     });
   }

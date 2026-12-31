@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useEffect, useState, useTransition } from "react";
 import {
   removeCredential,
@@ -165,6 +166,7 @@ function SaveCredential({
       const result = await saveCredential({ admissionId, studentId, system, username, password });
       if (result.ok) {
         setOpen(false);
+        toast.success("Login saved.");
         setPassword("");
       } else setError(result.error);
     });

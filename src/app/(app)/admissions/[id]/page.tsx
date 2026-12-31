@@ -44,7 +44,7 @@ export const metadata: Metadata = { title: "Admission" };
  * below it then stay where they are when the section arrives, instead of being pushed down.
  */
 function SectionPlaceholder({ className }: { className: string }) {
-  return <div aria-hidden="true" className={`animate-pulse rounded-xl border border-border bg-muted/60 ${className}`} />;
+  return <div aria-hidden="true" className={`skeleton rounded-xl border border-border bg-muted/60 ${className}`} />;
 }
 
 export default async function AdmissionPage({ params }: { params: Promise<{ id: string }> }) {

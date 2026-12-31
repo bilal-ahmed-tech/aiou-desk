@@ -16,6 +16,10 @@ More). On a computer it is the list on the left.
 If you are signed in but see "This account has no role" or "turned off", the owner has not given you
 access yet or has switched you off. The page says which, and has a **Sign out** button.
 
+## Search and shortcuts
+
+Press **Ctrl K** (**⌘ K** on a Mac), or press the search box at the top, to open one box that finds anything: type a page name to jump to it, or type a name to search students or admissions. Use the up and down arrows to choose and Enter to open. Press **G** and then a letter to go straight to a page without opening the box: D dashboard, N new enrolment, A admissions, S students, P payments, L income and expenses, R reports, T team. The letters do nothing while you are typing in a box.
+
 ## Dashboard
 
 The first page after sign in. It opens on **all months together**. Use the month list to narrow it

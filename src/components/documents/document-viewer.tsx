@@ -11,7 +11,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-export function documentUrl(documentId: string, download = false): string {
+function documentUrl(documentId: string, download = false): string {
   return `/documents/${documentId}/file${download ? "?download=1" : ""}`;
 }
 

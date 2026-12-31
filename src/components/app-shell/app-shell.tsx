@@ -1,7 +1,12 @@
 "use client";
 
+import { ElasticEdge } from "@/components/elastic-edge";
+import { NavProgress } from "@/components/nav-progress";
+import { Toaster } from "@/components/toaster";
+import { OfflineBanner } from "@/components/app-shell/offline-banner";
+import { CommandPalette, PaletteTrigger } from "@/components/app-shell/command-palette";
 import { DeskSymbol } from "@/components/brand/desk-logo";
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
@@ -30,6 +35,8 @@ const NEXT_STATE: Record<SidebarState, { state: SidebarState; label: string }> =
 export interface AppShellProps {
   /** Server-read sidebar state; the cookie keeps SSR and client in sync. */
   initialState: SidebarState;
+  /** Lets the loading placeholders show only the parts this person will really see. */
+  role: string;
   /** Ready nav items, for the topbar's current-page label. */
   items: readonly { href: string; label: string }[];
   /** Phone-only bottom tab bar, and the compact actions in the top bar. */
@@ -70,6 +77,7 @@ function Brand({ rail = false }: { rail?: boolean }) {
  */
 export function AppShell({
   initialState,
+  role,
   items,
   mobileMenu,
   mobileActions,
@@ -96,7 +104,14 @@ export function AppShell({
   return (
     <TooltipProvider>
       <NavCollapsedContext.Provider value={rail}>
-        <div className="min-h-screen bg-background text-foreground">
+        <div data-role={role} className="group/shell min-h-dvh bg-background text-foreground">
+          <ElasticEdge />
+          <CommandPalette items={items} />
+          <OfflineBanner />
+          <Toaster />
+        <Suspense fallback={null}>
+          <NavProgress />
+        </Suspense>
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:text-sm focus:shadow-card"
@@ -105,11 +120,14 @@ export function AppShell({
           </a>
 
           {/* Phone/tablet top bar */}
-          <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-2 border-b border-border bg-card px-3 md:hidden print:hidden">
+          <header className="scroll-shadow sticky top-0 z-40 flex h-14 items-center justify-between gap-2 border-b border-border bg-card px-3 md:hidden print:hidden">
             <div className="flex min-w-0 items-center gap-1">
               <Brand />
             </div>
-            <div className="flex items-center gap-1">{mobileActions}</div>
+            <div className="flex items-center gap-1">
+              <PaletteTrigger compact />
+              {mobileActions}
+            </div>
           </header>
 
           <div className="md:flex md:items-start">
@@ -117,7 +135,7 @@ export function AppShell({
               <aside aria-label="Main menu"
                 className={cn(
                   "print:hidden hidden transition-[width] duration-200 ease-out-quint",
-                  "md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:self-start",
+                  "md:sticky md:top-0 md:flex md:h-dvh md:w-60 md:shrink-0 md:flex-col md:self-start",
                   "md:border-r md:border-sidebar-border md:bg-sidebar md:text-sidebar-foreground",
                   rail && "md:w-16",
                 )}
@@ -133,7 +151,7 @@ export function AppShell({
 
                 {/* Scrolls only when the items genuinely overflow; overflow-x
                     is pinned so a stray wide child cannot raise a phantom bar. */}
-                <div className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-3">{nav}</div>
+                <div className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-2 py-3">{nav}</div>
 
                 {/* Sits below the scroll area, so it never adds a phantom bar. */}
                 {sidebarFooter ? (
@@ -146,7 +164,7 @@ export function AppShell({
 
             <div className="min-w-0 flex-1">
               {/* Desktop topbar: sidebar control + current page, actions right */}
-              <header className="sticky top-0 z-30 hidden h-14 items-center justify-between gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-md md:flex md:px-6 print:hidden">
+              <header className="scroll-shadow sticky top-0 z-30 hidden h-14 items-center justify-between gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-md md:flex md:px-6 print:hidden">
                 <div className="flex min-w-0 items-center gap-3">
                   <Tooltip>
                     <TooltipTrigger
@@ -159,7 +177,7 @@ export function AppShell({
                         />
                       }
                     >
-                      <NextIcon className="size-4" aria-hidden="true" />
+                      <NextIcon className="size-[18px]" aria-hidden="true" />
                     </TooltipTrigger>
                     <TooltipContent side="bottom">{next.label}</TooltipContent>
                   </Tooltip>
@@ -167,7 +185,10 @@ export function AppShell({
                     {current?.label ?? "AIOU Desk"}
                   </span>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">{actions}</div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <PaletteTrigger />
+                  {actions}
+                </div>
               </header>
 
               <main

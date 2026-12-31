@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Search, X } from "lucide-react";
+import { startNav } from "@/lib/nav-pending";
 import { cn } from "@/lib/utils";
 
 /**
@@ -44,6 +45,7 @@ export function LiveSearch({
     else params.set(param, trimmed);
     params.delete("page");
     const query = params.toString();
+    startNav();
     startTransition(() => {
       router.replace(query === "" ? pathname : `${pathname}?${query}`, { scroll: false });
     });
@@ -68,7 +70,13 @@ export function LiveSearch({
   };
 
   return (
-    <div role="search" className={cn("relative max-w-lg", className)}>
+    <div
+      role="search"
+      className={cn(
+        "relative max-w-lg transition-[max-width] duration-500 ease-spring sm:max-w-xs sm:focus-within:max-w-lg sm:has-[input:not(:placeholder-shown)]:max-w-lg",
+        className,
+      )}
+    >
       <label htmlFor={`live-search-${param}`} className="sr-only">
         {label}
       </label>

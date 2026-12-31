@@ -24,7 +24,7 @@ export function levelLabel(level: string): string {
   return EDUCATION_LEVELS.find((l) => l.value === level)?.label ?? level;
 }
 
-export const EARLIEST_YEAR = 1960;
+const EARLIEST_YEAR = 1960;
 
 /** What the person types for one degree. */
 export interface EducationFields {
@@ -209,6 +209,83 @@ export const EDUCATION_BOARDS = [
   "Cambridge or Edexcel",
   "AIOU",
 ] as const;
+
+/** Universities most degree holders studied at. Anything else is typed in. */
+export const EDUCATION_UNIVERSITIES = [
+  "AIOU",
+  "University of the Punjab",
+  "University of Karachi",
+  "University of Peshawar",
+  "University of Sindh",
+  "University of Balochistan",
+  "Bahauddin Zakariya University",
+  "Islamia University of Bahawalpur",
+  "University of Sargodha",
+  "Government College University Lahore",
+  "University of Education",
+  "Virtual University of Pakistan",
+  "Quaid-i-Azam University",
+] as const;
+
+/** Subjects or groups to pick from for each kind of degree. Anything else is typed in. */
+export const EDUCATION_SUBJECTS: Record<EducationLevel, readonly string[]> = {
+  matric: ["Science", "Arts", "General", "Computer Science", "Biology", "Commerce", "Technical", "Humanities"],
+  intermediate: [
+    "FSc Pre-Medical",
+    "FSc Pre-Engineering",
+    "FSc Computer Science",
+    "ICS",
+    "FA",
+    "FA General Science",
+    "ICom",
+    "DAE",
+    "Home Economics",
+    "Fine Arts",
+  ],
+  bachelor: [
+    "BA",
+    "BA Honours",
+    "BSc",
+    "BCom",
+    "BBA",
+    "BS Computer Science",
+    "BS Software Engineering",
+    "BS Education",
+    "BEd",
+    "BS Mathematics",
+    "BS English",
+    "BS Islamic Studies",
+    "BS Economics",
+    "BS Psychology",
+    "LLB",
+    "ADP",
+    "ADC",
+  ],
+  master: ["MA", "MSc", "MCom", "MBA", "MEd", "MS", "MPhil", "MSc Computer Science", "MA Education", "MA Islamic Studies", "MA English", "LLM"],
+  diploma: ["DAE", "Diploma", "Certificate", "PTC", "CT", "Short course"],
+  other: [],
+};
+
+/** Which kind of place to offer for a degree: boards for school levels, universities for degrees. */
+export function institutesFor(level: EducationLevel | ""): {
+  label: string;
+  list: readonly string[];
+  placeholder: string;
+  other: string;
+} {
+  if (level === "bachelor" || level === "master") {
+    return { label: "University", list: EDUCATION_UNIVERSITIES, placeholder: "Choose a university", other: "Another university" };
+  }
+  if (level === "diploma" || level === "other") {
+    return {
+      label: "Board or university",
+      list: [...EDUCATION_BOARDS, ...EDUCATION_UNIVERSITIES.filter((u) => !(EDUCATION_BOARDS as readonly string[]).includes(u))],
+      placeholder: "Choose one",
+      other: "Another board or university",
+    };
+  }
+  return { label: "Board", list: EDUCATION_BOARDS, placeholder: "Choose a board", other: "Another board" };
+}
 
 /** Grades and divisions to pick from. A value outside this list is still shown as it was saved. */
 export const EDUCATION_GRADES = [

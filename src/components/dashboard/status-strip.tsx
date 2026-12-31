@@ -68,7 +68,7 @@ function StorageCell({ data, failed }: { data: StorageData | null; failed: boole
         aria-valuetext={`${view.used} of ${view.limit} used, ${view.left} left`}
         className="mt-2.5 h-2 overflow-hidden rounded-full bg-muted"
       >
-        <div className={cn("h-full rounded-full transition-[width] duration-500 ease-out-quint", BAR_COLOUR[view.tone])} style={{ width: `${Math.max(view.percent, view.percent > 0 ? 1 : 0)}%` }} />
+        <div className={cn("bar-grow h-full rounded-full transition-[width] duration-500 ease-out-quint", BAR_COLOUR[view.tone])} style={{ width: `${Math.max(view.percent, view.percent > 0 ? 1 : 0)}%` }} />
       </div>
       <p className="mt-2 text-xs text-muted-foreground tabular-nums">
         {view.left} left · {data.files} {data.files === 1 ? "file" : "files"} · database {data.database}

@@ -10,7 +10,7 @@ import { MoneyChart } from "@/components/dashboard/money-chart";
 import { MonthSelect } from "@/components/dashboard/month-select";
 import { RecentActivity } from "@/components/dashboard/recent-activity";
 import { SummaryStrip } from "@/components/dashboard/summary-strip";
-import { Block } from "@/components/skeletons";
+import { Block, StatusStripSkeleton } from "@/components/skeletons";
 import { buttonVariants } from "@/components/ui/button";
 import { requireActiveUser, type ActiveUser } from "@/lib/auth";
 import { loadActivity } from "@/lib/dashboard-activity";
@@ -88,7 +88,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
       </Suspense>
 
       {owner ? (
-        <Suspense fallback={<div className="h-[118px] rounded-lg border border-border bg-card max-md:h-[220px]" aria-hidden="true" />}>
+        <Suspense fallback={<StatusStripSkeleton />}>
           <StatusStrip />
         </Suspense>
       ) : null}

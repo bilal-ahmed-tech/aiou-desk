@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useState, useTransition } from "react";
 import { updateStudent } from "@/app/(app)/students/[id]/actions";
 import { Field, controlProps } from "@/components/ui/field";
@@ -72,7 +73,10 @@ export function EditStudent({ student, canEditCnic }: { student: EditableStudent
         referralName: form.referralName,
         referralPhone: form.referralPhone,
       });
-      if (result.ok) setOpen(false);
+      if (result.ok) {
+        setOpen(false);
+        toast.success("Student details saved.");
+      }
       else setError(result.error);
     });
   }
@@ -86,7 +90,7 @@ export function EditStudent({ student, canEditCnic }: { student: EditableStudent
       }}
     >
       <DialogTrigger render={<Button variant="outline" />}>Edit details</DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
         <form onSubmit={submit} noValidate className="space-y-5">
           <DialogHeader>
             <DialogTitle>Edit details</DialogTitle>

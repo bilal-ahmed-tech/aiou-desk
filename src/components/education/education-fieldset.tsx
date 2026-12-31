@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   digitsOnly,
-  EDUCATION_BOARDS,
+  EDUCATION_SUBJECTS,
+  institutesFor,
   EDUCATION_GRADES,
   EDUCATION_LEVELS,
   educationYears,
@@ -16,10 +17,6 @@ import {
 } from "@/lib/education";
 
 const OTHER = "__other";
-const BOARD_ITEMS = [
-  ...EDUCATION_BOARDS.map((board) => ({ value: board as string, label: board as string })),
-  { value: OTHER, label: "Another board or university" },
-];
 
 const LEVEL_ITEMS = EDUCATION_LEVELS.map((level) => ({ value: level.value, label: level.label }));
 
@@ -44,7 +41,18 @@ export function EducationFieldset({
   certificate?: ReactNode;
 }) {
   const id = (name: string) => `${idPrefix}-${name}`;
-  const isListedBoard = (EDUCATION_BOARDS as readonly string[]).includes(value.institute);
+  const subjects: readonly string[] = value.level === "" ? [] : EDUCATION_SUBJECTS[value.level];
+  const isListedSubject = subjects.includes(value.degreeName);
+  // A subject that is not in the list stays typed in, even while the box is empty.
+  const [otherSubject, setOtherSubject] = useState(value.degreeName !== "" && !isListedSubject);
+  const subjectChoice = subjects.length === 0 || otherSubject ? OTHER : isListedSubject ? value.degreeName : null;
+  const subjectItems = [...subjects.map((name) => ({ value: name, label: name })), { value: OTHER, label: "Other" }];
+  const places = institutesFor(value.level);
+  const BOARD_ITEMS = [
+    ...places.list.map((board) => ({ value: board, label: board })),
+    { value: OTHER, label: places.other },
+  ];
+  const isListedBoard = places.list.includes(value.institute);
   // Typing a different board stays open even while the box is empty.
   const [otherBoard, setOtherBoard] = useState(value.institute !== "" && !isListedBoard);
   const boardChoice = otherBoard ? OTHER : isListedBoard ? value.institute : null;
@@ -63,7 +71,17 @@ export function EducationFieldset({
           items={LEVEL_ITEMS}
           value={value.level}
           onValueChange={(next) => {
-            if (next !== null && isEducationLevel(next)) onChange({ level: next });
+            if (next === null || !isEducationLevel(next) || next === value.level) return;
+            // The lists differ per kind of degree, so a choice made for another kind is cleared.
+            const keepSubject = EDUCATION_SUBJECTS[next].includes(value.degreeName);
+            const keepPlace = institutesFor(next).list.includes(value.institute);
+            if (!keepSubject) setOtherSubject(false);
+            if (!keepPlace) setOtherBoard(false);
+            onChange({
+              level: next,
+              degreeName: keepSubject || otherSubject ? value.degreeName : "",
+              institute: keepPlace || otherBoard ? value.institute : "",
+            });
           }}
         >
           <SelectTrigger {...controlProps(id("level"), errors.level, true)} className="w-full">
@@ -78,18 +96,50 @@ export function EducationFieldset({
           </SelectContent>
         </Select>
       </Field>
-      <Field label="Subject or group" htmlFor={id("degreeName")} optional error={errors.degreeName}>
-        <Input
-          {...controlProps(id("degreeName"), errors.degreeName)}
-          autoComplete="off"
-          maxLength={80}
-          placeholder="For example: FSc Pre-Engineering"
-          value={value.degreeName}
-          onChange={(event) => onChange({ degreeName: event.target.value })}
-        />
+      <Field label="Subject or group" htmlFor={id(subjects.length === 0 || otherSubject ? "degreeName" : "subject")} optional error={errors.degreeName}>
+        <div className="grid gap-2">
+          {subjects.length > 0 ? (
+            <Select
+              items={subjectItems}
+              value={subjectChoice}
+              onValueChange={(next) => {
+                if (next === null) return;
+                if (next === OTHER) {
+                  setOtherSubject(true);
+                  onChange({ degreeName: "" });
+                } else {
+                  setOtherSubject(false);
+                  onChange({ degreeName: next });
+                }
+              }}
+            >
+              <SelectTrigger {...controlProps(id("subject"), otherSubject ? undefined : errors.degreeName)} className="w-full">
+                <SelectValue placeholder="Choose one" />
+              </SelectTrigger>
+              <SelectContent>
+                {subjectItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : null}
+          {subjects.length === 0 || otherSubject ? (
+            <Input
+              {...controlProps(id("degreeName"), errors.degreeName)}
+              aria-label="Name of the subject or group"
+              autoComplete="off"
+              maxLength={80}
+              placeholder="For example: FSc Pre-Engineering"
+              value={value.degreeName}
+              onChange={(event) => onChange({ degreeName: event.target.value })}
+            />
+          ) : null}
+        </div>
       </Field>
       <Field
-        label="Board or university"
+        label={places.label}
         htmlFor={id(otherBoard ? "board" : "institute")}
         required
         error={errors.institute}
@@ -114,7 +164,7 @@ export function EducationFieldset({
               {...controlProps(id(otherBoard ? "board" : "institute"), otherBoard ? undefined : errors.institute, true)}
               className="w-full"
             >
-              <SelectValue placeholder="Choose a board" />
+              <SelectValue placeholder={places.placeholder} />
             </SelectTrigger>
             <SelectContent>
               {BOARD_ITEMS.map((board) => (
@@ -127,7 +177,7 @@ export function EducationFieldset({
           {otherBoard ? (
             <Input
               {...controlProps(id("institute"), errors.institute, true)}
-              aria-label="Name of the board or university"
+              aria-label={`Name of the ${places.label.toLowerCase()}`}
               autoComplete="off"
               maxLength={120}
               placeholder="For example: University of the Punjab"

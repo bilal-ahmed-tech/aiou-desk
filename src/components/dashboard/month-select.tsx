@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { startNav } from "@/lib/nav-pending";
 import {
   Select,
   SelectContent,
@@ -11,7 +12,7 @@ import {
 import { formatMonth, shiftMonth } from "@/lib/months";
 
 /** Filter to one month, or show all months. The month goes in the address, so it can be bookmarked. */
-export const ALL_MONTHS = "all";
+const ALL_MONTHS = "all";
 
 export function MonthSelect({
   monthKey,
@@ -49,6 +50,7 @@ export function MonthSelect({
       value={monthKey ?? ALL_MONTHS}
       onValueChange={(value) => {
         if (value === null) return;
+        startNav();
         router.push(value === ALL_MONTHS ? basePath : `${basePath}?month=${value}`);
       }}
     >

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { startNav } from "@/lib/nav-pending";
 import {
   Select,
   SelectContent,
@@ -44,6 +45,7 @@ export function LedgerMonthSelect({
       value={monthKey ?? "all"}
       onValueChange={(value) => {
         if (value === null) return;
+        startNav();
         router.push(value === "all" ? "/ledger?month=all" : `/ledger?month=${value}`);
       }}
     >

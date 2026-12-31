@@ -145,7 +145,7 @@ export function parseMoney(text: string): number | null {
 }
 
 /** The number of semesters, or null when it is empty or not between 1 and 12. */
-export function parseSemesterCount(text: string): number | null {
+function parseSemesterCount(text: string): number | null {
   const value = parseMoney(text);
   return value !== null && value >= 1 && value <= 12 ? value : null;
 }
@@ -263,7 +263,7 @@ export function filledEducation(state: FormState): EducationDraft[] {
 }
 
 /** Errors for the degrees, keyed "education.<number>.<field>" so each box can show its own. */
-export function validateEducation(state: FormState, thisYear: number = new Date().getFullYear()): Errors {
+function validateEducation(state: FormState, thisYear: number = new Date().getFullYear()): Errors {
   const errors: Errors = {};
   state.education.forEach((entry, index) => {
     if (isBlankEducation(entry)) return;
@@ -377,7 +377,7 @@ export function suggestionFor(
   return found;
 }
 
-export function discountOf(state: FormState): Discount | null {
+function discountOf(state: FormState): Discount | null {
   if (state.discountType === "") return null;
   const value = parseMoney(state.discountValue);
   return value === null || value < 1 ? null : { type: state.discountType, value };

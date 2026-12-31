@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useState, useTransition } from "react";
 import { updateDiscount, updateFee } from "@/app/(app)/admissions/[id]/fee-actions";
 import { Field, MONEY_INPUT, controlProps } from "@/components/ui/field";
@@ -39,7 +40,10 @@ export function EditFee({
     setError(null);
     start(async () => {
       const result = await updateFee({ admissionId, feeItemId, studentFee: amount });
-      if (result.ok) setOpen(false);
+      if (result.ok) {
+        setOpen(false);
+        toast.success("Fee updated.");
+      }
       else setError(result.error);
     });
   }
@@ -90,7 +94,10 @@ export function EditDiscount({
     setError(null);
     start(async () => {
       const result = await updateDiscount({ admissionId, type: kind, value: parsed });
-      if (result.ok) setOpen(false);
+      if (result.ok) {
+        setOpen(false);
+        toast.success("Discount updated.");
+      }
       else setError(result.error);
     });
   }

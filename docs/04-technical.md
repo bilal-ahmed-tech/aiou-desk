@@ -12,7 +12,7 @@ For whoever builds or looks after the software. Plain wording on purpose.
 | PDF              | @react-pdf/renderer for the Reports PDF                                   | 4.9                               |
 | Forms and checks | zod                                                                       | 4                                 |
 | Tests            | Vitest, Playwright, axe                                                   | 5, 1.65, 4.14                     |
-| Runtime          | Node 22 (pinned in `.nvmrc` and `package.json`), pnpm 10                  |                                   |
+| Runtime          | Node 26 (pinned in `.nvmrc` and `package.json`), pnpm 10                  |                                   |
 
 Next.js 16 differs from older versions. Before changing routing, caching or the proxy, read the
 guide in `node_modules/next/dist/docs/` (the repo's `AGENTS.md` says the same).
@@ -344,3 +344,68 @@ commission?" once per row. They now ask once per query by writing `(select priva
 columns and rows are identical. Measured on the dev database with 800 admissions (owner): AIOU fees list 186 ms to
 12 ms, admissions list 193 ms to 25 ms. Assistants were already fast and are unchanged. The balances list
 (`attention_balances`, about 109 ms at 800) is not changed yet.
+
+## Spring and elastic edge
+
+`--ease-spring` (in `globals.css`) is a spring curve that goes a little past its end and settles. Dialogs and the phone bottom sheet open with it; menus keep the plain ease so they do not wobble. `src/components/elastic-edge.tsx` lets the page give a little (up to 56 px, with growing resistance) when a mouse or trackpad pushes past the top or bottom, then springs back. It only runs with a fine pointer and normal motion settings; phones already do this natively. Sideways scrollers (tables, filter chips, student tabs) use `scroll-x` so reaching their end never swipes the page back, and tab strips also use `snap-strip`.
+
+## Search and shortcuts (command palette)
+
+`src/components/app-shell/command-palette.tsx` holds the Ctrl K / ⌘ K palette and the G then letter shortcuts. It gets the pages the person may open from the same list as the menu, so an assistant never sees owner pages. Typing turns into "Find students" and "Find admissions" links using the `q` parameter those pages already read. The list has a fixed height so the box never resizes while typing. The header buttons open it with a window event, so there is one palette per page. Letter shortcuts are ignored in text boxes, with Ctrl, ⌘ or Alt held, and while any dialog is open.
+
+## Phone menu, icons and offline notice
+
+The phone "More" sheet lists one item per row (icon, label, arrow) so a long label never wraps; labels are kept on one line and cut with an ellipsis only if the screen is narrower than 280 px. Every page in the menu has its own icon in `NAV_ICONS` (`nav-link.tsx`); the dot is only a fallback for a page added later. `offline-banner.tsx` floats a notice over the page while the browser reports no connection and removes it when the connection returns; it never moves the page.
+
+## Versions
+
+Node 26 (the current long-term-support line, set in `.nvmrc` and `package.json`; Vercel runs it too). TypeScript stays on 6.0 on purpose: version 7 builds the app fine, but `typescript-eslint` does not support it yet, which would break linting. Move to 7 once typescript-eslint says it supports it. The Supabase packages (`@supabase/supabase-js`, `@supabase/ssr`, the `supabase` command line tool) were deliberately left as they were.
+
+## Messages (toasts) and final polish
+
+- `src/lib/toast.ts` holds a small store: `toast.success`, `toast.error`, `toast.info`. Same message twice shows once; at most three show at once. `src/components/toaster.tsx` draws them (mounted in the app shell, inside a labelled "Messages" region).
+- Success and info messages close after 5 seconds (paused on hover or focus). Errors stay until closed. On a phone they sit above the bottom menu; on a wide screen, bottom right.
+- Save actions (student, education, team, fees, refunds, documents, ledger, payments, objections, status) show a short success message. The offline notice shows "You are back online." when the connection returns.
+- Base styles added: `scroll-padding-top` so the sticky header never covers a focused item, `text-wrap: balance` on headings and `pretty` on paragraphs, `text-size-adjust`, a 44 px touch area for buttons and tabs on touch screens (look unchanged), and high contrast (`forced-colors`) focus and border rules.
+
+- New page starts at the top: `<html>` has `data-scroll-behavior="smooth"`, so Next.js jumps to the top on navigation instead of gliding (a glide got cut short by the page loading and left the page partway down).
+- With a mouse or trackpad the browser's own page bounce is switched off (`overscroll-behavior-y: none`), so the sidebar and logo stay still; only the content springs. The sidebar list does not pass its scroll on to the page, and the sidebar uses `h-dvh`.
+
+- Found by searching for common scroll and layout bugs: `scrollbar-gutter: stable` on `<html>` (a dialog locking the page no longer nudges it sideways), `min-h-dvh` and `dvh` heights instead of `vh` (phone browser bars), and the phone menu sheet no longer passes scroll to the page. The gutter made a few narrow spots tight, so the admission details stack label over value below 360 px, the review rows can shrink and wrap, and the district placeholder is shorter.
+
+## Education lists and loading placeholders
+
+- A degree's "Subject or group" is a pick list per kind of degree (`EDUCATION_SUBJECTS`: Matric groups, FSc and FA groups, BA/BSc/BS and so on, Master degrees, Diploma kinds) with an "Other" choice that opens a typing box. "Board or university" follows the kind: boards for Matric and Intermediate, universities for Bachelor and Master, both for Diploma. Changing the kind clears a choice that does not belong to the new list. What is saved is still plain text, so no database change.
+- The dashboard loading page now mirrors the real page: title, buttons, storage and backup strip, money row, chart and lists, with the owner-only parts hidden for staff (the app frame carries `data-role`). The strip has its own placeholder (`StatusStripSkeleton`), so the backup status no longer pops in. All grey blocks use the same `bg-muted` colour.
+
+## Loading placeholders (skeletons)
+
+- Every grey block shimmers: a light band sweeps across (`.skeleton` in `globals.css`; still when the person asked for less motion).
+- A loading page shows everything that never changes for real (titles, hint text, button names, search box words, filter choices, tab names, card titles, row labels, table column titles) and grey only where data goes. Table placeholders use the real row heights, so nothing moves when the data arrives; layout shift measured 0.000 on every page.
+- Shared pieces: `DataTableSkeleton`, `StatTileSkeleton`, `ChipsSkeleton`, `SearchSkeleton`, `TitleSkeleton`, `StatusStripSkeleton` (`components/skeletons.tsx`), the list tables and report body (`components/list-skeletons.tsx`), the student page (`components/students/student-skeleton.tsx`), settings cards (`components/settings/settings-skeletons.tsx`) and the admission page (`components/admission/page-skeletons.tsx`). The page's own inner `Suspense` fallbacks use the same pieces as its loading page.
+- Parts only the owner sees are hidden for assistants with `group-data-[role=owner]/shell:` (the app frame carries `data-role`).
+
+## Instant feedback on filters and page changes
+
+- Clicking a link, a filter choice, a month or year picker, or typing in a search box switches on a "page change pending" flag (`src/lib/nav-pending.ts`). Arriving at the new address switches it off (`src/components/nav-progress.tsx`, mounted in the app shell).
+- While it is on: a thin bar runs along the top of the screen, the results on the list pages dim (`PendingFade`), and the filter choice you clicked shows as picked at once while the old one lets go. If the page never arrives, everything resets after 15 seconds.
+- This does not make the server faster; it makes the wait visible so the click never feels ignored.
+
+## Smooth motion for filters and lists
+
+- Segmented switches (filter chips, payment status): a pill (`SlideIndicator`) slides and stretches to the chosen choice with the spring curve, and moves to a clicked choice before the page arrives.
+- New results rise in one after another (`.results-in`, first 14 rows, 28 ms apart) whenever the address changes; the wrapper in `PendingFade` is keyed by the address.
+- List search boxes rest at a compact width on wider screens and widen smoothly when focused or filled.
+- "Details" boxes open and close by growing and shrinking (`details::details-content`, supported in current Chrome, Edge and Safari; other browsers jump as before).
+- All of it is switched off for people who asked for reduced motion (the global rule in `globals.css`).
+
+## Motion set (chosen from published micro-interaction lists)
+
+Kept short (100 to 500 ms), movement only by transform and opacity so nothing shifts, and all of it off for reduced motion:
+- Page eases in on every address change (`app/(app)/template.tsx`, `.page-in`).
+- Figures count to their new value when a month or filter changes (`CountUp`; no count on first load, so no flicker).
+- Stat tiles lift on hover (`.lift`, mouse only); dashboard tiles rise in one after another (`.stagger`).
+- Buttons press down to 97 percent. Storage bar grows from the left. Toast success tick pops in.
+- The line under the open student tab slides between tabs (`SlideIndicator variant="underline"`).
+- A field marked wrong shakes once. The top bar gets a soft shadow after scrolling (scroll timeline, where supported).
+- Already in place: sliding filter pill, results rising in, spring dialogs and sheets, elastic page edge, shimmer placeholders, theme icon turn, top progress bar.

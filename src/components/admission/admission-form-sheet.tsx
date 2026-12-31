@@ -103,7 +103,7 @@ export function AdmissionFormSheet({ form, today }: { form: AdmissionForm; today
         </dl>
 
         <Heading>Education</Heading>
-        <div className="overflow-x-auto" role="region" aria-label="Education details" tabIndex={0}>
+        <div className="overflow-x-auto scroll-x" role="region" aria-label="Education details" tabIndex={0}>
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="text-left text-[10px] tracking-wide text-neutral-600 uppercase">
