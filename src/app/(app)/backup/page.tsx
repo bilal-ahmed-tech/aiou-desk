@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { FileSpreadsheet } from "lucide-react";
 import { ImportForm } from "@/components/backup/import-form";
 import { StorageLimitForm } from "@/components/backup/storage-limit-form";
+import { StatusStripSkeleton } from "@/components/skeletons";
 import { StatusStrip } from "@/components/dashboard/status-strip";
 import { SyncForm } from "@/components/backup/sync-form";
 import { buttonVariants } from "@/components/ui/button";
@@ -39,7 +40,7 @@ export default async function BackupPage() {
         </p>
       </header>
 
-      <Suspense fallback={<div className="h-28 rounded-lg border border-border bg-card" aria-hidden="true" />}>
+      <Suspense fallback={<StatusStripSkeleton />}>
         <StatusStrip />
       </Suspense>
 

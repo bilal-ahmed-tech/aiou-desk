@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useState, useTransition } from "react";
 import { CalendarClock } from "lucide-react";
 import { setFeeDueDate } from "@/app/(app)/admissions/[id]/fee-actions";
@@ -39,7 +40,10 @@ export function FeeDueDate({
     setError(null);
     start(async () => {
       const result = await setFeeDueDate({ admissionId, feeItemId, dueDate: date });
-      if (result.ok) setOpen(false);
+      if (result.ok) {
+        setOpen(false);
+        toast.success("Due date saved.");
+      }
       else setError(result.error);
     });
   }

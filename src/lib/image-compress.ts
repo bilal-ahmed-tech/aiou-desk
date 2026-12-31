@@ -12,9 +12,9 @@
 /** The longest side a stored photo may have, in pixels. Enough to read small print on a CNIC or a screenshot. */
 export const MAX_EDGE = 2000;
 /** WebP quality from 0 to 1. At 0.8 text stays clean and photos look the same to the eye. */
-export const QUALITY = 0.8;
+const QUALITY = 0.8;
 /** Photos smaller than this are already small, so shrinking them gains nothing. */
-export const SKIP_UNDER_BYTES = 150 * 1024;
+const SKIP_UNDER_BYTES = 150 * 1024;
 /** The biggest photo we will try to open. Bigger ones could freeze a phone. */
 export const MAX_INPUT_BYTES = 25 * 1024 * 1024;
 

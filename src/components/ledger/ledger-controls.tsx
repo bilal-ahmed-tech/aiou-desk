@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useState, useTransition } from "react";
 import { Plus } from "lucide-react";
 import { addEntry, voidEntry } from "@/app/(app)/ledger/actions";
@@ -54,6 +55,7 @@ export function AddEntry({ categories, today }: { categories: LedgerCategory[]; 
       const result = await addEntry({ kind, categoryId, amount: value, entryDate: date, note });
       if (result.ok) {
         setOpen(false);
+        toast.success("Entry added.");
         setAmount("");
         setNote("");
       } else setSubmitError(result.error);
@@ -148,7 +150,10 @@ export function VoidEntry({ entryId, label }: { entryId: string; label: string }
     if (reason.trim().length < 3) return setError("Give a reason.");
     start(async () => {
       const result = await voidEntry({ entryId, reason });
-      if (result.ok) setOpen(false);
+      if (result.ok) {
+        setOpen(false);
+        toast.success("Entry cancelled.");
+      }
       else setError(result.error);
     });
   }

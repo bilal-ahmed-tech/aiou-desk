@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useState, useTransition } from "react";
 import { attachPaymentProof, getPaymentProofUrl } from "@/app/(app)/admissions/[id]/proof-actions";
 import { Button } from "@/components/ui/button";
@@ -98,6 +99,7 @@ function AttachProof({
       const result = await attachPaymentProof(data);
       if (result.ok) {
         setOpen(false);
+        toast.success("Payment proof attached.");
         setFileName("");
       } else {
         setError(result.error);

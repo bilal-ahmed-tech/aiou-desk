@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export const STEPS = ["Student", "Programme", "Fees", "Review"] as const;
+const STEPS = ["Student", "Programme", "Fees", "Review"] as const;
 
 /** Shows where the person is. Done steps show a tick, the current step a ring. */
 export function Stepper({ current }: { current: number }) {

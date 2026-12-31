@@ -32,7 +32,7 @@ const MONEY = "text-right font-mono tabular-nums";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3 py-2.5 text-sm sm:grid-cols-[9rem_minmax(0,1fr)]">
+    <div className="grid gap-1 min-[360px]:grid-cols-[7.5rem_minmax(0,1fr)] min-[360px]:gap-3 py-2.5 text-sm sm:grid-cols-[9rem_minmax(0,1fr)]">
       <dt className="text-muted-foreground">{label}</dt>
       <dd className="min-w-0 text-foreground">{children}</dd>
     </div>

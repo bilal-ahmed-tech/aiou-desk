@@ -44,7 +44,7 @@ export const SINGLE_ROW = {
 export const CATEGORY_TABLE = "ledger_categories";
 
 /** Columns that point to a sign-in account. They are cleared when that account no longer exists. */
-export const USER_COLUMNS = ["created_by", "checked_by", "voided_by", "resolved_by", "done_by", "actor_id"];
+const USER_COLUMNS = ["created_by", "checked_by", "voided_by", "resolved_by", "done_by", "actor_id"];
 
 export function cleanRow(row, knownUsers) {
   const out = { ...row };

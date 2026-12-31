@@ -1,34 +1,32 @@
-/** Shown while the enrolment wizard loads. Mirrors the step layout. */
-function Block({ className }: { className: string }) {
-  return (
-    <div aria-hidden="true" className={`animate-pulse rounded-md bg-muted ${className}`} />
-  );
-}
+import { Stepper } from "@/components/enrolment/stepper";
+import { Block } from "@/components/skeletons";
 
+const FIELDS = ["Full name", "Father's name", "CNIC or B-Form", "Phone", "WhatsApp", "Email (optional)", "Referred by (optional)", "Referral phone (optional)"];
+
+/** The enrolment form while it loads: the real title, steps and field names, grey boxes where you type. */
 export default function NewEnrolmentLoading() {
   return (
     <div className="space-y-6" role="status" aria-label="Loading enrolment form">
-      <div className="space-y-2">
-        <Block className="h-7 w-40" />
-        <Block className="h-4 w-72 max-w-full" />
+      <header>
+        <h1 className="text-xl font-semibold tracking-tight">New enrolment</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Add a student and their admission. The student and admission are saved only at the last step.
+        </p>
+      </header>
+      <div aria-hidden="true">
+        <Stepper current={0} />
       </div>
-      <div className="flex items-center gap-2" aria-hidden="true">
-        {Array.from({ length: 4 }, (_, index) => (
-          <div key={index} className="flex flex-1 items-center gap-2 last:flex-none">
-            <Block className="size-7 shrink-0 rounded-full" />
-            <Block className="hidden h-4 w-16 md:block" />
-            {index < 3 ? <Block className="h-px min-w-4 flex-1" /> : null}
-          </div>
-        ))}
-      </div>
-      <div className="rounded-xl border border-border bg-card p-6">
+      <section aria-hidden="true" className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-card sm:p-6">
+        <h2 className="text-base font-semibold tracking-tight">Student</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Block className="h-16" />
-          <Block className="h-16" />
-          <Block className="h-16" />
-          <Block className="h-16" />
+          {FIELDS.map((label) => (
+            <div key={label} className="space-y-1.5">
+              <p className="text-sm font-medium">{label}</p>
+              <Block className="h-9 w-full" />
+            </div>
+          ))}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

@@ -11,6 +11,8 @@
   /* Motion: things arriving slow down gently, things leaving speed up and are quicker. */
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-quad: cubic-bezier(0.11, 0, 0.5, 0);
+  /* A spring: goes a little past the end and settles back. Used where something arrives or is let go. */
+  --ease-spring: linear(0, 0.072, 0.239, 0.441, 0.639, 0.807, 0.935, 1.022, 1.072, 1.092, 1.093, 1.081, 1.063, 1.044, 1.026, 1.012, 1.002, 0.995, 0.992, 0.991, 0.992, 0.993, 0.995, 0.997, 0.998, 0.999, 1);
 
   /* Brand */
   --color-brand-50: #f0f4ff;
@@ -229,6 +231,22 @@
       "cv11",
       "ss01";
     scroll-behavior: smooth;
+    /* A focused or jumped-to element never hides under the sticky header. */
+    scroll-padding-top: 5rem;
+    /* Space for the scrollbar is always kept, so opening a dialog never nudges the page sideways. */
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   /* Anything that can be pressed shows a hand; a disabled control does not. */
@@ -300,6 +318,22 @@
   }
 }
 
+/* The page edge gives a little when pulled past its top or bottom, then springs back (see elastic-edge.tsx). */
+.elastic-release {
+  transition: transform 560ms var(--ease-spring);
+}
+
+/* Sideways scrollers stop at their ends instead of swiping the page back; strips of tabs also settle on an item. */
+.scroll-x {
+  overscroll-behavior-x: contain;
+}
+.snap-strip {
+  scroll-snap-type: x proximity;
+}
+.snap-strip > * {
+  scroll-snap-align: start;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -308,6 +342,299 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* With a mouse or trackpad the browser's own page bounce would drag the fixed sidebar and logo along with it;
+   the content edge spring (elastic-edge) replaces it, and only the content moves. */
+@media (hover: hover) and (pointer: fine) {
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+}
+
+/* Small controls get a 44 px touch area on phones without changing how they look. */
+@layer base {
+@media (pointer: coarse) {
+  button:not([data-slot="no-hit"]),
+  [role="button"],
+  [role="tab"] {
+    position: relative;
+  }
+  button:not([data-slot="no-hit"])::after,
+  [role="tab"]::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+}
+
+/* Loading placeholders: a soft light band sweeps across each grey block. With reduced motion it holds still. */
+@keyframes shimmer {
+  from {
+    background-position: -150% 0;
+  }
+  to {
+    background-position: 250% 0;
+  }
+}
+.skeleton {
+  --shimmer: rgb(255 255 255 / 0.65);
+  background-image: linear-gradient(100deg, transparent 0%, var(--shimmer) 50%, transparent 100%);
+  background-size: 45% 100%;
+  background-repeat: no-repeat;
+  background-position: -150% 0;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+.dark .skeleton {
+  --shimmer: rgb(255 255 255 / 0.07);
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    background-image: none;
+  }
+}
+
+/* The page-change bar at the top: a band that keeps sliding while the next page loads. */
+@keyframes nav-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+.nav-progress-bar {
+  animation: nav-progress 1.1s ease-in-out infinite;
+}
+
+/* Segmented switches: a pill slides behind the chosen choice; the clicked choice gets it at once. */
+.chips {
+  position: relative;
+}
+.chips-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: calc(var(--radius-sm, 0.25rem));
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.1);
+  transition:
+    transform 520ms var(--ease-spring),
+    width 520ms var(--ease-spring),
+    height 520ms var(--ease-spring),
+    opacity 150ms;
+  pointer-events: none;
+}
+.chips > a,
+.chips > span:not(.chips-pill) {
+  position: relative;
+  z-index: 1;
+}
+.chips [data-pending="true"] {
+  color: var(--foreground);
+}
+.chips:has([data-pending="true"]) [aria-current="page"]:not([data-pending="true"]) {
+  color: var(--muted-foreground);
+}
+
+/* New results rise in one after another, like drops settling. */
+@keyframes result-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.results-in :is(tbody > tr, ul > li):nth-child(-n + 14) {
+  animation: result-in 460ms var(--ease-spring) both;
+}
+.results-in :is(tbody > tr, ul > li):nth-child(2) {
+  animation-delay: 28ms;
+}
+.results-in :is(tbody > tr, ul > li):nth-child(3) {
+  animation-delay: 56ms;
+}
+.results-in :is(tbody > tr, ul > li):nth-child(4) {
+  animation-delay: 84ms;
+}
+.results-in :is(tbody > tr, ul > li):nth-child(5) {
+  animation-delay: 112ms;
+}
+.results-in :is(tbody > tr, ul > li):nth-child(6) {
+  animation-delay: 140ms;
+}
+.results-in :is(tbody > tr, ul > li):nth-child(7) {
+  animation-delay: 168ms;
+}
+.results-in :is(tbody > tr, ul > li):nth-child(8) {
+  animation-delay: 196ms;
+}
+.results-in :is(tbody > tr, ul > li):nth-child(9) {
+  animation-delay: 224ms;
+}
+.results-in :is(tbody > tr, ul > li):nth-child(10) {
+  animation-delay: 252ms;
+}
+.results-in :is(tbody > tr, ul > li):nth-child(11) {
+  animation-delay: 280ms;
+}
+.results-in :is(tbody > tr, ul > li):nth-child(12) {
+  animation-delay: 308ms;
+}
+.results-in :is(tbody > tr, ul > li):nth-child(13) {
+  animation-delay: 336ms;
+}
+.results-in :is(tbody > tr, ul > li):nth-child(14) {
+  animation-delay: 364ms;
+}
+
+/* Open and close "details" boxes by growing and shrinking, not jumping. */
+details {
+  interpolate-size: allow-keywords;
+}
+details::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size 420ms var(--ease-spring),
+    content-visibility 420ms allow-discrete;
+}
+details[open]::details-content {
+  block-size: auto;
+}
+
+/* The line under the open tab slides like the pill does. */
+.chips-underline {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--primary);
+  box-shadow: none;
+}
+
+/* A page eases in; cards lift on hover; figures rise one after another. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-in {
+  animation: page-in 300ms var(--ease-spring) both;
+}
+.lift {
+  transition:
+    transform 300ms var(--ease-spring),
+    box-shadow 300ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgb(15 23 42 / 0.1);
+  }
+}
+.stagger > * {
+  animation: result-in 520ms var(--ease-spring) both;
+}
+.stagger > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.stagger > :nth-child(3) {
+  animation-delay: 120ms;
+}
+.stagger > :nth-child(4) {
+  animation-delay: 180ms;
+}
+.stagger > :nth-child(5) {
+  animation-delay: 240ms;
+}
+.stagger > :nth-child(6) {
+  animation-delay: 300ms;
+}
+
+/* A progress bar grows from the left when it first appears. */
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.bar-grow {
+  transform-origin: left;
+  animation: bar-grow 900ms var(--ease-spring) both;
+}
+
+/* A success tick pops in with a little bounce. */
+@keyframes pop-in {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.pop-in {
+  animation: pop-in 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* A field that has just been marked wrong shakes once. */
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+input[aria-invalid="true"],
+textarea[aria-invalid="true"],
+[role="combobox"][aria-invalid="true"] {
+  animation: shake 320ms ease-in-out;
+}
+
+/* The top bar gets a soft shadow once the page has scrolled (where the browser supports scroll timelines). */
+@keyframes bar-shadow {
+  to {
+    box-shadow: 0 1px 12px rgb(15 23 42 / 0.08);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-shadow {
+    animation: bar-shadow linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 48px;
+  }
+}
+
+/* Windows high contrast: keep borders and focus visible. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  button,
+  [role="button"] {
+    border: 1px solid ButtonText;
   }
 }
 
