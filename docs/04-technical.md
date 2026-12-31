@@ -409,3 +409,5 @@ Kept short (100 to 500 ms), movement only by transform and opacity so nothing sh
 - The line under the open student tab slides between tabs (`SlideIndicator variant="underline"`).
 - A field marked wrong shakes once. The top bar gets a soft shadow after scrolling (scroll timeline, where supported).
 - Already in place: sliding filter pill, results rising in, spring dialogs and sheets, elastic page edge, shimmer placeholders, theme icon turn, top progress bar.
+
+- The elastic page edge now runs on a real spring (`elastic-edge.tsx`): the wheel only moves a target, and the content follows it frame by frame (firm while pulling, soft with one small overshoot on the way back). The tail of a trackpad swipe is ignored for a moment after letting go, so it cannot re-trigger a pull.
