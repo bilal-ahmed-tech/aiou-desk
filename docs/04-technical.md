@@ -411,3 +411,5 @@ Kept short (100 to 500 ms), movement only by transform and opacity so nothing sh
 - Already in place: sliding filter pill, results rising in, spring dialogs and sheets, elastic page edge, shimmer placeholders, theme icon turn, top progress bar.
 
 - The elastic page edge now runs on a real spring (`elastic-edge.tsx`): the wheel only moves a target, and the content follows it frame by frame (firm while pulling, soft with one small overshoot on the way back). The tail of a trackpad swipe is ignored for a moment after letting go, so it cannot re-trigger a pull.
+
+- **One loading sequence:** while the app frame resolves, `AppShellSkeleton` shows only the frame (top bar, sidebar) with an empty page area. The page area then shows that route's own `loading.tsx` and nothing else. There is no generic page placeholder and no top level `(app)/loading.tsx` any more (it used to flash a dashboard shaped placeholder before every page). The dashboard's placeholder lives in `dashboard/loading.tsx`.
