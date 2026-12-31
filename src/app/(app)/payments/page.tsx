@@ -1,3 +1,4 @@
+import { PendingFade } from "@/components/nav-progress";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cache, Suspense } from "react";
@@ -84,9 +85,11 @@ export default async function PaymentsPage({
 
       <LiveSearch label="Search payments" placeholder="Student, receipt no or note" initial={q} />
 
-      <Suspense fallback={<PaymentsTableSkeleton />}>
-        <PaymentsList {...query} />
-      </Suspense>
+      <PendingFade>
+        <Suspense fallback={<PaymentsTableSkeleton />}>
+          <PaymentsList {...query} />
+        </Suspense>
+      </PendingFade>
     </div>
   );
 }

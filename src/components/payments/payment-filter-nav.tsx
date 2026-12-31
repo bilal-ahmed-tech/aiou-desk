@@ -21,7 +21,7 @@ export function PaymentFilterNav({ current, q }: { current: PaymentFilter; q: st
   return (
     <nav
       aria-label="Payment status"
-      className="flex items-center gap-0.5 rounded-md bg-muted p-0.5 text-sm"
+      className="chips flex items-center gap-0.5 rounded-md bg-muted p-0.5 text-sm"
     >
       {PAYMENT_FILTERS.map((filter) => (
         <Link

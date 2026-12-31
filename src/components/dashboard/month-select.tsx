@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { startNav } from "@/lib/nav-pending";
 import {
   Select,
   SelectContent,
@@ -49,6 +50,7 @@ export function MonthSelect({
       value={monthKey ?? ALL_MONTHS}
       onValueChange={(value) => {
         if (value === null) return;
+        startNav();
         router.push(value === ALL_MONTHS ? basePath : `${basePath}?month=${value}`);
       }}
     >

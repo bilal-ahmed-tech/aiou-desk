@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { startNav } from "@/lib/nav-pending";
 import {
   Select,
   SelectContent,
@@ -28,6 +29,7 @@ export function YearSelect({
       items={items}
       value={String(year)}
       onValueChange={(value) => {
+        if (value !== null) startNav();
         if (value !== null) router.push(`/reports?year=${value}`);
       }}
     >
