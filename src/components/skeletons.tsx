@@ -46,30 +46,6 @@ export function TableCardSkeleton({ rows = 8, label = "Loading" }: { rows?: numb
 }
 
 /**
- * The whole app frame while the shell resolves: a top bar, a sidebar column
- * and an empty main area. The page itself brings its own placeholder (its loading.tsx),
- * so only one page-shaped placeholder ever shows, never a generic one first.
- */
-export function AppShellSkeleton() {
-  return (
-    <div className="min-h-dvh bg-background" role="status" aria-label="Loading">
-      <div aria-hidden="true" className="h-14 border-b border-border md:hidden" />
-      <div className="md:flex md:items-start">
-        <div className="hidden w-60 shrink-0 flex-col gap-4 border-r border-border p-4 md:flex">
-          <Block className="h-8 w-32" />
-          <NavSkeleton />
-          <div className="mt-auto space-y-3">
-            <Block className="h-16 w-full" />
-            <Block className="h-9 w-full" />
-          </div>
-        </div>
-        <div className="min-w-0 flex-1 p-4 md:p-8" />
-      </div>
-    </div>
-  );
-}
-
-/**
  * The storage and backup strip at the top of the owner's dashboard, with the same cells, padding and text
  * lines as the real one, so it swaps in without moving anything.
  */
