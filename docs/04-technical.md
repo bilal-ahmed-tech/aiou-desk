@@ -395,7 +395,7 @@ Node 26 (the current long-term-support line, set in `.nvmrc` and `package.json`;
 
 - Segmented switches (filter chips, payment status): a pill (`SlideIndicator`) slides and stretches to the chosen choice with the spring curve, and moves to a clicked choice before the page arrives.
 - New results rise in one after another (`.results-in`, first 14 rows, 28 ms apart) whenever the address changes; the wrapper in `PendingFade` is keyed by the address.
-- List search boxes rest at a compact width on wider screens and widen smoothly when focused or filled.
+- List search boxes fill the full width of the page content on every list page (they used to rest compact and widen on focus; that was dropped because it looked unfinished next to full-width tables and filters).
 - "Details" boxes open and close by growing and shrinking (`details::details-content`, supported in current Chrome, Edge and Safari; other browsers jump as before).
 - All of it is switched off for people who asked for reduced motion (the global rule in `globals.css`).
 

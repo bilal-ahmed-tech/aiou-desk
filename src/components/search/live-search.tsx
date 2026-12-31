@@ -73,7 +73,7 @@ export function LiveSearch({
     <div
       role="search"
       className={cn(
-        "relative max-w-lg transition-[max-width] duration-500 ease-spring sm:max-w-xs sm:focus-within:max-w-lg sm:has-[input:not(:placeholder-shown)]:max-w-lg",
+        "relative w-full",
         className,
       )}
     >
