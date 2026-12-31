@@ -8,7 +8,6 @@ import { MobileMenu } from "@/components/app-shell/mobile-menu";
 import { SidebarUser, UserMenu } from "@/components/app-shell/user-menu";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import {
-  MainSkeleton,
   NavSkeleton,
   SidebarUserSkeleton,
   UserMenuSkeleton,
@@ -65,7 +64,7 @@ export async function AuthenticatedShell({ children }: { children: React.ReactNo
         </Suspense>
       }
     >
-      <Suspense fallback={<MainSkeleton />}>{children}</Suspense>
+      {children}
     </AppShell>
   );
 }

@@ -31,34 +31,6 @@ export function SidebarUserSkeleton() {
   return <Block className="h-[76px] w-full" />;
 }
 
-/**
- * A page-shaped placeholder: a title row, a strip of figures, then two wide
- * panels — close to what the dashboard and the list pages render.
- */
-export function MainSkeleton() {
-  return (
-    <div className="space-y-6" role="status" aria-label="Loading page">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-2">
-          <Block className="h-6 w-44" />
-          <Block className="h-4 w-72 max-w-full" />
-        </div>
-        <Block className="h-9 w-32" />
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Block className="h-20" />
-        <Block className="h-20" />
-        <Block className="h-20" />
-        <Block className="h-20" />
-      </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Block className="h-64" />
-        <Block className="h-64" />
-      </div>
-    </div>
-  );
-}
-
 /** A card holding a few grey rows, shaped like the tables on list pages. */
 export function TableCardSkeleton({ rows = 8, label = "Loading" }: { rows?: number; label?: string }) {
   return (
@@ -75,7 +47,8 @@ export function TableCardSkeleton({ rows = 8, label = "Loading" }: { rows?: numb
 
 /**
  * The whole app frame while the shell resolves: a top bar, a sidebar column
- * and a page-shaped main area — so the layout never jumps when it lands.
+ * and an empty main area. The page itself brings its own placeholder (its loading.tsx),
+ * so only one page-shaped placeholder ever shows, never a generic one first.
  */
 export function AppShellSkeleton() {
   return (
@@ -90,9 +63,7 @@ export function AppShellSkeleton() {
             <Block className="h-9 w-full" />
           </div>
         </div>
-        <div className="min-w-0 flex-1 p-4 md:p-8">
-          <MainSkeleton />
-        </div>
+        <div className="min-w-0 flex-1 p-4 md:p-8" />
       </div>
     </div>
   );
