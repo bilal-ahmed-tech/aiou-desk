@@ -377,3 +377,10 @@ Node 26 (the current long-term-support line, set in `.nvmrc` and `package.json`;
 
 - A degree's "Subject or group" is a pick list per kind of degree (`EDUCATION_SUBJECTS`: Matric groups, FSc and FA groups, BA/BSc/BS and so on, Master degrees, Diploma kinds) with an "Other" choice that opens a typing box. "Board or university" follows the kind: boards for Matric and Intermediate, universities for Bachelor and Master, both for Diploma. Changing the kind clears a choice that does not belong to the new list. What is saved is still plain text, so no database change.
 - The dashboard loading page now mirrors the real page: title, buttons, storage and backup strip, money row, chart and lists, with the owner-only parts hidden for staff (the app frame carries `data-role`). The strip has its own placeholder (`StatusStripSkeleton`), so the backup status no longer pops in. All grey blocks use the same `bg-muted` colour.
+
+## Loading placeholders (skeletons)
+
+- Every grey block shimmers: a light band sweeps across (`.skeleton` in `globals.css`; still when the person asked for less motion).
+- A loading page shows everything that never changes for real (titles, hint text, button names, search box words, filter choices, tab names, card titles, row labels, table column titles) and grey only where data goes. Table placeholders use the real row heights, so nothing moves when the data arrives; layout shift measured 0.000 on every page.
+- Shared pieces: `DataTableSkeleton`, `StatTileSkeleton`, `ChipsSkeleton`, `SearchSkeleton`, `TitleSkeleton`, `StatusStripSkeleton` (`components/skeletons.tsx`), the list tables and report body (`components/list-skeletons.tsx`), the student page (`components/students/student-skeleton.tsx`), settings cards (`components/settings/settings-skeletons.tsx`) and the admission page (`components/admission/page-skeletons.tsx`). The page's own inner `Suspense` fallbacks use the same pieces as its loading page.
+- Parts only the owner sees are hidden for assistants with `group-data-[role=owner]/shell:` (the app frame carries `data-role`).

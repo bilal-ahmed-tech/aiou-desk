@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/empty-state";
 import { DownloadButton } from "@/components/reports/download-button";
 import { PrintButton } from "@/components/reports/print-button";
 import { YearSelect } from "@/components/reports/year-select";
-import { Block, TableCardSkeleton } from "@/components/skeletons";
+import { ReportsBodySkeleton } from "@/components/list-skeletons";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -90,18 +90,7 @@ export default async function ReportsPage({
       {/* One boundary for all three blocks: they arrive within a few milliseconds of each other, and
           separate ones made the lower blocks hop when the first one landed. */}
       <Suspense
-        fallback={
-          <div className="space-y-6">
-            <div className="space-y-3">
-              <Block className="h-5 w-32" />
-              <TableCardSkeleton rows={10} label="Loading the month by month figures" />
-            </div>
-            <div className="space-y-3">
-              <Block className="h-5 w-44" />
-              <TableCardSkeleton rows={4} label="Loading commission by admission" />
-            </div>
-          </div>
-        }
+        fallback={<ReportsBodySkeleton />}
       >
         <MonthsSection year={year} />
         <CollectionsSection year={year} />

@@ -4,8 +4,8 @@ import { Suspense } from "react";
 import { RecoveryCodes } from "@/components/settings/recovery-codes";
 import { SessionDates } from "@/components/settings/session-dates";
 import { TwoStep } from "@/components/settings/two-step";
+import { DeadlineSettingsSkeleton, GeneralSettingsSkeleton, SecuritySettingsSkeleton } from "@/components/settings/settings-skeletons";
 import { SettingsForm } from "@/components/settings/settings-form";
-import { Block } from "@/components/skeletons";
 import { requireActiveUser } from "@/lib/auth";
 import { listSessions } from "@/lib/sessions";
 import { createClient } from "@/lib/supabase/server";
@@ -23,13 +23,13 @@ export default async function SettingsPage() {
         <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
         <p className="mt-1 text-sm text-muted-foreground">Only the owner can see this page.</p>
       </header>
-      <Suspense fallback={<Block className="h-80 rounded-lg" />}>
+      <Suspense fallback={<GeneralSettingsSkeleton />}>
         <GeneralSettings userId={user.id} />
       </Suspense>
-      <Suspense fallback={<Block className="h-64 rounded-lg" />}>
+      <Suspense fallback={<DeadlineSettingsSkeleton />}>
         <DeadlineSettings />
       </Suspense>
-      <Suspense fallback={<Block className="h-28 rounded-lg" />}>
+      <Suspense fallback={<SecuritySettingsSkeleton />}>
         <SecuritySettings />
       </Suspense>
     </div>

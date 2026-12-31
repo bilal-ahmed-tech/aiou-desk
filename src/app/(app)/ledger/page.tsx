@@ -10,7 +10,8 @@ import { FilterChips } from "@/components/search/filter-chips";
 import { LiveSearch } from "@/components/search/live-search";
 import { Pagination } from "@/components/search/pagination";
 import { StatTile } from "@/components/dashboard/stat-tile";
-import { Block, TableCardSkeleton } from "@/components/skeletons";
+import { Block } from "@/components/skeletons";
+import { LedgerBodySkeleton } from "@/components/list-skeletons";
 import {
   Table,
   TableBody,
@@ -97,12 +98,7 @@ export default async function LedgerPage({
       <Suspense
         fallback={
           <>
-            <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
-              <Block className="h-20" />
-              <Block className="h-20" />
-              <Block className="h-20 max-[379px]:hidden lg:block" />
-            </div>
-            <TableCardSkeleton rows={8} label="Loading entries" />
+            <LedgerBodySkeleton />
           </>
         }
       >

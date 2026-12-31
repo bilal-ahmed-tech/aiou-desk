@@ -13,7 +13,8 @@ import { DocumentActions, DocumentThumb, PhotoPreview } from "@/components/docum
 import { Avatar } from "@/components/media/avatar";
 import { EditStudent } from "@/components/students/edit-student";
 import { getStudentPhotoUrls } from "@/components/students/student-photos";
-import { Block, TableCardSkeleton } from "@/components/skeletons";
+import { TableCardSkeleton } from "@/components/skeletons";
+import { StudentSkeleton } from "@/components/students/student-skeleton";
 import { StatusBadge } from "@/components/status-badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
@@ -98,30 +99,6 @@ export default async function StudentPage({
       <Suspense fallback={<StudentSkeleton />}>
         <StudentContent id={id} tab={tab} owner={user.role === "owner"} />
       </Suspense>
-    </div>
-  );
-}
-
-function StudentSkeleton() {
-  return (
-    <div className="space-y-5" role="status" aria-label="Loading student">
-      <div className="rounded-xl border border-border bg-card p-4 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-4">
-            <Block className="size-14 rounded-full sm:size-16" />
-            <div className="space-y-2">
-              <Block className="h-6 w-48" />
-              <Block className="h-4 w-36" />
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <Block className="h-9 w-24" />
-            <Block className="h-9 w-20" />
-          </div>
-        </div>
-      </div>
-      <Block className="h-10 w-full max-w-xl" />
-      <TableCardSkeleton rows={6} label="Loading student" />
     </div>
   );
 }

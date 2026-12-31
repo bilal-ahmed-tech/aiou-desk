@@ -7,7 +7,8 @@ import { Pagination } from "@/components/search/pagination";
 import { EmptyState } from "@/components/empty-state";
 import { LiveSearch } from "@/components/search/live-search";
 import { PaymentFilterNav } from "@/components/payments/payment-filter-nav";
-import { InlineBlock, TableCardSkeleton } from "@/components/skeletons";
+import { InlineBlock } from "@/components/skeletons";
+import { PaymentsTableSkeleton } from "@/components/list-skeletons";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -83,7 +84,7 @@ export default async function PaymentsPage({
 
       <LiveSearch label="Search payments" placeholder="Student, receipt no or note" initial={q} />
 
-      <Suspense fallback={<TableCardSkeleton rows={10} label="Loading payments" />}>
+      <Suspense fallback={<PaymentsTableSkeleton />}>
         <PaymentsList {...query} />
       </Suspense>
     </div>
