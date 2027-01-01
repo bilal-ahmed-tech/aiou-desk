@@ -33,6 +33,10 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
     setMessage(null);
     const days = Number(form.noNewsDays);
     if (!Number.isInteger(days)) return setMessage({ ok: false, text: "Enter the number of days." });
+    
+    // Optimistic feedback
+    setMessage({ ok: true, text: "Saving..." });
+    
     start(async () => {
       const result = await saveSettings({
         profileName: form.profileName,
