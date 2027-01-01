@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { InlineStatus } from "@/components/ui/alert";
 import { saveSettings } from "@/app/(app)/settings/actions";
 import { Field } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
@@ -77,21 +77,7 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
           Save settings
         </Button>
         {message ? (
-          <p
-            role={message.ok ? "status" : "alert"}
-            className={`flex items-center gap-1.5 text-sm ${
-              message.ok
-                ? "text-success-700 dark:text-success-300"
-                : "text-danger-700 dark:text-danger-300"
-            }`}
-          >
-            {message.ok ? (
-              <CheckCircle2 aria-hidden="true" className="size-4" />
-            ) : (
-              <XCircle aria-hidden="true" className="size-4" />
-            )}
-            {message.text}
-          </p>
+          <InlineStatus ok={message.ok}>{message.text}</InlineStatus>
         ) : null}
       </div>
     </form>

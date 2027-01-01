@@ -1,4 +1,4 @@
-import { CircleCheck, Info, TriangleAlert, type LucideIcon } from "lucide-react";
+import { CircleCheck, CircleX, Info, TriangleAlert, type LucideIcon } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
 import { cn } from "@/lib/utils";
@@ -61,5 +61,32 @@ export function InlineError({
       className={cn(size === "xs" ? "text-xs" : "text-sm", "text-danger-700 dark:text-danger-300", className)}
       {...props}
     />
+  );
+}
+
+/**
+ * The one-line result of a save, shown beside its button: a tick and green text when it worked, a cross and red
+ * text when it did not. Use InlineError for an error with no success state.
+ */
+export function InlineStatus({
+  ok,
+  className,
+  children,
+  ...props
+}: Omit<React.ComponentProps<"p">, "role"> & { ok: boolean }) {
+  const Icon = ok ? CircleCheck : CircleX;
+  return (
+    <p
+      role={ok ? "status" : "alert"}
+      className={cn(
+        "flex items-center gap-1.5 text-sm",
+        ok ? "text-success-700 dark:text-success-300" : "text-danger-700 dark:text-danger-300",
+        className,
+      )}
+      {...props}
+    >
+      <Icon aria-hidden="true" className="size-4 shrink-0" />
+      <span>{children}</span>
+    </p>
   );
 }

@@ -254,7 +254,7 @@ export function FileDropzone({
       ) : null}
 
       {saving !== null && error === null ? (
-        <p role="status" className="text-xs text-success-700 dark:text-success-300">
+        <p role="status" className="text-xs text-muted-foreground">
           {saving}
         </p>
       ) : null}
