@@ -3,5 +3,5 @@ import { cn } from "@/lib/utils";
 
 /** The one spinning loader symbol: on buttons, in the search box, while a file uploads. */
 export function Spinner({ className }: { className?: string }) {
-  return <Loader2 aria-hidden="true" className={cn("size-4 animate-spin", className)} />;
+  return <Loader2 aria-hidden="true" className={cn("size-4 spin-smooth", className)} />;
 }
