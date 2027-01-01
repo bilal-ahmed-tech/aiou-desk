@@ -1,5 +1,6 @@
 "use client";
 
+import { Label } from "@/components/ui/label";
 import { useState, useTransition } from "react";
 import { addCategory, renameCategory, setCategoryActive } from "@/app/(app)/ledger/actions";
 import { categoryNameError, cleanCategoryName } from "@/components/ledger/category-utils";
@@ -134,10 +135,10 @@ function AddCategoryForm() {
   return (
     <form onSubmit={submit} noValidate className="flex flex-wrap items-end gap-2 border-b border-border px-4 py-3">
       <div className="space-y-1.5">
-        <label htmlFor="new-category-kind" className="block text-sm font-medium">
+        <Label htmlFor="new-category-kind">
           Type
           <RequiredMark />
-        </label>
+        </Label>
         <Select
           items={KIND_ITEMS}
           value={kind}
@@ -158,10 +159,10 @@ function AddCategoryForm() {
         </Select>
       </div>
       <div className="min-w-40 flex-1 space-y-1.5">
-        <label htmlFor="new-category-name" className="block text-sm font-medium">
+        <Label htmlFor="new-category-name">
           Name
           <RequiredMark />
-        </label>
+        </Label>
         <Input
           id="new-category-name"
           value={name}

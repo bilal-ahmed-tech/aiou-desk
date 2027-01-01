@@ -1,5 +1,6 @@
 "use client";
 
+import { Label } from "@/components/ui/label";
 import { useRef, useState, useTransition } from "react";
 import { saveReceiptCopy } from "@/app/(app)/admissions/[id]/receipt/[paymentId]/actions";
 import { AiouLogo } from "@/components/brand/aiou-logo";
@@ -124,7 +125,7 @@ export function ReceiptView({
         </fieldset>
         {showPaidTo ? (
           <div className="space-y-1.5">
-            <label htmlFor="receipt-paid-to" className="text-sm font-medium text-foreground">Name on the Paid to line</label>
+            <Label htmlFor="receipt-paid-to">Name on the Paid to line</Label>
             <Input id="receipt-paid-to" maxLength={80} value={paidTo} onChange={(e) => setPaidTo(e.target.value)} />
           </div>
         ) : null}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Label } from "@/components/ui/label";
 import { useState, useTransition } from "react";
 import { useFlash } from "@/lib/use-flash";
 import { saveStorageLimit } from "@/app/(app)/backup/storage-actions";
@@ -30,9 +31,9 @@ export function StorageLimitForm({ initialGb }: { initialGb: number }) {
   return (
     <form onSubmit={save} className="flex flex-wrap items-end gap-3" noValidate>
       <div className="w-40">
-        <label htmlFor="storage-gb" className="mb-1.5 block text-sm font-medium">
+        <Label htmlFor="storage-gb" className="mb-1.5">
           Storage plan size (GB)
-        </label>
+        </Label>
         <Input
           id="storage-gb"
           inputMode="decimal"

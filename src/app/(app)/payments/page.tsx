@@ -1,6 +1,6 @@
 import { PendingFade } from "@/components/nav-progress";
+import { TextLink } from "@/components/ui/text-link";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { cache, Suspense } from "react";
 import { Paperclip, ReceiptText } from "lucide-react";
 import { PhoneList, PhoneRow } from "@/components/phone-rows";
@@ -129,12 +129,11 @@ async function PaymentsList({ q, filter, page }: Query) {
                 <PhoneRow
                   key={p.paymentId}
                   title={
-                    <Link
+                    <TextLink
                       href={`/admissions/${p.admissionId}`}
-                      className="underline-offset-2 hover:underline focus-visible:underline"
                     >
                       {p.studentName.trim() === "" ? "Unknown student" : p.studentName}
-                    </Link>
+                    </TextLink>
                   }
                   end={
                     <span className={p.status === "voided" ? "text-muted-foreground line-through" : "font-medium"}>
@@ -175,12 +174,12 @@ async function PaymentsList({ q, filter, page }: Query) {
                     </TableCell>
                     <TableCell>{formatDate(p.paidOn)}</TableCell>
                     <TableCell>
-                      <Link
+                      <TextLink
                         href={`/admissions/${p.admissionId}`}
-                        className="font-medium text-foreground underline-offset-2 hover:text-primary-text hover:underline focus-visible:underline"
+                        tone="plain"
                       >
                         {p.studentName.trim() === "" ? "Unknown student" : p.studentName}
-                      </Link>
+                      </TextLink>
                     </TableCell>
                     <TableCell className="hidden max-w-56 truncate xl:table-cell" title={p.programmeName}>
                       {p.programmeName}

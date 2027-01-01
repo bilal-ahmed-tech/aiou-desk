@@ -1,5 +1,6 @@
 "use client";
 
+import { Kbd } from "@/components/ui/kbd";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CornerDownLeft, Search } from "lucide-react";
@@ -66,9 +67,9 @@ export function PaletteTrigger({ compact = false }: { compact?: boolean }) {
     >
       <Search aria-hidden="true" className="size-4 shrink-0" />
       <span className="flex-1 truncate text-left">Search or jump to</span>
-      <kbd className="inline-block min-w-[3.25rem] rounded border border-border bg-muted px-1.5 py-0.5 text-center font-sans text-[11px] leading-none">
+      <Kbd className="inline-block min-w-[3.25rem] text-center">
         {mac ? "⌘ K" : "Ctrl K"}
-      </kbd>
+      </Kbd>
     </button>
   );
 }
@@ -244,8 +245,8 @@ export function CommandPalette({ items }: { items: readonly { href: string; labe
                     <span className="flex-1 truncate">{command.label}</span>
                     {command.keys ? (
                       <span className="flex items-center gap-1 text-xs text-muted-foreground" aria-label={`Shortcut: G then ${command.keys.toUpperCase()}`}>
-                        <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-sans leading-none">G</kbd>
-                        <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-sans leading-none">{command.keys.toUpperCase()}</kbd>
+                        <Kbd className="text-xs">G</Kbd>
+                        <Kbd className="text-xs">{command.keys.toUpperCase()}</Kbd>
                       </span>
                     ) : null}
                   </div>

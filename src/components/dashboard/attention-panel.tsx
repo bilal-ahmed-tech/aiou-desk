@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { TextLink } from "@/components/ui/text-link";
 import {
   CalendarClock,
   CircleCheck,
@@ -172,12 +172,11 @@ function AttentionGroup({ list }: { list: AttentionList }) {
             <>
               {" "}
               ·{" "}
-              <Link
+              <TextLink
                 href={SEE_ALL[list.key] ?? "/admissions"}
-                className="font-medium text-primary-text underline-offset-2 hover:underline"
               >
                 See all {list.total}
-              </Link>
+              </TextLink>
             </>
           ) : null}
         </p>
@@ -192,13 +191,13 @@ function AttentionRow({ item }: { item: AttentionItem }) {
       <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-2">
         <div className="min-w-0 flex-1">
           {item.href ? (
-            <Link
+            <TextLink
               href={item.href}
-              className="cursor-pointer text-sm font-medium text-foreground underline-offset-2 transition-colors hover:text-primary-text hover:underline focus-visible:underline"
+              tone="plain" className="text-sm"
             >
               {item.name}
               <span className="sr-only">, open admission</span>
-            </Link>
+            </TextLink>
           ) : (
             <p className="text-sm font-medium text-foreground">{item.name}</p>
           )}
@@ -207,20 +206,20 @@ function AttentionRow({ item }: { item: AttentionItem }) {
           ) : null}
           {item.phone ? (
             <p className="mt-0.5 flex gap-3 text-xs">
-              <a
+              <TextLink
                 href={`tel:${item.phone}`}
-                className="inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center text-primary-text underline-offset-2 transition-colors hover:underline focus-visible:underline"
+                className="inline-flex min-h-8 min-w-8 items-center justify-center"
               >
                 Call<span className="sr-only"> {item.name}</span>
-              </a>
-              <a
+              </TextLink>
+              <TextLink
                 href={`https://wa.me/${item.phone.replace(/\D/g, "")}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center text-primary-text underline-offset-2 transition-colors hover:underline focus-visible:underline"
+                className="inline-flex min-h-8 min-w-8 items-center justify-center"
               >
                 WhatsApp<span className="sr-only"> {item.name} (opens WhatsApp)</span>
-              </a>
+              </TextLink>
             </p>
           ) : null}
         </div>

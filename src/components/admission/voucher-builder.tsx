@@ -1,5 +1,6 @@
 "use client";
 
+import { Label } from "@/components/ui/label";
 import { useRef, useState, useTransition } from "react";
 import { saveVoucherCopy } from "@/app/(app)/admissions/[id]/voucher/actions";
 import { DetailGrid } from "@/components/voucher/detail-grid";
@@ -172,9 +173,9 @@ export function VoucherBuilder({
         </fieldset>
         {options.paidTo ? (
           <div className="space-y-1.5">
-            <label htmlFor="paid-to" className="text-sm font-medium">
+            <Label htmlFor="paid-to">
               Name on the Paid to line
-            </label>
+            </Label>
             <Input id="paid-to" maxLength={80} value={options.paidToName} onChange={(e) => setOptions((o) => ({ ...o, paidToName: e.target.value }))} />
           </div>
         ) : null}

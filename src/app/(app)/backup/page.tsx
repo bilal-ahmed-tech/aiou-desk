@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Disclosure } from "@/components/ui/disclosure";
+import { TextLink } from "@/components/ui/text-link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { FileSpreadsheet } from "lucide-react";
@@ -95,8 +97,7 @@ export default async function BackupPage() {
           lastOk={settings?.backup_last_ok ?? null}
           lastSyncedLabel={settings?.backup_last_synced_at ? formatDateTime(settings.backup_last_synced_at) : null}
         />
-        <details className="rounded-md border border-border p-3 text-sm">
-          <summary className="cursor-pointer font-medium">One-time setup steps</summary>
+        <Disclosure summary="One-time setup steps">
           <ol className="mt-2 list-decimal [overflow-wrap:anywhere] space-y-1 pl-5 text-neutral-700">
             <li>In Google Cloud, create a service account and turn on the Google Sheets API.</li>
             <li>Create a JSON key for it. Put the whole JSON in the app setting GOOGLE_SERVICE_ACCOUNT_JSON.</li>
@@ -104,13 +105,13 @@ export default async function BackupPage() {
             <li>Set a scheduler to call /backup/cron with the header Authorization: Bearer plus the secret. The file vercel.json does this once a day on Vercel. Calling it every hour needs Vercel Pro or an outside scheduler.</li>
             <li>Choose the frequency here. The scheduler only copies when one is due. Sync now works without the scheduler.</li>
           </ol>
-        </details>
+        </Disclosure>
       </SettingsCard>
 
       <SettingsCard id="import" title="Import students" description="The first line must name the columns full_name, father_name, cnic and phone. Email and address are optional. A student whose CNIC already exists is skipped, never changed. Up to 500 per file.">
-        <a href="/templates/students-import.csv" download className="flex min-h-6 w-fit items-center text-sm font-medium text-primary-text underline underline-offset-2 transition-colors hover:no-underline">
+        <TextLink href="/templates/students-import.csv" download className="flex min-h-6 w-fit items-center text-sm underline hover:no-underline">
           Download an example file
-        </a>
+        </TextLink>
         <ImportForm />
       </SettingsCard>
     </div>

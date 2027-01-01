@@ -1,5 +1,5 @@
 import { termWord } from "@/lib/terms";
-import Link from "next/link";
+import { TextLink } from "@/components/ui/text-link";
 import { CheckCircle2, CircleAlert, Inbox } from "lucide-react";
 import { RecordRefund, VoidRefund } from "@/components/admission/refund-controls";
 import { ResolveObjection } from "@/components/admission/workflow-dialogs";
@@ -37,12 +37,12 @@ export function AdmissionFacts({ detail }: { detail: AdmissionDetail }) {
     <SectionShell id="facts-heading" title="Admission">
       <DetailList>
         <DetailRow label="Student">
-          <Link
+          <TextLink
             href={`/students/${h.studentId}`}
-            className="font-medium text-foreground underline-offset-2 hover:text-brand-700 hover:underline dark:hover:text-brand-300"
+            tone="plain"
           >
             {h.studentName}
-          </Link>
+          </TextLink>
           <span className="text-muted-foreground">, son or daughter of {h.fatherName}</span>
         </DetailRow>
         <DetailRow label="Phone">
@@ -150,12 +150,12 @@ export function FeesTable({
         <>
           {actions}
           {detail.allYearsEntered || detail.header.status === "cancelled" ? null : (
-            <Link
+            <TextLink
               href={`/admissions/${detail.header.id}/next-year`}
-              className="inline-flex min-h-6 items-center text-sm font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300"
+              className="inline-flex min-h-6 items-center text-sm"
             >
               Add next year ({pending} {termWord(detail.header.termsPerYear, pending)} not entered)
-            </Link>
+            </TextLink>
           )}
         </>
       }
@@ -338,13 +338,13 @@ export function PaymentsTable({
               <div className="flex items-baseline justify-between gap-3">
                 <p className="min-w-0 font-mono tabular-nums">
                   {p.status === "posted" ? (
-                    <Link
+                    <TextLink
                       href={`/admissions/${detail.header.id}/receipt/${p.id}`}
-                      className="font-medium text-foreground underline-offset-2 hover:underline"
+                      tone="plain"
                       aria-label={`Print receipt ${p.receiptNo}`}
                     >
                       {p.receiptNo}
-                    </Link>
+                    </TextLink>
                   ) : (
                     <span className="text-muted-foreground line-through">{p.receiptNo}</span>
                   )}
@@ -414,13 +414,13 @@ export function PaymentsTable({
               <TableRow key={p.id} className="h-10 hover:bg-muted/30 transition-colors">
                 <TableCell className="pl-4 font-mono tabular-nums">
                   {p.status === "posted" ? (
-                    <Link
+                    <TextLink
                       href={`/admissions/${detail.header.id}/receipt/${p.id}`}
-                      className="font-medium text-foreground underline-offset-2 hover:text-brand-700 hover:underline dark:hover:text-brand-300"
+                      tone="plain"
                       aria-label={`Print receipt ${p.receiptNo}`}
                     >
                       {p.receiptNo}
-                    </Link>
+                    </TextLink>
                   ) : (
                     <span className="text-muted-foreground line-through">{p.receiptNo}</span>
                   )}

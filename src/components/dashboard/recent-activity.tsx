@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { TextLink } from "@/components/ui/text-link";
 import { ArrowRight, Banknote, CircleCheck, MessageSquareWarning, ReceiptText } from "lucide-react";
 import { formatDate, formatRupees } from "@/lib/format";
 import type { ActivityEvent, ActivityResult } from "@/lib/dashboard-activity";
@@ -23,13 +23,13 @@ export function RecentActivity({
         <SectionHeading id="activity-heading">
           Recent activity
         </SectionHeading>
-        <Link
+        <TextLink
           href="/payments"
-          className="inline-flex min-h-6 cursor-pointer items-center gap-1 text-xs font-medium text-primary-text underline-offset-2 transition-colors hover:underline focus-visible:underline"
+          className="inline-flex min-h-6 items-center gap-1 text-xs"
         >
           All payments
           <ArrowRight aria-hidden="true" className="size-3" />
-        </Link>
+        </TextLink>
       </header>
 
       <Card raised className="flex flex-1 flex-col">
@@ -82,13 +82,13 @@ function ActivityRow({ event }: { event: ActivityEvent }) {
       <div className="min-w-0 flex-1">
         <p className="text-sm">
           {event.admissionId ? (
-            <Link
+            <TextLink
               href={`/admissions/${event.admissionId}`}
-              className="cursor-pointer font-medium text-foreground underline-offset-2 transition-colors hover:text-primary-text hover:underline focus-visible:underline"
+              tone="plain"
             >
               {event.studentName || "Unknown student"}
               <span className="sr-only">, open admission</span>
-            </Link>
+            </TextLink>
           ) : (
             <span className="font-medium text-foreground">
               {event.studentName || "Unknown student"}

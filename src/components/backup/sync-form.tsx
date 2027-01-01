@@ -1,5 +1,6 @@
 "use client";
 
+import { Label } from "@/components/ui/label";
 import { useState, useTransition } from "react";
 import { InlineStatus } from "@/components/ui/alert";
 import { useFlash } from "@/lib/use-flash";
@@ -77,9 +78,9 @@ export function SyncForm({
   return (
     <form onSubmit={save} className="space-y-4">
       <div className="space-y-1.5">
-        <label htmlFor="sheet" className="text-sm font-medium">
+        <Label htmlFor="sheet">
           Google Sheet link
-        </label>
+        </Label>
         <Input
           id="sheet"
           value={sheet}
