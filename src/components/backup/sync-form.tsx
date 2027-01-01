@@ -1,6 +1,9 @@
 "use client";
 
+import { Label } from "@/components/ui/label";
 import { useState, useTransition } from "react";
+import { InlineStatus } from "@/components/ui/alert";
+import { useFlash } from "@/lib/use-flash";
 import { CheckCircle2, Info, RefreshCw, XCircle } from "lucide-react";
 import { saveSyncSettings, syncNow } from "@/app/(app)/backup/sync-actions";
 import { Button } from "@/components/ui/button";
@@ -40,8 +43,8 @@ export function SyncForm({
     // A copy saved as hourly before this was switched off keeps running; show it as daily.
     isFrequencyAvailable(initialFrequency) ? initialFrequency : "daily",
   );
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
+  const [message, setMessage] = useFlash(pending);
   const [syncing, setSyncing] = useState(false);
 
   function save(event: React.SyntheticEvent<HTMLFormElement>) {
@@ -75,9 +78,9 @@ export function SyncForm({
   return (
     <form onSubmit={save} className="space-y-4">
       <div className="space-y-1.5">
-        <label htmlFor="sheet" className="text-sm font-medium">
+        <Label htmlFor="sheet">
           Google Sheet link
-        </label>
+        </Label>
         <Input
           id="sheet"
           value={sheet}
@@ -144,24 +147,7 @@ export function SyncForm({
       <p className="text-xs text-muted-foreground">
         Sync now saves the link above and copies every table to the sheet straight away.
       </p>
-      {message ? (
-        <p
-          role={message.ok ? "status" : "alert"}
-          className={cn(
-            "flex items-center gap-1.5 text-sm",
-            message.ok
-              ? "text-success-700 dark:text-success-300"
-              : "text-danger-700 dark:text-danger-300",
-          )}
-        >
-          {message.ok ? (
-            <CheckCircle2 aria-hidden="true" className="size-4 shrink-0" />
-          ) : (
-            <XCircle aria-hidden="true" className="size-4 shrink-0" />
-          )}
-          {message.text}
-        </p>
-      ) : null}
+      {message ? <InlineStatus ok={message.ok}>{message.text}</InlineStatus> : null}
       {lastStatus ? (
         <p
           className={cn(

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TextLink } from "@/components/ui/text-link";
 import { PhoneList, PhoneRow } from "@/components/phone-rows";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -241,9 +242,9 @@ async function CommissionSection({ year }: { year: number }) {
                 <PhoneRow
                   key={c.admissionId}
                   title={
-                    <Link href={`/admissions/${c.admissionId}`} className="underline-offset-2 hover:underline">
+                    <TextLink href={`/admissions/${c.admissionId}`}>
                       {c.studentName}
-                    </Link>
+                    </TextLink>
                   }
                   end={
                     <span className="font-medium">
@@ -271,12 +272,12 @@ async function CommissionSection({ year }: { year: number }) {
                   <TableRow key={c.admissionId} className="h-9 hover:bg-muted/30 transition-colors">
                     <TableCell className="pl-4">{formatDate(c.countedOn)}</TableCell>
                     <TableCell>
-                      <Link
+                      <TextLink
                         href={`/admissions/${c.admissionId}`}
-                        className="font-medium text-foreground underline-offset-2 hover:text-brand-700 hover:underline"
+                        tone="plain"
                       >
                         {c.studentName}
-                      </Link>
+                      </TextLink>
                     </TableCell>
                     <TableCell className="max-w-64 truncate" title={c.programme}>
                       {c.programme}

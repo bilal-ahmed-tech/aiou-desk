@@ -1,6 +1,7 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Field } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -12,19 +13,28 @@ const ORDER_ITEMS: Item[] = [
 ];
 
 /**
- * The two choices above the change history. It is a plain form that asks for the page again with the choices in
- * the address, so it also works before the page has finished loading. "all" means every table.
+ * The two choices above the change history. Picking one opens the page again with the choices in the address, so
+ * there is no button to press. "all" means every table.
  */
 export function AuditFilters({ table, order, tables }: { table: string; order: string; tables: Item[] }) {
+  const router = useRouter();
+  const [chosen, setChosen] = useState({ table: table === "" ? "all" : table, order });
   const tableItems: Item[] = [{ value: "all", label: "All tables" }, ...tables];
+
+  function choose(next: { table: string; order: string }) {
+    setChosen(next);
+    const params = new URLSearchParams();
+    if (next.table !== "all") params.set("table", next.table);
+    params.set("order", next.order);
+    router.push(`/audit?${params.toString()}`);
+  }
+
   return (
-    <form
-      action="/audit"
-      method="get"
-      className="grid grid-cols-1 items-end gap-3 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap"
+    <div
+      className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap"
     >
       <Field label="Table" htmlFor="audit-table">
-        <Select name="table" items={tableItems} defaultValue={table === "" ? "all" : table}>
+        <Select items={tableItems} value={chosen.table} onValueChange={(v) => v !== null && choose({ ...chosen, table: v })}>
           <SelectTrigger id="audit-table" className="w-full sm:w-auto sm:min-w-40">
             <SelectValue />
           </SelectTrigger>
@@ -38,7 +48,7 @@ export function AuditFilters({ table, order, tables }: { table: string; order: s
         </Select>
       </Field>
       <Field label="Order" htmlFor="audit-order">
-        <Select name="order" items={ORDER_ITEMS} defaultValue={order}>
+        <Select items={ORDER_ITEMS} value={chosen.order} onValueChange={(v) => v !== null && choose({ ...chosen, order: v })}>
           <SelectTrigger id="audit-order" className="w-full sm:w-auto sm:min-w-40">
             <SelectValue />
           </SelectTrigger>
@@ -51,9 +61,6 @@ export function AuditFilters({ table, order, tables }: { table: string; order: s
           </SelectContent>
         </Select>
       </Field>
-      <Button type="submit" variant="outline" className="min-[360px]:col-span-2 sm:col-span-1">
-        Show
-      </Button>
-    </form>
+    </div>
   );
 }

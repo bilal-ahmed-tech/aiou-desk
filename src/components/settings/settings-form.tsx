@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useFlash } from "@/lib/use-flash";
 import { InlineStatus } from "@/components/ui/alert";
 import { saveSettings } from "@/app/(app)/settings/actions";
 import { Field } from "@/components/ui/field";
@@ -25,18 +26,14 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
     noNewsDays: String(initial.noNewsDays),
     assistantCanSeeCommission: initial.assistantCanSeeCommission,
   });
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
+  const [message, setMessage] = useFlash(pending);
 
   function submit(event: React.SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage(null);
     const days = Number(form.noNewsDays);
     if (!Number.isInteger(days)) return setMessage({ ok: false, text: "Enter the number of days." });
-    
-    // Optimistic feedback
-    setMessage({ ok: true, text: "Saving..." });
-    
     start(async () => {
       const result = await saveSettings({
         profileName: form.profileName,

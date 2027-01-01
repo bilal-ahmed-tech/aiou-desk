@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TextLink } from "@/components/ui/text-link";
 import Link from "next/link";
 import { Plus, Printer } from "lucide-react";
 import { cache, Suspense } from "react";
@@ -110,12 +111,12 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
           </SectionHeading>
           <div className="flex items-center gap-3">
             {owner ? (
-              <Link
+              <TextLink
                 href="/reports"
-                className="inline-flex min-h-6 items-center text-xs font-medium text-primary-text underline-offset-2 hover:underline"
+                className="inline-flex min-h-6 items-center text-xs"
               >
                 Month by month
-              </Link>
+              </TextLink>
             ) : null}
             <MonthSelect monthKey={monthKey} currentKey={currentKey} />
           </div>

@@ -1,6 +1,8 @@
 "use client";
 
+import { Label } from "@/components/ui/label";
 import { useState, useTransition } from "react";
+import { useFlash } from "@/lib/use-flash";
 import { saveStorageLimit } from "@/app/(app)/backup/storage-actions";
 import { InlineStatus } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -9,8 +11,8 @@ import { Input } from "@/components/ui/input";
 /** The owner types the size of the storage plan once, so the status bar can say how much is left. */
 export function StorageLimitForm({ initialGb }: { initialGb: number }) {
   const [gb, setGb] = useState(String(initialGb));
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
+  const [message, setMessage] = useFlash(pending);
 
   function save(event: React.SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -29,9 +31,9 @@ export function StorageLimitForm({ initialGb }: { initialGb: number }) {
   return (
     <form onSubmit={save} className="flex flex-wrap items-end gap-3" noValidate>
       <div className="w-40">
-        <label htmlFor="storage-gb" className="mb-1.5 block text-sm font-medium">
+        <Label htmlFor="storage-gb" className="mb-1.5">
           Storage plan size (GB)
-        </label>
+        </Label>
         <Input
           id="storage-gb"
           inputMode="decimal"
