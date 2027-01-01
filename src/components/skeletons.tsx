@@ -4,13 +4,13 @@ import { Card } from "@/components/ui/card";
 
 export function Block({ className }: { className: string }) {
   return (
-    <div aria-hidden="true" className={`skeleton shimmer-enhanced ${className.includes("rounded") ? "" : "rounded-md"} bg-muted ${className}`} />
+    <div aria-hidden="true" className={`skeleton ${className.includes("rounded") ? "" : "rounded-md"} bg-muted ${className}`} />
   );
 }
 
 /** A grey placeholder that can sit inside a sentence or a paragraph (a div cannot, and breaks the page). */
 export function InlineBlock({ className }: { className: string }) {
-  return <span aria-hidden="true" className={`inline-block skeleton shimmer-enhanced ${className.includes("rounded") ? "" : "rounded-md"} bg-muted align-middle ${className}`} />;
+  return <span aria-hidden="true" className={`inline-block skeleton ${className.includes("rounded") ? "" : "rounded-md"} bg-muted align-middle ${className}`} />;
 }
 
 export function NavSkeleton() {
