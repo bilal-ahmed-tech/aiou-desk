@@ -2,12 +2,12 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
 import { cn } from "@/lib/utils";
 
-const cardVariants = cva("rounded-xl border border-border bg-card", {
+const cardVariants = cva("rounded-xl border border-border bg-card transition-shadow duration-250 ease-out-quint", {
   variants: {
     /** Inner spacing: none (rows and tables fill the card), md for panels, lg for forms. */
     padding: { none: "", sm: "p-3", md: "p-4 sm:p-5", lg: "p-4 sm:p-6" },
     /** A soft lift for panels that stand on their own; lists and tables stay flat. */
-    raised: { true: "shadow-card", false: "" },
+    raised: { true: "shadow-card hover:shadow-lg hover:-translate-y-0.5", false: "" },
     /** Rows separated by a thin line. */
     divided: { true: "divide-y divide-border", false: "" },
     /** Clip children to the rounded corners (tables, lists). */

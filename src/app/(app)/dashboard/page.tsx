@@ -100,7 +100,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
       </Suspense>
 
       {/* Money is one row of four figures across the top; the work and the history sit side by side under it. */}
-      <section aria-labelledby="money-heading" className={`space-y-3 ${ENTRANCE} delay-75`}>
+      <section aria-labelledby="money-heading" className={`space-y-3 ${ENTRANCE} delay-75 fade-in-up-stagger`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <SectionHeading id="money-heading">
             Money{" "}
