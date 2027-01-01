@@ -16,6 +16,7 @@ import { FileDropzone } from "@/components/media/file-dropzone";
 import { ImageIcon } from "lucide-react";
 import { MAX_DOCUMENT_BYTES, formatBytes } from "@/lib/documents";
 import { resizeImageForUpload } from "@/lib/image-resize";
+import { InlineError } from "@/components/ui/alert";
 
 export function PaymentProof({
   admissionId,
@@ -58,9 +59,9 @@ export function PaymentProof({
       ) : null}
       <AttachProof admissionId={admissionId} paymentId={paymentId} receiptNo={receiptNo} hasProof={hasProof} />
       {error ? (
-        <span role="alert" className="basis-full text-xs text-danger-700 dark:text-danger-300">
+        <InlineError as="span" size="xs" className="basis-full">
           {error}
-        </span>
+        </InlineError>
       ) : null}
     </span>
   );
@@ -149,9 +150,9 @@ function AttachProof({
           onClear={() => setFileName("")}
         />
         {error ? (
-          <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+          <InlineError>
             {error}
-          </p>
+          </InlineError>
         ) : null}
       </DialogContent>
     </Dialog>

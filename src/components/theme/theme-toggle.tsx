@@ -2,6 +2,7 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import { Button } from "@/components/ui/button";
 
 /**
  * One button that flips between light and dark. Both icons are always in the
@@ -13,12 +14,14 @@ export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
 
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="icon-lg"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       aria-label="Switch colour theme"
       title="Switch colour theme"
-      className="relative flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 ease-out-quint hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      className="relative text-muted-foreground"
     >
       <Sun
         aria-hidden="true"
@@ -28,6 +31,6 @@ export function ThemeToggle() {
         aria-hidden="true"
         className="absolute size-[18px] scale-0 rotate-90 transition-transform duration-200 ease-out-quint motion-reduce:transition-none dark:scale-100 dark:rotate-0"
       />
-    </button>
+    </Button>
   );
 }

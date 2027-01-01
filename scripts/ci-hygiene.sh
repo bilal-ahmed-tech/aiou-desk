@@ -67,5 +67,23 @@ for f in scripts/*.mjs scripts/stand-in/*.mjs playwright.config.ts; do
   fi
 done
 
+# 9. Shared pieces are used instead of hand-built copies, so one change reaches every page.
+#    Each line: a pattern, where it is allowed (the shared piece itself), and what to use instead.
+reuse() {
+  pattern=$1; allow=$2; use=$3
+  hits=$(grep -rnE --include='*.tsx' --include='*.ts' "$pattern" src | grep -vE "$allow" || true)
+  if [ -n "$hits" ]; then
+    echo "$hits" | cut -c1-140
+    fail "hand-built copy found: use $use"
+  fi
+}
+reuse 'rounded-(lg|xl)[^"]*border border-border bg-card|border border-border bg-card[^"]*rounded-(lg|xl)' '^src/components/(ui/|toaster\.tsx|landing/)' "Card from components/ui/card"
+reuse '<(input|select|textarea)\b' '^src/components/(ui/|media/file-dropzone\.tsx|app-shell/command-palette\.tsx)' "Input, Select, Textarea or Choice from components/ui"
+reuse 'role="alert"' '^src/components/ui/(alert|confirm-row)\.tsx' "Alert, InlineError or ConfirmRow from components/ui"
+reuse 'border-(danger|warning)-[0-9]+[^"]*bg-(danger|warning)-50' '^src/components/(ui/|landing/)' "Alert from components/ui/alert"
+reuse 'Loader2|animate-spin' '^src/components/ui/spinner\.tsx' "Spinner from components/ui/spinner, or the pending prop on Button"
+reuse 'toLocale(Date|Time)?String|Intl\.DateTimeFormat|Asia/Karachi' '^src/lib/(format|sessions)\.ts|^src/components/count-up\.tsx' "formatDate, formatDateTime or formatTime from lib/format"
+reuse '<h1' '^src/(components/page-header\.tsx|app/(page|not-found|global-error)\.tsx|app/(login|forgot-password|change-password|two-step|no-access)/|components/status-panel\.tsx|app/\(app\)/(students/\[id\]|admissions/\[id\])/page\.tsx)' "PageHeader from components/page-header"
+
 [ "$bad" -eq 0 ] && echo "Repository checks passed."
 exit "$bad"

@@ -8,6 +8,7 @@ import {
   saveCredential,
 } from "@/app/(app)/admissions/[id]/credential-actions";
 import { Field, controlProps } from "@/components/ui/field";
+import { ConfirmRow } from "@/components/ui/confirm-row";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,6 +20,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { InlineError } from "@/components/ui/alert";
 
 /** How long a revealed password stays on the screen. */
 const SHOW_SECONDS = 30;
@@ -110,17 +112,14 @@ export function CredentialRow({
         </div>
       </div>
       {confirmRemove ? (
-        <div role="alert" className="flex flex-wrap items-center gap-2 rounded-md bg-muted px-3 py-2">
-          <span className="text-xs text-foreground">
-            Remove the {systemLabel} login for good? The saved password is deleted.
-          </span>
-          <Button variant="destructive" size="sm" onClick={remove} pending={pending}>
-            Yes, remove it
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => setConfirmRemove(false)}>
-            Keep it
-          </Button>
-        </div>
+        <ConfirmRow
+          boxed
+          message={<>Remove the {systemLabel} login for good? The saved password is deleted.</>}
+          confirmLabel="Yes, remove it"
+          onConfirm={remove}
+          onCancel={() => setConfirmRemove(false)}
+          pending={pending}
+        />
       ) : null}
       {shown !== null ? (
         <p className="rounded-md bg-muted px-3 py-2 font-mono text-sm" role="status">
@@ -129,9 +128,9 @@ export function CredentialRow({
         </p>
       ) : null}
       {error ? (
-        <p role="alert" className="text-xs text-danger-700 dark:text-danger-300">
+        <InlineError size="xs">
           {error}
-        </p>
+        </InlineError>
       ) : null}
     </li>
   );

@@ -11,6 +11,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Field, controlProps } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { SettingsCard } from "@/components/ui/card";
+import { InlineError } from "@/components/ui/alert";
 
 /** Owner only: a six-digit code from a phone app as a second step after the password. */
 export function TwoStep({ enabled }: { enabled: boolean }) {
@@ -50,19 +52,7 @@ export function TwoStep({ enabled }: { enabled: boolean }) {
   }
 
   return (
-    <section
-      aria-labelledby="two-step-title"
-      className="max-w-xl space-y-4 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgb(15_23_42/0.05)] sm:p-5 dark:shadow-[0_1px_2px_rgb(0_0_0/0.4)]"
-    >
-      <div>
-        <h2 id="two-step-title" className="text-sm font-semibold">
-          Two-step sign-in
-        </h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          After the password, the app asks for a six-digit code from an authenticator app on your phone (Google
-          Authenticator, Microsoft Authenticator or similar). A stolen password alone is then not enough.
-        </p>
-      </div>
+    <SettingsCard id="two-step" title="Two-step sign-in" description="After the password, the app asks for a six-digit code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator or similar). A stolen password alone is then not enough." className="max-w-xl">
 
       {setup === null ? (
         <p className="text-sm">{enabled ? "Two-step sign-in is on." : "Two-step sign-in is off."}</p>
@@ -120,10 +110,10 @@ export function TwoStep({ enabled }: { enabled: boolean }) {
         </div>
       ) : null}
       {setup === null && error ? (
-        <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+        <InlineError>
           {error}
-        </p>
+        </InlineError>
       ) : null}
-    </section>
+    </SettingsCard>
   );
 }

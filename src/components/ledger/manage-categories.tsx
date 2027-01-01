@@ -16,6 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { LedgerKind } from "@/lib/ledger";
+import { InlineError } from "@/components/ui/alert";
 
 export interface ManagedCategory {
   id: string;
@@ -92,9 +93,9 @@ function CategoryRow({ category }: { category: ManagedCategory }) {
           <p className={category.isActive ? "font-medium" : "text-muted-foreground line-through"}>{category.name}</p>
         )}
         {error ? (
-          <p role="alert" className="mt-1 text-xs text-danger-700 dark:text-danger-300">
+          <InlineError size="xs" className="mt-1">
             {error}
-          </p>
+          </InlineError>
         ) : null}
       </div>
       {!editing ? (
@@ -173,9 +174,9 @@ function AddCategoryForm() {
         Add
       </Button>
       {error ? (
-        <p role="alert" className="w-full text-xs text-danger-700 dark:text-danger-300">
+        <InlineError size="xs" className="w-full">
           {error}
-        </p>
+        </InlineError>
       ) : null}
     </form>
   );

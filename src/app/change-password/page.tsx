@@ -6,6 +6,7 @@ import { DeskLogo } from "@/components/brand/desk-logo";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
 import { ChangeForm } from "./change-form";
+import { Card } from "@/components/ui/card";
 
 export const metadata: Metadata = { title: "Change password", robots: { index: false, follow: false } };
 
@@ -37,7 +38,7 @@ async function Gate() {
 export default function ChangePasswordPage() {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-10 text-foreground">
-      <div className="w-full max-w-sm rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
+      <Card raised className="w-full max-w-sm p-6 sm:p-8">
         <DeskLogo size={24} />
         <Suspense>
           <Gate />
@@ -47,7 +48,7 @@ export default function ChangePasswordPage() {
             Sign out instead
           </Button>
         </form>
-      </div>
+      </Card>
     </main>
   );
 }

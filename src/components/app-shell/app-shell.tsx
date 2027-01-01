@@ -55,7 +55,7 @@ function Brand({ rail = false }: { rail?: boolean }) {
   return (
     <Link
       href="/dashboard"
-      aria-label="AIOU Desk — dashboard"
+      aria-label="AIOU Desk dashboard"
       className={cn(
         "flex items-center rounded-md py-1 text-foreground transition-colors hover:bg-accent",
         rail ? "size-10 justify-center" : "gap-2.5 px-2",

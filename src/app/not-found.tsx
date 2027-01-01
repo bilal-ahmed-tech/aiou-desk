@@ -3,6 +3,8 @@ import Link from "next/link";
 import { FileQuestion } from "lucide-react";
 import { PublicHeader } from "@/components/public/public-header";
 import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { IconBadge } from "@/components/ui/icon-badge";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -14,10 +16,8 @@ export default function NotFound() {
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <PublicHeader current="account" />
       <main id="main" className="flex flex-1 items-start justify-center px-4 py-10 sm:py-16 md:items-center md:pb-24">
-        <section className="w-full max-w-md rounded-lg border border-border bg-card p-6 text-center shadow-card sm:p-8">
-          <span className="mx-auto flex size-11 items-center justify-center rounded-lg bg-warning-50 text-warning-700 dark:text-warning-300">
-            <FileQuestion className="size-5" aria-hidden="true" />
-          </span>
+        <Card as="section" raised className="w-full max-w-md p-6 text-center sm:p-8">
+          <IconBadge icon={FileQuestion} tone="warning" className="mx-auto" />
           <h1 className="mt-5 text-2xl leading-tight font-semibold tracking-tight text-balance">Page not found</h1>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
             This page does not exist, or the link is old. Check the address, or go back to the dashboard.
@@ -30,7 +30,7 @@ export default function NotFound() {
               Home
             </Link>
           </div>
-        </section>
+        </Card>
       </main>
     </div>
   );

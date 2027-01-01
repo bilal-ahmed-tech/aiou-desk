@@ -16,6 +16,8 @@ import type { Errors, ExistingStudent, FormState } from "@/lib/enrolment";
 import { formatRupees } from "@/lib/format";
 import { formatPhone, limitCnic, limitPhone } from "@/lib/identity";
 import type { StudentAdmissionSummary } from "@/lib/student-admissions";
+import { Alert } from "@/components/ui/alert";
+import { SectionHeading } from "@/components/section-heading";
 
 /** Step 1: who is being enrolled. A new student, or one who is already saved. */
 export function StepStudent({
@@ -43,7 +45,7 @@ export function StepStudent({
     const student = state.existing;
     return (
       <div className="space-y-4">
-        <h2 className="text-base font-semibold">Student</h2>
+        <SectionHeading>Student</SectionHeading>
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted px-4 py-3">
           <div>
             <p className="font-medium">{student.fullName}</p>
@@ -95,13 +97,11 @@ export function StepStudent({
 
   return (
     <div className="space-y-5">
-      <h2 className="text-base font-semibold">Student</h2>
+      <SectionHeading>Student</SectionHeading>
 
       {duplicate ? (
-        <div
-          role="alert"
-          className="space-y-3 rounded-lg border border-warning-700 bg-warning-50 p-4 text-sm"
-        >
+        <Alert variant="warning">
+<div className="space-y-3">
           <p className="text-warning-800 dark:text-warning-300">
             This CNIC already belongs to <strong>{duplicate.fullName}</strong>, father{" "}
             {duplicate.fatherName}, {formatPhone(duplicate.phone)}. One student can have more than
@@ -116,6 +116,7 @@ export function StepStudent({
             </Button>
           </div>
         </div>
+</Alert>
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">

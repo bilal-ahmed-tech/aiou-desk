@@ -1,5 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import { CountUp } from "@/components/count-up";
+import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 export type Tone = "default" | "positive" | "negative";
 
@@ -43,12 +45,9 @@ export function StatTile({
   const valueTone = large && tone === "default" ? LARGE_VALUE_TONE : VALUE_TONE[tone];
 
   return (
-    <div
-      className={
-        large
-          ? "lift @container flex h-full min-w-0 flex-col rounded-xl border border-primary/30 bg-primary/5 p-5 shadow-card"
-          : "lift @container flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-4 shadow-card"
-      }
+    <Card
+      raised
+      className={cn("lift @container flex h-full min-w-0 flex-col", large ? "border-primary/30 bg-primary/5 p-5" : "p-4")}
     >
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">{label}</p>
@@ -67,6 +66,6 @@ export function StatTile({
         </p>
       ) : null}
       {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
-    </div>
+    </Card>
   );
 }

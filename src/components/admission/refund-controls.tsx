@@ -19,6 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { PAYMENT_METHODS } from "@/data/payment-methods";
 import { parseMoney } from "@/lib/enrolment";
+import { Alert, InlineError } from "@/components/ui/alert";
 
 const ITEMS = PAYMENT_METHODS.map((m) => ({ value: m.value, label: m.label }));
 
@@ -90,9 +91,9 @@ export function RecordRefund({ admissionId, today }: { admissionId: string; toda
             <Textarea {...controlProps("refundNote", errors.refundNote, method === "other")} rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
           </Field>
           {submitError ? (
-            <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+            <InlineError>
               {submitError}
-            </p>
+            </InlineError>
           ) : null}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
@@ -136,9 +137,9 @@ export function VoidRefund({ admissionId, refundId }: { admissionId: string; ref
             <DialogTitle>Cancel this refund</DialogTitle>
             <DialogDescription>The money counts as kept by the office again.</DialogDescription>
           </DialogHeader>
-          <p className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2.5 text-sm text-danger-700 dark:text-danger-300">
+          <Alert variant="danger" role="note">
             Cancelling a refund changes the money records. Give a clear reason. It is saved in the change history.
-          </p>
+          </Alert>
           <Field label="Reason" htmlFor="void-refund-reason" required error={error ?? undefined}>
             <Textarea {...controlProps("void-refund-reason", error ?? undefined, true)} rows={2} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
           </Field>

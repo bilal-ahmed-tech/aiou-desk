@@ -1,26 +1,20 @@
 import { Block } from "@/components/skeletons";
 import { buttonVariants } from "@/components/ui/button";
 import { FileDown, MessageCircle, Phone, Plus } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { DetailCard, DetailRow } from "@/components/ui/detail-list";
 
 const TABS = ["Information", "Admissions", "Payments", "Education", "Documents"];
 
-function Card({ title, labels }: { title: string; labels: string[] }) {
+function InfoSkeleton({ title, labels }: { title: string; labels: string[] }) {
   return (
-    <section className="rounded-xl border border-border bg-card">
-      <h2 className="border-b border-border px-4 py-2.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-        {title}
-      </h2>
-      <dl className="divide-y divide-border px-4">
-        {labels.map((label) => (
-          <div key={label} className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3 py-2.5 text-sm sm:grid-cols-[9rem_minmax(0,1fr)]">
-            <dt className="text-muted-foreground">{label}</dt>
-            <dd>
-              <Block className="h-4 w-40 max-w-full" />
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+    <DetailCard title={title}>
+      {labels.map((label) => (
+        <DetailRow key={label} label={label} className="items-center">
+          <Block className="h-4 w-40 max-w-full" />
+        </DetailRow>
+      ))}
+    </DetailCard>
   );
 }
 
@@ -28,7 +22,7 @@ function Card({ title, labels }: { title: string; labels: string[] }) {
 export function StudentSkeleton() {
   return (
     <div className="space-y-5" role="status" aria-label="Loading student">
-      <header aria-hidden="true" className="rounded-xl border border-border bg-card p-4 sm:p-6">
+      <Card as="header" padding="lg" aria-hidden="true">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
             <Block className="size-14 shrink-0 rounded-full sm:size-16" />
@@ -69,12 +63,12 @@ export function StudentSkeleton() {
             </span>
           ))}
         </nav>
-      </header>
+      </Card>
       <div aria-hidden="true" className="grid gap-4 xl:grid-cols-2">
-        <Card title="Identity" labels={["Full name", "Father", "CNIC"]} />
-        <Card title="Contact" labels={["Phone", "WhatsApp", "Email"]} />
-        <Card title="Where they live" labels={["Area", "Address"]} />
-        <Card title="Referral and notes" labels={["Referred by", "Notes"]} />
+        <InfoSkeleton title="Identity" labels={["Full name", "Father", "CNIC"]} />
+        <InfoSkeleton title="Contact" labels={["Phone", "WhatsApp", "Email"]} />
+        <InfoSkeleton title="Where they live" labels={["Area", "Address"]} />
+        <InfoSkeleton title="Referral and notes" labels={["Referred by", "Notes"]} />
       </div>
     </div>
   );

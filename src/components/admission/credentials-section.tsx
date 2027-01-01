@@ -2,6 +2,7 @@ import { CredentialRow } from "@/components/admission/credential-controls";
 import { SectionShell } from "@/components/admission/section-shell";
 import type { UserRole } from "@/data/labels";
 import { createClient } from "@/lib/supabase/server";
+import { InlineError } from "@/components/ui/alert";
 
 const SYSTEMS = [
   { value: "lms", label: "LMS" },
@@ -27,9 +28,9 @@ export async function CredentialsSection({
   return (
     <SectionShell id="credentials-heading" title="AIOU portal logins">
       {error ? (
-        <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+        <InlineError>
           The logins could not be loaded.
-        </p>
+        </InlineError>
       ) : (
         <ul className="divide-y divide-border">
           {SYSTEMS.map((system) => {

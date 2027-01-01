@@ -29,6 +29,9 @@ import {
 } from "@/lib/payments";
 import { paymentMethodLabel } from "@/data/payment-methods";
 import { cleanSearch } from "@/lib/students";
+import { Card } from "@/components/ui/card";
+import { InlineError } from "@/components/ui/alert";
+import { PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = { title: "Payments" };
 
@@ -70,18 +73,17 @@ export default async function PaymentsPage({
 
   // The title, the filter and the search box are ready at once; the count and the table fill in when the data is.
   return (
-    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out-quint">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0 flex-1 basis-60">
-          <h1 className="text-xl font-semibold tracking-tight">Payments</h1>
-          <p className="mt-1 min-h-5 truncate text-sm text-muted-foreground" aria-live="polite">
-            <Suspense fallback={<InlineBlock className="h-4 w-48" />}>
-              <PaymentsCount {...query} />
-            </Suspense>
-          </p>
-        </div>
-        <PaymentFilterNav current={filter} q={q} />
-      </header>
+    <div className="space-y-6">
+      <PageHeader
+        title="Payments"
+        description={
+          <Suspense fallback={<InlineBlock className="h-4 w-48" />}>
+          <PaymentsCount {...query} />
+          </Suspense>
+        }
+        actions={<PaymentFilterNav current={filter} q={q} />}
+        live
+      />
 
       <LiveSearch label="Search payments" placeholder="Student, receipt no or note" initial={q} />
 
@@ -107,9 +109,9 @@ async function PaymentsList({ q, filter, page }: Query) {
   return (
     <>
       {!result.ok ? (
-        <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+        <InlineError>
           {result.error}
-        </p>
+        </InlineError>
       ) : result.rows.length === 0 ? (
         <EmptyState
           icon={ReceiptText}
@@ -121,7 +123,7 @@ async function PaymentsList({ q, filter, page }: Query) {
         </EmptyState>
       ) : (
         <>
-          <div className="rounded-lg border border-border bg-card">
+          <Card>
             <PhoneList label="Payments" until="lg">
               {result.rows.map((p) => (
                 <PhoneRow
@@ -206,7 +208,7 @@ async function PaymentsList({ q, filter, page }: Query) {
               </TableBody>
             </Table>
             </div>
-          </div>
+          </Card>
 
           <Pagination
             page={page}

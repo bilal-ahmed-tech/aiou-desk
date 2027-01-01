@@ -6,6 +6,7 @@ import { FileDropzone } from "@/components/media/file-dropzone";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { emptyEducation, type EducationDraft, type EducationErrors, type EducationFields } from "@/lib/education";
+import { SectionHeading } from "@/components/section-heading";
 
 const FILE_ACCEPT = "image/jpeg,image/png,image/webp,application/pdf";
 const FIELD_NAMES: readonly (keyof EducationFields)[] = [
@@ -49,9 +50,9 @@ export function EducationEditor({
   return (
     <section aria-labelledby="education-heading" className="space-y-4 border-t border-border pt-5">
       <div className="space-y-1">
-        <h3 id="education-heading" className="text-sm font-semibold">
+        <SectionHeading as="h3" size="sub" id="education-heading">
           Previous education <span className="font-normal text-muted-foreground">(optional)</span>
-        </h3>
+        </SectionHeading>
         <p className="text-sm text-muted-foreground">
           Add each degree the student has passed, with the certificate if you have it. You can add or change
           these later on the student page.

@@ -20,6 +20,10 @@ import { formatDate } from "@/lib/format";
 import { currentMonthKey, formatMonth, parseMonthKey } from "@/lib/months";
 import { loadOverview } from "@/lib/overview";
 import { trendForYear } from "@/lib/trend";
+import { Card } from "@/components/ui/card";
+import { Alert } from "@/components/ui/alert";
+import { PageHeader } from "@/components/page-header";
+import { SectionHeading } from "@/components/section-heading";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -29,12 +33,9 @@ const ENTRANCE =
 
 function ErrorNote({ children }: { children: React.ReactNode }) {
   return (
-    <p
-      role="alert"
-      className="rounded-lg border border-danger-200 bg-danger-50 px-4 py-3 text-sm text-danger-700 dark:text-danger-300"
-    >
+    <Alert variant="danger">
       {children}
-    </p>
+    </Alert>
   );
 }
 
@@ -63,25 +64,26 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
 
   return (
     <div className="space-y-5">
-      <header className={`flex flex-wrap items-end justify-between gap-x-6 gap-y-2 ${ENTRANCE}`}>
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">Dashboard</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">{formatDate(new Date().toISOString().slice(0, 10))}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {owner ? (
-            <Link href="/admission-form" className={buttonVariants({ variant: "outline", size: "lg" })}>
-              <Printer aria-hidden="true" />
-              Print admission form
+      <PageHeader
+        title="Dashboard"
+        description={formatDate(new Date().toISOString().slice(0, 10))}
+        className={ENTRANCE}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            {owner ? (
+              <Link href="/admission-form" className={buttonVariants({ variant: "outline", size: "lg" })}>
+                <Printer aria-hidden="true" />
+                Print admission form
+              </Link>
+            ) : null}
+            {/* On a phone the centre tab already starts an enrolment. */}
+            <Link href="/enrolments/new" className={`${buttonVariants({ size: "lg" })} max-md:hidden`}>
+              <Plus aria-hidden="true" />
+              New enrolment
             </Link>
-          ) : null}
-          {/* On a phone the centre tab already starts an enrolment. */}
-          <Link href="/enrolments/new" className={`${buttonVariants({ size: "lg" })} max-md:hidden`}>
-            <Plus aria-hidden="true" />
-            New enrolment
-          </Link>
-        </div>
-      </header>
+          </div>
+        }
+      />
 
       <Suspense fallback={null}>
         <DeadlineBanner />
@@ -100,12 +102,12 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
       {/* Money is one row of four figures across the top; the work and the history sit side by side under it. */}
       <section aria-labelledby="money-heading" className={`space-y-3 ${ENTRANCE} delay-75`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="money-heading" className="text-sm font-semibold text-foreground">
+          <SectionHeading id="money-heading">
             Money{" "}
             <span className="font-normal text-muted-foreground">
               · {monthLabel ?? "all months"}
             </span>
-          </h2>
+          </SectionHeading>
           <div className="flex items-center gap-3">
             {owner ? (
               <Link
@@ -133,7 +135,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
       </section>
 
       {owner ? (
-        <Suspense fallback={<div className="h-[326px] rounded-xl border border-border bg-card" aria-hidden="true" />}>
+        <Suspense fallback={<Card className="h-[326px]" aria-hidden="true" />}>
           <MoneyByMonth currentKey={currentKey} />
         </Suspense>
       ) : null}
@@ -193,15 +195,17 @@ async function MoneyByMonth({ currentKey }: { currentKey: string }) {
   if (!dashboard.ok || isNewAccount) return null;
   const chartYear = Number(currentKey.slice(0, 4));
   return (
-    <section
+    <Card
+      as="section"
+      raised
       aria-labelledby="chart-heading"
-      className={`min-w-0 space-y-3 rounded-xl border border-border bg-card p-4 shadow-card ${ENTRANCE} delay-100`}
+      className={`min-w-0 space-y-3 p-4 ${ENTRANCE} delay-100`}
     >
-      <h2 id="chart-heading" className="text-base font-semibold tracking-tight">
+      <SectionHeading id="chart-heading">
         Money by month <span className="text-sm font-normal text-muted-foreground">· {chartYear}</span>
-      </h2>
+      </SectionHeading>
       <MoneyChart months={trendForYear(chartYear, dashboard.data.months)} year={chartYear} />
-    </section>
+    </Card>
   );
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckCircle2, Info, Loader2, RefreshCw, XCircle } from "lucide-react";
+import { CheckCircle2, Info, RefreshCw, XCircle } from "lucide-react";
 import { saveSyncSettings, syncNow } from "@/app/(app)/backup/sync-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +19,7 @@ import {
   type Frequency,
 } from "@/lib/backup-schedule";
 import { cn } from "@/lib/utils";
+import { Choice } from "@/components/ui/choice";
 
 export function SyncForm({
   initialSheet,
@@ -98,23 +99,16 @@ export function SyncForm({
                   !available && "bg-muted/40",
                 )}
               >
-                <label
-                  className={cn(
-                    "flex min-h-11 flex-1 items-center gap-2 text-sm",
-                    available ? "cursor-pointer" : "cursor-not-allowed text-muted-foreground",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="frequency"
-                    value={f}
-                    checked={frequency === f}
-                    disabled={!available}
-                    onChange={() => setFrequency(f)}
-                    className="size-4 accent-primary"
-                  />
-                  {FREQUENCY_LABELS[f]}
-                </label>
+                <Choice
+                  type="radio"
+                  name="frequency"
+                  value={f}
+                  label={FREQUENCY_LABELS[f]}
+                  checked={frequency === f}
+                  disabled={!available}
+                  onChange={() => setFrequency(f)}
+                  className="min-h-11 flex-1 items-center"
+                />
                 {available ? null : (
                   <Popover>
                     <PopoverTrigger className="inline-flex min-h-8 items-center gap-1 rounded-full border bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
@@ -139,13 +133,9 @@ export function SyncForm({
         </div>
       </fieldset>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" onClick={now} disabled={pending} aria-busy={syncing}>
-          {syncing ? (
-            <Loader2 className="animate-spin" aria-hidden="true" />
-          ) : (
-            <RefreshCw aria-hidden="true" />
-          )}
-          {syncing ? "Syncing…" : "Sync now"}
+        <Button type="button" onClick={now} disabled={pending && !syncing} pending={syncing}>
+          <RefreshCw aria-hidden="true" />
+          Sync now
         </Button>
         <Button type="submit" variant="outline" disabled={pending}>
           {pending && !syncing ? "Saving…" : "Save settings"}

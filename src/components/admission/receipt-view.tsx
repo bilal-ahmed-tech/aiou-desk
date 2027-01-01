@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { saveReceiptCopy } from "@/app/(app)/admissions/[id]/receipt/[paymentId]/actions";
 import { AiouLogo } from "@/components/brand/aiou-logo";
@@ -12,6 +11,10 @@ import { issuedByLine, type IssuedBy } from "@/lib/issued-by";
 import { paymentMethodLabel } from "@/data/payment-methods";
 import type { AdmissionDetail, PaymentLine } from "@/lib/admission-detail";
 import { formatDate, formatRupees } from "@/lib/format";
+import { Card } from "@/components/ui/card";
+import { InlineError } from "@/components/ui/alert";
+import { PageHeader } from "@/components/page-header";
+import { Choice } from "@/components/ui/choice";
 
 export function ReceiptView({
   detail,
@@ -102,38 +105,21 @@ export function ReceiptView({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] print:block">
-      <aside aria-label="Print options" className="h-fit space-y-4 rounded-xl border border-border bg-card p-4 print:hidden">
-        <div>
-          <Link href={`/admissions/${detail.header.id}`} className="text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
-            Back to the admission
-          </Link>
-          <h1 className="mt-2 text-xl font-semibold tracking-tight">Payment receipt</h1>
-        </div>
+      <Card as="aside" aria-label="Print options" className="h-fit space-y-4 p-4 print:hidden">
+        <PageHeader
+          back={{ href: `/admissions/${detail.header.id}`, label: "Back to the admission" }}
+          title="Payment receipt"
+        />
         <fieldset className="space-y-2.5">
           <legend className="sr-only">What to print</legend>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="size-4 accent-[var(--color-brand-600)]" checked={showRemaining} onChange={() => setShowRemaining((v) => !v)} />
-            Remaining fee
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="size-4 accent-[var(--color-brand-600)]" checked={showMethod} onChange={() => setShowMethod((v) => !v)} />
-            Payment method
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="size-4 accent-[var(--color-brand-600)]" checked={showPaidTo} onChange={() => setShowPaidTo((v) => !v)} />
-            Paid to line
-          </label>
+          <Choice type="checkbox" label="Remaining fee" checked={showRemaining} onChange={() => setShowRemaining((v) => !v)} />
+          <Choice type="checkbox" label="Payment method" checked={showMethod} onChange={() => setShowMethod((v) => !v)} />
+          <Choice type="checkbox" label="Paid to line" checked={showPaidTo} onChange={() => setShowPaidTo((v) => !v)} />
         </fieldset>
         <fieldset className="space-y-2.5">
           <legend className="mb-2.5 text-sm font-medium text-foreground">Issued by line at the bottom</legend>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="size-4 accent-[var(--color-brand-600)]" checked={showIssuerName} onChange={() => setShowIssuerName((v) => !v)} />
-            Teacher name
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="size-4 accent-[var(--color-brand-600)]" checked={showIssuerPhone} onChange={() => setShowIssuerPhone((v) => !v)} />
-            Phone number
-          </label>
+          <Choice type="checkbox" label="Teacher name" checked={showIssuerName} onChange={() => setShowIssuerName((v) => !v)} />
+          <Choice type="checkbox" label="Phone number" checked={showIssuerPhone} onChange={() => setShowIssuerPhone((v) => !v)} />
           <p className="text-xs text-muted-foreground">Untick both to leave the line off.</p>
         </fieldset>
         {showPaidTo ? (
@@ -142,7 +128,7 @@ export function ReceiptView({
             <Input id="receipt-paid-to" maxLength={80} value={paidTo} onChange={(e) => setPaidTo(e.target.value)} />
           </div>
         ) : null}
-        {error ? <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">{error}</p> : null}
+        {error ? <InlineError>{error}</InlineError> : null}
         <div className="space-y-2 border-t border-border pt-3">
           <Button onClick={print} className="w-full" pending={pending}>
             {isDuplicate ? "Print another copy" : "Print receipt"}
@@ -156,7 +142,7 @@ export function ReceiptView({
             </Button>
           </div>
         </div>
-      </aside>
+      </Card>
 
       <article
         ref={articleRef}

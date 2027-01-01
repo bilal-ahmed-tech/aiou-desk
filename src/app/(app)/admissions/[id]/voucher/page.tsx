@@ -7,6 +7,7 @@ import { requireActiveUser } from "@/lib/auth";
 import { loadAdmissionDetail } from "@/lib/admission-detail";
 import { todayInPakistan } from "@/lib/format";
 import { DEFAULT_PAID_TO } from "@/lib/voucher";
+import { InlineError } from "@/components/ui/alert";
 
 export const metadata: Metadata = { title: "Fee voucher" };
 
@@ -24,9 +25,9 @@ export default async function VoucherPage({ params }: { params: Promise<{ id: st
   if (!result.ok) {
     if ("notFound" in result) notFound();
     return (
-      <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+      <InlineError>
         {result.error}
-      </p>
+      </InlineError>
     );
   }
   const printedBefore = { student: 0, office: 0 };

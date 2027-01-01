@@ -20,6 +20,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { DOCUMENT_CATEGORIES } from "@/data/labels";
 import { MAX_DOCUMENT_BYTES, formatBytes } from "@/lib/documents";
 import { resizeImageForUpload } from "@/lib/image-resize";
+import { InlineError } from "@/components/ui/alert";
 
 const ITEMS = DOCUMENT_CATEGORIES.map((c) => ({ value: c.value, label: c.label }));
 
@@ -129,9 +130,9 @@ export function DocumentUpload({ admissionId, studentId }: { admissionId?: strin
             </Field>
           ) : null}
           {error ? (
-            <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+            <InlineError>
               {error}
-            </p>
+            </InlineError>
           ) : null}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
@@ -185,9 +186,9 @@ export function RemoveDocument({ documentId, label }: { documentId: string; labe
           </DialogDescription>
         </DialogHeader>
         {error ? (
-          <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+          <InlineError>
             {error}
-          </p>
+          </InlineError>
         ) : null}
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => setOpen(false)}>

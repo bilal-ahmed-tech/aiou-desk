@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { deleteDraft } from "@/app/(app)/enrolments/new/draft-actions";
 import { Button } from "@/components/ui/button";
+import { InlineError } from "@/components/ui/alert";
 
 /** Deletes one draft after a plain "are you sure". Nothing is deleted by a single stray click. */
 export function DeleteDraftButton({ id, title }: { id: string; title: string }) {
@@ -39,9 +40,9 @@ export function DeleteDraftButton({ id, title }: { id: string; title: string }) 
         Keep it
       </Button>
       {error ? (
-        <span role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+        <InlineError as="span">
           {error}
-        </span>
+        </InlineError>
       ) : null}
     </span>
   );

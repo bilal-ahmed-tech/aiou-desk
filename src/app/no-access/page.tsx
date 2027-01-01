@@ -8,6 +8,8 @@ import { PublicHeader } from "@/components/public/public-header";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { accessReason, type AccessReason } from "@/lib/access-reason";
 import { getCurrentUser } from "@/lib/auth";
+import { Card } from "@/components/ui/card";
+import { IconBadge } from "@/components/ui/icon-badge";
 
 export const metadata: Metadata = {
   title: "No access",
@@ -51,15 +53,7 @@ function StatusIcon({ reason }: { reason: AccessReason }) {
   const ok = reason === "ok";
   const Icon = ok ? CircleCheck : CircleSlash;
   return (
-    <span
-      className={
-        ok
-          ? "flex size-11 items-center justify-center rounded-lg bg-success-50 text-success-700 dark:text-success-300"
-          : "flex size-11 items-center justify-center rounded-lg bg-warning-50 text-warning-700 dark:text-warning-300"
-      }
-    >
-      <Icon className="size-5" aria-hidden="true" />
-    </span>
+    <IconBadge icon={Icon} tone={ok ? "success" : "warning"} />
   );
 }
 
@@ -69,7 +63,7 @@ async function Reason() {
   const reason = accessReason(user);
   const copy = COPY[reason];
   return (
-    <section className="overflow-hidden rounded-lg border border-border bg-card shadow-card md:grid md:grid-cols-[1.15fr_1fr]">
+    <Card as="section" raised clip className="md:grid md:grid-cols-[1.15fr_1fr]">
       <div className="p-6 sm:p-8">
         <StatusIcon reason={reason} />
         <h1 className="mt-5 text-2xl leading-tight font-semibold tracking-tight text-balance">{copy.title}</h1>
@@ -113,7 +107,7 @@ async function Reason() {
           </form>
         </div>
       </div>
-    </section>
+    </Card>
   );
 }
 
@@ -123,7 +117,7 @@ export default function NoAccessPage() {
       <PublicHeader current="account" />
       <main id="main" className="flex flex-1 items-start justify-center px-4 py-10 sm:py-16 md:items-center md:pb-24">
         <div className="w-full max-w-3xl">
-          <Suspense fallback={<div className="h-72 rounded-lg border border-border bg-card" aria-hidden="true" />}>
+          <Suspense fallback={<Card className="h-72" aria-hidden="true" />}>
             <Reason />
           </Suspense>
         </div>

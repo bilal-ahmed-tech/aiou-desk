@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, FileText, Printer } from "lucide-react";
+import { FileText, Printer } from "lucide-react";
 import { z } from "zod";
 import {
   AdmissionFacts,
@@ -36,6 +36,9 @@ import { loadAdmissionDetail } from "@/lib/admission-detail";
 import { resolveWhatsapp } from "@/lib/identity";
 import { createClient } from "@/lib/supabase/server";
 import { receivedMessage, reminderMessage } from "@/lib/whatsapp-messages";
+import { Card } from "@/components/ui/card";
+import { InlineError } from "@/components/ui/alert";
+import { BackLink } from "@/components/back-link";
 
 export const metadata: Metadata = { title: "Admission" };
 
@@ -55,9 +58,9 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
   if (!result.ok) {
     if ("notFound" in result) notFound();
     return (
-      <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+      <InlineError>
         {result.error}
-      </p>
+      </InlineError>
     );
   }
   const detail = result.data;
@@ -83,16 +86,10 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
   return (
     <div className="space-y-6">
       <header className="space-y-4">
-        <Link
-          href="/dashboard"
-          className="inline-flex min-h-8 items-center gap-1.5 text-sm text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
-        >
-          <ArrowLeft aria-hidden="true" className="size-3.5" />
-          Back to the dashboard
-        </Link>
+        <BackLink href="/dashboard">Back to the dashboard</BackLink>
 
         {/* Command card: who this is, where they stand, and the daily actions. */}
-        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-[0_1px_2px_rgb(15_23_42/0.05)] dark:shadow-[0_1px_2px_rgb(0_0_0/0.4)]">
+        <Card raised clip>
           <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4 px-4 py-4 sm:px-5 sm:py-5">
             <div className="min-w-0 space-y-2">
               <div className="flex flex-wrap items-center gap-2.5">
@@ -175,7 +172,7 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
               owner={user.role === "owner"}
             />
           </div>
-        </div>
+        </Card>
       </header>
 
       <MoneyTiles detail={detail} owner={user.role === "owner"} />

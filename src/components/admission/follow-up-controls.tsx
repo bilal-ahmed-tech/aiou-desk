@@ -5,6 +5,7 @@ import { addFollowUp, completeFollowUp } from "@/app/(app)/admissions/[id]/follo
 import { Button } from "@/components/ui/button";
 import { Field, controlProps } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { InlineError } from "@/components/ui/alert";
 
 /** One short line: what happened or was promised, and optionally the day to look at it again. */
 export function AddFollowUp({ admissionId, today }: { admissionId: string; today: string }) {
@@ -75,9 +76,9 @@ export function DoneFollowUp({ admissionId, followUpId }: { admissionId: string;
         Mark done
       </Button>
       {error ? (
-        <span role="alert" className="text-xs text-danger-700 dark:text-danger-300">
+        <InlineError as="span" size="xs">
           {error}
-        </span>
+        </InlineError>
       ) : null}
     </span>
   );

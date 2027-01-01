@@ -12,6 +12,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { InlineError } from "@/components/ui/alert";
 
 /** Owner only: marks every admission on this page of "Needs a check" as checked in one go. */
 export function BulkCheck({ admissionIds }: { admissionIds: string[] }) {
@@ -61,9 +62,9 @@ export function BulkCheck({ admissionIds }: { admissionIds: string[] }) {
             </DialogDescription>
           </DialogHeader>
           {error ? (
-            <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+            <InlineError>
               {error}
-            </p>
+            </InlineError>
           ) : null}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>

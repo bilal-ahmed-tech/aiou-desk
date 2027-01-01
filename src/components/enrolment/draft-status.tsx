@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { CloudOff, LoaderCircle, TriangleAlert } from "lucide-react";
+import { CloudOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { DraftStatus } from "@/lib/draft-saver";
+import { Alert } from "@/components/ui/alert";
+import { formatTime } from "@/lib/format";
+import { Spinner } from "@/components/ui/spinner";
 
-const TIME = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Karachi" });
 
 /**
  * One line that always says where the draft stands. A conflict, which needs a choice, is a
@@ -39,11 +41,9 @@ export function DraftStatusBar({
 
   if (status.kind === "conflict") {
     return (
-      <div role="alert" className="space-y-3 rounded-lg border border-warning-700 bg-warning-50 px-4 py-3 text-sm text-warning-800 dark:text-warning-300">
-        <p className="flex items-start gap-2 font-medium">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          This draft was changed in another tab or on another device.
-        </p>
+      <Alert variant="warning">
+<div className="space-y-3">
+        <p className="font-medium">This draft was changed in another tab or on another device.</p>
         <p>Saving is paused so nothing is overwritten. Choose which copy to continue with.</p>
         <div className="flex flex-wrap gap-2">
           <Button type="button" size="sm" disabled={busy} onClick={() => run(onLoadNewer)}>
@@ -54,6 +54,7 @@ export function DraftStatusBar({
           </Button>
         </div>
       </div>
+</Alert>
     );
   }
 
@@ -61,12 +62,12 @@ export function DraftStatusBar({
   if (status.kind === "saving") {
     line = (
       <span className="inline-flex items-center gap-1.5">
-        <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
+        <Spinner className="size-3.5" />
         Saving the draft…
       </span>
     );
   } else if (status.kind === "saved") {
-    line = `Draft saved at ${TIME.format(new Date(status.savedAt))}`;
+    line = `Draft saved at ${formatTime(status.savedAt)}`;
   } else if (status.kind === "retrying") {
     line = (
       <span className="inline-flex items-start gap-1.5 text-warning-800 dark:text-warning-300">

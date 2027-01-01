@@ -25,6 +25,7 @@ import { formatDate } from "@/lib/format";
 import { resizeImageForUpload } from "@/lib/image-resize";
 import { parseMoney } from "@/lib/enrolment";
 import { MAX_DOCUMENT_BYTES, formatBytes } from "@/lib/documents";
+import { InlineError } from "@/components/ui/alert";
 
 export function ConfirmAiouFee({
   admissionId,
@@ -96,9 +97,9 @@ export function ConfirmAiouFee({
         today={today}
       />
       {error ? (
-        <p role="alert" className="text-xs text-danger-700 dark:text-danger-300">
+        <InlineError size="xs">
           {error}
-        </p>
+        </InlineError>
       ) : null}
     </li>
   );
@@ -248,9 +249,9 @@ function AiouPaidControl({
                 />
               </Field>
               {error ? (
-                <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+                <InlineError>
                   {error}
-                </p>
+                </InlineError>
               ) : null}
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setOpen(false)}>
@@ -277,9 +278,9 @@ function AiouPaidControl({
         ) : null}
       </span>
       {error !== null && !open ? (
-        <p role="alert" className="basis-full text-xs text-danger-700 dark:text-danger-300">
+        <InlineError size="xs" className="basis-full">
           {error}
-        </p>
+        </InlineError>
       ) : null}
     </div>
   );
