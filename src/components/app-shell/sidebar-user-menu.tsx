@@ -7,6 +7,8 @@ import { handleLogout } from "@/app/login/logout-client";
 import { NavCollapsedContext } from "@/components/app-shell/nav-link";
 import { Avatar } from "@/components/media/avatar";
 import { USER_ROLES, labelOf, type UserRole } from "@/data/labels";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 export interface SidebarUserMenuProps {
@@ -37,7 +39,7 @@ export function SidebarUserMenu({ name, email, role }: SidebarUserMenuProps) {
               <Link
                 href="/change-password"
                 aria-label="Change password"
-                className="flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 ease-out-quint hover:bg-accent hover:text-foreground"
+                className={cn(buttonVariants({ variant: "ghost", size: "icon-lg" }), "size-10 text-muted-foreground")}
               />
             }
           >
@@ -51,10 +53,12 @@ export function SidebarUserMenu({ name, email, role }: SidebarUserMenuProps) {
           <Tooltip>
             <TooltipTrigger
               render={
-                <button
+                <Button
                   type="submit"
+                  variant="ghost"
+                  size="icon-lg"
                   aria-label={`Sign out (${name})`}
-                  className="flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 ease-out-quint hover:bg-accent hover:text-foreground"
+                  className="size-10 text-muted-foreground"
                 />
               }
             >

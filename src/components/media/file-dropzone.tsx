@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
-import { FileText, FileUp, Loader2, Paperclip, X } from "lucide-react";
+import { FileText, FileUp, Paperclip, X } from "lucide-react";
 import { compressImage, formatBytes, isCompressible, MAX_INPUT_BYTES } from "@/lib/image-compress";
 import { cn } from "@/lib/utils";
+import { InlineError } from "@/components/ui/alert";
+import { Spinner } from "@/components/ui/spinner";
+import { Button } from "@/components/ui/button";
 
 export interface FileDropzoneProps {
   /** Called with the chosen file. The parent owns upload + errors. */
@@ -192,7 +195,7 @@ export function FileDropzone({
         )}
       >
         {busy || shrinking ? (
-          <Loader2 className="size-5 animate-spin text-brand-600" aria-hidden="true" />
+          <Spinner className="size-5 text-brand-600" />
         ) : fileName ? (
           <Paperclip className="size-5 text-brand-600" aria-hidden="true" />
         ) : (
@@ -232,31 +235,33 @@ export function FileDropzone({
             {shown !== null ? <span className="block text-xs text-muted-foreground">{formatBytes(shown.size)}</span> : null}
           </span>
           {onClear ? (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-sm"
               onClick={() => {
                 setChosen(null);
                 setSaving(null);
                 onClear();
               }}
               aria-label="Remove file"
-              className="rounded p-1.5 text-muted-foreground transition-colors hover:bg-neutral-100 hover:text-neutral-800 focus-visible:outline-2 focus-visible:outline-brand-500"
+              className="text-muted-foreground"
             >
               <X className="size-4" aria-hidden="true" />
-            </button>
+            </Button>
           ) : null}
         </div>
       ) : null}
 
       {saving !== null && error === null ? (
-        <p role="status" className="text-xs text-success-700 dark:text-success-300">
+        <p role="status" className="text-xs text-muted-foreground">
           {saving}
         </p>
       ) : null}
       {error ? (
-        <p role="alert" className="text-xs text-danger-700 dark:text-danger-300">
+        <InlineError size="xs">
           {error}
-        </p>
+        </InlineError>
       ) : null}
     </div>
   );

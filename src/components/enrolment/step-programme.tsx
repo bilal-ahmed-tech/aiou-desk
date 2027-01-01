@@ -19,6 +19,7 @@ import {
 } from "@/data/programmes";
 import { campusOptions, deliveryOf, type Errors, type FormState, type NewAdmissionStatus } from "@/lib/enrolment";
 import type { Session } from "@/lib/sessions";
+import { SectionHeading } from "@/components/section-heading";
 
 const GROUP_ITEMS = PROGRAMME_GROUPS.map((group) => ({ value: group.code, label: group.label }));
 const NEW_STATUSES = ADMISSION_STATUSES.filter(
@@ -57,7 +58,7 @@ export function StepProgramme({
 
   return (
     <div className="space-y-5">
-      <h2 className="text-base font-semibold">Programme</h2>
+      <SectionHeading>Programme</SectionHeading>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Programme group" htmlFor="groupCode" className="sm:col-span-2" required>

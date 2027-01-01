@@ -1,5 +1,6 @@
 /** Grey placeholders shown while the real content loads. A light band sweeps across them (the `skeleton` class). */
 import { Search } from "lucide-react";
+import { Card } from "@/components/ui/card";
 
 export function Block({ className }: { className: string }) {
   return (
@@ -34,38 +35,14 @@ export function SidebarUserSkeleton() {
 /** A card holding a few grey rows, shaped like the tables on list pages. */
 export function TableCardSkeleton({ rows = 8, label = "Loading" }: { rows?: number; label?: string }) {
   return (
-    <div className="rounded-lg border border-border bg-card p-4" role="status" aria-label={label}>
+    <Card className="p-4" role="status" aria-label={label}>
       <div aria-hidden="true" className="space-y-3">
         <Block className="h-4 w-full max-w-md" />
         {Array.from({ length: rows }, (_, i) => (
           <Block key={i} className="h-9 w-full" />
         ))}
       </div>
-    </div>
-  );
-}
-
-/**
- * The whole app frame while the shell resolves: a top bar, a sidebar column
- * and an empty main area. The page itself brings its own placeholder (its loading.tsx),
- * so only one page-shaped placeholder ever shows, never a generic one first.
- */
-export function AppShellSkeleton() {
-  return (
-    <div className="min-h-dvh bg-background" role="status" aria-label="Loading">
-      <div aria-hidden="true" className="h-14 border-b border-border md:hidden" />
-      <div className="md:flex md:items-start">
-        <div className="hidden w-60 shrink-0 flex-col gap-4 border-r border-border p-4 md:flex">
-          <Block className="h-8 w-32" />
-          <NavSkeleton />
-          <div className="mt-auto space-y-3">
-            <Block className="h-16 w-full" />
-            <Block className="h-9 w-full" />
-          </div>
-        </div>
-        <div className="min-w-0 flex-1 p-4 md:p-8" />
-      </div>
-    </div>
+    </Card>
   );
 }
 
@@ -94,18 +71,6 @@ export function StatusStripSkeleton({ className = "" }: { className?: string }) 
         <Block className="mt-1.5 h-5 w-48" />
         <Block className="mt-1 h-4 w-full max-w-sm" />
         <Block className="mt-1 h-4 w-2/3" />
-      </div>
-    </div>
-  );
-}
-
-/** The page title written out for real (it never changes), with a grey line where the count or hint goes. */
-export function TitleSkeleton({ title, hintWidth = "w-48" }: { title: string; hintWidth?: string }) {
-  return (
-    <div className="min-w-0 flex-1 basis-60">
-      <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-      <div className="mt-1 flex h-5 items-center">
-        <Block className={`h-4 ${hintWidth}`} />
       </div>
     </div>
   );
@@ -160,7 +125,7 @@ export function DataTableSkeleton({
   const phoneOnly = { lg: "lg:hidden", xl: "xl:hidden", "2xl": "2xl:hidden" }[until];
   const head = "h-10 px-2 text-left align-middle text-xs font-medium tracking-wide text-muted-foreground uppercase";
   return (
-    <div role="status" aria-label={label} className="rounded-lg border border-border bg-card">
+    <Card role="status" aria-label={label}>
       <ul aria-hidden="true" className={`divide-y divide-border ${phoneOnly}`}>
         {Array.from({ length: rows }, (_, row) => (
           <li key={row} className="flex flex-col justify-center px-4" style={{ height: phoneRowHeight }}>
@@ -214,34 +179,18 @@ export function DataTableSkeleton({
           </tbody>
         </table>
       </div>
-    </div>
+    </Card>
   );
 }
 
 /** A figure tile with its real label and a grey number, the same size as the loaded tile. */
 export function StatTileSkeleton({ label, className = "" }: { label: string; className?: string }) {
   return (
-    <div className={`flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-4 shadow-card ${className}`}>
+    <Card raised className={`flex h-full min-w-0 flex-col p-4 ${className}`}>
       <p className="text-sm text-muted-foreground">{label}</p>
       <div className="mt-1 flex h-9 items-center">
         <Block className="h-6 w-32 max-w-full" />
       </div>
-    </div>
-  );
-}
-
-/** The chip row shown as a segmented switch, with the first choice selected, like the real FilterChips. */
-export function ChipsSkeleton({ options }: { options: readonly string[] }) {
-  return (
-    <div aria-hidden="true" className="flex w-fit max-w-full items-center gap-0.5 rounded-md bg-muted p-0.5 text-sm">
-      {options.map((option, i) => (
-        <span
-          key={option}
-          className={`rounded-sm px-3 py-1 font-medium whitespace-nowrap ${i === 0 ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}
-        >
-          {option}
-        </span>
-      ))}
-    </div>
+    </Card>
   );
 }

@@ -29,6 +29,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { PAYMENT_METHODS } from "@/data/payment-methods";
 import { parseMoney } from "@/lib/enrolment";
+import { Alert, InlineError } from "@/components/ui/alert";
+import { Choice } from "@/components/ui/choice";
 
 const METHOD_ITEMS = PAYMENT_METHODS.map((m) => ({ value: m.value, label: m.label }));
 
@@ -205,25 +207,18 @@ export function RecordPayment({
                 onClear={() => setProof(null)}
               />
             </div>
-            <label className="flex items-start gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="mt-0.5 size-4 accent-[var(--color-brand-600)]"
-                checked={direct}
-                onChange={(e) => setDirect(e.target.checked)}
-              />
-              <span>
-                The student paid AIOU directly
-                <span className="block text-xs text-muted-foreground">
-                  It counts toward what the student has paid, but it is not money the office received.
-                </span>
-              </span>
-            </label>
+            <Choice
+              type="checkbox"
+              label="The student paid AIOU directly"
+              hint="It counts toward what the student has paid, but it is not money the office received."
+              checked={direct}
+              onChange={(e) => setDirect(e.target.checked)}
+            />
 
             {submitError ? (
-              <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+              <InlineError>
                 {submitError}
-              </p>
+              </InlineError>
             ) : null}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
@@ -360,9 +355,9 @@ export function MovePayment({
           </Field>
 
           {error ? (
-            <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+            <InlineError>
               {error}
-            </p>
+            </InlineError>
           ) : null}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
@@ -421,9 +416,9 @@ export function VoidPayment({
               The payment stays on the list, crossed out. The fees it paid become unpaid again.
             </DialogDescription>
           </DialogHeader>
-          <p className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2.5 text-sm text-danger-700 dark:text-danger-300">
+          <Alert variant="danger" role="note">
             This is a money correction. Give a clear reason. It is saved in the change history.
-          </p>
+          </Alert>
           <Field label="Reason" htmlFor="void-reason" required error={error ?? undefined}>
             <Textarea
               {...controlProps("void-reason", error ?? undefined, true)}

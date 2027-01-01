@@ -1,4 +1,5 @@
 import { FREQUENCY_LABELS, intervalMs, isFrequency } from "@/lib/backup-schedule";
+import { formatDateTime } from "@/lib/format";
 
 /** How worried the owner should be. Drives colour and icon, but the words always say the same thing. */
 export type Tone = "ok" | "warn" | "danger" | "neutral";
@@ -23,11 +24,6 @@ export function timeAgo(then: Date | string, now: Date): string {
   if (diff < 14 * DAY) return `${Math.floor(diff / DAY)} days ago`;
   if (diff < 60 * DAY) return `${Math.floor(diff / (7 * DAY))} weeks ago`;
   return `${Math.floor(diff / (30 * DAY))} months ago`;
-}
-
-/** The exact time in Pakistan, for the tooltip and the small print. */
-export function formatPkt(value: Date | string): string {
-  return new Date(value).toLocaleString("en-PK", { timeZone: "Asia/Karachi", dateStyle: "medium", timeStyle: "short" });
 }
 
 /** "312 MB", "1.5 GB". Storage sizes read in MB until they pass 1 GB. */
@@ -136,7 +132,7 @@ export function backupView(input: BackupInput, now: Date): BackupView {
   return {
     tone: interval === null ? "neutral" : "ok",
     headline: `Last backup ${timeAgo(last, now)}`,
-    detail: `${formatPkt(last)}. ${interval === null ? "Automatic copying is off." : `Copies ${FREQUENCY_LABELS[frequency].toLowerCase()}.`}`,
+    detail: `${formatDateTime(last)}. ${interval === null ? "Automatic copying is off." : `Copies ${FREQUENCY_LABELS[frequency].toLowerCase()}.`}`,
     action: null,
     urgent: false,
   };

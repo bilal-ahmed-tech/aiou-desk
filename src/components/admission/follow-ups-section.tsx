@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
 import { whatsappMessageUrl } from "@/lib/identity";
 import { createClient } from "@/lib/supabase/server";
+import { InlineError } from "@/components/ui/alert";
 
 /**
  * Notes about calls and promises, with an optional day to look again, and two WhatsApp messages
@@ -60,9 +61,9 @@ export async function FollowUpsSection({
       ) : null}
       <AddFollowUp admissionId={admissionId} today={today} />
       {error ? (
-        <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+        <InlineError>
           The follow-ups could not be loaded.
-        </p>
+        </InlineError>
       ) : data.length === 0 ? (
         <p className="text-sm text-muted-foreground">No notes yet.</p>
       ) : (

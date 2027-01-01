@@ -11,6 +11,9 @@ import { Badge } from "@/components/ui/badge";
 import { requireActiveUser } from "@/lib/auth";
 import { formatPhone } from "@/lib/identity";
 import { createClient } from "@/lib/supabase/server";
+import { Card } from "@/components/ui/card";
+import { InlineError } from "@/components/ui/alert";
+import { PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = { title: "Team" };
 
@@ -19,16 +22,13 @@ export default async function TeamPage() {
   if (user.role !== "owner") redirect("/dashboard");
 
   return (
-    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out-quint">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Team</h1>
-          <p className="mt-1 max-w-xl text-sm text-muted-foreground">
-            Assistants can add students, record payments and upload documents. You can turn their access on or off.
-          </p>
-        </div>
-        <AddMember />
-      </header>
+    <div className="space-y-6">
+      <PageHeader
+        title="Team"
+        description="Assistants can add students, record payments and upload documents. You can turn their access on or off."
+        actions={<AddMember />}
+        wide
+      />
       <Suspense fallback={<Block className="h-48 rounded-lg" />}>
         <TeamList currentUserId={user.id} />
       </Suspense>
@@ -47,15 +47,15 @@ async function TeamList({ currentUserId }: { currentUserId: string }) {
   return (
     <>
       {error ? (
-        <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+        <InlineError>
           The team could not be loaded.
-        </p>
+        </InlineError>
       ) : data.length === 0 ? (
         <EmptyState icon={Users} title="No team members">
           Add an assistant so they can record enrolments and payments.
         </EmptyState>
       ) : (
-        <ul className="divide-y divide-border rounded-lg border border-border bg-card">
+        <Card as="ul" divided>
           {data.map((member) => (
             <li key={member.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 text-sm">
               <div className="min-w-0">
@@ -94,7 +94,7 @@ async function TeamList({ currentUserId }: { currentUserId: string }) {
               ) : null}
             </li>
           ))}
-        </ul>
+        </Card>
       )}
     </>
   );

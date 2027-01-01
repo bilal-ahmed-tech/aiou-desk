@@ -9,6 +9,8 @@ import { SettingsForm } from "@/components/settings/settings-form";
 import { requireActiveUser } from "@/lib/auth";
 import { listSessions } from "@/lib/sessions";
 import { createClient } from "@/lib/supabase/server";
+import { InlineError } from "@/components/ui/alert";
+import { PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -18,11 +20,11 @@ export default async function SettingsPage() {
 
   // The title is ready at once; each block fills in when its own data is, and none waits for another.
   return (
-    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out-quint">
-      <header>
-        <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Only the owner can see this page.</p>
-      </header>
+    <div className="space-y-6">
+      <PageHeader
+        title="Settings"
+        description="Only the owner can see this page."
+      />
       <Suspense fallback={<GeneralSettingsSkeleton />}>
         <GeneralSettings userId={user.id} />
       </Suspense>
@@ -45,9 +47,9 @@ async function GeneralSettings({ userId }: { userId: string }) {
   const { data, error } = settingsResult;
   if (error || data === null) {
     return (
-      <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+      <InlineError>
         The settings could not be loaded.
-      </p>
+      </InlineError>
     );
   }
   return (

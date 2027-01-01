@@ -151,7 +151,7 @@ export function LocationFields({
           hint={
             value.districtCode === ""
               ? undefined
-              : "No tehsil list for this district — type the tehsil or town."
+              : "No tehsil list for this district. Type the tehsil or town."
           }
           required
         >

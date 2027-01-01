@@ -6,6 +6,8 @@ import { DOCUMENT_CATEGORIES } from "@/data/labels";
 import { formatBytes } from "@/lib/documents";
 import { formatDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { InlineError } from "@/components/ui/alert";
+import { EmptyState } from "@/components/empty-state";
 
 /** The student's documents. Files stay in private storage and open through a short-lived link. */
 export async function DocumentsSection({
@@ -60,17 +62,16 @@ export async function DocumentsSection({
         </ul>
       )}
       {error ? (
-        <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+        <InlineError>
           The documents could not be loaded.
-        </p>
+        </InlineError>
       ) : data.length === 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-border px-4 py-4">
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <FileText aria-hidden="true" className="size-4" />
-            No documents yet. JPG, PNG, WebP or PDF, up to 5 MB.
-          </p>
-          <DocumentUpload admissionId={admissionId} studentId={studentId} />
-        </div>
+        <EmptyState
+          layout="bar"
+          icon={FileText}
+          title="No documents yet. JPG, PNG, WebP or PDF, up to 5 MB."
+          action={<DocumentUpload admissionId={admissionId} studentId={studentId} />}
+        />
       ) : (
         <ul className="divide-y divide-border">
           {data.map((doc) => {

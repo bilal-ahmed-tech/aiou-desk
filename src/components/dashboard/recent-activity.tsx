@@ -2,6 +2,9 @@ import Link from "next/link";
 import { ArrowRight, Banknote, CircleCheck, MessageSquareWarning, ReceiptText } from "lucide-react";
 import { formatDate, formatRupees } from "@/lib/format";
 import type { ActivityEvent, ActivityResult } from "@/lib/dashboard-activity";
+import { Card } from "@/components/ui/card";
+import { Alert } from "@/components/ui/alert";
+import { SectionHeading } from "@/components/section-heading";
 
 /**
  * The newest payments and objection changes across every admission. The feed
@@ -17,9 +20,9 @@ export function RecentActivity({
   return (
     <section aria-labelledby="activity-heading" className={`flex h-full flex-col gap-3 ${className}`}>
       <header className="flex items-center justify-between gap-3">
-        <h2 id="activity-heading" className="text-base font-semibold tracking-tight">
+        <SectionHeading id="activity-heading">
           Recent activity
-        </h2>
+        </SectionHeading>
         <Link
           href="/payments"
           className="inline-flex min-h-6 cursor-pointer items-center gap-1 text-xs font-medium text-primary-text underline-offset-2 transition-colors hover:underline focus-visible:underline"
@@ -29,14 +32,11 @@ export function RecentActivity({
         </Link>
       </header>
 
-      <div className="flex flex-1 flex-col rounded-xl border border-border bg-card shadow-card">
+      <Card raised className="flex flex-1 flex-col">
         {!result.ok ? (
-          <p
-            role="alert"
-            className="m-4 rounded-lg border border-danger-200 bg-danger-50 px-4 py-3 text-sm text-danger-700 dark:text-danger-300"
-          >
+          <Alert variant="danger" className="m-4">
             {result.error}
-          </p>
+          </Alert>
         ) : result.data.feed.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-8 text-center">
             <ReceiptText aria-hidden="true" className="size-7 text-muted-foreground" />
@@ -52,7 +52,7 @@ export function RecentActivity({
             ))}
           </ol>
         )}
-      </div>
+      </Card>
     </section>
   );
 }

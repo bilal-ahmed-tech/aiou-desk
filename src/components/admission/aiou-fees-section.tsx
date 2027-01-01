@@ -3,6 +3,7 @@ import { SectionShell } from "@/components/admission/section-shell";
 import { todayInPakistan } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { formatSession } from "@/lib/sessions";
+import { InlineError } from "@/components/ui/alert";
 
 /** The AIOU fee for each semester. Rendered for the owner only; assistants never receive it. */
 export async function AiouFeesSection({ admissionId }: { admissionId: string }) {
@@ -19,9 +20,9 @@ export async function AiouFeesSection({ admissionId }: { admissionId: string }) 
   return (
     <SectionShell id="aiou-heading" title="AIOU fees">
       {error ? (
-        <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+        <InlineError>
           The AIOU fees could not be loaded.
-        </p>
+        </InlineError>
       ) : (
         <ul className="divide-y divide-border">
           {data.map((item) => {

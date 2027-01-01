@@ -8,6 +8,8 @@ import { todayInPakistan } from "@/lib/format";
 import { currentSession, listSessions } from "@/lib/sessions";
 import { getStudentHistory } from "@/lib/student-history";
 import { createClient } from "@/lib/supabase/server";
+import { Alert } from "@/components/ui/alert";
+import { PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = { title: "New enrolment" };
 
@@ -55,34 +57,33 @@ export default async function NewEnrolmentPage({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">{draft ? "Continue an enrolment" : "New enrolment"}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {draft
+      <PageHeader
+        title={draft ? "Continue an enrolment" : "New enrolment"}
+        description={draft
               ? "Picking up where you left off. The student and admission are saved only at the last step."
               : preselected
                 ? `A new admission for ${preselected.fullName}. The student and admission are saved only at the last step.`
                 : "Add a student and their admission. The student and admission are saved only at the last step."}
-          </p>
-        </div>
-        <nav aria-label="Drafts" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-          {draft ? (
-            <Link href="/enrolments/new" className="inline-flex min-h-8 items-center underline underline-offset-4">
-              Start another enrolment
-            </Link>
-          ) : null}
-          {otherDrafts.length > 0 || draft ? (
-            <Link href="/enrolments/drafts" className="inline-flex min-h-8 items-center underline underline-offset-4">
-              {draft ? `All drafts (${drafts.length})` : `Your drafts (${drafts.length})`}
-            </Link>
-          ) : null}
-        </nav>
-      </header>
+        actions={
+          <nav aria-label="Drafts" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+            {draft ? (
+              <Link href="/enrolments/new" className="inline-flex min-h-8 items-center underline underline-offset-4">
+                Start another enrolment
+              </Link>
+            ) : null}
+            {otherDrafts.length > 0 || draft ? (
+              <Link href="/enrolments/drafts" className="inline-flex min-h-8 items-center underline underline-offset-4">
+                {draft ? `All drafts (${drafts.length})` : `Your drafts (${drafts.length})`}
+              </Link>
+            ) : null}
+          </nav>
+        }
+        align="start"
+      />
       {draftMissing ? (
-        <p role="status" className="rounded-lg border border-border bg-muted/50 px-4 py-3 text-sm">
+        <Alert variant="info">
           That draft is no longer available. It may have been finished, deleted or expired. This is a new form.
-        </p>
+        </Alert>
       ) : null}
       <EnrolmentWizard
         key={draft?.id ?? (studentId !== null ? `student-${studentId}` : "new")}

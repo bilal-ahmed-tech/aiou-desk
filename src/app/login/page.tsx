@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { HeroDemo } from "@/components/landing/hero-demo";
 import { PublicHeader } from "@/components/public/public-header";
 import { LoginForm } from "./login-form";
+import { BackLink } from "@/components/back-link";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -20,13 +20,7 @@ export default function LoginPage() {
       <main id="main" className="grid flex-1 lg:grid-cols-2">
         <div className="flex items-center justify-center px-4 py-10 sm:px-12 lg:px-16">
           <div className="w-full max-w-sm">
-            <Link
-              href="/"
-              className="inline-flex min-h-8 items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
-            >
-              <ArrowLeft aria-hidden="true" className="size-3.5" />
-              Back to home
-            </Link>
+            <BackLink href="/">Back to home</BackLink>
             <h1 className="mt-8 text-2xl font-semibold tracking-tight">Sign in</h1>
             <p className="mt-2 mb-8 text-sm leading-relaxed text-muted-foreground">
               Use the account the owner gave you.

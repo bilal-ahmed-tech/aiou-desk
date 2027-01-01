@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { saveVoucherCopy } from "@/app/(app)/admissions/[id]/voucher/actions";
 import { DetailGrid } from "@/components/voucher/detail-grid";
@@ -14,6 +13,10 @@ import { paymentMethodLabel } from "@/data/payment-methods";
 import type { AdmissionDetail } from "@/lib/admission-detail";
 import { formatDate, formatRupees } from "@/lib/format";
 import { DEFAULT_OPTIONS, buildVoucher, isDuplicateCopy, splitLabel, type VoucherOptions } from "@/lib/voucher";
+import { Card } from "@/components/ui/card";
+import { InlineError } from "@/components/ui/alert";
+import { PageHeader } from "@/components/page-header";
+import { Choice } from "@/components/ui/choice";
 
 type BoolKey = Exclude<keyof VoucherOptions, "paidToName">;
 
@@ -134,47 +137,37 @@ export function VoucherBuilder({
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] print:block">
-      <aside aria-label="Print options" className="h-fit space-y-4 rounded-xl border border-border bg-card p-4 print:hidden">
-        <div>
-          <Link href={`/admissions/${detail.header.id}`} className="text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
-            Back to the admission
-          </Link>
-          <h1 className="mt-2 text-xl font-semibold tracking-tight">Fee voucher</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Choose what the voucher shows.</p>
-        </div>
+      <Card as="aside" aria-label="Print options" className="h-fit space-y-4 p-4 print:hidden">
+        <PageHeader
+          back={{ href: `/admissions/${detail.header.id}`, label: "Back to the admission" }}
+          title="Fee voucher"
+          description="Choose what the voucher shows."
+        />
         <fieldset className="space-y-2.5">
           <legend className="text-sm font-medium">Fees to show</legend>
           {FEE_VIEWS.map((view) => (
-            <label key={view.value} className="flex items-start gap-2 text-sm">
-              <input
-                type="radio"
-                name="fee-view"
-                className="mt-0.5 size-4 accent-[var(--color-brand-600)]"
-                checked={feeView === view.value}
-                onChange={() => setFeeView(view.value)}
-              />
-              <span>
-                {view.label}
-                <span className="block text-xs text-muted-foreground">{view.hint}</span>
-              </span>
-            </label>
+            <Choice
+              key={view.value}
+              type="radio"
+              name="fee-view"
+              label={view.label}
+              hint={view.hint}
+              checked={feeView === view.value}
+              onChange={() => setFeeView(view.value)}
+            />
           ))}
         </fieldset>
         <fieldset className="space-y-2.5">
           <legend className="sr-only">Extras</legend>
           {(detail.money.aiouTotal === null ? CHOICES : [...CHOICES, OFFICE_CHOICE]).map((choice) => (
-            <label key={choice.key} className="flex items-start gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="mt-0.5 size-4 accent-[var(--color-brand-600)]"
-                checked={options[choice.key]}
-                onChange={() => toggle(choice.key)}
-              />
-              <span>
-                {choice.label}
-                {choice.hint ? <span className="block text-xs text-muted-foreground">{choice.hint}</span> : null}
-              </span>
-            </label>
+            <Choice
+              key={choice.key}
+              type="checkbox"
+              label={choice.label}
+              hint={choice.hint}
+              checked={options[choice.key]}
+              onChange={() => toggle(choice.key)}
+            />
           ))}
         </fieldset>
         {options.paidTo ? (
@@ -186,9 +179,9 @@ export function VoucherBuilder({
           </div>
         ) : null}
         {error ? (
-          <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+          <InlineError>
             {error}
-          </p>
+          </InlineError>
         ) : null}
         <div className="space-y-2 border-t border-border pt-3">
           <Button onClick={print} className="w-full" pending={pending}>
@@ -209,7 +202,7 @@ export function VoucherBuilder({
             </Button>
           </div>
         </div>
-      </aside>
+      </Card>
 
       <article
         ref={articleRef}

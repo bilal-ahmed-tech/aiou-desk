@@ -45,6 +45,9 @@ import {
   loadStudentHistory,
   saveEnrolmentExtras,
 } from "@/app/(app)/enrolments/new/actions";
+import { Card } from "@/components/ui/card";
+import { Alert, InlineError } from "@/components/ui/alert";
+import { IconBadge } from "@/components/ui/icon-badge";
 
 interface Suggestions {
   programmeCode: string;
@@ -294,15 +297,9 @@ export function EnrolmentWizard({
 
   if (saved) {
     return (
-      <div
-        role="status"
-        aria-live="polite"
-        className="max-w-xl space-y-5 rounded-xl border border-border bg-card p-6"
-      >
+      <Card className="max-w-xl space-y-5 p-6" role="status" aria-live="polite">
         <div className="flex items-start gap-3">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-success-700 text-white">
-            <CircleCheck className="size-6" aria-hidden="true" />
-          </span>
+          <IconBadge icon={CircleCheck} tone="done" />
           <div className="space-y-1">
             <h2 className="text-lg font-semibold tracking-tight">Enrolment saved</h2>
             <p className="text-sm text-muted-foreground">
@@ -312,10 +309,8 @@ export function EnrolmentWizard({
           </div>
         </div>
         {extrasWarnings.length > 0 ? (
-          <div
-            role="alert"
-            className="space-y-1 rounded-lg border border-warning-700 bg-warning-50 px-4 py-3 text-sm text-warning-800 dark:text-warning-300"
-          >
+          <Alert variant="warning">
+<div className="space-y-1">
             <p className="font-medium">The enrolment is saved, but some extras were not:</p>
             <ul className="list-disc pl-5">
               {extrasWarnings.map((warning) => (
@@ -323,6 +318,7 @@ export function EnrolmentWizard({
               ))}
             </ul>
           </div>
+</Alert>
         ) : null}
         <div className="flex flex-wrap gap-2">
           <Button
@@ -348,7 +344,7 @@ export function EnrolmentWizard({
             Back to the dashboard
           </Link>
         </div>
-      </div>
+      </Card>
     );
   }
 
@@ -375,11 +371,7 @@ export function EnrolmentWizard({
       />
       <Stepper current={step} />
 
-      <div
-        key={step}
-        aria-live="polite"
-        className="animate-in fade-in-0 slide-in-from-bottom-1 rounded-xl border border-border bg-card p-4 duration-200 sm:p-6"
-      >
+      <Card padding="lg" className="animate-in fade-in-0 slide-in-from-bottom-1 duration-200" key={step} aria-live="polite">
         {step === 0 ? (
           <StepStudent
             state={state}
@@ -403,14 +395,11 @@ export function EnrolmentWizard({
           />
         ) : null}
         {step === 1 && repeats.length > 0 ? (
-          <p
-            role="alert"
-            className="mb-4 rounded-lg border border-warning-700 bg-warning-50 px-4 py-3 text-sm text-warning-800 dark:text-warning-300"
-          >
+          <Alert variant="warning" className="mb-4">
             {state.existing?.fullName ?? "This student"} already has an admission in this programme (
             {repeats.map((a) => labelOf(ADMISSION_STATUSES, a.status).toLowerCase()).join(", ")}). Go on only if this is
             a second enrolment on purpose, for example a new try after a failed paper.
-          </p>
+          </Alert>
         ) : null}
         {step === 1 ? (
           <StepProgramme
@@ -444,21 +433,18 @@ export function EnrolmentWizard({
             onChange={update}
           />
         ) : null}
-      </div>
+      </Card>
 
       {submitError ? (
-        <p
-          role="alert"
-          className="rounded-lg border border-danger-200 bg-danger-50 px-4 py-3 text-sm text-danger-700 dark:text-danger-300"
-        >
+        <Alert variant="danger">
           {submitError}
-        </p>
+        </Alert>
       ) : null}
 
       {Object.keys(errors).length > 0 ? (
-        <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+        <InlineError>
           Fix the fields marked above to continue.
-        </p>
+        </InlineError>
       ) : null}
 
       <div className="flex items-center justify-between gap-3">

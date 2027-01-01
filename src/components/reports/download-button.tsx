@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition, type ReactNode } from "react";
-import { LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { InlineError } from "@/components/ui/alert";
 
 /**
  * A download button with a real pending state: it fetches the file, saves it
@@ -11,10 +11,12 @@ import { Button } from "@/components/ui/button";
 export function DownloadButton({
   href,
   filename,
+  size = "sm",
   children,
 }: {
   href: string;
   filename: string;
+  size?: "sm" | "default";
   children: ReactNode;
 }) {
   const [pending, start] = useTransition();
@@ -43,14 +45,13 @@ export function DownloadButton({
 
   return (
     <span className="inline-flex flex-col items-start gap-1">
-      <Button type="button" variant="outline" size="sm" disabled={pending} onClick={download}>
-        {pending ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : null}
+      <Button type="button" variant="outline" size={size} pending={pending} onClick={download}>
         {children}
       </Button>
       {failed ? (
-        <span role="alert" className="text-xs text-danger-700 dark:text-danger-300">
+        <InlineError as="span" size="xs">
           Download failed. Try again.
-        </span>
+        </InlineError>
       ) : null}
     </span>
   );

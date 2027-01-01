@@ -9,6 +9,9 @@ import { hoursAgo } from "@/lib/error-log";
 import { friendlyError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { Card } from "@/components/ui/card";
+import { InlineError } from "@/components/ui/alert";
+import { PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = { title: "Problems" };
 
@@ -20,14 +23,11 @@ export default async function ProblemsPage() {
   if (user.role !== "owner") redirect("/dashboard");
 
   return (
-    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out-quint">
+    <div className="space-y-6">
       <Suspense
         fallback={
           <>
-            <header>
-              <h1 className="text-xl font-semibold tracking-tight">Problems</h1>
-              <p className="mt-1 max-w-xl text-sm text-muted-foreground">{COPY}</p>
-            </header>
+            <PageHeader title="Problems" description={COPY} wide />
             <Block className="h-48 rounded-lg" />
           </>
         }
@@ -53,24 +53,27 @@ async function ProblemsContent() {
 
   return (
     <>
-      <header>
-        <h1 className="text-xl font-semibold tracking-tight">Problems</h1>
-        <p className="mt-1 max-w-xl text-sm text-muted-foreground">
+      <PageHeader
+        title="Problems"
+        description={
+          <>
           {error ? "" : `${recent.count ?? 0} in the last 24 hours. `}
           {COPY}
-        </p>
-      </header>
+          </>
+        }
+        wide
+      />
 
       {error ? (
-        <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+        <InlineError>
           {friendlyError(error).message}
-        </p>
+        </InlineError>
       ) : (list.data ?? []).length === 0 ? (
         <EmptyState icon={ShieldCheck} title="Nothing has gone wrong">
           When a page or button fails, it is listed here with the time and the page it happened on.
         </EmptyState>
       ) : (
-        <ul className="divide-y divide-border rounded-lg border border-border bg-card">
+        <Card as="ul" divided>
           {(list.data ?? []).map((row) => (
             <li key={row.id} className="space-y-1 px-4 py-3 text-sm">
               <p className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
@@ -84,7 +87,7 @@ async function ProblemsContent() {
               ) : null}
             </li>
           ))}
-        </ul>
+        </Card>
       )}
     </>
   );

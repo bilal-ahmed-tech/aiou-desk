@@ -7,6 +7,7 @@ import { requireActiveUser } from "@/lib/auth";
 import { todayInPakistan } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_PAID_TO } from "@/lib/voucher";
+import { InlineError } from "@/components/ui/alert";
 
 export const metadata: Metadata = { title: "Payment receipt" };
 
@@ -28,7 +29,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   ]);
   if (!result.ok) {
     if ("notFound" in result) notFound();
-    return <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">{result.error}</p>;
+    return <InlineError>{result.error}</InlineError>;
   }
   const payment = result.data.payments.find((p) => p.id === paymentId);
   if (payment?.status !== "posted") notFound();

@@ -8,6 +8,7 @@ import { AddEntry, VoidEntry } from "@/components/ledger/ledger-controls";
 import { ManageCategories, type ManagedCategory } from "@/components/ledger/manage-categories";
 import { LedgerMonthSelect } from "@/components/ledger/ledger-month-select";
 import { FilterChips } from "@/components/search/filter-chips";
+import { KIND_OPTIONS, type Kind } from "@/lib/ledger-kinds";
 import { LiveSearch } from "@/components/search/live-search";
 import { Pagination } from "@/components/search/pagination";
 import { StatTile } from "@/components/dashboard/stat-tile";
@@ -27,12 +28,10 @@ import { LEDGER_PER_PAGE, loadLedger } from "@/lib/ledger";
 import { currentMonthKey, formatMonth, parseMonthKey } from "@/lib/months";
 import { createClient } from "@/lib/supabase/server";
 import { cleanSearch } from "@/lib/students";
+import { Card } from "@/components/ui/card";
+import { InlineError } from "@/components/ui/alert";
+import { PageHeader } from "@/components/page-header";
 
-const KIND_OPTIONS = [
-  { value: "all", label: "All" },
-  { value: "income", label: "Income" },
-  { value: "expense", label: "Expenses" },
-] as const;
 
 export const metadata: Metadata = { title: "Income and expenses" };
 
@@ -43,7 +42,6 @@ const loadLedgerOnce = cache((monthKey: string | null, page: number, q: string, 
   loadLedger(monthKey, { page, q, kind }),
 );
 
-type Kind = (typeof KIND_OPTIONS)[number]["value"];
 type Ask = { monthKey: string | null; rawMonth: string; q: string; kind: Kind; page: number };
 
 export default async function LedgerPage({
@@ -72,29 +70,27 @@ export default async function LedgerPage({
 
   // The title, the month and the buttons' places are ready at once; the figures, the buttons and the table fill in when the data is.
   return (
-    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out-quint">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0 flex-1 basis-60">
-          <h1 className="text-xl font-semibold tracking-tight">Income and expenses</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Money in or out that is not a student payment
-            {monthKey === null ? ", for all time." : `, for ${formatMonth(monthKey)}.`}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <LedgerMonthSelect monthKey={monthKey} currentKey={currentKey} />
-          <Suspense
-            fallback={
-              <>
-                <Block className="h-9 w-[114px]" />
-                {user.role === "owner" ? <Block className="h-9 w-[155px]" /> : null}
-              </>
-            }
-          >
-            <LedgerActions ask={ask} role={user.role} today={todayInPakistan(now)} />
-          </Suspense>
-        </div>
-      </header>
+    <div className="space-y-6">
+      <PageHeader
+        title="Income and expenses"
+        description={<>Money in or out that is not a student payment
+            {monthKey === null ? ", for all time." : `, for ${formatMonth(monthKey)}.`}</>}
+        actions={
+          <div className="flex flex-wrap items-center gap-3">
+            <LedgerMonthSelect monthKey={monthKey} currentKey={currentKey} />
+            <Suspense
+              fallback={
+                <>
+                  <Block className="h-9 w-[114px]" />
+                  {user.role === "owner" ? <Block className="h-9 w-[155px]" /> : null}
+                </>
+              }
+            >
+              <LedgerActions ask={ask} role={user.role} today={todayInPakistan(now)} />
+            </Suspense>
+          </div>
+        }
+      />
 
       <PendingFade>
         <Suspense
@@ -156,9 +152,9 @@ async function LedgerBody({ ask, role, today }: { ask: Ask; role: ActiveUser["ro
   return (
     <>
       {!result.ok ? (
-        <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+        <InlineError>
           {result.error}
-        </p>
+        </InlineError>
       ) : (
         <>
           <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 lg:grid-cols-3">
@@ -207,7 +203,7 @@ async function LedgerBody({ ask, role, today }: { ask: Ask; role: ActiveUser["ro
             </EmptyState>
           ) : (
             <>
-              <div className="rounded-lg border border-border bg-card">
+              <Card>
                 <PhoneList label="Income and expenses" until="lg">
                   {shownEntries.map((entry) => {
                     const voided = entry.status === "voided";
@@ -314,7 +310,7 @@ async function LedgerBody({ ask, role, today }: { ask: Ask; role: ActiveUser["ro
                   </TableBody>
                 </Table>
                 </div>
-              </div>
+              </Card>
               <Pagination
                 page={page}
                 pages={pages}

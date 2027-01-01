@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import type { AttentionItem } from "@/lib/dashboard-mappers";
 import type { AttentionList } from "@/lib/dashboard";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
 /** How many lines each mini-card shows before "and N more". */
 const ITEMS_SHOWN = 3;
@@ -101,19 +103,13 @@ export function AttentionPanel({
           <ListChecks aria-hidden="true" className="size-4 text-muted-foreground" />
           Needs attention
         </h2>
-        <span
-          className={
-            todo > 0
-              ? "rounded-full bg-warning-50 px-2.5 py-0.5 text-xs font-semibold text-warning-800 tabular-nums dark:text-warning-300"
-              : "rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-muted-foreground tabular-nums"
-          }
-        >
+        <Badge variant={todo > 0 ? "warning" : "outline"} className="tabular-nums">
           <span className="sr-only">{todo > 0 ? "To do: " : "All clear: "}</span>
           {todo}
-        </span>
+        </Badge>
       </header>
 
-      <div className="flex flex-1 flex-col rounded-xl border border-border bg-card shadow-card">
+      <Card raised className="flex flex-1 flex-col">
         {active.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-8 text-center">
             <CircleCheck
@@ -140,7 +136,7 @@ export function AttentionPanel({
             <span>All clear: {clear.map((list) => list.title.toLowerCase()).join(", ")}.</span>
           </p>
         ) : null}
-      </div>
+      </Card>
     </section>
   );
 }
@@ -159,10 +155,10 @@ function AttentionGroup({ list }: { list: AttentionList }) {
           <Icon aria-hidden="true" className={`size-4 shrink-0 ${meta.color}`} />
           {meta.label}
         </h3>
-        <span className="shrink-0 rounded-full bg-warning-50 px-2 py-0.5 text-xs font-semibold text-warning-800 tabular-nums dark:text-warning-300">
+        <Badge variant="warning">
           <span className="sr-only">To do: </span>
           {list.total}
-        </span>
+        </Badge>
       </div>
       <ul className="mt-2 space-y-1 pl-6">
         {shown.map((item) => (

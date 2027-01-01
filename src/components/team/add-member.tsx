@@ -16,6 +16,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { InlineError } from "@/components/ui/alert";
 
 /** Owner only: creates an assistant login. They appear on the list straight away. */
 export function AddMember() {
@@ -76,9 +77,9 @@ export function AddMember() {
             <Input {...controlProps("member-password", errors.password, true)} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </Field>
           {submitError ? (
-            <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+            <InlineError>
               {submitError}
-            </p>
+            </InlineError>
           ) : null}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>

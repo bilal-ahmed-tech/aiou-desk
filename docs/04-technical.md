@@ -412,4 +412,20 @@ Kept short (100 to 500 ms), movement only by transform and opacity so nothing sh
 
 - The elastic page edge now runs on a real spring (`elastic-edge.tsx`): the wheel only moves a target, and the content follows it frame by frame (firm while pulling, soft with one small overshoot on the way back). The tail of a trackpad swipe is ignored for a moment after letting go, so it cannot re-trigger a pull.
 
-- **One loading sequence:** while the app frame resolves, `AppShellSkeleton` shows only the frame (top bar, sidebar) with an empty page area. The page area then shows that route's own `loading.tsx` and nothing else. There is no generic page placeholder and no top level `(app)/loading.tsx` any more (it used to flash a dashboard shaped placeholder before every page). The dashboard's placeholder lives in `dashboard/loading.tsx`.
+- **One loading sequence:** while the app frame resolves, `AppShellSkeleton` shows the frame (top bar, sidebar) and, in the page area, the placeholder of the page being opened: `PageAreaSkeleton` builds every route's `loading.tsx` on the server and `RouteSkeleton` (client, `usePathname`) shows the one matching the address. So the page area is never blank, and the same placeholder carries on when the page's own `loading.tsx` takes over. There is no generic page placeholder and no top level `(app)/loading.tsx` (it used to flash a dashboard shaped placeholder before every page). When adding a page with a `loading.tsx`, add its pattern to `route-skeletons.tsx`.
+
+## Shared components
+
+Pages are built from shared parts, never from hand-built copies. `scripts/ci-hygiene.sh` (check 9) fails the build if a copy is added.
+
+- `Card`, `SettingsCard` (`ui/card`): every panel. Padding, raised shadow and element type are props.
+- `Alert`, `InlineError` (`ui/alert`): every notice or error message (danger, warning, success, info).
+- `PageHeader`: the one `<h1>` with description and actions. `BackLink` for the way back.
+- `SectionHeading`: headings inside a page (`section` or `sub` size).
+- `Choice` (checkbox or radio), `Input`, `Select`, `Field`: all form controls.
+- `DetailRow`, `DetailList`, `DetailCard`: label and value rows.
+- `EmptyState` (layouts stacked, note, bar), `IconBadge`, `Spinner`, `ConfirmRow`, `StatusPanel`, `AuditFilters`.
+- Dates and times: only through `src/lib/format.ts`.
+- Loading files use the same components as the real page, with grey blocks only where data goes.
+
+Deliberate exceptions: print documents (voucher, statement, admission sheet) keep plain tables for paper; the chart's hidden data table; command palette input and file dropzone hidden input; landing page; `global-error` (outside providers); public and sign in page headings; the empty cell dash.

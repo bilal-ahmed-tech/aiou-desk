@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { parseMoney } from "@/lib/enrolment";
+import { InlineError } from "@/components/ui/alert";
+import { Choice } from "@/components/ui/choice";
 
 export function EditFee({
   admissionId,
@@ -114,10 +116,14 @@ export function EditDiscount({
           <fieldset className="space-y-2">
             <legend className="sr-only">Discount type</legend>
             {(["none", "fixed", "percent"] as const).map((k) => (
-              <label key={k} className="flex items-center gap-2 text-sm">
-                <input type="radio" name="discount-kind" className="size-4 accent-[var(--color-brand-600)]" checked={kind === k} onChange={() => setKind(k)} />
-                {k === "none" ? "No discount" : k === "fixed" ? "A fixed amount (Rs)" : "A percent of the fees"}
-              </label>
+              <Choice
+                key={k}
+                type="radio"
+                name="discount-kind"
+                label={k === "none" ? "No discount" : k === "fixed" ? "A fixed amount (Rs)" : "A percent of the fees"}
+                checked={kind === k}
+                onChange={() => setKind(k)}
+              />
             ))}
           </fieldset>
           {kind === "none" ? null : (
@@ -125,7 +131,7 @@ export function EditDiscount({
               <Input {...controlProps("discount-amount", error ?? undefined, true)} className={MONEY_INPUT} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} />
             </Field>
           )}
-          {kind === "none" && error ? <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">{error}</p> : null}
+          {kind === "none" && error ? <InlineError>{error}</InlineError> : null}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel

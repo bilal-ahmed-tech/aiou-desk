@@ -7,7 +7,7 @@
  */
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { paymentMethodLabel } from "@/data/payment-methods";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatNumber } from "@/lib/format";
 import { issuedByText, type IssuedBy } from "@/lib/issued-by";
 import {
   splitLabel,
@@ -18,10 +18,9 @@ import {
   type VoucherPaymentLine,
 } from "@/lib/voucher";
 
-const nf = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
 function money(value: number): string {
-  return `${value < 0 ? "-" : ""}Rs ${nf.format(Math.abs(value))}`;
+  return `${value < 0 ? "-" : ""}Rs ${formatNumber(Math.abs(value))}`;
 }
 
 const s = StyleSheet.create({

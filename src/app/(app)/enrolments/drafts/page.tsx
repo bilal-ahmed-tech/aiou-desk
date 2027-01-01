@@ -8,29 +8,32 @@ import { buttonVariants } from "@/components/ui/button";
 import { requireActiveUser } from "@/lib/auth";
 import { listDrafts } from "@/lib/draft-queries";
 import { MAX_DRAFTS_PER_PERSON, STEP_NAMES } from "@/lib/drafts";
+import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
+import { formatDateTime } from "@/lib/format";
+import { EmptyState } from "@/components/empty-state";
 
 export const metadata: Metadata = { title: "Enrolment drafts" };
 
-const WHEN = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Karachi" });
 
 export default async function DraftsPage() {
   await requireActiveUser();
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Enrolment drafts</h1>
-          <p className="mt-1 max-w-prose text-sm text-muted-foreground">
-            Unfinished enrolments that only you can see. A draft is kept for 30 days after you last change it. You can
-            keep up to {MAX_DRAFTS_PER_PERSON}.
-          </p>
-        </div>
-        <Link href="/enrolments/new" className={buttonVariants({})}>
-          <Plus aria-hidden="true" />
-          New enrolment
-        </Link>
-      </header>
+      <PageHeader
+        title="Enrolment drafts"
+        description={<>Unfinished enrolments that only you can see. A draft is kept for 30 days after you last change it. You can
+            keep up to {MAX_DRAFTS_PER_PERSON}.</>}
+        actions={
+          <Link href="/enrolments/new" className={buttonVariants({})}>
+            <Plus aria-hidden="true" />
+            New enrolment
+          </Link>
+        }
+        align="start"
+        wide
+      />
 
       <Suspense fallback={<Block className="h-40 rounded-xl" />}>
         <DraftList />
@@ -44,11 +47,9 @@ async function DraftList() {
   return (
     <>
       {drafts.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
-          No drafts. When you start an enrolment and leave it unfinished, it shows up here.
-        </p>
+        <EmptyState layout="note" title="No drafts. When you start an enrolment and leave it unfinished, it shows up here." />
       ) : (
-        <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+        <Card as="ul" divided>
           {drafts.map((draft) => (
             <li key={draft.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
               <div className="min-w-0">
@@ -56,7 +57,7 @@ async function DraftList() {
                 <p className="text-sm text-muted-foreground">
                   On step {draft.step + 1} of 4 ({STEP_NAMES[draft.step] ?? "Student"})
                   {draft.studentId ? " · New programme for a saved student" : ""} · Changed{" "}
-                  {WHEN.format(new Date(draft.updatedAt))}
+                  {formatDateTime(draft.updatedAt)}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -71,7 +72,7 @@ async function DraftList() {
               </div>
             </li>
           ))}
-        </ul>
+        </Card>
       )}
     </>
   );
