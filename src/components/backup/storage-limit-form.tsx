@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { saveStorageLimit } from "@/app/(app)/backup/storage-actions";
+import { InlineStatus } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -47,9 +48,9 @@ export function StorageLimitForm({ initialGb }: { initialGb: number }) {
         The free Supabase plan includes 1 GB of file storage. The Pro plan includes 100 GB.
       </p>
       {message ? (
-        <p role={message.ok ? "status" : "alert"} className={message.ok ? "basis-full text-sm text-success-700 dark:text-success-300" : "basis-full text-sm text-danger-700 dark:text-danger-300"}>
+        <InlineStatus ok={message.ok} className="basis-full">
           {message.text}
-        </p>
+        </InlineStatus>
       ) : null}
     </form>
   );

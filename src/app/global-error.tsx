@@ -2,6 +2,7 @@
 
 import "./globals.css";
 import { useEffect } from "react";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 /** Last resort: only shown when the page shell itself fails, so it keeps to plain markup. */
@@ -28,13 +29,9 @@ export default function GlobalError({
             {error.digest ? (
               <p className="mt-3 font-mono text-xs text-muted-foreground">Reference: {error.digest}</p>
             ) : null}
-            <button
-              type="button"
-              onClick={reset}
-              className="mt-6 inline-flex h-10 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
-            >
+            <Button type="button" size="lg" className="mt-6 w-full" onClick={reset}>
               Try again
-            </button>
+            </Button>
           </Card>
         </main>
       </body>

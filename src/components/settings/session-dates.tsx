@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { saveDeadlines } from "@/app/(app)/settings/deadline-actions";
+import { InlineStatus } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, controlProps } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -46,9 +47,7 @@ function Row({ value }: { value: SessionDatesValue }) {
           Save dates
         </Button>
         {message ? (
-          <span role={message.ok ? "status" : "alert"} className={message.ok ? "text-sm text-muted-foreground" : "text-sm text-danger-700 dark:text-danger-300"}>
-            {message.text}
-          </span>
+          <InlineStatus ok={message.ok}>{message.text}</InlineStatus>
         ) : null}
       </div>
     </form>
