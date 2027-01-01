@@ -40,7 +40,7 @@ function ToastCard({ item }: { item: ToastItem }) {
       onPointerLeave={start}
       onFocus={pause}
       onBlur={start}
-      className="pointer-events-auto flex animate-in items-start gap-3 rounded-lg border border-border bg-card py-3 pr-2 pl-3.5 text-sm shadow-dropdown fade-in slide-in-from-bottom-3 duration-300 ease-spring motion-reduce:animate-none"
+      className="pointer-events-auto flex items-start gap-3 rounded-lg border border-border bg-card py-3 pr-2 pl-3.5 text-sm shadow-dropdown toast-in-top transition-all duration-300 ease-out-quint motion-reduce:transition-none"
     >
       <Icon aria-hidden="true" className={cn("mt-0.5 size-4 shrink-0", item.kind === "success" && "pop-in", tone)} />
       <p className="min-w-0 flex-1 py-0.5 break-words">{item.message}</p>

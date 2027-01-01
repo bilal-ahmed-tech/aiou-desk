@@ -10,6 +10,7 @@ import { PublicHeader } from "@/components/public/public-header";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buttonVariants } from "@/components/ui/button";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
+import { LandingAnimations } from "./landing-client";
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE_NAME}: admissions, fees and payments for AIOU agents` },
@@ -100,18 +101,19 @@ export default function HomePage() {
     <div className="min-h-dvh bg-background text-foreground">
       <JsonLd data={STRUCTURED_DATA} />
       <PublicHeader current="home" />
+      <LandingAnimations />
 
       <main id="main">
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-12 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
+        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-12 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14 reveal-on-scroll">
           <div className="min-w-0">
-            <h1 className="text-4xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl">
+            <h1 className="text-4xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl fade-in-up">
               Every admission, fee and payment on one desk.
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg fade-in-up" style={{ animationDelay: "50ms" }}>
               Enrol a student in about a minute, collect fees in parts, print a voucher you control, and open a
               dashboard that tells you what needs you today. It opens on all months together, and you pick a month only to narrow it down.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 fade-in-up" style={{ animationDelay: "100ms" }}>
               <Link href="/login" className={buttonVariants({ size: "lg" })}>
                 Sign in
               </Link>
@@ -122,20 +124,20 @@ export default function HomePage() {
                 See what it does
               </Link>
             </div>
-            <p className="mt-4 text-sm text-muted-foreground">
+            <p className="mt-4 text-sm text-muted-foreground fade-in-up" style={{ animationDelay: "150ms" }}>
               Accounts are created by the owner. There is no public sign-up.
             </p>
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 fade-in-up" style={{ animationDelay: "200ms" }}>
             <HeroDemo />
           </div>
         </section>
 
         <section id="features" className="mx-auto mt-24 max-w-6xl scroll-mt-14 px-4 sm:mt-32">
-          <h2 className="max-w-2xl text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+          <h2 className="max-w-2xl text-2xl font-semibold tracking-tight text-balance sm:text-3xl reveal-on-scroll">
             What the desk does
           </h2>
-          <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
+          <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground reveal-on-scroll" style={{ animationDelay: "50ms" }}>
             The pictures are samples built from the real screens, with made-up names.
           </p>
           <div className="mt-12 space-y-16 sm:space-y-24">
@@ -143,7 +145,8 @@ export default function HomePage() {
               <div
                 key={feature.id}
                 id={feature.id}
-                className="grid scroll-mt-20 items-center gap-6 lg:grid-cols-2 lg:gap-16"
+                className="grid scroll-mt-20 items-center gap-6 lg:grid-cols-2 lg:gap-16 reveal-on-scroll"
+                style={{ animationDelay: `${100 + index * 100}ms` }}
               >
                 <div className={`min-w-0 ${index % 2 === 1 ? "lg:order-2" : ""}`}>
                   <h3 className="text-xl font-semibold tracking-tight text-balance">{feature.title}</h3>
@@ -156,12 +159,12 @@ export default function HomePage() {
         </section>
 
         <section id="how" className="mx-auto mt-24 max-w-6xl scroll-mt-14 px-4 sm:mt-32">
-          <h2 className="max-w-2xl text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+          <h2 className="max-w-2xl text-2xl font-semibold tracking-tight text-balance sm:text-3xl reveal-on-scroll">
             A student comes once. The desk remembers the rest.
           </h2>
           <ol className="mt-10 grid gap-8 sm:grid-cols-3 sm:gap-10">
             {STEPS.map((step, index) => (
-              <li key={step.title} className="border-t border-border pt-4">
+              <li key={step.title} className="border-t border-border pt-4 reveal-on-scroll" style={{ animationDelay: `${index * 50}ms` }}>
                 <p className="text-sm tabular-nums text-muted-foreground">Step {index + 1}</p>
                 <h3 className="mt-2 text-base font-semibold">{step.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
@@ -170,7 +173,7 @@ export default function HomePage() {
           </ol>
         </section>
 
-        <section className="mx-auto mt-24 max-w-6xl px-4 sm:mt-32">
+        <section className="mx-auto mt-24 max-w-6xl px-4 sm:mt-32 reveal-on-scroll">
           <MockImage
             file="campus.jpg"
             width={1600}
@@ -180,7 +183,7 @@ export default function HomePage() {
           />
         </section>
 
-        <section className="mx-auto mt-24 max-w-6xl border-t border-border px-4 py-14 sm:mt-24 sm:py-20">
+        <section className="mx-auto mt-24 max-w-6xl border-t border-border px-4 py-14 sm:mt-24 sm:py-20 reveal-on-scroll">
           <h2 className="max-w-xl text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
             Sign in to open the desk
           </h2>
