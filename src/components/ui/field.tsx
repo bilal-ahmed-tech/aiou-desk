@@ -1,3 +1,4 @@
+import { InlineError } from "@/components/ui/alert";
 import { Label } from "@/components/ui/label";
 
 /**
@@ -46,9 +47,9 @@ export function Field({
       </Label>
       {children}
       {error ? (
-        <p id={`${htmlFor}-error`} role="alert" className="text-xs text-danger-700 dark:text-danger-300">
+        <InlineError size="xs" id={`${htmlFor}-error`}>
           {error}
-        </p>
+        </InlineError>
       ) : hint ? (
         <p id={`${htmlFor}-hint`} className="text-xs text-muted-foreground">
           {hint}

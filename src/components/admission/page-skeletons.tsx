@@ -1,28 +1,31 @@
 import { Block } from "@/components/skeletons";
 import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import { BackLinkSkeleton } from "@/components/back-link";
+import { SectionHeading } from "@/components/section-heading";
 
 /** Loading placeholders for the admission pages. Same pulse style as src/components/skeletons.tsx. */
-
-const SECTION =
-  "overflow-hidden rounded-xl border border-border bg-card shadow-[0_1px_2px_rgb(15_23_42/0.05)] dark:shadow-[0_1px_2px_rgb(0_0_0/0.4)]";
 
 function Titled({ title, children, flush = false }: { title: string; children: React.ReactNode; flush?: boolean }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-base font-semibold tracking-tight text-foreground">{title}</h2>
-      <div className={`${SECTION} ${flush ? "" : "px-4 py-3 sm:px-5"}`}>{children}</div>
+      <SectionHeading>{title}</SectionHeading>
+      <Card raised clip className={flush ? undefined : "px-4 py-3 sm:px-5"}>
+        {children}
+      </Card>
     </section>
   );
 }
 
 function Tile({ label, big = false, className = "" }: { label: string; big?: boolean; className?: string }) {
   return (
-    <div className={`rounded-xl border border-border bg-card p-4 shadow-card ${big ? "border-primary/30 bg-primary/5" : ""} ${className}`}>
+    <Card raised className={cn("p-4", big && "border-primary/30 bg-primary/5", className)}>
       <p className="text-sm text-muted-foreground">{label}</p>
       <div className={`mt-1 flex items-center ${big ? "h-12" : "h-9"}`}>
         <Block className={`${big ? "h-8 w-36" : "h-6 w-28"} max-w-full`} />
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -33,8 +36,8 @@ export function AdmissionDetailSkeleton() {
   return (
     <div className="space-y-6" role="status" aria-label="Loading admission">
       <header aria-hidden="true" className="space-y-4">
-        <span className="inline-flex min-h-8 items-center gap-1.5 text-sm text-muted-foreground">← Back to the dashboard</span>
-        <div className={SECTION}>
+        <BackLinkSkeleton>Back to the dashboard</BackLinkSkeleton>
+        <Card raised clip>
           <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4 px-4 py-4 sm:px-5 sm:py-5">
             <div className="min-w-0 space-y-2">
               <div className="flex flex-wrap items-center gap-2.5">
@@ -59,7 +62,7 @@ export function AdmissionDetailSkeleton() {
             <Block className="h-7 w-28" />
             <Block className="h-7 w-32" />
           </div>
-        </div>
+        </Card>
       </header>
       <div aria-hidden="true" className="grid grid-cols-2 gap-3 min-[380px]:grid-cols-2 lg:grid-cols-5">
         <Tile label="Balance due" big className="col-span-2 lg:col-span-1" />

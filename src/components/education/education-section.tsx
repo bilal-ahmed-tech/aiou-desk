@@ -26,6 +26,10 @@ import {
   type EducationErrors,
   type EducationFields,
 } from "@/lib/education";
+import { Card } from "@/components/ui/card";
+import { InlineError } from "@/components/ui/alert";
+import { ConfirmRow } from "@/components/ui/confirm-row";
+import { EmptyState } from "@/components/empty-state";
 
 export interface EducationItem extends EducationFields {
   id: string;
@@ -125,9 +129,9 @@ function EducationDialog({
             }
           />
           {error ? (
-            <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+            <InlineError>
               {error}
-            </p>
+            </InlineError>
           ) : null}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
@@ -156,26 +160,20 @@ function RemoveEducation({ studentId, educationId, label }: { studentId: string;
     );
   }
   return (
-    <div role="alert" className="flex flex-wrap items-center gap-2 text-xs">
-      <span>Remove this degree? Its certificate stays in Documents.</span>
-      <Button
-        variant="destructive"
-        size="sm"
-        onClick={() =>
-          start(async () => {
-            const result = await removeEducation({ studentId, educationId });
-            if (!result.ok) setError(result.error);
-          })
-        }
-        pending={pending}
-      >
-        Yes, remove it
-      </Button>
-      <Button variant="ghost" size="sm" onClick={() => setAsking(false)}>
-        Keep it
-      </Button>
-      {error ? <span className="text-danger-700 dark:text-danger-300">{error}</span> : null}
-    </div>
+    <ConfirmRow
+      message="Remove this degree? Its certificate stays in Documents."
+      confirmLabel="Yes, remove it"
+      onConfirm={() =>
+        start(async () => {
+          const result = await removeEducation({ studentId, educationId });
+          if (!result.ok) setError(result.error);
+        })
+      }
+      onCancel={() => setAsking(false)}
+      pending={pending}
+    >
+      {error ? <InlineError as="span" size="xs">{error}</InlineError> : null}
+    </ConfirmRow>
   );
 }
 
@@ -197,11 +195,9 @@ export function EducationSection({ studentId, items }: { studentId: string; item
       </div>
 
       {items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
-          No degrees added yet.
-        </p>
+        <EmptyState layout="note" title="No degrees added yet." />
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+        <Card as="ul" divided clip>
           {items.map((item) => {
             const marks = marksText(
               item.obtainedMarks === "" ? null : Number(item.obtainedMarks),
@@ -243,7 +239,7 @@ export function EducationSection({ studentId, items }: { studentId: string; item
               </li>
             );
           })}
-        </ul>
+        </Card>
       )}
     </section>
   );

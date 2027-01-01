@@ -5,6 +5,7 @@ import { saveDeadlines } from "@/app/(app)/settings/deadline-actions";
 import { Button } from "@/components/ui/button";
 import { Field, controlProps } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { SettingsCard } from "@/components/ui/card";
 
 export interface SessionDatesValue {
   session: string;
@@ -57,21 +58,10 @@ function Row({ value }: { value: SessionDatesValue }) {
 /** Owner only: the last dates AIOU announced. The dashboard warns when one is within 30 days. */
 export function SessionDates({ values }: { values: SessionDatesValue[] }) {
   return (
-    <section
-      aria-labelledby="session-dates-title"
-      className="max-w-xl space-y-5 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgb(15_23_42/0.05)] sm:p-5 dark:shadow-[0_1px_2px_rgb(0_0_0/0.4)]"
-    >
-      <div>
-        <h2 id="session-dates-title" className="text-sm font-semibold">
-          AIOU last dates
-        </h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          Type the dates from the AIOU notice. The dashboard shows a reminder when a date is 30 days away or less.
-        </p>
-      </div>
+    <SettingsCard id="session-dates" title="AIOU last dates" description="Type the dates from the AIOU notice. The dashboard shows a reminder when a date is 30 days away or less." className="max-w-xl space-y-5">
       {values.map((v) => (
         <Row key={v.session} value={v} />
       ))}
-    </section>
+    </SettingsCard>
   );
 }

@@ -1,17 +1,20 @@
+import { PageHeader } from "@/components/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { AdmissionsTableSkeleton } from "@/components/list-skeletons";
 import { FilterChips } from "@/components/search/filter-chips";
-import { SearchSkeleton, TitleSkeleton } from "@/components/skeletons";
+import { InlineBlock, SearchSkeleton } from "@/components/skeletons";
 import { ADMISSION_STATUS_FILTERS, CHECK_FILTERS, LIST_FILTERS, MONEY_FILTERS } from "@/lib/admissions-list";
 
 /** The admissions list while it loads: real title, search, filters and column titles (the filters show their usual choice). */
 export default function AdmissionsLoading() {
   return (
     <div className="space-y-6" role="status" aria-label="Loading admissions">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <TitleSkeleton title="Admissions" hintWidth="w-44" />
-        <span className={buttonVariants()}>New enrolment</span>
-      </header>
+      <PageHeader
+        title="Admissions"
+        description={<InlineBlock className="h-4 w-44" />}
+        actions={<span className={buttonVariants()}>New enrolment</span>}
+        live
+      />
       <div className="space-y-3">
         <SearchSkeleton placeholder="Name, CNIC, phone or programme" />
         <div className="flex flex-wrap items-start gap-x-6 gap-y-3">

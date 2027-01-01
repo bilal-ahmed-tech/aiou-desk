@@ -2,6 +2,7 @@ import { CalendarClock } from "lucide-react";
 import { upcomingDeadlines } from "@/lib/deadlines";
 import { todayInPakistan } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { Alert } from "@/components/ui/alert";
 
 /** AIOU last dates that are close. Shows nothing when there are none or they cannot be loaded. */
 export async function DeadlineBanner() {
@@ -20,12 +21,10 @@ export async function DeadlineBanner() {
       <div className="min-h-0 overflow-hidden pb-5">
         <ul aria-label="Coming AIOU last dates" className="space-y-2">
           {notices.map((n) => (
-            <li
-              key={n.key}
-              className="flex items-center gap-2 rounded-lg border border-warning-300/50 bg-warning-50 px-4 py-2.5 text-sm text-warning-700 dark:border-warning-300/30 dark:bg-warning-300/10 dark:text-warning-300"
-            >
-              <CalendarClock className="size-4 shrink-0" aria-hidden="true" />
-              <span>{n.text}</span>
+            <li key={n.key}>
+              <Alert variant="warning" icon={CalendarClock} role="note" className="items-center px-4">
+                {n.text}
+              </Alert>
             </li>
           ))}
         </ul>

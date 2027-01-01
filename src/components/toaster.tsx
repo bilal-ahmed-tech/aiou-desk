@@ -4,6 +4,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { CircleAlert, CircleCheck, Info, X } from "lucide-react";
 import { dismissToast, getToasts, subscribeToasts, type ToastItem, type ToastKind } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 const AUTO_CLOSE_MS = 5000;
 const NO_TOASTS: ToastItem[] = [];
@@ -44,25 +45,21 @@ function ToastCard({ item }: { item: ToastItem }) {
       <Icon aria-hidden="true" className={cn("mt-0.5 size-4 shrink-0", item.kind === "success" && "pop-in", tone)} />
       <p className="min-w-0 flex-1 py-0.5 break-words">{item.message}</p>
       {item.action ? (
-        <button
+        <Button
           type="button"
+          variant="ghost"
           onClick={() => {
             item.action?.onClick();
             dismissToast(item.id);
           }}
-          className="flex h-8 shrink-0 items-center rounded-md px-2 text-sm font-medium text-brand-700 transition-colors duration-150 ease-out-quint hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none dark:text-brand-200"
+          className="shrink-0 text-brand-700"
         >
           {item.action.label}
-        </button>
+        </Button>
       ) : null}
-      <button
-        type="button"
-        onClick={() => dismissToast(item.id)}
-        aria-label="Close message"
-        className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 ease-out-quint hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-      >
-        <X aria-hidden="true" className="size-4" />
-      </button>
+      <Button type="button" variant="ghost" size="icon" onClick={() => dismissToast(item.id)} aria-label="Close message" className="shrink-0 text-muted-foreground">
+        <X aria-hidden="true" />
+      </Button>
     </li>
   );
 }

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { z } from "zod";
 import { NextYearForm } from "@/components/admission/next-year-form";
 import { requireActiveUser } from "@/lib/auth";
 import { formatSession, semesterSessions } from "@/lib/sessions";
 import { createClient } from "@/lib/supabase/server";
+import { InlineError } from "@/components/ui/alert";
+import { PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = { title: "Add next year" };
 
@@ -31,9 +31,9 @@ export default async function NextYearPage({ params }: { params: Promise<{ id: s
 
   if (admission.error || items.error) {
     return (
-      <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+      <InlineError>
         This admission could not be loaded. Try again.
-      </p>
+      </InlineError>
     );
   }
   if (admission.data === null) notFound();
@@ -59,24 +59,16 @@ export default async function NextYearPage({ params }: { params: Promise<{ id: s
 
   return (
     <div className="space-y-6">
-      <header>
-        <Link
-          href={`/admissions/${admission.data.id}`}
-          className="inline-flex min-h-8 items-center gap-1.5 text-sm text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
-        >
-          <ArrowLeft aria-hidden="true" className="size-3.5" />
-          Back to the admission
-        </Link>
-        <h1 className="mt-2 text-xl font-semibold tracking-tight">Add next year</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {studentName}, {admission.data.programme_name}, started {formatSession(admission.data.start_session)}.
-        </p>
-      </header>
+      <PageHeader
+        back={{ href: `/admissions/${admission.data.id}`, label: "Back to the admission" }}
+        title="Add next year"
+        description={`${studentName}, ${admission.data.programme_name}, started ${formatSession(admission.data.start_session)}.`}
+      />
 
       {admission.data.status === "cancelled" ? (
-        <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+        <InlineError>
           This admission is cancelled, so no fees can be added.
-        </p>
+        </InlineError>
       ) : count === 0 ? (
         <p className="text-sm text-muted-foreground">
           Every year of this programme already has its fees. There is nothing to add.

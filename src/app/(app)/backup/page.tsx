@@ -14,6 +14,9 @@ import { isFrequency } from "@/lib/backup-schedule";
 import { readServiceAccount } from "@/lib/google-sheets";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
+import { Card, SettingsCard } from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
+import { formatDateTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Backup and import" };
 
@@ -31,45 +34,24 @@ export default async function BackupPage() {
   const frequency = settings && isFrequency(settings.backup_frequency) ? settings.backup_frequency : "off";
 
   return (
-    <div className="max-w-2xl space-y-8 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out-quint">
-      <header>
-        <h1 className="text-xl font-semibold tracking-tight">Backup and import</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Download your records as spreadsheet files, copy them to Google Sheets, or add many students at
-          once. Only the owner can see this page.
-        </p>
-      </header>
+    <div className="max-w-2xl space-y-8">
+      <PageHeader
+        title="Backup and import"
+        description="Download your records as spreadsheet files, copy them to Google Sheets, or add many students at once. Only the owner can see this page."
+      />
 
       <Suspense fallback={<StatusStripSkeleton />}>
         <StatusStrip />
       </Suspense>
 
-      <section aria-labelledby="storage-h" id="storage" className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgb(15_23_42/0.05)] sm:p-5 dark:shadow-[0_1px_2px_rgb(0_0_0/0.4)]">
-        <h2 id="storage-h" className="text-sm font-semibold tracking-tight">
-          Storage
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Photos are made smaller before they are uploaded, so storage lasts longer. Tell the app the size of
-          your plan and the bar above shows how much is left.
-        </p>
+      <SettingsCard id="storage" title="Storage" description="Photos are made smaller before they are uploaded, so storage lasts longer. Tell the app the size of your plan and the bar above shows how much is left.">
         <StorageLimitForm initialGb={Math.round(((settings?.storage_limit_mb ?? 1024) / 1024) * 100) / 100} />
-      </section>
+      </SettingsCard>
 
-      <section aria-labelledby="backup-h" className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgb(15_23_42/0.05)] sm:p-5 dark:shadow-[0_1px_2px_rgb(0_0_0/0.4)]">
-        <h2 id="backup-h" className="text-sm font-semibold tracking-tight">
-          Download a backup
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Each file opens in Excel and in Google Sheets. Cancelled payments are included and marked, so the
-          files match the books. The Documents file and the proof_name column list file names only; the
-          files themselves stay in storage.
-        </p>
+      <SettingsCard id="backup" title="Download a backup" description="Each file opens in Excel and in Google Sheets. Cancelled payments are included and marked, so the files match the books. The Documents file and the proof_name column list file names only; the files themselves stay in storage.">
         <ul className="space-y-2">
           {DATASETS.map((set) => (
-            <li
-              key={set}
-              className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg border border-border bg-card px-4 py-3 text-sm"
-            >
+            <Card as="li" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 text-sm" key={set}>
               <span className="flex min-w-0 items-center gap-2">
                 <FileSpreadsheet aria-hidden="true" className="size-4 shrink-0 text-neutral-500" />
                 <span className="truncate">{DATASET_LABELS[set]}</span>
@@ -90,14 +72,12 @@ export default async function BackupPage() {
                   JSON
                 </a>
               </span>
-            </li>
+            </Card>
           ))}
         </ul>
-      </section>
+      </SettingsCard>
 
-      <section aria-labelledby="sheet-h" className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgb(15_23_42/0.05)] sm:p-5 dark:shadow-[0_1px_2px_rgb(0_0_0/0.4)]">
-        <h2 id="sheet-h" className="text-sm font-semibold tracking-tight">Sync to Google Sheets</h2>
-        {account === null ? (
+      <SettingsCard id="sheet" title="Sync to Google Sheets">{account === null ? (
           <p className="rounded-md border border-border p-3 text-sm text-neutral-700">
             Google is not set up yet. Add the service account key to the app settings first (see the steps below).
           </p>
@@ -113,7 +93,7 @@ export default async function BackupPage() {
           initialFrequency={frequency}
           lastStatus={settings?.backup_last_status ?? null}
           lastOk={settings?.backup_last_ok ?? null}
-          lastSyncedLabel={settings?.backup_last_synced_at ? new Date(settings.backup_last_synced_at).toLocaleString("en-PK", { timeZone: "Asia/Karachi" }) : null}
+          lastSyncedLabel={settings?.backup_last_synced_at ? formatDateTime(settings.backup_last_synced_at) : null}
         />
         <details className="rounded-md border border-border p-3 text-sm">
           <summary className="cursor-pointer font-medium">One-time setup steps</summary>
@@ -125,21 +105,14 @@ export default async function BackupPage() {
             <li>Choose the frequency here. The scheduler only copies when one is due. Sync now works without the scheduler.</li>
           </ol>
         </details>
-      </section>
+      </SettingsCard>
 
-      <section aria-labelledby="import-h" className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgb(15_23_42/0.05)] sm:p-5 dark:shadow-[0_1px_2px_rgb(0_0_0/0.4)]">
-        <h2 id="import-h" className="text-sm font-semibold tracking-tight">
-          Import students
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          The first line must name the columns full_name, father_name, cnic and phone. Email and address
-          are optional. A student whose CNIC already exists is skipped, never changed. Up to 500 per file.
-        </p>
+      <SettingsCard id="import" title="Import students" description="The first line must name the columns full_name, father_name, cnic and phone. Email and address are optional. A student whose CNIC already exists is skipped, never changed. Up to 500 per file.">
         <a href="/templates/students-import.csv" download className="flex min-h-6 w-fit items-center text-sm font-medium text-primary-text underline underline-offset-2 transition-colors hover:no-underline">
           Download an example file
         </a>
         <ImportForm />
-      </section>
+      </SettingsCard>
     </div>
   );
 }

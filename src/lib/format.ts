@@ -58,6 +58,13 @@ export function formatDate(value: string | Date): string {
   return showDate(pakistanDateParts(new Date(value)));
 }
 
+/** "3:45 PM" in Pakistan time. */
+export function formatTime(value: string | Date): string {
+  const time = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(value));
+  // Newer systems put a narrow no-break space before AM/PM. Use a normal space.
+  return time.replace(/[\u202f\u00a0]/g, " ");
+}
+
 /** "10 Aug 2026, 3:45 PM" in Pakistan time. */
 export function formatDateTime(value: string | Date): string {
   const moment = new Date(value);

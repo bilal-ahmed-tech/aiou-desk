@@ -20,6 +20,9 @@ import {
 } from "@/lib/enrolment";
 import { formatRupees } from "@/lib/format";
 import { formatSession } from "@/lib/sessions";
+import { InlineError } from "@/components/ui/alert";
+import { Choice } from "@/components/ui/choice";
+import { SectionHeading } from "@/components/section-heading";
 
 /** Step 3: the fee for each semester, with the live preview beside it. */
 export function StepFees({
@@ -64,7 +67,7 @@ export function StepFees({
   return (
     <div className="space-y-5">
       <div className="space-y-1">
-        <h2 className="text-base font-semibold">Fees</h2>
+        <SectionHeading>Fees</SectionHeading>
         <p className="text-sm text-muted-foreground">
           {total > count
             ? `Enter the fee for ${count === 1 ? `the first ${termWord(terms, 1)} of ${total}` : `the first ${count} of ${total} ${termWord(terms, total)}`}. The dashboard reminds you when the next fee is pending, and you add it then.`
@@ -79,27 +82,17 @@ export function StepFees({
             {scopes.map((option) => {
               const checked = option.count === count;
               return (
-                <label
+                <Choice
                   key={option.value}
-                  className={`flex min-h-11 cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring ${
-                    checked ? "border-primary bg-accent" : "border-border bg-card"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="feeScope"
-                    value={option.value}
-                    checked={checked}
-                    onChange={() => onScope(option.value)}
-                    className="mt-0.5 size-4 shrink-0 accent-[var(--primary)]"
-                  />
-                  <span>
-                    <span className="block font-medium">{option.label}</span>
-                    <span className="block text-xs text-muted-foreground">
-                      {option.count} {termWord(terms, option.count)}
-                    </span>
-                  </span>
-                </label>
+                  boxed
+                  type="radio"
+                  name="feeScope"
+                  value={option.value}
+                  label={option.label}
+                  hint={<>{option.count} {termWord(terms, option.count)}</>}
+                  checked={checked}
+                  onChange={() => onScope(option.value)}
+                />
               );
             })}
           </div>
@@ -173,9 +166,9 @@ export function StepFees({
                       onChange={(event) => setFee("studentFees", index, event.target.value)}
                     />
                     {studentError ? (
-                      <p id={`studentFee${index}-error`} role="alert" className="text-xs text-danger-700 dark:text-danger-300">
+                      <InlineError size="xs" id={`studentFee${index}-error`}>
                         {studentError}
-                      </p>
+                      </InlineError>
                     ) : null}
                   </div>
                   {owner ? (
@@ -194,9 +187,9 @@ export function StepFees({
                         onChange={(event) => setFee("aiouFees", index, event.target.value)}
                       />
                       {aiouError ? (
-                        <p id={`aiouFee${index}-error`} role="alert" className="text-xs text-danger-700 dark:text-danger-300">
+                        <InlineError size="xs" id={`aiouFee${index}-error`}>
                           {aiouError}
-                        </p>
+                        </InlineError>
                       ) : null}
                     </div>
                   ) : null}
@@ -225,9 +218,9 @@ export function StepFees({
             </p>
           ) : null}
           {errors.aiouFees ? (
-            <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+            <InlineError>
               {errors.aiouFees}
-            </p>
+            </InlineError>
           ) : null}
         </div>
 

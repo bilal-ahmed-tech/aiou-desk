@@ -39,20 +39,14 @@ import {
 import { formatRupees } from "@/lib/format";
 import { formatCnic, formatPhone } from "@/lib/identity";
 import { formatSession } from "@/lib/sessions";
+import { Card } from "@/components/ui/card";
+import { DetailList, DetailRow } from "@/components/ui/detail-list";
+import { SectionHeading } from "@/components/section-heading";
 
 const HEAD = "text-xs font-medium tracking-wide text-muted-foreground uppercase";
 const METHOD_ITEMS = PAYMENT_METHODS.map((method) => ({ value: method.value, label: method.label }));
 const FILE_ACCEPT = "image/jpeg,image/png,image/webp,application/pdf";
 const PHOTO_ACCEPT = "image/jpeg,image/png,image/webp";
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="grid gap-1 py-2 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)] sm:gap-4">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="text-sm break-words">{children}</dd>
-    </div>
-  );
-}
 
 /** Step 4: everything in one place to check before saving. */
 /** One line under the semester count that says how many semesters have a fee recorded now. */
@@ -89,13 +83,14 @@ export function StepReview({
 
   return (
     <div className="space-y-6">
-      <h2 className="text-base font-semibold">Review</h2>
+      <SectionHeading>Review</SectionHeading>
 
       <div className="grid gap-x-8 gap-y-5 lg:grid-cols-2">
         <section className="space-y-2">
-          <h3 className="text-sm font-semibold">Student</h3>
-          <dl className="divide-y divide-border rounded-lg border border-border px-4">
-          <Row label="Student">
+          <SectionHeading as="h3" size="sub">Student</SectionHeading>
+          <Card>
+            <DetailList className="px-4">
+          <DetailRow label="Student">
             {student ? (
               <>
                 <p className="font-medium">{student.fullName}</p>
@@ -110,23 +105,23 @@ export function StepReview({
                 <p className="text-muted-foreground">Father: {state.fatherName.trim()}</p>
               </>
             )}
-          </Row>
+          </DetailRow>
           {student ? null : (
             <>
-              <Row label="CNIC or B-Form">
+              <DetailRow label="CNIC or B-Form">
                 <span className="font-mono tabular-nums">{formatCnic(state.cnic)}</span>
-              </Row>
-              <Row label="Phone">
+              </DetailRow>
+              <DetailRow label="Phone">
                 <span className="font-mono tabular-nums">{formatPhone(state.phone)}</span>
                 <span className="text-muted-foreground">
                   {" "}
                   · WhatsApp: {labelOf(WHATSAPP_MODES, state.whatsappMode).toLowerCase()}
                   {state.whatsappMode === "different" ? ` (${state.whatsappNumber})` : ""}
                 </span>
-              </Row>
-              {state.email.trim() !== "" ? <Row label="Email">{state.email.trim()}</Row> : null}
+              </DetailRow>
+              {state.email.trim() !== "" ? <DetailRow label="Email">{state.email.trim()}</DetailRow> : null}
               {state.districtCode !== "" ? (
-                <Row label="Location">
+                <DetailRow label="Location">
                   {[
                     state.tehsil.trim(),
                     getDistrict(state.districtCode)?.name,
@@ -134,11 +129,11 @@ export function StepReview({
                   ]
                     .filter((part): part is string => part !== undefined && part !== "")
                     .join(", ")}
-                </Row>
+                </DetailRow>
               ) : null}
-              {state.address.trim() !== "" ? <Row label="Address">{state.address.trim()}</Row> : null}
+              {state.address.trim() !== "" ? <DetailRow label="Address">{state.address.trim()}</DetailRow> : null}
               {state.referralName.trim() !== "" ? (
-                <Row label="Referred by">
+                <DetailRow label="Referred by">
                   {state.referralName.trim()}
                   {state.referralPhone.trim() !== "" ? (
                     <span className="text-muted-foreground">
@@ -146,36 +141,39 @@ export function StepReview({
                       · <span className="font-mono tabular-nums">{formatPhone(state.referralPhone)}</span>
                     </span>
                   ) : null}
-                </Row>
+                </DetailRow>
               ) : null}
             </>
           )}
-          </dl>
+            </DetailList>
+          </Card>
         </section>
 
         <section className="space-y-2">
-          <h3 className="text-sm font-semibold">Admission</h3>
-          <dl className="divide-y divide-border rounded-lg border border-border px-4">
-          <Row label="Programme">{programme?.fullName}</Row>
-          {faceToFace ? <Row label="Campus">{getCampus(state.campusCode)?.name}</Row> : null}
-          <Row label="Starting session">{formatSession(state.startSession)}</Row>
-          <Row label={termsOf(state) === 1 ? "Years" : "Semesters"}>
+          <SectionHeading as="h3" size="sub">Admission</SectionHeading>
+          <Card>
+            <DetailList className="px-4">
+          <DetailRow label="Programme">{programme?.fullName}</DetailRow>
+          {faceToFace ? <DetailRow label="Campus">{getCampus(state.campusCode)?.name}</DetailRow> : null}
+          <DetailRow label="Starting session">{formatSession(state.startSession)}</DetailRow>
+          <DetailRow label={termsOf(state) === 1 ? "Years" : "Semesters"}>
             {termCountOf(state)}
             <span className="mt-0.5 block text-muted-foreground">
               {feeScopeNote(state)}
             </span>
-          </Row>
-          <Row label="Status">
+          </DetailRow>
+          <DetailRow label="Status">
             <StatusBadge status={state.status} />
             <span className="mt-1 block text-muted-foreground">
               {ADMISSION_STATUSES.find((item) => item.value === state.status)?.help}
             </span>
-          </Row>
-          </dl>
+          </DetailRow>
+            </DetailList>
+          </Card>
         </section>
       </div>
 
-      <div className="rounded-lg border border-border bg-card">
+      <Card>
         <PhoneList label={`Fees for each ${termWord(termsOf(state), 1)}`} until="lg">
           {preview.semesters.map((semester, index) => (
             <PhoneRow
@@ -252,7 +250,7 @@ export function StepReview({
             {formatRupees(preview.studentWillPay)}
           </span>
         </div>
-      </div>
+      </Card>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="AIOU student ID" htmlFor="aiouStudentId" optional hint="Add it later if AIOU has not given one yet.">
@@ -276,7 +274,7 @@ export function StepReview({
 
       <div className="space-y-4 border-t border-border pt-5">
         <div className="space-y-1">
-          <h3 className="text-sm font-semibold">First payment</h3>
+          <SectionHeading as="h3" size="sub">First payment</SectionHeading>
           <p className="text-sm text-muted-foreground">
             Optional. It is recorded right after the enrolment is saved.
           </p>
@@ -348,7 +346,7 @@ export function StepReview({
             id="firstPaymentProof"
             accept={FILE_ACCEPT}
             label="Drop the payment screenshot here"
-            hint="Click, drop a file, or paste it — JPG, PNG, WebP or PDF, up to 5 MB"
+            hint="Click, drop a file, or paste it. JPG, PNG, WebP or PDF, up to 5 MB"
             fileName={state.firstPaymentProof?.name ?? null}
             onSelect={(file) => onChange({ firstPaymentProof: file })}
             onClear={() => onChange({ firstPaymentProof: null })}
@@ -358,7 +356,7 @@ export function StepReview({
 
       <div className="space-y-4 border-t border-border pt-5">
         <div className="space-y-1">
-          <h3 className="text-sm font-semibold">Photo and documents</h3>
+          <SectionHeading as="h3" size="sub">Photo and documents</SectionHeading>
           <p className="text-sm text-muted-foreground">
             Optional. Only a photo is added now; other documents can be added on the admission page.
           </p>
@@ -373,7 +371,7 @@ export function StepReview({
             id="studentPhoto"
             accept={PHOTO_ACCEPT}
             label="Drop the student photo here"
-            hint="Click, drop a file, or paste it — JPG, PNG or WebP, up to 5 MB"
+            hint="Click, drop a file, or paste it. JPG, PNG or WebP, up to 5 MB"
             fileName={state.studentPhoto?.name ?? null}
             onSelect={(file) => onChange({ studentPhoto: file })}
             onClear={() => onChange({ studentPhoto: null })}
@@ -383,7 +381,7 @@ export function StepReview({
 
       <div className="space-y-4 border-t border-border pt-5">
         <div className="space-y-1">
-          <h3 className="text-sm font-semibold">AIOU logins</h3>
+          <SectionHeading as="h3" size="sub">AIOU logins</SectionHeading>
           <p className="text-sm text-muted-foreground">
             Optional. Passwords are stored encrypted; only the owner can see them again.
           </p>

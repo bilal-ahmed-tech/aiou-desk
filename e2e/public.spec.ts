@@ -43,7 +43,7 @@ test.describe("signed-out visitor", () => {
     await page.getByLabel(/email/i).fill("nobody@example.com");
     await page.getByLabel(/password/i).fill("not-the-password");
     await page.getByRole("button", { name: /sign in/i }).click();
-    // p[role=alert] skips Next.js's empty route-announcer div, which also has role=alert.
-    await expect(page.locator('p[role="alert"]')).toContainText(/not right|could not/i);
+    // The Alert component skips Next.js's empty route-announcer div, which also has role=alert.
+    await expect(page.locator('[data-slot="alert"]')).toContainText(/not right|could not/i);
   });
 });

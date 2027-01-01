@@ -38,19 +38,14 @@ import { formatDate, formatRupees } from "@/lib/format";
 import { formatCnic, formatPhone, resolveWhatsapp, whatsappUrl } from "@/lib/identity";
 import { formatSession } from "@/lib/sessions";
 import { createClient } from "@/lib/supabase/server";
+import { Card } from "@/components/ui/card";
+import { DetailCard, DetailRow } from "@/components/ui/detail-list";
+import { InlineError } from "@/components/ui/alert";
+import { BackLink } from "@/components/back-link";
 
 export const metadata: Metadata = { title: "Student" };
 
 const HEAD = "text-xs font-medium tracking-wide text-muted-foreground uppercase";
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3 py-2.5 text-sm sm:grid-cols-[9rem_minmax(0,1fr)]">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 break-words">{children}</dd>
-    </div>
-  );
-}
 
 const TABS = [
   { key: "information", label: "Information" },
@@ -61,16 +56,6 @@ const TABS = [
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="rounded-xl border border-border bg-card">
-      <h2 className="border-b border-border px-4 py-2.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-        {title}
-      </h2>
-      <dl className="divide-y divide-border px-4">{children}</dl>
-    </section>
-  );
-}
 
 const NOT_GIVEN = <span className="text-muted-foreground">Not given</span>;
 
@@ -90,12 +75,7 @@ export default async function StudentPage({
   return (
     <div className="space-y-5">
       <nav aria-label="Breadcrumb">
-        <Link
-          href="/students"
-          className="text-sm text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
-        >
-          ← All students
-        </Link>
+        <BackLink href="/students">All students</BackLink>
       </nav>
       <Suspense fallback={<StudentSkeleton />}>
         <StudentContent id={id} tab={tab} owner={user.role === "owner"} />
@@ -156,9 +136,9 @@ async function StudentContent({ id, tab, owner }: { id: string; tab: TabKey; own
 
   if (student.error || admissions.error || documents.error) {
     return (
-      <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+      <InlineError>
         This student could not be loaded. Try again.
-      </p>
+      </InlineError>
     );
   }
   if (student.data === null) notFound();
@@ -195,7 +175,7 @@ async function StudentContent({ id, tab, owner }: { id: string; tab: TabKey; own
 
   return (
     <div className="space-y-5">
-      <header className="rounded-xl border border-border bg-card p-4 sm:p-6">
+      <Card as="header" padding="lg">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
             <Suspense fallback={<Avatar name={s.full_name} src={null} className="size-14 text-lg sm:size-16" />}>
@@ -253,7 +233,7 @@ async function StudentContent({ id, tab, owner }: { id: string; tab: TabKey; own
               }}
             />
             {owner ? (
-              <DownloadButton href={`/students/${s.id}/export`} filename={`student-${s.id.slice(0, 8)}.json`}>
+              <DownloadButton size="default" href={`/students/${s.id}/export`} filename={`student-${s.id.slice(0, 8)}.json`}>
                 <FileDown aria-hidden="true" />
                 Download data
               </DownloadButton>
@@ -291,24 +271,24 @@ async function StudentContent({ id, tab, owner }: { id: string; tab: TabKey; own
           })}
           <ScrollActiveIntoView />
         </nav>
-      </header>
+      </Card>
 
       {tab === "information" ? (
         <div className="grid gap-4 xl:grid-cols-2">
-          <Card title="Identity">
-            <Row label="Full name">{s.full_name}</Row>
-            <Row label="Father">{s.father_name}</Row>
-            <Row label="CNIC">
+          <DetailCard title="Identity">
+            <DetailRow label="Full name">{s.full_name}</DetailRow>
+            <DetailRow label="Father">{s.father_name}</DetailRow>
+            <DetailRow label="CNIC">
               <span className="font-mono tabular-nums">{formatCnic(s.cnic)}</span>
-            </Row>
-          </Card>
-          <Card title="Contact">
-            <Row label="Phone">
+            </DetailRow>
+          </DetailCard>
+          <DetailCard title="Contact">
+            <DetailRow label="Phone">
               <a href={`tel:${s.phone}`} className="font-mono tabular-nums underline-offset-2 hover:underline">
                 {formatPhone(s.phone)}
               </a>
-            </Row>
-            <Row label="WhatsApp">
+            </DetailRow>
+            <DetailRow label="WhatsApp">
               {whatsapp ? (
                 <a
                   href={whatsappUrl(whatsapp)}
@@ -322,15 +302,15 @@ async function StudentContent({ id, tab, owner }: { id: string; tab: TabKey; own
               ) : (
                 "None"
               )}
-            </Row>
-            <Row label="Email">{s.email ?? NOT_GIVEN}</Row>
-          </Card>
-          <Card title="Where they live">
-            <Row label="Area">{location === "" ? NOT_GIVEN : location}</Row>
-            <Row label="Address">{s.address ?? NOT_GIVEN}</Row>
-          </Card>
-          <Card title="Referral and notes">
-            <Row label="Referred by">
+            </DetailRow>
+            <DetailRow label="Email">{s.email ?? NOT_GIVEN}</DetailRow>
+          </DetailCard>
+          <DetailCard title="Where they live">
+            <DetailRow label="Area">{location === "" ? NOT_GIVEN : location}</DetailRow>
+            <DetailRow label="Address">{s.address ?? NOT_GIVEN}</DetailRow>
+          </DetailCard>
+          <DetailCard title="Referral and notes">
+            <DetailRow label="Referred by">
               {s.referral_name || s.referral_phone ? (
                 <>
                   {s.referral_name ?? ""}
@@ -344,9 +324,9 @@ async function StudentContent({ id, tab, owner }: { id: string; tab: TabKey; own
               ) : (
                 NOT_GIVEN
               )}
-            </Row>
-            <Row label="Notes">{s.notes ?? NOT_GIVEN}</Row>
-          </Card>
+            </DetailRow>
+            <DetailRow label="Notes">{s.notes ?? NOT_GIVEN}</DetailRow>
+          </DetailCard>
         </div>
       ) : null}
 
@@ -364,7 +344,7 @@ async function StudentContent({ id, tab, owner }: { id: string; tab: TabKey; own
             Enrol this student in a programme to start an admission.
           </EmptyState>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-border bg-card">
+          <Card clip>
             <PhoneList label="Admissions" until="lg">
               {admissions.data.map((a, index) => (
                 <PhoneRow
@@ -424,7 +404,7 @@ async function StudentContent({ id, tab, owner }: { id: string; tab: TabKey; own
               </TableBody>
             </Table>
             </div>
-          </div>
+          </Card>
         )
       ) : null}
 
@@ -440,9 +420,9 @@ async function StudentContent({ id, tab, owner }: { id: string; tab: TabKey; own
 
       {tab === "education" ? (
         education.error ? (
-          <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+          <InlineError>
             The education list could not be loaded. Try again.
-          </p>
+          </InlineError>
         ) : (
           <EducationSection
             studentId={id}
@@ -498,7 +478,7 @@ async function StudentContent({ id, tab, owner }: { id: string; tab: TabKey; own
             <DocumentUpload studentId={id} />
           </div>
           {documents.data.length > 0 ? (
-            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+            <Card as="ul" divided clip>
               {documents.data.map((doc) => {
                 const label =
                   doc.category === "other"
@@ -519,7 +499,7 @@ async function StudentContent({ id, tab, owner }: { id: string; tab: TabKey; own
                   </li>
                 );
               })}
-            </ul>
+            </Card>
           ) : null}
         </section>
       ) : null}

@@ -26,6 +26,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { ADMISSION_STATUSES, CANCEL_REASONS, type AdmissionStatus } from "@/data/labels";
 import { parseMoney } from "@/lib/enrolment";
 import type { ActionResult } from "@/lib/result";
+import { Alert, InlineError } from "@/components/ui/alert";
+import { Choice } from "@/components/ui/choice";
 
 /** Runs a server action and keeps its pending and error state. */
 function useRun() {
@@ -44,9 +46,9 @@ function useRun() {
 
 function ErrorLine({ message }: { message: string | null }) {
   return message ? (
-    <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+    <InlineError>
       {message}
-    </p>
+    </InlineError>
   ) : null;
 }
 
@@ -137,9 +139,9 @@ export function ChangeStatus({ admissionId, current }: { admissionId: string; cu
           </Field>
           {status === "cancelled" ? (
             <>
-              <p className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2.5 text-sm text-danger-700 dark:text-danger-300">
+              <Alert variant="danger" role="note">
                 Cancelling keeps the record but stops the admission. Payments and fees stay for the books.
-              </p>
+              </Alert>
               <Field label="Reason" htmlFor="reason" required>
                 <Select items={REASON_ITEMS} value={reason} onValueChange={(v) => v !== null && setReason(v)}>
                   <SelectTrigger id="reason" className="w-full" aria-required>
@@ -276,23 +278,17 @@ export function ResolveObjection({ admissionId, objectionId }: { admissionId: st
                 },
               ] as const
             ).map((choice) => (
-              <label
+              <Choice
                 key={choice.value}
-                className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-border px-3 py-2.5 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 dark:has-[:checked]:bg-brand-500/10"
-              >
-                <input
-                  type="radio"
-                  name={`resolution-${objectionId}`}
-                  value={choice.value}
-                  checked={resolution === choice.value}
-                  onChange={() => setResolution(choice.value)}
-                  className="mt-1 size-4 accent-[var(--color-brand-600)]"
-                />
-                <span className="text-sm">
-                  <span className="block font-medium text-foreground">{choice.label}</span>
-                  <span className="block text-muted-foreground">{choice.hint}</span>
-                </span>
-              </label>
+                boxed
+                type="radio"
+                name={`resolution-${objectionId}`}
+                value={choice.value}
+                label={choice.label}
+                hint={choice.hint}
+                checked={resolution === choice.value}
+                onChange={() => setResolution(choice.value)}
+              />
             ))}
           </fieldset>
           <Field label="Note" htmlFor={`resolve-note-${objectionId}`} required error={noteError}>

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { saveStatementCopy } from "@/app/(app)/admissions/[id]/statement/actions";
 import { DetailGrid } from "@/components/voucher/detail-grid";
@@ -13,6 +12,10 @@ import { paymentMethodLabel } from "@/data/payment-methods";
 import type { AdmissionDetail } from "@/lib/admission-detail";
 import { formatDate, formatRupees } from "@/lib/format";
 import { buildStatement, isDuplicateCopy, splitLabel } from "@/lib/voucher";
+import { Card } from "@/components/ui/card";
+import { InlineError } from "@/components/ui/alert";
+import { PageHeader } from "@/components/page-header";
+import { Choice } from "@/components/ui/choice";
 
 const CELL = "border-b border-neutral-300 px-2 py-1.5";
 const NUM = `${CELL} text-right font-mono tabular-nums whitespace-nowrap`;
@@ -85,33 +88,26 @@ export function StatementView({
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] print:block">
-      <aside aria-label="Print options" className="h-fit space-y-4 rounded-xl border border-border bg-card p-4 print:hidden">
-        <div>
-          <Link href={`/admissions/${detail.header.id}`} className="text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
-            Back to the admission
-          </Link>
-          <h1 className="mt-2 text-xl font-semibold tracking-tight">Statement</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Every fee and payment for this admission.</p>
-        </div>
+      <Card as="aside" aria-label="Print options" className="h-fit space-y-4 p-4 print:hidden">
+        <PageHeader
+          back={{ href: `/admissions/${detail.header.id}`, label: "Back to the admission" }}
+          title="Statement"
+          description="Every fee and payment for this admission."
+        />
         <fieldset className="space-y-2.5">
           <legend className="sr-only">Which copy</legend>
-          <label className="flex items-start gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="mt-0.5 size-4 accent-[var(--color-brand-600)]"
-              checked={officeCopy}
-              onChange={() => setOfficeCopy((v) => !v)}
-            />
-            <span>
-              Office copy
-              <span className="block text-xs text-muted-foreground">Also shows the AIOU fee and your commission. Not for the student.</span>
-            </span>
-          </label>
+          <Choice
+            type="checkbox"
+            label="Office copy"
+            hint="Also shows the AIOU fee and your commission. Not for the student."
+            checked={officeCopy}
+            onChange={() => setOfficeCopy((v) => !v)}
+          />
         </fieldset>
         {error ? (
-          <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+          <InlineError>
             {error}
-          </p>
+          </InlineError>
         ) : null}
         <div className="space-y-2 border-t border-border pt-3">
           <Button onClick={print} className="w-full" pending={pending}>
@@ -126,7 +122,7 @@ export function StatementView({
             </Button>
           </div>
         </div>
-      </aside>
+      </Card>
 
       <article
         ref={articleRef}

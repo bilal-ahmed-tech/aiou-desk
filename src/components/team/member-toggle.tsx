@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { setMemberActive } from "@/app/(app)/team/actions";
 import { Button } from "@/components/ui/button";
+import { InlineError } from "@/components/ui/alert";
 
 export function MemberToggle({ userId, name, active }: { userId: string; name: string; active: boolean }) {
   const [error, setError] = useState<string | null>(null);
@@ -23,9 +24,9 @@ export function MemberToggle({ userId, name, active }: { userId: string; name: s
         <span className="sr-only"> for {name}</span>
       </Button>
       {error ? (
-        <p role="alert" className="mt-1 text-xs text-danger-700 dark:text-danger-300">
+        <InlineError size="xs" className="mt-1">
           {error}
-        </p>
+        </InlineError>
       ) : null}
     </div>
   );

@@ -1,18 +1,18 @@
 import { Block } from "@/components/skeletons";
 import { buttonVariants } from "@/components/ui/button";
-
-const CARD =
-  "max-w-xl space-y-4 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgb(15_23_42/0.05)] sm:p-5 dark:shadow-[0_1px_2px_rgb(0_0_0/0.4)]";
+import { SettingsCard } from "@/components/ui/card";
 
 function Card({ title, hint, children }: { title: string; hint: string; children?: React.ReactNode }) {
   return (
-    <section aria-hidden="true" className={CARD}>
-      <div>
-        <h2 className="text-sm font-semibold">{title}</h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>
-      </div>
+    <SettingsCard
+      id={title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
+      title={title}
+      description={hint}
+      className="max-w-xl"
+      aria-hidden="true"
+    >
       {children}
-    </section>
+    </SettingsCard>
   );
 }
 

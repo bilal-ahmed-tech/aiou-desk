@@ -20,6 +20,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { WHATSAPP_MODES } from "@/data/labels";
 import { limitCnic, limitPhone } from "@/lib/identity";
+import { Alert } from "@/components/ui/alert";
 
 export interface EditableStudent {
   id: string;
@@ -211,12 +212,9 @@ export function EditStudent({ student, canEditCnic }: { student: EditableStudent
           </fieldset>
 
           {error ? (
-            <p
-              role="alert"
-              className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm text-danger-700 dark:text-danger-300"
-            >
+            <Alert variant="danger">
               {error}
-            </p>
+            </Alert>
           ) : null}
           <DialogFooter>
             <Button type="button" variant="outline" disabled={pending} onClick={() => setOpen(false)}>

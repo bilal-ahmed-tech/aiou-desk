@@ -37,6 +37,9 @@ import {
 import { formatRupees } from "@/lib/format";
 import { formatSession } from "@/lib/sessions";
 import { cleanSearch } from "@/lib/students";
+import { Card } from "@/components/ui/card";
+import { InlineError } from "@/components/ui/alert";
+import { PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = { title: "Admissions" };
 
@@ -96,19 +99,20 @@ export default async function AdmissionsPage({ searchParams }: { searchParams: P
   // The title, the button, the search and the filters are ready at once; the count and the table fill in when the data is.
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0 flex-1 basis-60">
-          <h1 className="text-xl font-semibold tracking-tight">Admissions</h1>
-          <p className="mt-1 min-h-5 truncate text-sm text-muted-foreground" aria-live="polite">
-            <Suspense fallback={<InlineBlock className="h-4 w-44" />}>
-              <AdmissionsCount ask={ask} filtered={filtered} />
-            </Suspense>
-          </p>
-        </div>
-        <Button render={<Link href="/enrolments/new" />} nativeButton={false}>
-          New enrolment
-        </Button>
-      </header>
+      <PageHeader
+        title="Admissions"
+        description={
+          <Suspense fallback={<InlineBlock className="h-4 w-44" />}>
+          <AdmissionsCount ask={ask} filtered={filtered} />
+          </Suspense>
+        }
+        actions={
+          <Button render={<Link href="/enrolments/new" />} nativeButton={false}>
+            New enrolment
+          </Button>
+        }
+        live
+      />
 
       <div className="space-y-3">
         <LiveSearch label="Search admissions" placeholder="Name, CNIC, phone or programme" initial={q} />
@@ -185,9 +189,9 @@ async function AdmissionsList({
   return (
     <>
       {!result.ok ? (
-        <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+        <InlineError>
           {result.error}
-        </p>
+        </InlineError>
       ) : result.rows.length === 0 ? (
         <EmptyState
           icon={ClipboardList}
@@ -211,7 +215,7 @@ async function AdmissionsList({
           {owner && check === "check" ? (
             <BulkCheck admissionIds={result.rows.map((row) => row.admissionId)} />
           ) : null}
-          <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <Card clip>
             <PhoneList label="Admissions" until="xl">
               {result.rows.map((row) => (
                 <PhoneRow
@@ -299,7 +303,7 @@ async function AdmissionsList({
               </TableBody>
             </Table>
             </div>
-          </div>
+          </Card>
 
           <Pagination
             page={page}

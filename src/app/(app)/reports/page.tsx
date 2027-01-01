@@ -20,9 +20,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { requireActiveUser } from "@/lib/auth";
-import { formatDate, formatRupees } from "@/lib/format";
+import { formatDate, formatRupees, todayInPakistan } from "@/lib/format";
 import { formatMonth } from "@/lib/months";
 import { loadCollections, loadYearReport } from "@/lib/reports";
+import { Card } from "@/components/ui/card";
+import { InlineError } from "@/components/ui/alert";
+import { PageHeader } from "@/components/page-header";
+import { SectionHeading } from "@/components/section-heading";
 
 export const metadata: Metadata = { title: "Reports" };
 
@@ -41,51 +45,52 @@ export default async function ReportsPage({
   if (user.role !== "owner") redirect("/dashboard");
 
   const FIRST_YEAR = 2020;
-  const thisYear = Number(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" }).slice(0, 4));
+  const thisYear = Number(todayInPakistan().slice(0, 4));
   const asked = Number(typeof params.year === "string" ? params.year : thisYear);
   const year = Number.isInteger(asked) && asked >= FIRST_YEAR && asked <= thisYear ? asked : thisYear;
 
   return (
-    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out-quint">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 print:block">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Report for {year}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Every month, and the commission from each confirmed admission.</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 print:hidden">
-          <YearSelect year={year} firstYear={FIRST_YEAR} currentYear={thisYear} />
-          {year > FIRST_YEAR ? (
-            <Button
-              variant="outline"
-              size="icon-sm"
-              aria-label={`Show ${year - 1}`}
-              render={<Link href={`/reports?year=${year - 1}`} />} nativeButton={false}
-            >
-              <ChevronLeft aria-hidden="true" />
-            </Button>
-          ) : null}
-          {year < thisYear ? (
-            <Button
-              variant="outline"
-              size="icon-sm"
-              aria-label={`Show ${year + 1}`}
-              render={<Link href={`/reports?year=${year + 1}`} />} nativeButton={false}
-            >
-              <ChevronRight aria-hidden="true" />
-            </Button>
-          ) : null}
-          <span className="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden="true" />
-          <DownloadButton href={`/reports/pdf?year=${year}`} filename={`aiou-report-${year}.pdf`}>
-            <FileDown aria-hidden="true" />
-            PDF
-          </DownloadButton>
-          <DownloadButton href={`/reports/export?year=${year}`} filename={`aiou-desk-${year}.csv`}>
-            <FileSpreadsheet aria-hidden="true" />
-            Excel
-          </DownloadButton>
-          <PrintButton />
-        </div>
-      </header>
+    <div className="space-y-6">
+      <PageHeader
+        title={<>Report for {year}</>}
+        description="Every month, and the commission from each confirmed admission."
+        actions={
+          <div className="flex flex-wrap items-center gap-2 print:hidden">
+            <YearSelect year={year} firstYear={FIRST_YEAR} currentYear={thisYear} />
+            {year > FIRST_YEAR ? (
+              <Button
+                variant="outline"
+                size="icon-sm"
+                aria-label={`Show ${year - 1}`}
+                render={<Link href={`/reports?year=${year - 1}`} />} nativeButton={false}
+              >
+                <ChevronLeft aria-hidden="true" />
+              </Button>
+            ) : null}
+            {year < thisYear ? (
+              <Button
+                variant="outline"
+                size="icon-sm"
+                aria-label={`Show ${year + 1}`}
+                render={<Link href={`/reports?year=${year + 1}`} />} nativeButton={false}
+              >
+                <ChevronRight aria-hidden="true" />
+              </Button>
+            ) : null}
+            <span className="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden="true" />
+            <DownloadButton href={`/reports/pdf?year=${year}`} filename={`aiou-report-${year}.pdf`}>
+              <FileDown aria-hidden="true" />
+              PDF
+            </DownloadButton>
+            <DownloadButton href={`/reports/export?year=${year}`} filename={`aiou-desk-${year}.csv`}>
+              <FileSpreadsheet aria-hidden="true" />
+              Excel
+            </DownloadButton>
+            <PrintButton />
+          </div>
+        }
+        className="print:block"
+      />
 
       {/* One boundary for all three blocks: they arrive within a few milliseconds of each other, and
           separate ones made the lower blocks hop when the first one landed. */}
@@ -104,15 +109,15 @@ async function MonthsSection({ year }: { year: number }) {
   const result = await loadReport(year);
   if (!result.ok) {
     return (
-      <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+      <InlineError>
         {result.error}
-      </p>
+      </InlineError>
     );
   }
   return (
       <section aria-labelledby="months-heading" className="space-y-3">
-        <h2 id="months-heading" className="text-sm font-semibold">Month by month</h2>
-        <div className="rounded-lg border border-border bg-card">
+        <SectionHeading id="months-heading">Month by month</SectionHeading>
+        <Card>
           <PhoneList label="Month by month" until="lg">
             {result.data.months.map((m) => (
               <PhoneRow
@@ -164,7 +169,7 @@ async function MonthsSection({ year }: { year: number }) {
             </TableFooter>
           </Table>
           </div>
-        </div>
+        </Card>
       </section>
   );
 }
@@ -176,9 +181,9 @@ async function CollectionsSection({ year }: { year: number }) {
     <>
       {collections.length > 0 ? (
         <section aria-labelledby="collections-heading" className="space-y-3">
-          <h2 id="collections-heading" className="text-sm font-semibold">
+          <SectionHeading id="collections-heading">
             Money collected
-          </h2>
+          </SectionHeading>
           <div className="grid gap-4 md:grid-cols-2">
             {(
               [
@@ -186,7 +191,7 @@ async function CollectionsSection({ year }: { year: number }) {
                 ["programme", "By programme"],
               ] as const
             ).map(([kind, title]) => (
-              <div key={kind} className="rounded-lg border border-border bg-card">
+              <Card key={kind}>
                 <h3 className="border-b border-border px-4 py-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                   {title}
                 </h3>
@@ -206,7 +211,7 @@ async function CollectionsSection({ year }: { year: number }) {
                       </li>
                     ))}
                 </ul>
-              </div>
+              </Card>
             ))}
           </div>
         </section>
@@ -220,7 +225,7 @@ async function CommissionSection({ year }: { year: number }) {
   if (!result.ok) return null;
   return (
       <section aria-labelledby="commission-heading" className="space-y-3">
-        <h2 id="commission-heading" className="text-sm font-semibold">Commission by admission</h2>
+        <SectionHeading id="commission-heading">Commission by admission</SectionHeading>
         {result.data.commissionLines.length === 0 ? (
           <EmptyState
             icon={FileSpreadsheet}
@@ -230,7 +235,7 @@ async function CommissionSection({ year }: { year: number }) {
             Commission lines appear here once an admission is confirmed.
           </EmptyState>
         ) : (
-          <div className="rounded-lg border border-border bg-card">
+          <Card>
             <PhoneList label="Commission by admission" until="2xl">
               {result.data.commissionLines.map((c) => (
                 <PhoneRow
@@ -286,7 +291,7 @@ async function CommissionSection({ year }: { year: number }) {
               </TableBody>
             </Table>
             </div>
-          </div>
+          </Card>
         )}
       </section>
   );

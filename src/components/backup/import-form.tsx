@@ -6,6 +6,8 @@ import { importStudents, type ImportSummary } from "@/app/(app)/backup/actions";
 import { FileDropzone } from "@/components/media/file-dropzone";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+import { InlineError } from "@/components/ui/alert";
 
 const MAX_FILE_BYTES = 1_000_000;
 
@@ -61,12 +63,12 @@ export function ImportForm() {
         Import students
       </Button>
       {error ? (
-        <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+        <InlineError>
           {error}
-        </p>
+        </InlineError>
       ) : null}
       {summary ? (
-        <div role="status" className="space-y-2 rounded-lg border border-border bg-card p-3 text-sm">
+        <Card padding="sm" className="space-y-2 text-sm" role="status">
           <p className="flex items-start gap-2">
             <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success-700 dark:text-success-300" />
             <span>
@@ -83,7 +85,7 @@ export function ImportForm() {
               ))}
             </ul>
           ) : null}
-        </div>
+        </Card>
       ) : null}
     </form>
   );

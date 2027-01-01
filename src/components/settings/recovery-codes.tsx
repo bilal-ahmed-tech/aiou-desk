@@ -7,6 +7,8 @@ import { CopyButton } from "@/components/copy-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Card, SettingsCard } from "@/components/ui/card";
+import { InlineError } from "@/components/ui/alert";
 
 /** Owner only: a printed set of single-use codes that get the owner back in if the password is lost. */
 export function RecoveryCodes({ left }: { left: number }) {
@@ -32,25 +34,13 @@ export function RecoveryCodes({ left }: { left: number }) {
   const text = codes?.join("\n") ?? "";
 
   return (
-    <section
-      aria-labelledby="recovery-title"
-      className="max-w-xl space-y-4 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgb(15_23_42/0.05)] sm:p-5 dark:shadow-[0_1px_2px_rgb(0_0_0/0.4)]"
-    >
-      <div>
-        <h2 id="recovery-title" className="text-sm font-semibold">
-          Recovery codes
-        </h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          If you forget your password, one of these codes lets you choose a new one without email. Print them and keep
-          them somewhere safe. Making a new set cancels the old one.
-        </p>
-      </div>
+    <SettingsCard id="recovery" title="Recovery codes" description="If you forget your password, one of these codes lets you choose a new one without email. Print them and keep them somewhere safe. Making a new set cancels the old one." className="max-w-xl">
       <p className="text-sm">
         {remaining === 0 ? "You have no recovery codes yet." : `${remaining} unused ${remaining === 1 ? "code" : "codes"} left.`}
       </p>
 
       {codes ? (
-        <div className="space-y-3 rounded-md border border-border bg-card p-4 print:border-0 print:p-0">
+        <Card padding="md" className="space-y-3 print:border-0 print:p-0">
           <p className="text-sm font-medium">Save these now. They are shown only once.</p>
           <ul className="grid grid-cols-2 gap-2 font-mono text-base tracking-wider">
             {codes.map((code) => (
@@ -69,7 +59,7 @@ export function RecoveryCodes({ left }: { left: number }) {
               I have saved them
             </Button>
           </div>
-        </div>
+        </Card>
       ) : (
         <form onSubmit={make} className="flex flex-wrap items-end gap-3">
           <div className="min-w-[min(14rem,100%)] flex-1 space-y-1.5">
@@ -89,10 +79,10 @@ export function RecoveryCodes({ left }: { left: number }) {
         </form>
       )}
       {error ? (
-        <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+        <InlineError>
           {error}
-        </p>
+        </InlineError>
       ) : null}
-    </section>
+    </SettingsCard>
   );
 }

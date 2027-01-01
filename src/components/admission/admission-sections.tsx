@@ -25,26 +25,18 @@ import type { AdmissionDetail } from "@/lib/admission-detail";
 import { dueState, dueText } from "@/lib/due-dates";
 import { formatDate, formatRupees, todayInPakistan } from "@/lib/format";
 import { formatSession } from "@/lib/sessions";
+import { DetailList, DetailRow } from "@/components/ui/detail-list";
 
 const HEAD = "text-xs font-medium tracking-wide text-muted-foreground uppercase";
 const HEAD_RIGHT = `${HEAD} text-right`;
 const MONEY = "text-right font-mono tabular-nums";
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="grid gap-1 min-[360px]:grid-cols-[7.5rem_minmax(0,1fr)] min-[360px]:gap-3 py-2.5 text-sm sm:grid-cols-[9rem_minmax(0,1fr)]">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 text-foreground">{children}</dd>
-    </div>
-  );
-}
-
 export function AdmissionFacts({ detail }: { detail: AdmissionDetail }) {
   const h = detail.header;
   return (
     <SectionShell id="facts-heading" title="Admission">
-      <dl className="divide-y divide-border">
-        <Row label="Student">
+      <DetailList>
+        <DetailRow label="Student">
           <Link
             href={`/students/${h.studentId}`}
             className="font-medium text-foreground underline-offset-2 hover:text-brand-700 hover:underline dark:hover:text-brand-300"
@@ -52,18 +44,18 @@ export function AdmissionFacts({ detail }: { detail: AdmissionDetail }) {
             {h.studentName}
           </Link>
           <span className="text-muted-foreground">, son or daughter of {h.fatherName}</span>
-        </Row>
-        <Row label="Phone">
+        </DetailRow>
+        <DetailRow label="Phone">
           <span className="font-mono tabular-nums">{h.phone}</span>
-        </Row>
-        <Row label="Programme">{h.programmeName}</Row>
-        <Row label="Delivery">
+        </DetailRow>
+        <DetailRow label="Programme">{h.programmeName}</DetailRow>
+        <DetailRow label="Delivery">
           {labelOf(DELIVERY_MODES, h.deliveryMode)}
           {h.campusCode ? `, ${h.campusCode}` : ""}
-        </Row>
-        <Row label="Starts">{formatSession(h.startSession)}</Row>
-        <Row label="Semesters">{h.semesterCount}</Row>
-        <Row label="Status">
+        </DetailRow>
+        <DetailRow label="Starts">{formatSession(h.startSession)}</DetailRow>
+        <DetailRow label="Semesters">{h.semesterCount}</DetailRow>
+        <DetailRow label="Status">
           <StatusBadge status={h.status} />
           {h.status === "cancelled" && h.cancelReason ? (
             <span className="ml-2 text-muted-foreground">
@@ -71,23 +63,23 @@ export function AdmissionFacts({ detail }: { detail: AdmissionDetail }) {
               {h.cancelNote ? `: ${h.cancelNote}` : ""}
             </span>
           ) : null}
-        </Row>
-        {h.submittedOn ? <Row label="Form date">{formatDate(h.submittedOn)}</Row> : null}
-        {h.confirmedOn ? <Row label="Confirmed on">{formatDate(h.confirmedOn)}</Row> : null}
-        <Row label="AIOU student ID">
+        </DetailRow>
+        {h.submittedOn ? <DetailRow label="Form date">{formatDate(h.submittedOn)}</DetailRow> : null}
+        {h.confirmedOn ? <DetailRow label="Confirmed on">{formatDate(h.confirmedOn)}</DetailRow> : null}
+        <DetailRow label="AIOU student ID">
           {h.aiouStudentId ? (
             <span className="font-mono tabular-nums">{h.aiouStudentId}</span>
           ) : (
             <span className="text-muted-foreground">Not given yet</span>
           )}
-        </Row>
+        </DetailRow>
         {h.needsCheck ? (
-          <Row label="Check">
+          <DetailRow label="Check">
             {h.checkedAt ? `Checked ${formatDate(h.checkedAt)}` : "Waiting for a check"}
-          </Row>
+          </DetailRow>
         ) : null}
-        {h.notes ? <Row label="Notes">{h.notes}</Row> : null}
-      </dl>
+        {h.notes ? <DetailRow label="Notes">{h.notes}</DetailRow> : null}
+      </DetailList>
     </SectionShell>
   );
 }

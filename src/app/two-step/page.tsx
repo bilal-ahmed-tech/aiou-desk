@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
 import { needsSecondStep } from "@/lib/two-step";
 import { TwoStepForm } from "./form";
+import { Card } from "@/components/ui/card";
 
 export const metadata: Metadata = { title: "Two-step sign-in", robots: { index: false, follow: false } };
 
@@ -28,7 +29,7 @@ async function Gate() {
 export default function TwoStepPage() {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-10 text-foreground">
-      <div className="w-full max-w-sm rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
+      <Card raised className="w-full max-w-sm p-6 sm:p-8">
         <DeskLogo size={24} />
         <Suspense>
           <Gate />
@@ -38,7 +39,7 @@ export default function TwoStepPage() {
             Sign out instead
           </Button>
         </form>
-      </div>
+      </Card>
     </main>
   );
 }

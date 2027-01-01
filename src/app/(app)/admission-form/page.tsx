@@ -9,6 +9,10 @@ import { Label } from "@/components/ui/label";
 import { requireActiveUser } from "@/lib/auth";
 import { findFormChoices, loadAdmissionForm } from "@/lib/admission-form";
 import { cleanSearch } from "@/lib/students";
+import { Card } from "@/components/ui/card";
+import { InlineError } from "@/components/ui/alert";
+import { PageHeader } from "@/components/page-header";
+import { EmptyState } from "@/components/empty-state";
 
 export const metadata: Metadata = { title: "Print admission form" };
 
@@ -18,7 +22,7 @@ type Props = { searchParams: Promise<{ q?: string | string[]; admission?: string
 
 export default function AdmissionFormPage(props: Props) {
   return (
-    <Suspense fallback={<div className="h-72 rounded-xl border border-border bg-card" aria-hidden="true" />}>
+    <Suspense fallback={<Card className="h-72" aria-hidden="true" />}>
       <AdmissionFormContent {...props} />
     </Suspense>
   );
@@ -38,17 +42,16 @@ async function AdmissionFormContent({ searchParams }: Props) {
   ]);
 
   return (
-    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out-quint">
-      <header className="print:hidden">
-        <h1 className="text-xl font-semibold tracking-tight">Print admission form</h1>
-        <p className="mt-1 max-w-xl text-sm text-muted-foreground">
-          Pick an admission to preview the form. It shows the student details, programme, education and
-          photo, like a board admission slip. No fees, commission or notes are shown. Anything not filled in is left blank.
-        </p>
-      </header>
+    <div className="space-y-6">
+      <PageHeader
+        title="Print admission form"
+        description="Pick an admission to preview the form. It shows the student details, programme, education and photo, like a board admission slip. No fees, commission or notes are shown. Anything not filled in is left blank."
+        wide
+        className="print:hidden"
+      />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] print:block">
-        <aside aria-label="Choose an admission" className="h-fit space-y-4 rounded-xl border border-border bg-card p-4 print:hidden">
+        <Card as="aside" aria-label="Choose an admission" className="h-fit space-y-4 p-4 print:hidden">
           <form action="/admission-form" method="get" className="space-y-1.5">
             <Label htmlFor="form-search">Name or phone</Label>
             <div className="flex gap-2">
@@ -78,23 +81,21 @@ async function AdmissionFormContent({ searchParams }: Props) {
               </ul>
             )
           ) : (
-            <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+            <InlineError>
               {choices.error}
-            </p>
+            </InlineError>
           )}
-        </aside>
+        </Card>
 
         <section aria-label="Preview" className="min-w-0">
           {chosen === null ? (
-            <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground print:hidden">
-              Choose an admission to see the form here.
-            </p>
+            <EmptyState layout="note" title="Choose an admission to see the form here." className="print:hidden" />
           ) : chosen.ok ? (
             <AdmissionFormSheet form={chosen.form} today={new Date().toISOString().slice(0, 10)} />
           ) : (
-            <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+            <InlineError>
               {chosen.error}
-            </p>
+            </InlineError>
           )}
         </section>
       </div>

@@ -14,6 +14,7 @@ import {
 import { paymentMethodLabel } from "@/data/payment-methods";
 import { formatDate, formatRupees } from "@/lib/format";
 import type { PaymentRow } from "@/lib/payments";
+import { Card } from "@/components/ui/card";
 
 const HEAD = "text-xs font-medium tracking-wide text-muted-foreground uppercase";
 
@@ -40,19 +41,19 @@ export function StudentPayments({
   return (
     <div className="space-y-4">
       <dl className="grid grid-cols-2 gap-3">
-        <div className="rounded-xl border border-border bg-card px-4 py-3">
+        <Card className="px-4 py-3">
           <dt className="text-xs text-muted-foreground">Paid so far</dt>
           <dd className="mt-1 font-mono text-lg font-medium tabular-nums">{formatRupees(paid)}</dd>
-        </div>
-        <div className="rounded-xl border border-border bg-card px-4 py-3">
+        </Card>
+        <Card className="px-4 py-3">
           <dt className="text-xs text-muted-foreground">Still to pay</dt>
           <dd className="mt-1 font-mono text-lg font-medium tabular-nums">
             {formatRupees(balanceTotal)}
           </dd>
-        </div>
+        </Card>
       </dl>
 
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <Card clip>
         <PhoneList label="Payments" until="lg">
           {payments.map((p) => (
             <PhoneRow
@@ -142,7 +143,7 @@ export function StudentPayments({
             </TableBody>
           </Table>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

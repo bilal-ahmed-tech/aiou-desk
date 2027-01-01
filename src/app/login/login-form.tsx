@@ -3,12 +3,12 @@
 import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useFormStatus } from "react-dom";
-import { Loader2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { purgeLegacyDrafts } from "@/lib/clear-drafts";
 import { signIn } from "./actions";
+import { Alert } from "@/components/ui/alert";
 
 /** The fields and the button, disabled together while the sign-in runs. */
 function LoginFields() {
@@ -32,9 +32,8 @@ function LoginFields() {
         />
       </div>
 
-      <Button type="submit" size="lg" className="w-full" disabled={pending} aria-busy={pending}>
-        {pending ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-        {pending ? "Signing in…" : "Sign in"}
+      <Button type="submit" size="lg" className="w-full" pending={pending}>
+        Sign in
       </Button>
     </fieldset>
   );
@@ -51,13 +50,7 @@ export function LoginForm() {
   return (
     <form action={signIn} className="space-y-4">
       {error ? (
-        <p
-          role="alert"
-          className="flex items-start gap-2 rounded-md border border-danger-200 bg-danger-50 px-3 py-2 text-sm text-danger-700 dark:text-danger-300"
-        >
-          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <span>{error}</span>
-        </p>
+        <Alert variant="danger">{error}</Alert>
       ) : null}
 
       {notice ? (

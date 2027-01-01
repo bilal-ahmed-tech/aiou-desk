@@ -12,6 +12,10 @@ import type { UserRole } from "@/data/labels";
 import { formatRupees } from "@/lib/format";
 import { toNextYearInput, validateNextYear, type NextYearState } from "@/lib/next-year";
 import { parseMoney, type Errors } from "@/lib/enrolment";
+import { Card, cardVariants } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import { InlineError } from "@/components/ui/alert";
+import { SectionHeading } from "@/components/section-heading";
 
 /** Fees for the next year of one admission. The fields start from the last year's fees. */
 export function NextYearForm({
@@ -73,14 +77,14 @@ export function NextYearForm({
 
   if (saved) {
     return (
-      <div role="status" className="max-w-xl space-y-4 rounded-xl border border-border bg-card p-5 shadow-[0_1px_2px_rgb(15_23_42/0.05)] dark:shadow-[0_1px_2px_rgb(0_0_0/0.4)]">
-        <h2 className="text-base font-semibold">Next year added</h2>
+      <Card raised className="max-w-xl space-y-4 p-5" role="status">
+        <SectionHeading>Next year added</SectionHeading>
         <p className="text-sm text-muted-foreground">
           The fees are on the admission now.
           {semestersLeftAfter > 0 ? " The dashboard will remind you again before the following year." : ""}
         </p>
         <Button render={<Link href="/dashboard" />} nativeButton={false}>Back to the dashboard</Button>
-      </div>
+      </Card>
     );
   }
 
@@ -89,12 +93,7 @@ export function NextYearForm({
     .reduce((sum, fee) => sum + (parseMoney(fee) ?? 0), 0);
 
   return (
-    <form
-      ref={formRef}
-      onSubmit={submit}
-      noValidate
-      className="max-w-xl space-y-4 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgb(15_23_42/0.05)] sm:p-5 dark:shadow-[0_1px_2px_rgb(0_0_0/0.4)]"
-    >
+    <form className={cn(cardVariants({ raised: true, padding: "md" }), "max-w-xl space-y-4")} ref={formRef} onSubmit={submit} noValidate>
       <p className="text-sm text-muted-foreground">
         The fields start from last year&apos;s fees. Change them if the fee has changed.
         {owner ? " Leave the AIOU fee empty to copy it from last year; it stays unconfirmed until you enter it." : ""}
@@ -134,9 +133,9 @@ export function NextYearForm({
                 onChange={(event) => setFee("studentFees", index, event.target.value)}
               />
               {errors[`studentFee${index}`] ? (
-                <p id={`studentFee${index}-error`} role="alert" className="text-xs text-danger-700 dark:text-danger-300">
+                <InlineError size="xs" id={`studentFee${index}-error`}>
                   {errors[`studentFee${index}`]}
-                </p>
+                </InlineError>
               ) : null}
             </div>
             {owner ? (
@@ -154,9 +153,9 @@ export function NextYearForm({
                   onChange={(event) => setFee("aiouFees", index, event.target.value)}
                 />
                 {errors[`aiouFee${index}`] ? (
-                  <p id={`aiouFee${index}-error`} role="alert" className="text-xs text-danger-700 dark:text-danger-300">
+                  <InlineError size="xs" id={`aiouFee${index}-error`}>
                     {errors[`aiouFee${index}`]}
-                  </p>
+                  </InlineError>
                 ) : null}
               </div>
             ) : null}
@@ -165,9 +164,9 @@ export function NextYearForm({
       </div>
 
       {errors.aiouFees ? (
-        <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+        <InlineError>
           {errors.aiouFees}
-        </p>
+        </InlineError>
       ) : null}
 
       <p className="flex items-center justify-between border-t border-border pt-3 text-sm">
@@ -176,9 +175,9 @@ export function NextYearForm({
       </p>
 
       {submitError ? (
-        <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+        <InlineError>
           {submitError}
-        </p>
+        </InlineError>
       ) : null}
 
       <div className="flex gap-2">

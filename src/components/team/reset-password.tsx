@@ -14,6 +14,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { InlineError } from "@/components/ui/alert";
+import { formatDateTime } from "@/lib/format";
 
 interface Issued {
   password: string;
@@ -46,7 +48,7 @@ export function ResetPassword({ userId, name }: { userId: string; name: string }
   }
 
   const expires = issued
-    ? new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(issued.expiresAt))
+    ? formatDateTime(issued.expiresAt)
     : "";
 
   return (
@@ -80,9 +82,9 @@ export function ResetPassword({ userId, name }: { userId: string; name: string }
           </div>
         ) : null}
         {error ? (
-          <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+          <InlineError>
             {error}
-          </p>
+          </InlineError>
         ) : null}
         <DialogFooter>
           {issued ? (

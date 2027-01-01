@@ -4,13 +4,13 @@ import { buttonVariants } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 import {
   backupView,
-  formatPkt,
   storageView,
   type BackupView,
   type StorageView,
   type Tone,
 } from "@/lib/system-status";
 import { cn } from "@/lib/utils";
+import { formatDateTime } from "@/lib/format";
 
 const ICON: Record<Tone, LucideIcon> = { ok: CheckCircle2, warn: TriangleAlert, danger: CircleAlert, neutral: Info };
 const ICON_COLOUR: Record<Tone, string> = {
@@ -92,7 +92,7 @@ function BackupCell({ view, lastSyncedAt }: { view: BackupView; lastSyncedAt: st
         <p className="mt-1.5 flex items-start gap-2 text-sm font-medium">
           <Icon aria-hidden="true" className={cn("mt-0.5 size-4 shrink-0", ICON_COLOUR[view.tone])} />
           <span>
-            {lastSyncedAt !== null && view.tone === "ok" ? <time dateTime={lastSyncedAt} title={formatPkt(lastSyncedAt)}>{view.headline}</time> : view.headline}
+            {lastSyncedAt !== null && view.tone === "ok" ? <time dateTime={lastSyncedAt} title={formatDateTime(lastSyncedAt)}>{view.headline}</time> : view.headline}
           </span>
         </p>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{view.detail}</p>

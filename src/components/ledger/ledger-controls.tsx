@@ -20,6 +20,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { parseMoney } from "@/lib/enrolment";
 import type { LedgerCategory, LedgerKind } from "@/lib/ledger";
+import { Alert, InlineError } from "@/components/ui/alert";
 
 export function AddEntry({ categories, today }: { categories: LedgerCategory[]; today: string }) {
   const [open, setOpen] = useState(false);
@@ -121,9 +122,9 @@ export function AddEntry({ categories, today }: { categories: LedgerCategory[]; 
             <Textarea id="entry-note" rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
           </Field>
           {submitError ? (
-            <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+            <InlineError>
               {submitError}
-            </p>
+            </InlineError>
           ) : null}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
@@ -169,9 +170,9 @@ export function VoidEntry({ entryId, label }: { entryId: string; label: string }
             <DialogTitle>Cancel entry</DialogTitle>
             <DialogDescription>It stays on the list, crossed out, and no longer counts in the totals.</DialogDescription>
           </DialogHeader>
-          <p className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2.5 text-sm text-danger-700 dark:text-danger-300">
+          <Alert variant="danger" role="note">
             Cancelling an entry changes this month&apos;s totals. Give a clear reason.
-          </p>
+          </Alert>
           <Field label="Reason" htmlFor="void-entry-reason" required error={error ?? undefined}>
             <Textarea {...controlProps("void-entry-reason", error ?? undefined, true)} rows={2} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
           </Field>

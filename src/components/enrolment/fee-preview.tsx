@@ -1,6 +1,5 @@
 import type { TermsPerYear } from "@/data/programmes";
 import { termWord } from "@/lib/terms";
-import { TriangleAlert } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -13,6 +12,9 @@ import { MONEY_INPUT, controlProps } from "@/components/ui/field";
 import type { UserRole } from "@/data/labels";
 import { formatRupees } from "@/lib/format";
 import type { EnrolmentPreview } from "@/lib/money";
+import { InlineError } from "@/components/ui/alert";
+import { Alert } from "@/components/ui/alert";
+import { SectionHeading } from "@/components/section-heading";
 
 const DISCOUNT_TYPES = [
   { value: "fixed", label: "Fixed (Rs)" },
@@ -76,9 +78,9 @@ export function FeePreview({
         warn ? "border-warning-700" : "border-border"
       }`}
     >
-      <h3 id="fee-preview-heading" className="text-sm font-semibold">
+      <SectionHeading as="h3" size="sub" id="fee-preview-heading">
         Fee preview
-      </h3>
+      </SectionHeading>
 
       {owner ? (
         <Computed label={`Commission per ${termWord(terms, 1)}`} value={commissionPerSemester(preview)} />
@@ -131,9 +133,9 @@ export function FeePreview({
             />
           </div>
           {discountError ? (
-            <p id="discount-value-error" role="alert" className="text-xs text-danger-700 dark:text-danger-300">
+            <InlineError size="xs" id="discount-value-error">
               {discountError}
-            </p>
+            </InlineError>
           ) : null}
         </div>
       ) : null}
@@ -172,13 +174,8 @@ export function FeePreview({
       ) : null}
 
       {warn ? (
-        <p className="flex items-start gap-2 rounded-sm bg-warning-50 px-3 py-2 text-sm text-warning-800 dark:text-warning-300">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <span>
-            Discount is more than your commission by {formatRupees(preview.discountOverBy)}. You can
-            still save.
-          </span>
-        </p>
+        <Alert variant="warning">Discount is more than your commission by {formatRupees(preview.discountOverBy)}. You can
+            still save.</Alert>
       ) : null}
     </section>
   );

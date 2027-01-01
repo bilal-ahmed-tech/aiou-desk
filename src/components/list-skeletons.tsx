@@ -1,4 +1,8 @@
-import { Block, ChipsSkeleton, DataTableSkeleton, SearchSkeleton, StatTileSkeleton } from "@/components/skeletons";
+import { FilterChips } from "@/components/search/filter-chips";
+import { KIND_OPTIONS } from "@/lib/ledger-kinds";
+import { Block, DataTableSkeleton, SearchSkeleton, StatTileSkeleton } from "@/components/skeletons";
+import { Card } from "@/components/ui/card";
+import { SectionHeading } from "@/components/section-heading";
 
 /** The table part of each list page, with its real column titles. Used by the loading page and by the page itself. */
 export function StudentsTableSkeleton() {
@@ -103,7 +107,7 @@ export function LedgerBodySkeleton() {
       </div>
       <div className="space-y-3">
         <SearchSkeleton placeholder="Category or note" />
-        <ChipsSkeleton options={["All", "Income", "Expenses"]} />
+        <FilterChips label="Income or expenses" param="kind" options={KIND_OPTIONS} current="all" basePath="/ledger" keep={{}} />
       </div>
       <LedgerTableSkeleton />
     </>
@@ -115,7 +119,7 @@ export function ReportsBodySkeleton() {
   return (
     <div className="space-y-6">
       <section aria-hidden="true" className="space-y-3">
-        <h2 className="text-sm font-semibold">Month by month</h2>
+        <SectionHeading>Month by month</SectionHeading>
         <DataTableSkeleton
           rows={4}
           rowHeight={44}
@@ -131,15 +135,15 @@ export function ReportsBodySkeleton() {
         />
       </section>
       <section aria-hidden="true" className="space-y-3">
-        <h2 className="text-sm font-semibold">Money collected</h2>
+        <SectionHeading>Money collected</SectionHeading>
         <div className="grid gap-3 lg:grid-cols-2">
           <Block className="h-28 rounded-lg" />
           <Block className="h-28 rounded-lg" />
         </div>
       </section>
       <section aria-hidden="true" className="space-y-3">
-        <h2 className="text-sm font-semibold">Commission by admission</h2>
-        <ul className="divide-y divide-border rounded-lg border border-border bg-card">
+        <SectionHeading>Commission by admission</SectionHeading>
+        <Card as="ul" divided>
           {Array.from({ length: 4 }, (_, i) => (
             <li key={i} className="px-4 py-3">
               <div className="flex items-center justify-between gap-3">
@@ -149,7 +153,7 @@ export function ReportsBodySkeleton() {
               <Block className="mt-1.5 h-4 w-80 max-w-full" />
             </li>
           ))}
-        </ul>
+        </Card>
       </section>
     </div>
   );
