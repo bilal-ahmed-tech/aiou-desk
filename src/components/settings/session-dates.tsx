@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useFlash } from "@/lib/use-flash";
 import { saveDeadlines } from "@/app/(app)/settings/deadline-actions";
 import { InlineStatus } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -18,8 +19,8 @@ export interface SessionDatesValue {
 function Row({ value }: { value: SessionDatesValue }) {
   const [admissions, setAdmissions] = useState(value.admissionsCloseOn);
   const [fees, setFees] = useState(value.feesCloseOn);
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
+  const [message, setMessage] = useFlash(pending);
   const id = `dates-${value.session}`;
 
   function save(event: React.SyntheticEvent<HTMLFormElement>) {

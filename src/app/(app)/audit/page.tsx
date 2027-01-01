@@ -81,7 +81,7 @@ export default async function AuditPage({
         wide
       />
 
-      <AuditFilters table={table} order={order} tables={AUDIT_TABLES.map((name) => ({ value: name, label: auditTableLabel(name) }))} />
+      <AuditFilters key={`${table}-${order}`} table={table} order={order} tables={AUDIT_TABLES.map((name) => ({ value: name, label: auditTableLabel(name) }))} />
 
       <PendingFade>
         <Suspense fallback={<AuditTableSkeleton />}>
