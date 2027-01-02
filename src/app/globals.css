@@ -400,7 +400,7 @@
 }
 /* Variant tint for the shared skeleton sweep - the ::after band does the motion. */
 .shimmer-enhanced {
-  --shimmer: hsl(var(--muted-foreground) / 0.16);
+  --shimmer: color-mix(in oklab, var(--muted-foreground) 16%, transparent);
 }
 @media (prefers-reduced-motion: reduce) {
   .skeleton::after {

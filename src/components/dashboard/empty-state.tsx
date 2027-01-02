@@ -10,14 +10,15 @@ import { EmptyState } from "@/components/empty-state";
 export function EmptyDashboard() {
   return (
     <EmptyState
-      layout="bar"
-      title="No students yet. Everything below fills in as you enrol them."
+      icon={UserPlus}
+      title="No students yet"
       action={
-        <Link href="/enrolments/new" className={buttonVariants({ size: "sm" })}>
-        <UserPlus aria-hidden="true" />
-        Add the first enrolment
-      </Link>
+        <Link href="/enrolments/new" className={buttonVariants()}>
+          Enrol your first student
+        </Link>
       }
-    />
+    >
+      Everything below fills in as you enrol them.
+    </EmptyState>
   );
 }
