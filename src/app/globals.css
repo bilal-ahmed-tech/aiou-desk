@@ -371,29 +371,40 @@
 }
 
 /* Loading placeholders: a soft light band sweeps across each grey block. With reduced motion it holds still. */
+/* The shimmer band is a composited layer translated on the GPU - no repaints. */
 @keyframes shimmer {
   from {
-    background-position: -150% 0;
+    transform: translateX(-140%);
   }
   to {
-    background-position: 250% 0;
+    transform: translateX(340%);
   }
 }
 .skeleton {
   --shimmer: rgb(255 255 255 / 0.65);
+  position: relative;
+  overflow: hidden;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   background-image: linear-gradient(100deg, transparent 0%, var(--shimmer) 50%, transparent 100%);
   background-size: 45% 100%;
   background-repeat: no-repeat;
-  background-position: -150% 0;
+  transform: translateX(-140%);
   animation: shimmer 1.6s ease-in-out infinite;
 }
 .dark .skeleton {
   --shimmer: rgb(255 255 255 / 0.07);
 }
+/* Variant tint for the shared skeleton sweep - the ::after band does the motion. */
+.shimmer-enhanced {
+  --shimmer: hsl(var(--muted-foreground) / 0.16);
+}
 @media (prefers-reduced-motion: reduce) {
-  .skeleton {
+  .skeleton::after {
     animation: none;
-    background-image: none;
   }
 }
 
@@ -701,222 +712,6 @@ textarea[aria-invalid="true"],
 .fade-in-up-stagger > *:nth-child(5) { animation: fade-in-up 300ms var(--ease-out-quint) both; animation-delay: 200ms; }
 .fade-in-up-stagger > *:nth-child(6) { animation: fade-in-up 300ms var(--ease-out-quint) both; animation-delay: 250ms; }
 
-/* Smooth fade in from left - for side panels */
-@keyframes fade-in-left {
-  from {
-    opacity: 0;
-    transform: translateX(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-.fade-in-left {
-  animation: fade-in-left 300ms var(--ease-out-quint) both;
-}
-
-/* Smooth fade in from right - for side panels */
-@keyframes fade-in-right {
-  from {
-    opacity: 0;
-    transform: translateX(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-.fade-in-right {
-  animation: fade-in-right 300ms var(--ease-out-quint) both;
-}
-
-/* Smooth scale in - for modals and dialogs */
-@keyframes scale-in {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-.scale-in {
-  animation: scale-in 200ms var(--ease-out-quint) both;
-}
-
-/* Smooth scale out - for closing modals */
-@keyframes scale-out {
-  from {
-    opacity: 1;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-}
-.scale-out {
-  animation: scale-out 200ms var(--ease-in-quad) both;
-}
-
-/* Pulse animation for loading states - subtle breathing effect */
-@keyframes pulse-subtle {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.6;
-  }
-}
-.pulse-subtle {
-  animation: pulse-subtle 2s ease-in-out infinite;
-}
-
-/* Enhanced shimmer with smoother gradient */
-@keyframes shimmer-enhanced {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-.shimmer-enhanced {
-  background: linear-gradient(
-    90deg,
-    hsl(var(--muted)) 0%,
-    hsl(var(--muted) / 0.5) 50%,
-    hsl(var(--muted)) 100%
-  );
-  background-size: 200% 100%;
-  animation: shimmer-enhanced 1.5s ease-in-out infinite;
-}
-
-/* Button micro-interaction - press effect */
-@keyframes button-press {
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(0.97);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-.button-press:active {
-  animation: button-press 150ms ease-out;
-}
-
-/* Ripple effect for buttons */
-@keyframes ripple {
-  from {
-    transform: scale(0);
-    opacity: 1;
-  }
-  to {
-    transform: scale(4);
-    opacity: 0;
-  }
-}
-
-/* Smooth hover lift for cards */
-@keyframes hover-lift {
-  from {
-    transform: translateY(0);
-    box-shadow: var(--shadow-card);
-  }
-  to {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgb(15 23 42 / 0.12);
-  }
-}
-.hover-lift {
-  transition: transform 250ms var(--ease-out-quint), box-shadow 250ms var(--ease-out-quint);
-}
-@media (hover: hover) and (pointer: fine) {
-  .hover-lift:hover {
-    animation: hover-lift 250ms var(--ease-out-quint) forwards;
-  }
-}
-
-/* Focus ring animation */
-@keyframes focus-ring {
-  from {
-    outline-width: 0;
-    outline-offset: 0;
-  }
-  to {
-    outline-width: 2px;
-    outline-offset: 2px;
-  }
-}
-.focus-animate:focus-visible {
-  animation: focus-ring 150ms var(--ease-out-quint) both;
-}
-
-/* Smooth slide down for dropdowns */
-@keyframes slide-down {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.slide-down {
-  animation: slide-down 200ms var(--ease-out-quint) both;
-}
-
-/* Smooth slide up for dropdowns */
-@keyframes slide-up {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.slide-up {
-  animation: slide-up 200ms var(--ease-out-quint) both;
-}
-
-/* Success checkmark animation */
-@keyframes checkmark {
-  0% {
-    stroke-dashoffset: 100;
-  }
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-.checkmark-animate {
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-  animation: checkmark 400ms var(--ease-out-quint) both;
-}
-
-/* Cross mark animation for errors */
-@keyframes crossmark {
-  0% {
-    stroke-dashoffset: 100;
-  }
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-.crossmark-animate {
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-  animation: crossmark 400ms var(--ease-out-quint) both;
-}
-
 /* Loading spinner - smooth rotation */
 @keyframes spin-smooth {
   from {
@@ -928,49 +723,6 @@ textarea[aria-invalid="true"],
 }
 .spin-smooth {
   animation: spin-smooth 1s linear infinite;
-}
-
-/* Bounce animation for attention */
-@keyframes bounce-subtle {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-.bounce-subtle {
-  animation: bounce-subtle 1s ease-in-out infinite;
-}
-
-/* Slide in from right for toasts */
-@keyframes toast-in-right {
-  from {
-    opacity: 0;
-    transform: translateX(100%);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-.toast-in-right {
-  animation: toast-in-right 300ms var(--ease-out-quint) both;
-}
-
-/* Slide out to right for toasts */
-@keyframes toast-out-right {
-  from {
-    opacity: 1;
-    transform: translateX(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateX(100%);
-  }
-}
-.toast-out-right {
-  animation: toast-out-right 300ms var(--ease-in-quad) both;
 }
 
 /* Slide in from top for toasts */
@@ -988,193 +740,28 @@ textarea[aria-invalid="true"],
   animation: toast-in-top 300ms var(--ease-out-quint) both;
 }
 
-/* Slide out to top for toasts */
-@keyframes toast-out-top {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-100%);
-  }
-}
-.toast-out-top {
-  animation: toast-out-top 300ms var(--ease-in-quad) both;
-}
-
-/* Smooth width transition for expandable elements */
-@keyframes width-expand {
-  from {
-    width: 0;
-    opacity: 0;
-  }
-  to {
-    width: 100%;
-    opacity: 1;
-  }
-}
-.width-expand {
-  animation: width-expand 300ms var(--ease-out-quint) both;
-}
-
-/* Smooth height transition for expandable elements */
-@keyframes height-expand {
-  from {
-    height: 0;
-    opacity: 0;
-  }
-  to {
-    height: auto;
-    opacity: 1;
-  }
-}
-.height-expand {
-  animation: height-expand 300ms var(--ease-out-quint) both;
-}
-
-/* Glow effect for focus states */
-@keyframes glow {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(var(--color-brand-500-rgb), 0.4);
-  }
-  50% {
-    box-shadow: 0 0 0 4px rgba(var(--color-brand-500-rgb), 0.1);
-  }
-}
-.glow-focus:focus {
-  animation: glow 2s ease-in-out infinite;
-}
-
-/* Typing cursor animation */
-@keyframes blink {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
-}
-.typing-cursor {
-  animation: blink 1s step-end infinite;
-}
-
-/* Morphing shape animation */
-@keyframes morph {
-  0%, 100% {
-    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
-  }
-  50% {
-    border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
-  }
-}
-.morph {
-  animation: morph 8s ease-in-out infinite;
-}
-
-/* Floating animation for decorative elements */
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-.float {
-  animation: float 3s ease-in-out infinite;
-}
-
-/* Rotate continuous for loading indicators */
-@keyframes rotate {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-.rotate {
-  animation: rotate 1s linear infinite;
-}
-
-/* Wiggle animation for playful elements */
-@keyframes wiggle {
-  0%, 100% {
-    transform: rotate(0deg);
-  }
-  25% {
-    transform: rotate(-3deg);
-  }
-  75% {
-    transform: rotate(3deg);
-  }
-}
-.wiggle {
-  animation: wiggle 0.5s ease-in-out infinite;
-}
-
-/* Heartbeat animation for important indicators */
-@keyframes heartbeat {
-  0%, 100% {
-    transform: scale(1);
-  }
-  14% {
-    transform: scale(1.1);
-  }
-  28% {
-    transform: scale(1);
-  }
-  42% {
-    transform: scale(1.1);
-  }
-  70% {
-    transform: scale(1);
-  }
-}
-.heartbeat {
-  animation: heartbeat 1.5s ease-in-out infinite;
-}
-
-/* Scroll reveal animation for sections */
-.reveal-on-scroll {
+/* Scroll reveal animation for sections. Hidden state only applies once the
+   observer script marks the page, so no-JS visitors still see everything. */
+html.reveal-ready .reveal-on-scroll {
   opacity: 0;
   transform: translateY(30px);
   transition: opacity 0.6s var(--ease-out-quint), transform 0.6s var(--ease-out-quint);
 }
-.reveal-on-scroll.revealed {
+html.reveal-ready .reveal-on-scroll.revealed {
   opacity: 1;
   transform: translateY(0);
 }
 
-/* Respect reduced motion for all new animations */
+/* Respect reduced motion for all animations */
 @media (prefers-reduced-motion: reduce) {
   .fade-in-up,
   .fade-in-up-stagger > *,
-  .fade-in-left,
-  .fade-in-right,
-  .scale-in,
-  .scale-out,
-  .pulse-subtle,
-  .shimmer-enhanced,
-  .hover-lift,
-  .slide-down,
-  .slide-up,
-  .bounce-subtle,
-  .toast-in-right,
-  .toast-out-right,
   .toast-in-top,
-  .toast-out-top,
-  .width-expand,
-  .height-expand,
-  .glow-focus,
-  .float,
-  .wiggle,
-  .heartbeat {
+  .reveal-on-scroll {
     animation: none;
     transition: none;
   }
-  
+
   .reveal-on-scroll {
     opacity: 1;
     transform: none;
