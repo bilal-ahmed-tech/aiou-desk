@@ -1,20 +1,16 @@
 import type { Metadata } from "next";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { HeroDemo } from "@/components/landing/hero-demo";
+import { EnrolDemo } from "@/components/landing/enrol-demo";
+import { FeesDemo } from "@/components/landing/fees-demo";
+import { PaymentsDemo } from "@/components/landing/payments-demo";
+import { RolesDemo } from "@/components/landing/roles-demo";
 import { MockImage } from "@/components/media/mock-image";
 import { PublicHeader } from "@/components/public/public-header";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buttonVariants } from "@/components/ui/button";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import { LandingAnimations } from "./landing-client";
-
-// The demos under the first screen are split into their own scripts, so the top of the page is ready sooner. They
-// are still drawn on the server, so the page reads the same with scripts off.
-const EnrolDemo = dynamic(() => import("@/components/landing/enrol-demo").then((m) => m.EnrolDemo));
-const FeesDemo = dynamic(() => import("@/components/landing/fees-demo").then((m) => m.FeesDemo));
-const PaymentsDemo = dynamic(() => import("@/components/landing/payments-demo").then((m) => m.PaymentsDemo));
-const RolesDemo = dynamic(() => import("@/components/landing/roles-demo").then((m) => m.RolesDemo));
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE_NAME}: admissions, fees and payments for AIOU agents` },
