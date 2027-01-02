@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { ScrollX } from "@/components/ui/scroll-x";
 import { Printer } from "lucide-react";
 import { AiouLogo } from "@/components/brand/aiou-logo";
@@ -68,8 +69,10 @@ export function AdmissionFormSheet({ form, today }: { form: AdmissionForm; today
             className="flex h-[38mm] w-[30mm] shrink-0 items-center justify-center overflow-hidden border border-neutral-900 text-center text-[10px] text-neutral-500"
           >
             {form.photoId !== null ? (
-              // eslint-disable-next-line @next/next/no-img-element -- a private, signed-in file route
-              <img
+              <Image
+                unoptimized
+                width={113}
+                height={144}
                 src={`/documents/${form.photoId}/file`}
                 alt={`Photo of ${form.name}`}
                 className="size-full object-cover"

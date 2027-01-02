@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { FileText, FileUp, Paperclip, X } from "lucide-react";
 import { compressImage, formatBytes, isCompressible, MAX_INPUT_BYTES } from "@/lib/image-compress";
@@ -221,8 +222,7 @@ export function FileDropzone({
       {fileName ? (
         <div className="flex items-center gap-3 rounded-md border border-neutral-200 bg-card p-2 text-sm">
           {previewUrl !== null ? (
-            // eslint-disable-next-line @next/next/no-img-element -- a local preview of a file not uploaded yet
-            <img src={previewUrl} alt={`Preview of ${fileName}`} className="size-14 shrink-0 rounded object-cover" />
+            <Image unoptimized width={56} height={56} src={previewUrl} alt={`Preview of ${fileName}`} className="size-14 shrink-0 rounded object-cover" />
           ) : shown?.type === "application/pdf" ? (
             <span className="flex size-14 shrink-0 items-center justify-center rounded bg-neutral-100 text-muted-foreground">
               <FileText className="size-6" aria-hidden="true" />
