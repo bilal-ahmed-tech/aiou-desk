@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Download, Eye, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,11 +20,12 @@ function documentUrl(documentId: string, download = false): string {
 export function DocumentThumb({ documentId, mime, label }: { documentId: string; mime: string; label: string }) {
   if (mime.startsWith("image/")) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- served by our own protected route
-      <img
+      <Image
+        unoptimized
+        width={40}
+        height={40}
         src={documentUrl(documentId)}
         alt=""
-        loading="lazy"
         className="size-10 shrink-0 rounded border border-border bg-muted object-cover"
         title={label}
       />
@@ -60,8 +62,10 @@ export function DocumentActions({
             <DialogDescription>Only signed-in staff can see this file.</DialogDescription>
           </DialogHeader>
           {isImage ? (
-            // eslint-disable-next-line @next/next/no-img-element -- served by our own protected route
-            <img
+            <Image
+              unoptimized
+              width={1200}
+              height={900}
               src={documentUrl(documentId)}
               alt={label}
               className="mx-auto max-h-[70dvh] w-auto max-w-full rounded-md object-contain"
@@ -110,8 +114,7 @@ export function PhotoPreview({ src, name, children }: { src: string; name: strin
           <DialogTitle>{name}</DialogTitle>
           <DialogDescription>Student photo</DialogDescription>
         </DialogHeader>
-        {/* eslint-disable-next-line @next/next/no-img-element -- signed storage link */}
-        <img src={src} alt={`Photo of ${name}`} className="mx-auto max-h-[70dvh] w-auto max-w-full rounded-md object-contain" />
+        <Image unoptimized width={900} height={1200} src={src} alt={`Photo of ${name}`} className="mx-auto max-h-[70dvh] w-auto max-w-full rounded-md object-contain" />
       </DialogContent>
     </Dialog>
   );

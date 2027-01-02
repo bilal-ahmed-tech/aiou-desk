@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { addFollowUp, completeFollowUp } from "@/app/(app)/admissions/[id]/follow-up-actions";
 import { Button } from "@/components/ui/button";
 import { Field, controlProps } from "@/components/ui/field";
@@ -58,6 +58,8 @@ export function AddFollowUp({ admissionId, today }: { admissionId: string; today
 export function DoneFollowUp({ admissionId, followUpId }: { admissionId: string; followUpId: string }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  // It reads "Done" the moment it is pressed, and goes back if the save is refused.
+  const [done, setDone] = useOptimistic(false);
   return (
     <span className="inline-flex flex-col items-end">
       <Button
@@ -67,13 +69,15 @@ export function DoneFollowUp({ admissionId, followUpId }: { admissionId: string;
         onClick={() =>
           start(async () => {
             setError(null);
+            setDone(true);
             const result = await completeFollowUp({ admissionId, followUpId });
             if (!result.ok) setError(result.error);
           })
         }
         pending={pending}
+        disabled={done}
       >
-        Mark done
+        {done ? "Done" : "Mark done"}
       </Button>
       {error ? (
         <InlineError as="span" size="xs">

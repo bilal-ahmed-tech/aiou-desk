@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useTransition } from "react";
 import {
   finishTwoStep,
@@ -61,8 +62,8 @@ export function TwoStep({ enabled }: { enabled: boolean }) {
           <p className="text-sm">
             1. Scan this picture with the app, or type the key by hand. 2. Type the six digits the app shows.
           </p>
-          {/* eslint-disable-next-line @next/next/no-img-element -- a data address made by the sign-in service */}
-          <img
+          <Image
+            unoptimized
             src={`data:image/svg+xml;utf8,${encodeURIComponent(setup.qr)}`}
             alt="QR code for the authenticator app"
             width={176}

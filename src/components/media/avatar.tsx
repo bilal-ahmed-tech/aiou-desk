@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 export interface AvatarProps {
@@ -26,8 +27,7 @@ export function Avatar({ name, src, className }: AvatarProps) {
       )}
     >
       {src ? (
-        // eslint-disable-next-line @next/next/no-img-element -- signed storage URLs are dynamic
-        <img src={src} alt="" className="size-full object-cover" />
+        <Image unoptimized width={72} height={72} src={src} alt="" className="size-full object-cover" />
       ) : (
         <span aria-hidden="true">{initials(name)}</span>
       )}
