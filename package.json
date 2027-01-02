@@ -17,6 +17,7 @@
     "supabase": "supabase",
     "db:login": "supabase login",
     "db:link": "supabase link",
+    "db:local-test": "bash scripts/local-db/run.sh",
     "db:migrate": "node scripts/migrate.mjs",
     "test": "vitest run",
     "test:watch": "vitest",

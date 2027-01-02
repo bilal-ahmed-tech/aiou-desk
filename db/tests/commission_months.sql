@@ -78,7 +78,7 @@ begin
   update public.admissions set confirmed_on = (v_month - interval '2 months')::date where id = v_late.id;
   update public.fee_items set created_at = v_month - interval '2 months' where admission_id = v_late.id;
   set local session_replication_role = origin;
-  select set_config(
+  perform set_config(
     'request.jwt.claims',
     json_build_object('sub', (select id from public.profiles where role = 'owner' and is_active limit 1),
                       'role', 'authenticated')::text, true);

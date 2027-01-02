@@ -1,5 +1,6 @@
 "use client";
 
+import { ScrollX } from "@/components/ui/scroll-x";
 import { Label } from "@/components/ui/label";
 import { useRef, useState, useTransition } from "react";
 import { saveVoucherCopy } from "@/app/(app)/admissions/[id]/voucher/actions";
@@ -240,7 +241,7 @@ export function VoucherBuilder({
                   </li>
                 ))}
               </ul>
-              <div tabIndex={0} className="hidden overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring @lg:block print:block print:overflow-visible"><table className="w-full border-collapse text-sm">
+              <ScrollX className="hidden @lg:block print:block print:overflow-visible"><table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="text-left text-xs text-neutral-700">
                     <th className={CELL}>Fee</th>
@@ -262,7 +263,7 @@ export function VoucherBuilder({
                     </tr>
                   ))}
                 </tbody>
-              </table></div>
+              </table></ScrollX>
               </>
             )}
           </section>
@@ -297,7 +298,7 @@ export function VoucherBuilder({
                   </li>
                 ))}
               </ul>
-              <div tabIndex={0} className="hidden overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring @xl:block print:block print:overflow-visible"><table className="min-w-[30rem] w-full border-collapse text-sm">
+              <ScrollX className="hidden @xl:block print:block print:overflow-visible"><table className="min-w-[30rem] w-full border-collapse text-sm">
                 <thead>
                   <tr className="text-left text-xs text-neutral-700">
                     <th className={CELL}>Receipt</th>
@@ -331,7 +332,7 @@ export function VoucherBuilder({
                     </tr>
                   ))}
                 </tbody>
-              </table></div>
+              </table></ScrollX>
               </>
             )}
           </section>

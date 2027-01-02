@@ -28,10 +28,6 @@ import { SectionHeading } from "@/components/section-heading";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-/** Parts of the page rise into place once, a beat apart. Reduced motion skips it. */
-const ENTRANCE =
-  "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 motion-safe:fill-mode-both";
-
 function ErrorNote({ children }: { children: React.ReactNode }) {
   return (
     <Alert variant="danger">
@@ -68,7 +64,6 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
       <PageHeader
         title="Dashboard"
         description={formatDate(new Date().toISOString().slice(0, 10))}
-        className={ENTRANCE}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {owner ? (
@@ -101,7 +96,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
       </Suspense>
 
       {/* Money is one row of four figures across the top; the work and the history sit side by side under it. */}
-      <section aria-labelledby="money-heading" className={`space-y-3 ${ENTRANCE} delay-75 fade-in-up-stagger`}>
+      <section aria-labelledby="money-heading" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <SectionHeading id="money-heading">
             Money{" "}
@@ -142,13 +137,13 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
       ) : null}
 
       <div className="grid items-stretch gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <div className={`min-w-0 ${ENTRANCE} delay-100`}>
+        <div className="min-w-0">
           <Suspense fallback={<Block className="h-[32rem] w-full rounded-xl" />}>
             <WorkList role={user.role} />
           </Suspense>
         </div>
 
-        <div className={`min-w-0 ${ENTRANCE} delay-150`}>
+        <div className="min-w-0">
           <Suspense fallback={<Block className="h-80 w-full rounded-xl" />}>
             <Activity />
           </Suspense>
@@ -200,7 +195,7 @@ async function MoneyByMonth({ currentKey }: { currentKey: string }) {
       as="section"
       raised
       aria-labelledby="chart-heading"
-      className={`min-w-0 space-y-3 p-4 ${ENTRANCE} delay-100`}
+      className={`min-w-0 space-y-3 p-4`}
     >
       <SectionHeading id="chart-heading">
         Money by month <span className="text-sm font-normal text-muted-foreground">· {chartYear}</span>

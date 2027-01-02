@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { ElasticEdge } from "@/components/elastic-edge";
 import { NavProgress } from "@/components/nav-progress";
 import { Toaster } from "@/components/toaster";
@@ -169,11 +170,13 @@ export function AppShell({
                   <Tooltip>
                     <TooltipTrigger
                       render={
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="icon-lg"
                           onClick={cycleSidebar}
                           aria-label={next.label}
-                          className="flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 ease-out-quint hover:bg-accent hover:text-foreground"
+                          className="text-muted-foreground"
                         />
                       }
                     >

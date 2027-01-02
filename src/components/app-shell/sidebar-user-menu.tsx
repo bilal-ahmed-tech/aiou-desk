@@ -93,13 +93,14 @@ export function SidebarUserMenu({ name, email, role }: SidebarUserMenuProps) {
         Change password
       </Link>
       <form action={handleLogout}>
-        <button
+        <Button
           type="submit"
-          className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out-quint hover:bg-accent hover:text-foreground"
+          variant="ghost"
+          className="h-auto w-full justify-start gap-2.5 px-3 py-2 text-muted-foreground"
         >
           <LogOut className="size-4" aria-hidden="true" />
           Sign out
-        </button>
+        </Button>
       </form>
     </div>
   );

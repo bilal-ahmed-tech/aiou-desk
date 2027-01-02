@@ -1,5 +1,6 @@
 "use client";
 
+import { ScrollX } from "@/components/ui/scroll-x";
 import { useRef, useState, useTransition } from "react";
 import { saveStatementCopy } from "@/app/(app)/admissions/[id]/statement/actions";
 import { DetailGrid } from "@/components/voucher/detail-grid";
@@ -154,7 +155,7 @@ export function StatementView({
                   </li>
                 ))}
               </ul>
-              <div tabIndex={0} className="hidden overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring @lg:block print:block print:overflow-visible"><table className="w-full border-collapse text-sm">
+              <ScrollX className="hidden @lg:block print:block print:overflow-visible"><table className="w-full border-collapse text-sm">
             <thead>
               <tr className="text-left text-xs text-neutral-700">
                 <th className={CELL}>Fee</th>
@@ -176,7 +177,7 @@ export function StatementView({
                 </tr>
               ))}
             </tbody>
-          </table></div>
+          </table></ScrollX>
         </section>
 
         <section className="mt-5">
@@ -207,7 +208,7 @@ export function StatementView({
                 </li>
               ))}
             </ul>
-            <div tabIndex={0} className="hidden overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring @xl:block print:block print:overflow-visible"><table className="min-w-[30rem] w-full border-collapse text-sm">
+            <ScrollX className="hidden @xl:block print:block print:overflow-visible"><table className="min-w-[30rem] w-full border-collapse text-sm">
               <thead>
                 <tr className="text-left text-xs text-neutral-700">
                   <th className={CELL}>Receipt</th>
@@ -241,7 +242,7 @@ export function StatementView({
                   </tr>
                 ))}
               </tbody>
-            </table></div>
+            </table></ScrollX>
             </>
           )}
         </section>
