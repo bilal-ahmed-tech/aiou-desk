@@ -43,7 +43,7 @@ export function StorageLimitForm({ initialGb }: { initialGb: number }) {
           className="tabular-nums"
         />
       </div>
-      <Button type="submit" pending={pending} pendingLabel="Saving...">
+      <Button type="submit" pending={pending}>
         Save
       </Button>
       <p id="storage-gb-help" className="basis-full text-xs text-muted-foreground">

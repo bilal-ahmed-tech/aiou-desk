@@ -44,7 +44,7 @@ const buttonVariants = cva(
 /**
  * `pending` is for a button whose action is running. The label stays exactly as it is, so the button keeps its
  * width and nothing beside it moves; a small spinner is drawn over it, the colour stays, and pressing it again does
- * nothing until the action is done. `pendingLabel` (for example "Saving...") is written beside the spinner while it runs. Anything that reads the screen is told the button is busy.
+ * nothing until the action is done. Anything that reads the screen is told the button is busy.
  */
 function Button({
   className,
@@ -52,11 +52,10 @@ function Button({
   size = "default",
   nativeButton,
   pending = false,
-  pendingLabel,
   children,
   onClick,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants> & { pending?: boolean; pendingLabel?: string }) {
+}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants> & { pending?: boolean }) {
   // A button drawn as a link (nativeButton={false}) must still be announced as a link.
   const asLink = nativeButton === false;
   return (
@@ -78,9 +77,8 @@ function Button({
       {pending ? (
         <>
           <span className="contents invisible">{children}</span>
-          <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center gap-1.5">
+          <span aria-hidden="true" className="absolute inset-0 grid place-items-center">
             <Spinner />
-            {pendingLabel}
           </span>
           <span className="sr-only" role="status">
             Working
