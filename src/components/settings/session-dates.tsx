@@ -44,7 +44,7 @@ function Row({ value }: { value: SessionDatesValue }) {
         </Field>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" size="sm" pending={pending}>
+        <Button type="submit" size="sm" pending={pending} pendingLabel="Saving...">
           Save dates
         </Button>
         {message ? (

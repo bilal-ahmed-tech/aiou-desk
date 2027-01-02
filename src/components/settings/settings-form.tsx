@@ -74,7 +74,7 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
       </SettingsCard>
 
       <div className="flex items-center gap-3 pt-2">
-        <Button type="submit" pending={pending}>
+        <Button type="submit" pending={pending} pendingLabel="Saving...">
           Save settings
         </Button>
         {message ? (
