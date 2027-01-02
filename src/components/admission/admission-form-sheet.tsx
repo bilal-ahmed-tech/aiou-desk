@@ -1,5 +1,6 @@
 "use client";
 
+import { ScrollX } from "@/components/ui/scroll-x";
 import { Printer } from "lucide-react";
 import { AiouLogo } from "@/components/brand/aiou-logo";
 import { Button } from "@/components/ui/button";
@@ -103,7 +104,7 @@ export function AdmissionFormSheet({ form, today }: { form: AdmissionForm; today
         </dl>
 
         <Heading>Education</Heading>
-        <div className="overflow-x-auto scroll-x" role="region" aria-label="Education details" tabIndex={0}>
+        <ScrollX role="region" aria-label="Education details">
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="text-left text-[10px] tracking-wide text-neutral-600 uppercase">
@@ -133,7 +134,7 @@ export function AdmissionFormSheet({ form, today }: { form: AdmissionForm; today
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollX>
 
         <div className="mt-12 grid grid-cols-1 gap-8 text-center text-xs @md:grid-cols-3 @md:gap-6">
           {[

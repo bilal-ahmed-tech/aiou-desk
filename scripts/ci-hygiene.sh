@@ -84,6 +84,8 @@ reuse 'border-(danger|warning)-[0-9]+[^"]*bg-(danger|warning)-50' '^src/componen
 reuse 'Loader2|animate-spin' '^src/components/ui/spinner\.tsx' "Spinner from components/ui/spinner, or the pending prop on Button"
 reuse 'toLocale(Date|Time)?String|Intl\.DateTimeFormat|Asia/Karachi' '^src/lib/(format|sessions)\.ts|^src/components/count-up\.tsx' "formatDate, formatDateTime or formatTime from lib/format"
 reuse '<h1' '^src/(components/page-header\.tsx|app/(page|not-found|global-error)\.tsx|app/(login|forgot-password|change-password|two-step|no-access)/|components/status-panel\.tsx|app/\(app\)/(students/\[id\]|admissions/\[id\])/page\.tsx)' "PageHeader from components/page-header"
+reuse '<table\b' '^src/components/(ui/table\.tsx|dashboard/money-chart\.tsx|admission/(statement-view|voucher-builder|admission-form-sheet)\.tsx|landing/)' "Table from components/ui/table"
+reuse 'tabIndex=\{0\}' '^src/components/ui/(scroll-x|table)\.tsx|^src/components/(admission/admission-form-sheet|search/filter-chips)\.tsx' "ScrollX from components/ui/scroll-x"
 reuse '<kbd\b' '^src/components/ui/kbd\.tsx' "Kbd from components/ui/kbd"
 reuse '<details\b' '^src/components/ui/disclosure\.tsx' "Disclosure from components/ui/disclosure"
 reuse '<label\b' '^src/components/(ui/|search/live-search\.tsx)' "Label or Field from components/ui"

@@ -429,3 +429,7 @@ Pages are built from shared parts, never from hand-built copies. `scripts/ci-hyg
 - Loading files use the same components as the real page, with grey blocks only where data goes.
 
 Deliberate exceptions: print documents (voucher, statement, admission sheet) keep plain tables for paper; the chart's hidden data table; command palette input and file dropzone hidden input; landing page; `global-error` (outside providers); public and sign in page headings; the empty cell dash.
+
+## Testing the database for real
+
+`pnpm db:local-test` builds a throwaway PostgreSQL 16 from the real migrations, fills it with dummy students and payments made through the app's own functions, and runs every file in `db/tests`. It never touches Supabase. Supabase's Auth, Storage and Vault are small stand-ins (`scripts/local-db/supabase-shim.sql`) and there is no REST layer, so it proves the tables, rules and functions, not the web pages. The web pages are checked against `scripts/stand-in`, which does not run SQL.

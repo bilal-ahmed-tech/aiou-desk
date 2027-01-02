@@ -1,4 +1,5 @@
 /** Grey placeholders shown while the real content loads. A light band sweeps across them (the `skeleton` class). */
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Search } from "lucide-react";
 import { Card } from "@/components/ui/card";
 
@@ -123,7 +124,6 @@ export function DataTableSkeleton({
 }) {
   const tableOnly = { lg: "hidden lg:block", xl: "hidden xl:block", "2xl": "hidden 2xl:block" }[until];
   const phoneOnly = { lg: "lg:hidden", xl: "xl:hidden", "2xl": "2xl:hidden" }[until];
-  const head = "h-10 px-2 text-left align-middle text-xs font-medium tracking-wide text-muted-foreground uppercase";
   return (
     <Card role="status" aria-label={label}>
       <ul aria-hidden="true" className={`divide-y divide-border ${phoneOnly}`}>
@@ -138,24 +138,24 @@ export function DataTableSkeleton({
         ))}
       </ul>
       <div className={`overflow-hidden ${tableOnly}`}>
-        <table aria-hidden="true" className="w-full text-sm">
-          <thead>
-            <tr className="border-b">
+        <Table aria-hidden="true" focusable={false}>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
               {columns.map((column, i) => (
-                <th
+                <TableHead
                   key={column.label}
-                  className={`${head} ${i === 0 ? "pl-4" : ""} ${i === columns.length - 1 ? "pr-4" : ""} ${column.className ?? ""}`}
+                  className={`${i === 0 ? "pl-4" : ""} ${i === columns.length - 1 ? "pr-4" : ""} ${column.className ?? ""}`}
                 >
                   {column.label}
-                </th>
+                </TableHead>
               ))}
-            </tr>
-          </thead>
-          <tbody>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {Array.from({ length: rows }, (_, row) => (
-              <tr key={row} className="border-b last:border-0" style={{ height: rowHeight }}>
+              <TableRow key={row} className="hover:bg-transparent" style={{ height: rowHeight }}>
                 {columns.map((column, i) => (
-                  <td key={column.label} className={`px-2 ${i === 0 ? "pl-4" : ""} ${i === columns.length - 1 ? "pr-4" : ""} ${column.className ?? ""}`}>
+                  <TableCell key={column.label} className={`px-2 py-0 ${i === 0 ? "pl-4" : ""} ${i === columns.length - 1 ? "pr-4" : ""} ${column.className ?? ""}`}>
                     {column.avatar ? (
                       <div className="flex items-center gap-3">
                         <Block className="size-8 shrink-0 rounded-full" />
@@ -172,12 +172,12 @@ export function DataTableSkeleton({
                     ) : (
                       <Block className={`h-4 ${column.bar} ${column.className?.includes("text-right") ? "ml-auto" : ""}`} />
                     )}
-                  </td>
+                  </TableCell>
                 ))}
-              </tr>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </Card>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
@@ -48,29 +49,30 @@ export function PaletteTrigger({ compact = false }: { compact?: boolean }) {
   const open = () => window.dispatchEvent(new Event(OPEN_EVENT));
   if (compact) {
     return (
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon-lg"
         onClick={open}
         aria-label="Search and jump to a page"
-        className="flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 ease-out-quint hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        className="text-muted-foreground"
       >
         <Search aria-hidden="true" className="size-[18px]" />
-      </button>
+      </Button>
     );
   }
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
       onClick={open}
       aria-keyshortcuts="Control+K Meta+K"
-      className="flex h-9 w-56 items-center gap-2 rounded-md border border-border bg-card px-3 text-sm text-muted-foreground transition-colors duration-150 ease-out-quint hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      className="w-56 justify-start gap-2 bg-card px-3 font-normal text-muted-foreground"
     >
       <Search aria-hidden="true" className="size-4 shrink-0" />
       <span className="flex-1 truncate text-left">Search or jump to</span>
-      <Kbd className="inline-block min-w-[3.25rem] text-center">
-        {mac ? "⌘ K" : "Ctrl K"}
-      </Kbd>
-    </button>
+      <Kbd className="inline-block min-w-[3.25rem] text-center">{mac ? "⌘ K" : "Ctrl K"}</Kbd>
+    </Button>
   );
 }
 

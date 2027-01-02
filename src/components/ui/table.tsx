@@ -1,17 +1,18 @@
 "use client";
 
 import type * as React from "react";
+import { ScrollX } from "@/components/ui/scroll-x";
 import { cn } from "@/lib/utils";
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+function Table({ className, focusable = true, ...props }: React.ComponentProps<"table"> & { focusable?: boolean }) {
   return (
-    <div data-slot="table-container" tabIndex={0} className="relative w-full overflow-x-auto scroll-x focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+    <ScrollX data-slot="table-container" focusable={focusable} className="relative w-full">
       <table
         data-slot="table"
         className={cn("w-full caption-bottom text-sm", className)}
         {...props}
       />
-    </div>
+    </ScrollX>
   );
 }
 
