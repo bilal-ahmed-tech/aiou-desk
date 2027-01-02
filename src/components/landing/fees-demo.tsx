@@ -22,7 +22,7 @@ export function FeesDemo() {
           {rows.map((row) => (
             <li
               key={row.name}
-              className={`flex items-center justify-between gap-3 px-3 py-2 text-sm transition-all duration-500 ${
+              className={`flex items-center justify-between gap-3 px-3 py-2 text-sm transition-[height,padding,opacity] duration-500 ease-out-quint ${
                 row.show ? "opacity-100" : "h-0 overflow-hidden py-0 opacity-0"
               }`}
             >

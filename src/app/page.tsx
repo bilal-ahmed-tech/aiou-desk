@@ -104,7 +104,7 @@ export default function HomePage() {
       <LandingAnimations />
 
       <main id="main">
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-12 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14 reveal-on-scroll">
+        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-12 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
           <div className="min-w-0">
             <h1 className="text-4xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl fade-in-up">
               Every admission, fee and payment on one desk.
